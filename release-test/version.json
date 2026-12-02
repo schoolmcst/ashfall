@@ -1,9 +1,10 @@
 {
- "version": "1.2.117",
+ "version": "1.2.118",
  "notes": [
-  "FIX: no more fine grain and thin dark lines on ULTRA+ (the upscaler and chromatic aberration were on there; both are off now and still in Settings > Video)",
-  "The upscaler sharpens much more gently when you turn it on"
+  "PERFORMANCE: shadows are only redrawn when something in them moves (they were most of the graphics work every frame); standing, aiming and walking through quiet areas skip them",
+  "PERFORMANCE: soldiers you are not looking at are no longer drawn (about a third fewer draw calls in a match)",
+  "PERFORMANCE: bounce light is worked out every other frame"
  ],
- "sha256": "8fee4c738fc249dbe1ca0daa5feb87f279c21b88cd72581725cce4ed7436b422",
+ "sha256": "0f7433aefb182e6b98e42209cbbfa2e1d1e05c834c8555fca2e5d4f77236f3ae",
  "minApp": "1.0.0"
 }
