@@ -152,6 +152,19 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.118 TEST (owner: "optimize everything you can"). test/_passcost.js times every drawing pass with a 1-pixel readback
+  from the screen after each (gl.finish does NOT wait in this software renderer) and subtracts nested passes: on ULTRA the sun
+  SHADOW MAP was ~75% of the drawing work on every map, the final post pass ~13%, bounce light ~8%, the world itself small.
+  optshadow.js (after gfxfix, before gfxperf): S1 shadow cache - a renderer.shadowMap.render wrapper (only when it is given
+  lights; three calls it for every post pass too) skips the redraw when nothing changed (osChanged: sun/box, every visible
+  castShadow mesh's matrixWorld + instance version in a WeakMap of Float64Array - Float32 never compares equal -, caster count;
+  skinned meshes inside the box = 'character' (<15 m every frame, farther every 2nd), small movers (<0.75 m) every 4th frame,
+  a refresh every 60 frames). S2 updateSunFollow replaced: the box moves in 4 m steps and is 4 m bigger. S3 bounce light every
+  2nd frame (GP.morePasses wrapper; GR.giOk). S4 soldiers: the 'skin' SkinnedMesh gets a 2.4 m bounding sphere and frustum
+  culling while alive (osSkins in a tick wrapper; bodies in `dying` keep it off for ragdolls). Measured: alone, 118 of 120 shadow
+  redraws skipped looking around or walking; a match: ~31% fewer draw calls on average (229-319 -> 90-324 by direction).
+  A per-map reflection-map cache was tried and removed (no gain). Tests: _shcache.js (skips + same picture), _tris.js
+  (heaviest meshes), _passcost.js. __A.OS_GET.
 - 1.2.117 PUBLIC (owner said send it) (owner: "small black lines, like film grain, but grain is off"). test/_noise.js (fine-noise score + crops, one
   effect off at a time; NSETS env = JSON of setting sets, MAPS, VIEWI) found it: ULTRA+ had the UPSCALER on (QUALITY 77%: a
   checker pattern from the scale, CAS sharpening stacked on the normal sharpen = dark edge halos) and CHROMATIC ABERRATION on
