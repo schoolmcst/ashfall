@@ -42,7 +42,7 @@ function sprPaint(c, N) {
   return { cc, ec };
 }
 { const _sp = cosmPaint; cosmPaint = function (c, N) { return c && c.g && c.g.t === 'memerald' ? sprPaint(c, N) : _sp.apply(this, arguments); }; }
-{ const _sm = cosmMat; cosmMat = function (id) { const had = !!COS_MAT[id], m = _sm.apply(this, arguments); if (id === SPR.id && m && !had) { m.envMapIntensity = 1.25; if ('clearcoat' in m) { m.clearcoat = 1; m.clearcoatRoughness = 0.04; } m.needsUpdate = true; } return m; }; }
+{ const _sm = cosmMat; cosmMat = function (id) { const had = !!COS_MAT[id]; let m = _sm.apply(this, arguments); if (id === SPR.id && m && !had) { m.envMapIntensity = 1.25; m = cosmPhys(id, m, 0.04); m.needsUpdate = true; } return m; }; }
 function sprChrome() { return SPR.chrome || (SPR.chrome = new THREE.MeshStandardMaterial({ color: 0xe4e9ef, metalness: 1, roughness: 0.07, envMapIntensity: 1.45 })); }
 { const _ac = applyCamo; applyCamo = function (g, id) { const r = _ac.apply(this, arguments); try { if (g && id === SPR.id) { const steel = new Set([VM.steel, VM.steelStd].filter(Boolean)), ch = sprChrome();
   g.traverse(o => { if (!o.isMesh || o.userData.att) return; for (let p = o; p && p !== g; p = p.parent) if (p.name === 'attachments' || /^hand/.test(p.name)) return; if (o.userData.cBase === undefined) o.userData.cBase = o.material; let part = o; while (part.parent && part.parent !== g) part = part.parent; if (steel.has(o.userData.cBase) || SPR_CHROME.has(part.name)) o.material = ch; }); } } catch (e) {} return r; }; }
