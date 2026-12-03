@@ -152,6 +152,16 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.130 TEST (owner: "make the jar super detailed and add two more types of packs"). sj3d.js rewritten around 3 models on one
+  stage (SJ3.models jar/grinder/tube, sj3Use(id); each {g, lid, lidY, mouth, beamW, look, dist, camY, turns, rise, fly, push}):
+  stage = dark pedestal with a rarity-lit edge, dust motes, beam/sparks/smoke. JAR detail: rolled lip, thick base, neck thread,
+  smudge roughness, ~60 buds merged into one mesh (sj3Merge: bodies + sugar leaves + orange hair tubes) + frost Points, printed
+  label (leaf logo sj3LeafLogo, small print, barcode), holo seal, knurled lid (sj3Knurl), embossed top, foam liner, a SEALED strip
+  that tears. New packs SJP: GRINDER PACK (600 DZ, odds 0/70/24/6, 4-piece purple grinder, teeth + ground flower inside) and
+  KING TUBE (1500 DZ, odds 0/0/80/20, pre-roll tube, push-and-turn cap, the pre-roll slides up). Cards .sjp-row are appended to
+  stpHtml (wrapper); actions rw-sjp-<id> (lockerAct wrapper) -> sjpOpen -> pk3Reveal with p.model; #pkOv data-model. DZ only;
+  earned packs still open the jar. Snapshots per model (SJ3.imgs). Orange materials are kept dark (ACES turns bright orange cream).
+  Tests: s_sjpacks, pictures _jar3d.js (PK=grinder|king, RAR=0-3).
 - 1.2.129 TEST (owner: "make the jar 3d and make the open animation a lot better"). sj3d.js (after cosm3): its own small three.js
   renderer (preserveDrawingBuffer, ACES, PMREM studio env) draws a real 3D jar: lathed clear-coat glass, 42 lumpy vertex-coloured
   buds, navy label canvas, seal, ribbed navy lid with STASH on top, floor glow. pk3Reveal wrapper puts a live canvas (.sj3c,
