@@ -161,6 +161,8 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.141 TEST (owner: "remove kill streaks from campaign too"): streaks.js stkOn is also false when M.mode === 'camp'. The
+  FIRING RANGE keeps them. Pictures of every mode's HUD: test/_hudmodes.js WHAT=<modes> (camp uses CAMP.sel 'm1').
 - 1.2.140 PUBLIC (owner said send it) (owner: "fix the other game modes to have a similar hud and remove anything on it like kill streaks that don't
   apply to the mode"). streaks.js stkOn is false in LAST TOKE / HORDE / PROP HUNT (M.br / M.hh / M.ph; HORDE's D-UP crew orders
   are a stkUse wrapper that runs before stkOn). hudtac.js tacClean() every frame: zHud + mcHud (zombies points / candy) only in
