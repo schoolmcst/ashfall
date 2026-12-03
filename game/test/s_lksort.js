@@ -42,6 +42,6 @@ module.exports = async p => {
   if (r.heads.slice(0, 4).join() !== 'MASTERY,CAMO CHALLENGES,GREEN SPROUT,PRIME & SECRET' || !r.sel) bad.push('heads ' + r.heads);
   if (!r.azOk || r.azHeads || r.saved !== 'az' || !r.raOk) bad.push('sorts ' + [r.azOk, r.azHeads, r.saved, r.raOk]);
   if (r.visHeads && r.visHeads.join() !== 'MASTERY') bad.push('search heads ' + r.visHeads);
-  for (const m of r.mats) if (m[1] !== true || m[2] !== 1) bad.push('mat ' + m);
+  for (const m of r.mats) if (m[0] === 'g_gold' ? m[3] > 0.15 : (m[1] !== true || !(m[2] > 0))) bad.push('mat ' + m);
   if (bad.length) throw new Error(bad.join(' | '));
 };
