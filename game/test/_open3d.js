@@ -11,11 +11,9 @@ module.exports = async p => {
     await ev(async () => { document.querySelector('[data-act="rw-bk-crack"]').click(); const J = window.SJ3_GET(); await window.__stepU(() => J.state !== 'charge' || (J.lv >= 1 && J.beat > 0.5), 200); }); await shot('2_charge');
     await ev(async () => { const J = window.SJ3_GET(); await window.__stepU(() => J.state === 'unscrew' && J.t - J.t0 > 0.75); }); await shot('3_latches');
     await ev(async () => { const J = window.SJ3_GET(); await window.__stepU(() => J.state === 'pop' && J.t - J.t0 > 0.9); }); await shot('4_lid');
-    await ev(async () => { const O = window.OP_GET(); await window.__stepU(() => O.seq && O.seq.i === 0 && O.seq.t / O.seq.cur.len > 0.3); }); await shot('5_tear');
-    await ev(async () => { const O = window.OP_GET(); await window.__stepU(() => O.seq && O.seq.i === 0 && O.seq.t / O.seq.cur.len > 0.62); }); await shot('6_item');
-    await ev(async () => { const O = window.OP_GET(); await window.__stepU(() => O.seq && O.seq.i >= Math.floor(O.seq.list.length / 2), 3000); }); await shot('7_shelf');
-    await ev(async () => { const O = window.OP_GET(); await window.__stepU(() => O.seq && O.seq.i === O.seq.list.length - 1 && O.seq.t / O.seq.cur.len > 0.66, 3000); }); await shot('8_best');
-    await ev(async () => { await window.__stepU(() => document.querySelector('#bkOv.done'), 3000); window.SJ3_STEP(0.5); const st = document.createElement('style'); st.textContent = '#bkOv *{transition:none!important;animation:none!important}'; document.head.appendChild(st); }); await shot('9_done');
+    await ev(async () => { const J = window.SJ3_GET(); await window.__stepU(() => J.state === 'pop' && J.t - J.t0 > 1.9); }); await shot('5_packs');
+    await ev(async () => { const J = window.SJ3_GET(); await window.__stepU(() => document.querySelector('#bkOv.open'), 200); const st = document.createElement('style'); st.textContent = '#bkOv *{transition:none!important;animation:none!important}'; document.head.appendChild(st); window.SJ3_STEP(0.2); const c = [...document.querySelectorAll('#bkOv .bko-p')]; c.forEach((e, i) => { if (i < c.length / 2 + 1) e.classList.add('tear'); if (i < c.length / 2) e.classList.add('flip'); }); }); await shot('6_cards');
+    await ev(async () => { const w = t => new Promise(r => setTimeout(r, t)); for (let i = 0; i < 300 && !document.querySelector('#bkOv.done'); i++) await w(200); window.SJ3_STEP(0.2); }); await shot('7_done');
     return;
   }
   const act = { jar: 'rw-stp-buy', grinder: 'rw-sjp-grinder', king: 'rw-sjp-king' }[what];

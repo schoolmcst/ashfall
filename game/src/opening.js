@@ -11,12 +11,14 @@
    - THE KING TUBE: rattles with the pre-roll bouncing inside, push down and turn, the cap shoots off, THE JOINT POPS OUT, flips end
      over end, its tip lights up and smokes, it hangs there, a big puff and the item comes out of the smoke.
    - THE CASE (bulk cases): faces you the whole time (it used to spin and open facing away), thumps on every rarity beat, the latches
-     flip one by one, the lid creaks open with light spilling out (no flash, no fade). Then every pack comes out in 3D: it rises out
-     of the foam, shakes, the top tears off, the bag drops and the item comes out and flies to a shelf behind the case. Lowest
-     first, the best last and slowest. Clicking again plays it fast. The flat cards only show at the end as a list under it. */
-const OP = { root: null, cache: new Map(), item: null, pend: null, seq: null, fast: false, kief: null, wisp: [], texs: {} };
+     flip one by one, the lid creaks open with light spilling out (no flash). Inside it is packed with one 3D package per pack
+     (opCaseFill from a bkShow wrapper: mylar bags, flower pouches, gummy boxes, cart boxes by rarity, the card's art), standing in
+     rows in the foam; they pop up, then the owner's "regular way": bkPacks tears and flips the cards under the open case (kept on
+     screen, smaller: #bkOv.d3.open). The case used to blink see-through because it reused the global .go class (opacity blink in
+     head.html); bulk now uses .bkgo (and .bkbig, not the global .big). */
+const OP = { root: null, cache: new Map(), item: null, pend: null, kief: null, wisp: [], texs: {} };
 function opRoot() { if (!OP.root) { OP.root = new THREE.Group(); SJ3.scene.add(OP.root); } return OP.root; }
-function opClear() { for (const h of OP.cache.values()) if (h.parent) h.parent.remove(h); if (OP.root) for (const c of [...OP.root.children]) OP.root.remove(c); OP.item = null; OP.pend = null; OP.seq = null; OP.fast = false;
+function opClear() { for (const h of OP.cache.values()) if (h.parent) h.parent.remove(h); if (OP.root) for (const c of [...OP.root.children]) OP.root.remove(c); OP.item = null; OP.pend = null; 
   if (OP.kief) { OP.kief.L.fill(0); for (let i = 0; i < OP.kief.L.length; i++) OP.kief.p[i * 3 + 1] = -99; OP.kief.pts.geometry.attributes.position.needsUpdate = true; }
   for (const w of OP.wisp) { w.life = 0; w.s.visible = false; } }
 const opEase = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
@@ -66,7 +68,6 @@ function opTick(dt) {
     for (let a = 0; a < 3; a++) K.p[i * 3 + a] += K.v[i * 3 + a] * dt; if (K.p[i * 3 + 1] < 0.02) { K.p[i * 3 + 1] = 0.02; K.v[i * 3] = K.v[i * 3 + 2] = 0; } if (K.L[i] <= 0) K.p[i * 3 + 1] = -99; } if (any) K.pts.geometry.attributes.position.needsUpdate = true; }
   for (const w of OP.wisp) { if (w.life <= 0) continue; w.life -= dt; const f = 1 - w.life / w.max; w.s.position.addScaledVector(w.v, dt); w.v.x += Math.sin(t * 2 + w.max * 9) * dt * 0.2; w.s.scale.setScalar((0.15 + f * 0.9) * w.k); w.s.material.opacity = Math.sin(Math.PI * Math.min(1, f * 1.3)) * 0.45; w.s.material.rotation += dt * 0.4; if (w.life <= 0) w.s.visible = false; }
   if (J.m && J.m.tick) J.m.tick(dt, t);
-  if (OP.seq) opSeqTick(dt);
 }
 SJ3.preRender = opTick;
 // shows the pack's result card once the item has been seen (stash packs), or runs the case's onDone
@@ -132,9 +133,9 @@ function opTubePrep(M) { if (M.own) return; const JY = 1.34, g = M.g;
       const cv = J.camV || (J.camV = { y: 0, d: 0, l: 0 }), ck = opEase(tj / 0.8); if (!OP.item) { cv.l = 1.35 * ck; cv.d = 2.2 * ck; cv.y = 0.3 * ck; } return true; }
     return false; };
 }
-/* ----------------------------------------------------------------- THE CASE: faces you, latches, lid, then the packs in 3D */
+/* ----------------------------------------------------------------- THE CASE: faces you, latches, lid, full of packs */
 function opCasePrep(M) { if (M.own) return; const L = M.lid, HB = M.HB;
-  const _r = M.reset; M.reset = () => { _r(); for (const p of M.pkgs) p.visible = true; M.c1 = M.c2 = false; };
+  const _r = M.reset; M.reset = () => { _r(); if (M.fill) { M.base.remove(M.fill); M.fill = null; } for (const p of M.pkgs) p.visible = true; M.c1 = M.c2 = false; M.doneT = false; };
   M.own = (dt, t) => { const J = SJ3, G = M.g, st = J.state;
     if (st === 'idle') { G.rotation.y = -0.12 + Math.sin(t * 0.6) * 0.13; G.position.y = Math.sin(t * 1.4) * 0.025 + 0.03; G.rotation.x = 0; J.inner.intensity = 0.3; if (Math.random() < dt * 5) sj3Spark((Math.random() - 0.5) * 3, 0.1, (Math.random() - 0.5) * 2.4, 0, 0.5 + Math.random() * 0.5, 0, 2); return true; }
     if (st === 'charge') { const k = J.lv / 3; G.rotation.y += (0 - G.rotation.y) * Math.min(1, dt * 5); G.position.set((Math.random() - 0.5) * 0.008 * J.beat, 0.03 + J.beat * J.beat * 0.12, 0); G.rotation.x = -J.beat * J.beat * 0.035;
@@ -145,60 +146,44 @@ function opCasePrep(M) { if (M.own) return; const L = M.lid, HB = M.HB;
       if (a > 0.5 && !M.c1) { M.c1 = true; try { sfx.click && sfx.click(); } catch (e) {} } if (b > 0.5 && !M.c2) { M.c2 = true; try { sfx.click && sfx.click(); } catch (e) {} }
       const c = opEase(opK(0.66, 1, u)); L.rotation.x = -c * 0.13 + (c > 0 && c < 1 ? Math.sin(t * 40) * 0.006 : 0); J.inner.intensity += ((1.5 + c * 4) - J.inner.intensity) * Math.min(1, dt * 6);
       const cv = J.camV || (J.camV = { y: 0, d: 0, l: 0 }); cv.y = 0.4 * opEase(u); cv.d = -0.7 * opEase(u); if (u >= 1) sj3Pop(); return true; }
-    if (st === 'pop') { const u = t - J.t0, e = opEase(u / 1.3); L.rotation.x = -0.13 - e * 1.82 - Math.sin(Math.min(1, u / 1.3) * Math.PI) * 0.06; J.inner.intensity = 1.5 + 4 * Math.sin(Math.min(1, u / 0.8) * Math.PI / 2);
-      M.pkgs.forEach((p, i) => { const q = opEase((u - 0.3 - i * 0.07) / 0.6); p.position.y = p.userData.by + q * 0.3; });
-      const cv = J.camV || (J.camV = { y: 0, d: 0, l: 0 }); cv.y = 0.4 + e * 1.1; cv.d = -0.7 + e * 0.5; cv.l = e * 0.15; if (u > 1.4) opSeqStart(); return true; }
-    if (st === 'cpacks') return true;
+    if (st === 'pop') { const u = t - J.t0, e = opEase(u / 1.3); L.rotation.x = -0.13 - e * 1.82 - Math.sin(Math.min(1, u / 1.3) * Math.PI) * 0.06; J.inner.intensity = 1.5 + 3 * Math.sin(Math.min(1, u / 0.8) * Math.PI / 2);
+      // the packs inside pop up out of the foam, front row first, then bob
+      if (M.fill) M.fill.children.forEach((p, i) => { const q = opBack(opK(0.55 + p.userData.row * 0.12 + p.userData.k * 0.25, 1.05 + p.userData.row * 0.12 + p.userData.k * 0.25, u)); p.position.y = p.userData.y0 + q * 0.2 + Math.sin(t * 2.4 + i) * 0.012 * q; p.rotation.z = p.userData.rz + Math.sin(t * 3 + i * 1.7) * 0.03 * q; });
+      if (u > 0.6 && u < 1.6 && Math.random() < dt * 30) sj3Spark((Math.random() - 0.5) * 2.6, HB + 0.5, (Math.random() - 0.5) * 1.6, 0, 0.4 + Math.random() * 0.8, 0, 1);
+      const cv = J.camV || (J.camV = { y: 0, d: 0, l: 0 }); cv.y = 0.4 + e * 1.8; cv.d = -0.7 - e * 0.9; cv.l = e * 0.1;
+      if (u > 2.3 && !M.doneT) { M.doneT = true; const f = J.onDone; J.onDone = null; if (f) f(); } return true; }
     return false; };
 }
-
-/* the pack sequence */
+// one 3D package per pack in the case, the same packaging art as its card (pkgFor: mylar / pouch / gummy box / cart box)
 function opPackTex(type, seed) { const k = type + seed; if (OP.texs[k]) return OP.texs[k]; const t = new THREE.CanvasTexture(pkgCanvas(type, seed)); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return (OP.texs[k] = t); }
-function opPack(it, i) { const p = pkgFor(it), tex = opPackTex(p.type, (p.seed + i * 5) % 97), g = new THREE.Group(), W = 0.6, H = 0.8, T = 0.086;
-  const side = new THREE.MeshStandardMaterial({ color: p.type === 'pouch' ? 0xd9d2c0 : 0x14161b, roughness: 0.5, metalness: p.type === 'mylar' ? 0.4 : 0.1 });
-  const part = (y0, y1) => { const tx = tex.clone(); tx.needsUpdate = true; tx.repeat.set(1, y1 - y0); tx.offset.set(0, y0); const fm = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.42, metalness: p.type === 'cart' ? 0.35 : 0.15, envMapIntensity: 0.7 });
-    const m = new THREE.Mesh(new THREE.BoxGeometry(W, H * (y1 - y0), 0.04), [side, side, side, side, fm, side]); m.position.y = (y0 + y1) / 2 * H - H / 2; g.add(m); return m; };
-  const bot = part(0, 1 - T), top = part(1 - T, 1); return { g, bot, top }; }
-function opSlots(n) { const cols = n <= 8 ? n : 8, rows = Math.ceil(n / cols), s = Math.min(1.3, 8.2 / cols, 3.6 / rows), out = [];
-  for (let i = 0; i < n; i++) { const c = i % cols, r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols); out.push(new THREE.Vector3((c - (inRow - 1) / 2) * s, 2.15 + (rows - 1 - r) * s * 0.9, -1.1)); }
-  return { pos: out, s, rows }; }
-function opSeqStart() { const J = SJ3, list = (BKV.res || []).slice(); J.state = 'cpacks'; const sl = opSlots(list.length), n = list.length, base = n <= 3 ? 1.9 : n <= 7 ? 1.45 : n <= 15 ? 1.05 : 0.7;
-  OP.seq = { list, sl, i: -1, t: 0, cur: null, dur: base, done: false, items: [] }; opSeqNext(); }
-function opSeqNext() { const S = OP.seq, J = SJ3, M = J.m; S.i++; S.t = 0; if (S.cur) { opRoot().remove(S.cur.pk.g); S.cur = null; }
-  if (S.i >= S.list.length) { S.done = true; const f = J.onDone; J.onDone = null; if (f) f(); return; }
-  const r = S.list[S.i], pk = opPack(r.it, S.i), item = opItemNode(r.it, r.gun, 1); item.visible = false; opRoot().add(pk.g); opRoot().add(item); pk.g.position.set(0, M.HB, 0); pk.g.scale.setScalar(0.3);
-  if (M.pkgs[S.i]) M.pkgs[S.i].visible = false;
-  const last = S.i === S.list.length - 1, best = last && r.it.r >= 2; S.cur = { r, pk, item, len: S.dur + (best ? 1.1 : last ? 0.4 : 0), best, tore: false, out: false }; S.items.push(item); }
-function opSeqTick(dt) {
-  const S = OP.seq, J = SJ3, M = J.m; if (!S || !M || M.id !== 'case') return; const sp = OP.fast ? 7 : 1; S.t += dt * sp;
-  const cv = J.camV || (J.camV = { y: 0, d: 0, l: 0 }), tgt = { y: 1.0 + S.sl.rows * 0.25, d: 0.9 + S.sl.rows * 0.45, l: 1.2 + S.sl.rows * 0.4 }; for (const k in tgt) cv[k] += (tgt[k] - cv[k]) * Math.min(1, dt * 2.5);
-  S.items.forEach((n, i) => { if (n.userData.home) { const m = n.userData.m; if (m.userData.spin) m.rotation.y += dt; else m.rotation.y = Math.sin(J.t * 0.8 + i) * 0.45; } });
-  const C = S.cur; if (!C) return; const L = C.len, u = S.t / L, pk = C.pk, it = C.item, stage = new THREE.Vector3(0, M.HB + 1.25, 0.75), sc = 1.5;
-  // 0-.22 rise out of the foam to the front; .22-.34 shake; .34 tear; .34-.6 bag drops, item comes out; hold; .82-1 fly to the shelf
-  const a = opEase(u / 0.22); pk.g.position.set(0, M.HB + (stage.y - M.HB) * a, stage.z * a); pk.g.scale.setScalar(0.3 + (sc - 0.3) * opBack(u / 0.22)); pk.g.rotation.y = (1 - a) * 0.6; pk.g.rotation.z = u > 0.22 && u < 0.34 ? Math.sin(S.t * 60) * 0.05 : 0;
-  if (u > 0.22 && u < 0.34 && Math.random() < dt * 25) sj3Spark((Math.random() - 0.5) * 0.9, stage.y + 0.6, stage.z, (Math.random() - 0.5) * 0.8, 0.5 + Math.random(), 0.2, 0.5);
-  if (u >= 0.34 && !C.tore) { C.tore = true; try { sfx.click && sfx.click(); } catch (e) {} sj3SetCol(sj3Col(C.r.it.r)); for (let i = 0; i < (C.best ? 120 : 30); i++) { const ang = Math.random() * 6.28, s = 0.6 + Math.random() * (C.best ? 3.5 : 1.6); sj3Spark(Math.cos(ang) * 0.2, stage.y + 0.55, stage.z, Math.cos(ang) * s, 1 + Math.random() * 2.5, Math.sin(ang) * s * 0.5, 0.6 + Math.random() * 0.6); } }
-  if (C.tore) { const b = opK(0.34, 0.55, u); pk.top.position.set(b * 0.7, 0.8 / 2 - 0.0344 + b * 0.55, b * 0.1); pk.top.rotation.z = -b * 1.2; pk.top.visible = b < 1; pk.bot.position.y = -0.0344 - opEase(opK(0.38, 0.62, u)) * 1.2; pk.bot.visible = u < 0.62; }
-  if (u >= 0.4) { if (!C.out) { C.out = true; it.visible = true; try { (C.r.it.r >= 2 ? sfx.streak : sfx.ui)(); } catch (e) {} } const e = opBack(opK(0.4, 0.58, u)), f = opEase(opK(0.82, 1, u)), home = S.sl.pos[S.i], hs = S.sl.s * 0.95;
-    const big = C.best ? 2.4 : 1.7; it.position.set(home.x * f, stage.y + 0.15 + (home.y - stage.y - 0.15) * f, stage.z + (home.z - stage.z) * f); it.scale.setScalar(Math.max(0.01, e * (big + (hs - big) * f)));
-    const m = it.userData.m; if (!f) { if (m.userData.spin) m.rotation.y += dt * 2; else m.rotation.y = (1 - opEase(opK(0.4, 0.6, u))) * -3 + Math.sin(S.t * 2) * 0.3; } it.userData.glow.material.opacity = 0.2 + 0.15 * (1 - f); }
-  if (u >= 1) { it.userData.home = true; it.position.copy(S.sl.pos[S.i]); opSeqNext(); }
+function opPack(it, i) { const p = pkgFor(it), tex = opPackTex(p.type, (p.seed + i * 5) % 97), box = p.type === 'gummy' || p.type === 'cart', th = box ? 0.16 : 0.045;
+  const side = new THREE.MeshStandardMaterial({ color: p.type === 'pouch' ? 0xd9d2c0 : p.type === 'gummy' ? 0xffd34a : p.type === 'cart' ? 0x2a2140 : 0x14161b, roughness: 0.45, metalness: p.type === 'mylar' ? 0.45 : 0.1, envMapIntensity: 0.6 });
+  const face = new THREE.MeshStandardMaterial({ map: tex, roughness: p.type === 'mylar' ? 0.35 : 0.5, metalness: p.type === 'cart' ? 0.35 : p.type === 'mylar' ? 0.25 : 0.05, envMapIntensity: 0.7 });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, th), [side, side, side, side, face, side]);
+  if (!box) { const pos = m.geometry.attributes.position; for (let v = 0; v < pos.count; v++) { const y = pos.getY(v), x = pos.getX(v); pos.setZ(v, pos.getZ(v) * (1 - Math.pow(Math.abs(y) / 0.4, 4) * 0.8) * (1 - Math.pow(Math.abs(x) / 0.3, 6) * 0.5)); } m.geometry.computeVertexNormals(); }   // a pillowy bag, flat at the seals
+  return m; }
+function opCaseFill(res) { const J = SJ3, M = J.models && J.models.case; if (!M || !res || !res.length) return; if (M.fill) M.base.remove(M.fill); const n = res.length, HB = M.HB;
+  const R = n <= 4 ? 1 : n <= 10 ? 2 : n <= 18 ? 3 : 4, C = Math.ceil(n / R), sx = 2.62 / C, w = Math.min(0.66, sx * 0.94), sc = w / 0.6, h = 0.8 * sc, g = new THREE.Group(); M.fill = g; M.base.add(g);
+  for (const p of M.pkgs) p.visible = false;
+  for (let i = 0; i < n; i++) { const r = Math.floor(i / C), inRow = Math.min(C, n - r * C), c = i % C, m = opPack(res[i].it, i), rowB = R - 1 - r;   // row 0 = front
+    const top = HB + 0.16 + (R > 1 ? rowB / (R - 1) : 0) * 0.24 + Math.sin(i * 7.3) * 0.02;
+    m.scale.setScalar(sc); m.position.set((c - (inRow - 1) / 2) * sx, top - h / 2, 0.62 - (r + 0.5) * (1.7 / R)); m.rotation.set(-0.22, Math.sin(i * 3.1) * 0.07, Math.sin(i * 5.7) * 0.05);
+    m.userData = { y0: m.position.y, rz: m.rotation.z, row: r, k: c / Math.max(1, C) }; g.add(m); }
 }
-function opCaseDone() { const ov = BKV.ov; if (!ov || ov.classList.contains('done') || ov.classList.contains('d3done')) return; ov.classList.add('d3done'); for (const c of ov.querySelectorAll('.bko-p')) c.classList.add('tear', 'flip');
-  const fin = () => { const s = ov.querySelector('.bko-sum'); if (s) s.classList.remove('hide'); ov.classList.add('done'); focusFirst('#bkOv .bko-acts .btn'); };
-  const sec = (BKV.res || []).filter(r => r.it.secret && !r.dup); let k = 0; const nextVid = () => { if (k < sec.length) { const r = sec[k++]; if (!playSecretReveal(r.it.id, nextVid)) nextVid(); } else fin(); }; nextVid(); }
+// after the lid: the cards tear and flip the regular way, with the open case still up there
+function opCaseDone() { const ov = BKV.ov; if (!ov || ov.classList.contains('open')) return; ov.classList.add('d3open'); bkPacks(); const cv = ov.querySelector('.bk3c'); if (cv && BKV.d3) sj3Loop(cv); }
 
 /* ----------------------------------------------------------------- wiring */
 { const _rs = sj3Reset; sj3Reset = function (id) { opClear(); const J = SJ3; if (J.models) { if (J.models.grinder) opGrinderPrep(J.models.grinder); if (J.models.tube) opTubePrep(J.models.tube); if (J.models.case) opCasePrep(J.models.case); } J.kiefOn = false; if (J.models && J.models.tube) J.models.tube.puff = false;
   const r = _rs.apply(this, arguments); return r; }; }
-{ const _bc = bkCrack; bkCrack = function () { const ov = BKV.ov; if (!ov) return; if (BKV.cracked) { if (OP.seq && !OP.seq.done) OP.fast = true; return; } if (!(BKV.d3 && ov.classList.contains('d3'))) return _bc.apply(this, arguments);
+{ const _bc = bkCrack; bkCrack = function () { const ov = BKV.ov; if (!ov) return; if (BKV.cracked) return; if (!(BKV.d3 && ov.classList.contains('d3'))) return _bc.apply(this, arguments);
   BKV.cracked = true; try { sfx.click && sfx.click(); } catch (e) {} ov.classList.add('bkgo'); const top = BKV.res.reduce((a, r) => Math.max(a, r.it.r), 0); sj3Run(top, 'bkOv', () => {});
   const fin = () => opCaseDone(); SJ3.onDone = fin;
   // a stalled 3D loop (the scene stopped advancing) never leaves the case stuck; a slow one just keeps going
-  let lastT = -1; const chk = () => { if (BKV.ov !== ov || ov.classList.contains('d3done')) return; if (!SJ3.manual && SJ3.t === lastT) { opCaseDone(); return; } lastT = SJ3.t; setTimeout(chk, 3000); }; setTimeout(chk, 5000); }; }
-{ const st = document.createElement('style'); st.textContent = `#bkOv.d3 .bko-case{cursor:pointer}#bkOv.d3.bkgo .bko-tip{visibility:visible}#bkOv.d3.bkgo .bko-tip::before{content:'CLICK TO SPEED UP · '}#bkOv.d3.bkgo .bko-tip{font-size:0}#bkOv.d3.bkgo .bko-tip::before{font-size:12px}
-#bkOv.d3done .bko-tip{display:none}#bkOv.d3done .bko-grid{display:grid}#bkOv.d3done .bko-f{display:none}#bkOv.d3done .bko-p{aspect-ratio:auto;height:118px}#bkOv.d3done .bko-grid.bkbig .bko-p{height:100px}
-#bkOv.d3 .bk3c{width:840px;height:600px}#bkOv.d3done .bk3c{width:700px;height:500px;transition:width .6s,height .6s}
+  let lastT = -1; const chk = () => { if (BKV.ov !== ov || ov.classList.contains('open')) return; if (!SJ3.manual && SJ3.t === lastT) { opCaseDone(); return; } lastT = SJ3.t; setTimeout(chk, 3000); }; setTimeout(chk, 5000); }; }
+{ const _bs = bkShow; bkShow = function () { const r = _bs.apply(this, arguments); try { if (BKV.d3) opCaseFill(BKV.res); } catch (e) { reportError(e); } return r; }; }
+{ const st = document.createElement('style'); st.textContent = `#bkOv.d3 .bko-case{cursor:pointer}#bkOv.d3 .bk3c{width:840px;height:600px}
+#bkOv.d3.open .bko-case{opacity:1;height:auto;overflow:visible;transform:none;margin:-70px 0 -60px;pointer-events:none}#bkOv.d3.open .bk3c{width:560px;height:400px;transition:width .6s,height .6s}
 #pkOv.sj3{background:radial-gradient(circle at 50% 40%,#141a24,#040508) #040508}#pkOv.sj3.sj3-done .pko-pack{position:relative;opacity:1;pointer-events:none}#pkOv.sj3.sj3-done .pko-tip{display:none}#pkOv.sj3.sj3-done .pko-in{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:10px;max-width:none}#pkOv.sj3.sj3-done .pko-in>small{grid-column:1/3}#pkOv.sj3.sj3-done .pko-pack{grid-column:1;grid-row:2}#pkOv.sj3.sj3-done .pko-res{grid-column:2;grid-row:2}
 #pkOv.sj3.sj3-done .pko-res{text-align:center;width:320px}#pkOv.sj3.sj3-done .pko-acts{display:flex;gap:10px;justify-content:center;width:100%}#pkOv.sj3.sj3-done .pko-acts .btn{flex:1;min-width:0;margin:0}`; document.head.appendChild(st); }
 window.OP_GET = () => OP;
