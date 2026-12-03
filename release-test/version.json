@@ -1,9 +1,8 @@
 {
- "version": "1.2.127",
+ "version": "1.2.128",
  "notes": [
-  "STASH PACK: one pack with every shop item - earn it by playing or buy it for 250 DZ, duplicates pay DZ back",
-  "The 12 event packs are now EVENT BUNDLES on the BUNDLES tab (pull one at a time, finish one for its MASTER)"
+  "The STASH PACK is now a glass stash jar - it twists, the lid unscrews and flies off, smoke and a beam in the rarity colour, then your item"
  ],
- "sha256": "659b5b9c2471ef06fbc607bcd285116c3f0941b5aaa75532f9272023372c8d93",
+ "sha256": "251353f54ef94d06de2b5b3a9a3c9f71aae89386d4a77fb89fb1cce0e03562ee",
  "minApp": "1.0.0"
 }

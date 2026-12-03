@@ -152,6 +152,12 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.128 TEST (owner sent a picture of a real brand's flower jar: "make the stash pack look like this + an opening animation";
+  made our own design, no brand name/logo). cosm3.js sjHtml(): a CSS glass stash jar (.sj: navy ribbed screw lid "STASH", glass
+  body with buds + hairs/frost, navy PREMIUM FLOWER / STASH label, round seal STASH PACK / 1 PULL / ANY ITEM, glow = --gc), used
+  on the PACKS tab (.stp-pack) and in the #pkOv overlay when p.stash (#pkOv.stash): shake = sjTwist while the rarity colour
+  climbs, then .open = sjUnscrew (lid twists up and flies off), sjPuff smoke (7 puffs), sjBeam light column; the item shows
+  1.5 s after the open (event bundles keep the old box). Pictures: test/_jarshot.js (freezes the CSS animations to step frames).
 - 1.2.127 TEST (owner: "make the packs in the store like the packs in R6 like the alpha pack, and bundles be like the packs you
   have now"). cosm3.js: THE STASH PACK (STP, stpOpen/stpRoll/stpHtml): one pack for every shop item (BOX_POOL minus stickers),
   COMMON 60 / RARE 27 / EPIC 10 / LEGENDARY 3, duplicates pay RAR refund back, 250 DZ or earned by playing (PROG.pkt, the
