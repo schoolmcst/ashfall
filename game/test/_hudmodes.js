@@ -11,7 +11,7 @@ module.exports = async p => {
       if (what === 'zomb') { A.ZL.net = 'solo'; A.openZLobby(); A.zombAct('z-start'); }
       else if (what === 'br') A.startMatch('br', {});
       else if (what === 'hh') { A.showScreen('menu'); A.actions('hh-play'); A.actions('hh-start'); }
-      else if (what === 'camp') { A.campMenu(); A.CAMP.sel = 'c1m1'; A.campAct('cp-play'); }
+      else if (what === 'camp') { A.campMenu(); A.CAMP.sel = 'm1'; A.campAct('cp-play'); }
       else if (what === 'ph') A.startMatch('ph', { map: 'stackyard' });
       else if (what === 'range') A.startRange();
       else if (what === 'surv') A.startGame();
