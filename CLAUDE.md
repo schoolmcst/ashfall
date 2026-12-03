@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.122 TEST (owner sent a picture of a dark skin-marketplace site: "make it like this"). shop.js render rewritten (logic kept):
+- 1.2.122 PUBLIC (owner said send it) (owner sent a picture of a dark skin-marketplace site: "make it like this"). shop.js render rewritten (logic kept):
   #shLeft sidebar (wallet, STASH PACKS + chance, DEAL OF THE DAY, LAST PULLS), filter bar (search + TYPE/RARITY/PRICE/SORT selects,
   data-shf; typing on FEATURED jumps to the EVERYTHING tab), hero banner with the featured pack's top camo on a gun + a CTA strip
   (OPEN FREE / BUY A PACK / GET THEM ALL), #shSide BEST DEAL card (the deal of the day, or the selected item), HOT DEALS and grid
@@ -161,7 +161,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   gunPic(gun, null, null, charm) on a showcase gun per item (SH_GUNS, hashed); thumbTick wrapper also runs on the shop screen and
   swaps img[data-pk] when the render is cached (this container renders ~1 gun a frame; a real GPU several). New tab EVERYTHING.
   __A.THUMB_GET / thumbTickL / thumbOneL.
-- 1.2.121 TEST (owner: "make the rewards tab a shop" -> "make the shop like in Rainbow 6 but with what we have"; storefront layout,
+- 1.2.121 PUBLIC (owner said send it) (owner: "make the rewards tab a shop" -> "make the shop like in Rainbow 6 but with what we have"; storefront layout,
   our items, DZ only - no real money). shop.js (after cosm3): the REWARDS screen is the SHOP (tab label, title; texts that said
   REWARDS now say SHOP; lang.js has SHOP). shLayout() rebuilds #rewards .rw-body once into #shMain + .sh-sec[data-sec] (packs
   holds #rwBox, free holds #rwDaily + #rwTrack, so the old renderRewards still fills them) + #shSide (detail panel); renderRewards
@@ -171,7 +171,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   finish, charm, banner) at 70% of the unowned items' price. Browse = BOX_POOL by kind, search SHOP.q, rarity SHOP.rf, 60 at a
   time (rw-sh-more). Direct price SH_PRICE 400/900/1800/3500. Every purchase is PURCHASE -> CONFIRM (SHOP.conf); EQUIP by kind
   (shEquip). Test s_shop (every tab, buy/confirm/equip, bundle, whole pack, filters, pictures). __A.SHOP_GET.
-- 1.2.120 TEST (owner: "packs like they are in Rainbow 6 and cheaper than boxes"; original names/look, mechanics only). cosm3.js
+- 1.2.120 PUBLIC (owner said send it) (owner: "packs like they are in Rainbow 6 and cheaper than boxes"; original names/look, mechanics only). cosm3.js
   pack shop rewritten: STASH PACKS are EARNED BY PLAYING - progMatchXP wrapper -> pk3AfterMatch(won): PROG.pkc chance (start 2%,
   +2% after a loss/draw, +1.5% after a win; every win rolls it; a pack resets it to 2%, 100% is certain), PROG.pkt = packs to
   open; the results screen shows #pkRes (showResults wrapper, from PK3.last). Earned packs open on any event pack ("OPEN FREE",
@@ -180,7 +180,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   (rw-pkeq) puts it in the slot for its kind (equip.all / chm.all / stk.all / banner). Every pull is unowned; finishing a pack
   adds its MASTER on the card. FIXED: the locker filter buttons were data-act lk3-* which ui.js never routes (only lk-/rw-);
   now lk-3r0..3 / lk-3ra / lk-3new. __A.PK3 has after/st/crack/equip/close.
-- 1.2.119 TEST (owner: "add 1000 new skins and charms and cosmetics with event packs and more"). cosm3.js (after progress2):
+- 1.2.119 PUBLIC (owner said send it) (owner: "add 1000 new skins and charms and cosmetics with event packs and more"). cosm3.js (after progress2):
   cosm3Make(COSM) is called from progress.js right before `const COS = ...` (a hoisted function; it uses no top-level consts of
   its file; `var COS3` has no initializer so it is not reset). Exactly 1000 items, ids c3_/c3s_/c3c_/c3b_ (general, c3:1, in
   BOX_POOL) and pk_<pack>_* (ev+pack, not in boxes): 360 camos (15 themes TH x 24 patterns), 160 finishes, 160 charms, 80

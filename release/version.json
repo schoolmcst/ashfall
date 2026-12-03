@@ -1,10 +1,10 @@
 {
- "version": "1.2.118",
+ "version": "1.2.122",
  "notes": [
-  "PERFORMANCE: shadows are only redrawn when something in them moves (they were most of the graphics work every frame); standing, aiming and walking through quiet areas skip them",
-  "PERFORMANCE: soldiers you are not looking at are no longer drawn (about a third fewer draw calls in a match)",
-  "PERFORMANCE: bounce light is worked out every other frame"
+  "SHOP REMADE: dark marketplace look - wallet + packs sidebar, search and filters, big featured banner, BEST DEAL card, HOT DEALS",
+  "Every skin and charm card shows a gun WEARING it, with discount badges and quick BUY / EQUIP",
+  "New EVERYTHING tab to browse all items"
  ],
- "sha256": "0f7433aefb182e6b98e42209cbbfa2e1d1e05c834c8555fca2e5d4f77236f3ae",
+ "sha256": "8b5be889fdee0a266eb639993ed0bd3370cc418c94bcb89c8453db47786047d6",
  "minApp": "1.0.0"
 }
