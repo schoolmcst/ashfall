@@ -142,7 +142,7 @@ function pk3Equip() {
 function pk3Close() { const o = $('pkOv'); if (o) o.remove(); PK3.cur = null; if (curScreen === 'rewards') { renderRewards(); focusFirst('.stp [data-act^="rw-stp"]:not([disabled]), .pk3 [data-act^="rw-pk"]'); } }
 function pk3Html() {
   const F = pk3Featured();
-  return `<div class="pk3"><div class="pk3-h"><small>EVENT BUNDLES · EVERY PULL IS NEW · FINISH ONE FOR ITS MASTER FINISH · OWN ANY ITEM FOR ITS TRACER + KILL EFFECT</small></div><div class="pk3-row">` + COS3.packs.map(p => {
+  return `<div class="pk3"><div class="pk3-h"><small>EVERY PULL IS NEW · FINISH ONE FOR ITS MASTER FINISH · OWN ANY ITEM FOR ITS TRACER + KILL EFFECT</small></div><div class="pk3-row">` + COS3.packs.map(p => {
     const got = p.items.length - pk3Left(p).length, done = !pk3Left(p).length, cost = pk3Cost(p), feat = p === F;
     return `<div class="pk3-c${feat ? ' feat' : ''}${done ? ' done' : ''}" style="--pc:${pkHex(p.tcol)}"><div class="pk3-art">${p.items.slice(0, 4).map(c => `<img src="${swatchUrl(c.id)}" alt="">`).join('')}</div>${feat ? '<em>FEATURED · 25% OFF</em>' : ''}<b>${p.name}</b>
 <span class="pk3-bar"><i style="width:${got / p.items.length * 100}%"></i></span><small>${got} / ${p.items.length}${PROG.owned[p.fin.id] ? ' · MASTER ✓' : ''}</small>
@@ -219,7 +219,7 @@ function lk3Filter() {
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('#lkGrid [data-lk]'); if (t) { (PROG.seen || (PROG.seen = {}))[t.dataset.lk] = 1; t.classList.remove('lk3-new'); try { saveProg(); } catch (e) {} } }, true);
 (() => { const st = document.createElement('style'); st.textContent = `
 .stp{display:flex;gap:28px;align-items:center;padding:18px 22px;margin-bottom:14px;border:1px solid rgba(93,255,122,.35);border-radius:10px;background:radial-gradient(circle at 15% 50%,rgba(93,255,122,.18),transparent 55%),#0f1424;--pc:#5dff7a;--gc:#5dff7a}
-.stp-pack{position:relative;width:170px;height:215px;flex:none}.stp-pack .pko-body{inset:32px 0 0}.stp-pack .pko-lid{top:14px}.stp-t{display:flex;flex-direction:column;gap:8px;flex:1}.stp-t>small{color:#5dff7a;letter-spacing:.3em;font-size:11px}
+.stp-pack{position:relative;width:170px;height:215px;flex:none}.stp-pack .pko-body{inset:32px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:0 8px}.stp-pack .pko-lid{top:14px}.stp-t{display:flex;flex-direction:column;gap:8px;flex:1}.stp-t>small{color:#5dff7a;letter-spacing:.3em;font-size:11px}
 .stp-t>b{font-size:24px;letter-spacing:.06em}.stp-t p{margin:0;font-size:12px;opacity:.75;letter-spacing:.04em}.stp-earn{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;max-width:420px}.stp-earn b{grid-row:span 2;font-size:30px;color:#5dff7a}
 .stp-earn span{font-size:11px;letter-spacing:.1em;opacity:.8}.stp-earn i{display:block;height:5px;background:rgba(255,255,255,.12)}.stp-earn u{display:block;height:100%;background:#5dff7a}
 .stp-odds{display:flex;gap:8px;flex-wrap:wrap}.stp-odds span{border:1px solid var(--rc);border-radius:5px;padding:5px 10px;font-size:11px;letter-spacing:.08em;display:flex;flex-direction:column;color:var(--rc)}.stp-odds b{font-size:16px}.stp-odds small{opacity:.7;color:#ccd}
