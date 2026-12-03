@@ -161,7 +161,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
-- 1.2.137 TEST (owner: "make diamond, nova and gold more shiny; organise the locker and let me sort it; default = mastery and the
+- 1.2.137 PUBLIC (owner said send it) (owner: "make diamond, nova and gold more shiny; organise the locker and let me sort it; default = mastery and the
   camo grind camos at the top, then green sprout if that gun has it, then primes and other rare skins, then legendary down").
   mastery.js: lower roughness, gold metal 0.82 env 1.35 (pure metal went brown in shade, too much env bleached it white in sun),
   diamond 20% glints + emis 3, a thin clear coat on DIAMOND / NOVA / GREEN SPROUT via cosmPhys(id, m, ccRough, strength): the
