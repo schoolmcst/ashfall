@@ -913,11 +913,11 @@ function applyCamo(g, id) {
 // which cosmetic a gun wears: its own pick, else the all-weapons pick (only if owned)
 // which camo a gun wears: its own pick, else the all-weapons pick (owned only). Secret camos only on the gun they dropped for
 const secretKey = (id, gun) => id + '@' + gun;
-function ownsFor(id, gunId) { const c = COS[id]; return !!c && ((c.secret && !c.universal) || c.grind ? !!PROG.owned[secretKey(id, gunId)] : !!PROG.owned[id]); }
-function camoFor(gunId) { const own = PROG.equip.guns && PROG.equip.guns[gunId]; if (own === 'none') return null; const id = own || PROG.equip.all; if (!id || !COS[id]) return null; if (((COS[id].secret && !COS[id].universal) || COS[id].grind) && own !== id) return null; return ownsFor(id, gunId) ? id : null; }
+function ownsFor(id, gunId) { const c = COS[id]; return !!c && ((c.secret && !c.universal) || c.grind || c.sprout ? !!PROG.owned[secretKey(id, gunId)] : !!PROG.owned[id]); }
+function camoFor(gunId) { const own = PROG.equip.guns && PROG.equip.guns[gunId]; if (own === 'none') return null; const id = own || PROG.equip.all; if (!id || !COS[id]) return null; if (((COS[id].secret && !COS[id].universal) || COS[id].grind || COS[id].sprout) && own !== id) return null; return ownsFor(id, gunId) ? id : null; }
 function refreshHeldCamos() { try { (WEAPONS || []).forEach((w, i) => { if (gunObjs[i] && w && w.def) { applyCamo(gunObjs[i], camoFor(w.def.id)); applySticker(gunObjs[i], stickerFor(w.def.id)); applyCharm(gunObjs[i], charmFor(w.def.id)); } }); } catch (e) {} }
-const ownedCount = () => Object.keys(PROG.owned).filter(k => COS[k.split('@')[0]] && !COS[k.split('@')[0]].grind && !COS[k.split('@')[0]].pres && !COS[k.split('@')[0]].ev).length;
-const publicCount = () => COSM.filter(c => !c.secret && !c.grind && !c.pres && !c.ev).length;
+const ownedCount = () => Object.keys(PROG.owned).filter(k => COS[k.split('@')[0]] && !COS[k.split('@')[0]].grind && !COS[k.split('@')[0]].sprout && !COS[k.split('@')[0]].pres && !COS[k.split('@')[0]].ev).length;
+const publicCount = () => COSM.filter(c => !c.secret && !c.grind && !c.sprout && !c.pres && !c.ev).length;
 
 /* ---------- weapon pictures for the Locker (rendered one per frame, cached per gun + camo + sticker) */
 const THUMB = { cache: {}, q: [], scene: null, cam: null, rt: null, buf: null };
@@ -986,7 +986,7 @@ function openBox(boxId, free) {
   const box = BOXK[boxId] || BOXES[0], tok = free && PROG.tok && PROG.tok[box.id] > 0;
   if (!tok && PROG.dz < box.cost) return null;
   if (tok) PROG.tok[box.id]--; else PROG.dz -= box.cost; PROG.boxes++;   // a free opening from the battle pass, else DZ
-  const roll = BOX_FORCE ? (() => { const r = BOX_FORCE; BOX_FORCE = null; return r; })() : rollBox(box.id), it = roll.it, key = it.secret && !it.universal ? secretKey(it.id, roll.gun) : it.id, dup = !!PROG.owned[key], refund = dup ? RAR[it.r].refund : 0;
+  const roll = BOX_FORCE ? (() => { const r = BOX_FORCE; BOX_FORCE = null; return r; })() : rollBox(box.id), it = roll.it, key = (it.secret && !it.universal) || it.sprout ? secretKey(it.id, roll.gun) : it.id, dup = !!PROG.owned[key], refund = dup ? RAR[it.r].refund : 0;
   if (dup) PROG.dz += refund; else PROG.owned[key] = Date.now();
   PROG.drops.unshift({ id: it.id, gun: roll.gun || null, dup, t: Date.now() }); PROG.drops = PROG.drops.slice(0, 8);
   saveProg(); return { it, gun: roll.gun || null, dup, refund, box };
@@ -1050,7 +1050,7 @@ function renderLocker() {
   body.className = 'lk-body';
   body.innerHTML = `<div class="lk-left"><div class="lk-gun-h"><small>${CATS[d.cat].name}</small><b>${d.name}</b></div><canvas id="lkPrev" width="480" height="200"></canvas><div id="lkInfo"></div><div class="lk-acts" id="lkActs2"></div></div><div class="lk-right"><div class="lk-sub">${tab === 'camo' ? 'CAMOS & SKINS · YOU OWN ' + items.length : tab === 'sticker' ? 'STICKERS · ONE PER GUN · YOU OWN ' + items.length : 'CHARMS · HANG ONE ON EACH GUN · YOU OWN ' + items.length}</div><div class="lk-grid" id="lkGrid"></div></div>`;
   $('lkInfo').innerHTML = sel ? `<div class="lk-name" style="--rc:${RAR[sel.r].col}"><small>${RAR[sel.r].name} ${kindName(sel)}${sel.bp ? ' · SEASON ' + sel.bp : ''}</small><b>${sel.name}</b></div>${sel.secret ? `<div class="lk-secret${sel.universal ? ' prime' : ''}">${sel.universal ? 'SECRET PRIME · WORKS ON EVERY GUN' : 'SECRET · ONLY FOR THE ' + d.name}${typeof SECRET_VID !== 'undefined' && SECRET_VID[sel.id] ? ' <button class="mini lk-rv" data-act="lk-reveal">▶ PLAY REVEAL</button>' : ''}</div>` : ''}
-<div class="lk-acts"><button class="btn primary" data-act="lk-apply"${on ? ' disabled' : ''}>${on ? 'EQUIPPED' : 'EQUIP ON ' + d.name}</button>${(sel.secret && !sel.universal) || sel.grind ? '' : `<button class="btn" data-act="lk-all">EQUIP ON ALL WEAPONS</button>`}</div>`
+<div class="lk-acts"><button class="btn primary" data-act="lk-apply"${on ? ' disabled' : ''}>${on ? 'EQUIPPED' : 'EQUIP ON ' + d.name}</button>${(sel.secret && !sel.universal) || sel.grind || sel.sprout ? '' : `<button class="btn" data-act="lk-all">EQUIP ON ALL WEAPONS</button>`}</div>`
     : `<div class="lk-name"><small>NO ${word}</small><b>${tab === 'camo' ? 'FACTORY FINISH' : 'NONE'}</b></div>`;
   $('lkActs2').innerHTML = `<button class="btn" data-act="lk-clear-${tab}"${!curT ? ' disabled' : ''}>REMOVE ${word}</button>`;
   const empty = { camo: 'No camos yet. Get them in the SHOP: packs, boxes, bundles and daily deals.', sticker: 'Level up to earn stickers (one every 5 levels), or get them from the BATTLE PASS.', charm: 'No charms yet. They come from chance boxes in REWARDS and from the BATTLE PASS.' }[tab];
@@ -1083,8 +1083,8 @@ function lockerAct(act) {
   if (act === 'lk-guns') { LK.view = 'guns'; sfx.ui(); renderLocker(); focusFirst('#lkBody [data-lkgun]'); return true; }
   if (act === 'lk-banner' && LK.bsel && PROG.owned[LK.bsel]) { PROG.banner = LK.bsel; saveProg(); sfx.ui(); toast2('BANNER EQUIPPED'); renderLocker(); try { renderMenuCard(); } catch (e) {} focusFirst('#lkGrid .on'); return true; }
   if (act === 'lk-apply' && LK.sel && ownsFor(LK.sel, LK.gun)) { slot.guns[LK.gun] = LK.sel; saveProg(); refreshHeldCamos(); sfx.ui(); renderLocker(); focusFirst('#lkGrid .on'); return true; }
-  if (act === 'lk-all' && LK.sel && PROG.owned[LK.sel] && (!COS[LK.sel].secret || COS[LK.sel].universal) && !COS[LK.sel].grind) {
-    slot.all = LK.sel; for (const g in slot.guns) if (!(COS[slot.guns[g]] && (COS[slot.guns[g]].secret || COS[slot.guns[g]].grind))) delete slot.guns[g];   // secret picks stay on their gun
+  if (act === 'lk-all' && LK.sel && PROG.owned[LK.sel] && (!COS[LK.sel].secret || COS[LK.sel].universal) && !COS[LK.sel].grind && !COS[LK.sel].sprout) {
+    slot.all = LK.sel; for (const g in slot.guns) if (!(COS[slot.guns[g]] && (COS[slot.guns[g]].secret || COS[slot.guns[g]].grind || COS[slot.guns[g]].sprout))) delete slot.guns[g];   // secret picks stay on their gun
     saveProg(); refreshHeldCamos(); sfx.ui(); renderLocker(); focusFirst('#lkGrid .on'); toast2('EQUIPPED ON ALL WEAPONS'); return true;
   }
   if (act === 'lk-clear-charm') { PROG.chm.guns[LK.gun] = 'none'; saveProg(); LK.sel = null; refreshHeldCamos(); sfx.ui(); renderLocker(); return true; }
@@ -1104,7 +1104,7 @@ function lockerAct(act) {
   if (act === 'rw-box-close') { boxClose(); return true; }
   if (act === 'rw-box-equip') {
     const r = BOXV.res;
-    if (r && !r.dup) { if (r.it.secret && !r.it.universal) { PROG.equip.guns[r.gun] = r.it.id; toast2(r.it.name + ' ON ' + ARM[r.gun].name); } else { PROG.equip.all = r.it.id; for (const g in PROG.equip.guns) if (!(COS[PROG.equip.guns[g]] && (COS[PROG.equip.guns[g]].secret || COS[PROG.equip.guns[g]].grind))) delete PROG.equip.guns[g]; toast2(r.it.name + ' ON ALL WEAPONS'); } saveProg(); refreshHeldCamos(); }
+    if (r && !r.dup) { if ((r.it.secret && !r.it.universal) || r.it.sprout) { PROG.equip.guns[r.gun] = r.it.id; toast2(r.it.name + ' ON ' + ARM[r.gun].name); } else { PROG.equip.all = r.it.id; for (const g in PROG.equip.guns) if (!(COS[PROG.equip.guns[g]] && (COS[PROG.equip.guns[g]].secret || COS[PROG.equip.guns[g]].grind))) delete PROG.equip.guns[g]; toast2(r.it.name + ' ON ALL WEAPONS'); } saveProg(); refreshHeldCamos(); }
     boxClose(); return true;
   }
   return false;

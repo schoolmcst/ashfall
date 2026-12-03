@@ -245,23 +245,23 @@ function sj3Reset(id, col) {
   const J = SJ3; sj3Use(id || 'jar'); const M = J.m; M.g.position.set(0, 0, 0); M.g.rotation.set(0, -0.35, 0); M.lid.position.set(0, M.lidY, 0); M.lid.rotation.set(0, 0, 0); M.lid.visible = true; if (M.roll) M.roll.position.y = 0; if (M.reset) M.reset(); J.onDone = null; J.ov = null;
   J.inner.intensity = 0.6; J.ring.material.opacity = 0.5; J.beam.scale.y = 0.01; J.beam.material.opacity = 0; J.rim.intensity = 1.8;
   for (let i = 0; i < J.spL.length; i++) { J.spL[i] = 0; J.sp[i * 3 + 1] = -99; } J.sparks.geometry.attributes.position.needsUpdate = true;
-  for (const s of J.smoke) { s.life = 0; s.s.visible = false; } sj3SetCol(new THREE.Color(col || '#5dff7a')); J.state = 'idle'; J.t = 0; J.shake = 0; J.camK = 0; J.lv = null;
+  for (const s of J.smoke) { s.life = 0; s.s.visible = false; } sj3SetCol(new THREE.Color(col || '#5dff7a')); J.state = 'idle'; J.t = 0; J.shake = 0; J.camK = 0; J.lv = null; J.camV = null;
 }
 function sj3Spark(x, y, z, vx, vy, vz, life) { const J = SJ3; for (let i = 0; i < J.spL.length; i++) if (J.spL[i] <= 0) { J.sp.set([x, y, z], i * 3); J.spV.set([vx, vy, vz], i * 3); J.spL[i] = life; return; } }
 function sj3Smoke(n, k) { const J = SJ3, my = J.m.mouth, w = J.m.beamW; for (const s of J.smoke) { if (n <= 0) break; if (s.life > 0) continue; n--; const a = Math.random() * 6.28; s.s.position.set(Math.cos(a) * 0.4 * w, my + 0.05, Math.sin(a) * 0.4 * w); s.v.set(Math.cos(a) * (0.4 + Math.random() * 0.8) * k, 1.2 + Math.random() * 1.6, Math.sin(a) * (0.4 + Math.random() * 0.8) * k); s.max = s.life = 1.6 + Math.random() * 1.2; s.spin = (Math.random() - 0.5) * 2; s.s.visible = true; s.s.material.rotation = Math.random() * 6; } }
 function sj3Frame(dt) {
   const J = SJ3, M = J.m, G = M.g, L = M.lid; J.t += dt; const t = J.t, my = M.mouth, w = M.beamW;
-  if (J.state === 'idle') { G.rotation.y = -0.35 + Math.sin(t * 0.6) * 0.35; G.position.y = Math.sin(t * 1.4) * 0.04 + 0.04; J.inner.intensity = 0.6 + Math.sin(t * 2) * 0.15; if (Math.random() < dt * 6) sj3Spark((Math.random() - 0.5) * 2.4, 0.1, (Math.random() - 0.5) * 2.4, 0, 0.5 + Math.random() * 0.5, 0, 2); }
-  if (J.state === 'charge') { const k = J.lv / 3, a = 0.025 + 0.05 * k + 0.04 * J.beat; G.position.set((Math.random() - 0.5) * a, Math.abs(Math.sin(t * 40)) * a * 0.8, (Math.random() - 0.5) * a); G.rotation.z = (Math.random() - 0.5) * a * 0.8; G.rotation.y += dt * (0.6 + k * 2.5);
+  if (M.own && M.own(dt, t)) {} else if (J.state === 'idle') { G.rotation.y = -0.35 + Math.sin(t * 0.6) * 0.35; G.position.y = Math.sin(t * 1.4) * 0.04 + 0.04; J.inner.intensity = 0.6 + Math.sin(t * 2) * 0.15; if (Math.random() < dt * 6) sj3Spark((Math.random() - 0.5) * 2.4, 0.1, (Math.random() - 0.5) * 2.4, 0, 0.5 + Math.random() * 0.5, 0, 2); }
+  else if (J.state === 'charge') { const k = J.lv / 3, a = 0.025 + 0.05 * k + 0.04 * J.beat; G.position.set((Math.random() - 0.5) * a, Math.abs(Math.sin(t * 40)) * a * 0.8, (Math.random() - 0.5) * a); G.rotation.z = (Math.random() - 0.5) * a * 0.8; G.rotation.y += dt * (0.6 + k * 2.5);
     if (M.hinge) { L.rotation.x = -Math.abs(Math.sin(t * 30)) * 0.015 * (1 + k); if (M.latch) M.latch(Math.abs(Math.sin(t * 24)) * 0.06 * k); } else { L.rotation.y = Math.sin(t * 50) * 0.05 * (1 + k); L.position.y = M.lidY + Math.abs(Math.sin(t * 30)) * 0.03 * (1 + k); } J.beat = Math.max(0, J.beat - dt * 3); J.inner.intensity += ((1.2 + J.lv * 1.1 + J.beat * 4) - J.inner.intensity) * Math.min(1, dt * 10);
     J.ring.material.opacity = 0.5 + J.lv * 0.12 + J.beat * 0.4; J.camK = Math.min(1, J.camK + dt * 0.25); if (Math.random() < dt * (20 + J.lv * 25)) { const ang = Math.random() * 6.28, rr = 1.3 + Math.random() * 0.4; sj3Spark(Math.cos(ang) * rr, 0.2 + Math.random() * 1.5, Math.sin(ang) * rr, -Math.cos(ang) * 0.3, 1 + Math.random() * 1.5, -Math.sin(ang) * 0.3, 1 + Math.random() * 0.6); } }
-  if (J.state === 'unscrew') { const u = Math.min(1, (t - J.t0) / 1.0), e = u * u * (3 - 2 * u);
+  else if (J.state === 'unscrew') { const u = Math.min(1, (t - J.t0) / 1.0), e = u * u * (3 - 2 * u);
     if (M.hinge) M.unscrew(u);
     else if (M.push) { const pd = u < 0.2 ? -u / 0.2 * 0.05 : u < 0.6 ? -0.05 : -0.05 + (u - 0.6) / 0.4 * (M.rise + 0.05); L.position.y = M.lidY + pd; L.rotation.y = -Math.min(1, Math.max(0, (u - 0.15) / 0.45)) * Math.PI * M.turns; }
     else { L.rotation.y = -e * Math.PI * 2 * M.turns; L.position.y = M.lidY + e * M.rise; }
     G.position.set((Math.random() - 0.5) * 0.02, 0.04, (Math.random() - 0.5) * 0.02); G.rotation.z *= 0.8;
     J.inner.intensity += (6 - J.inner.intensity) * dt * 2; if (Math.random() < dt * 40) sj3Spark((Math.random() - 0.5) * 1.6 * w, my + 0.1, (Math.random() - 0.5) * 1.6 * w, (Math.random() - 0.5) * 0.5, 1 + Math.random(), (Math.random() - 0.5) * 0.5, 0.6); if (u >= 1) sj3Pop(); }
-  if (J.state === 'pop') { const u = t - J.t0; if (M.hinge) M.popAnim(u); else { J.lv2 = J.lv2 || M.fly.clone(); const sc = M.id === 'grinder' ? 1 / 1.35 : 1; L.position.addScaledVector(J.lv2, dt * sc); J.lv2.y -= 14 * dt; L.rotation.x += dt * 9; L.rotation.z += dt * 5; if (L.position.y < -6) L.visible = false; }
+  else if (J.state === 'pop') { const u = t - J.t0; if (M.hinge) M.popAnim(u); else { J.lv2 = J.lv2 || M.fly.clone(); const sc = M.id === 'grinder' ? 1 / 1.35 : 1; L.position.addScaledVector(J.lv2, dt * sc); J.lv2.y -= 14 * dt; L.rotation.x += dt * 9; L.rotation.z += dt * 5; if (L.position.y < -6) L.visible = false; }
     if (M.roll) M.roll.position.y = Math.min(1, u / 0.7) ** 0.5 * 0.95;
     J.beam.scale.y += (1 - J.beam.scale.y) * Math.min(1, dt * 6); J.beam.material.opacity = Math.max(0, 0.75 * Math.min(1, u * 4) * (1 - Math.max(0, u - 1.4) / 1.6)); J.beam.rotation.y += dt * 0.8;
     J.inner.intensity = Math.max(1.5, 14 * Math.exp(-u * 2.5)); J.ring.material.opacity = 0.6 + 0.8 * Math.exp(-u * 1.5); G.position.set(0, 0.04, 0); if (u < 0.6 && Math.random() < dt * 30) sj3Smoke(1, 1); J.shake = Math.max(0, J.shake - dt * 2.5); }
@@ -269,7 +269,7 @@ function sj3Frame(dt) {
   J.sparks.geometry.attributes.position.needsUpdate = true; J.sparks.material.size = J.state === 'pop' ? 0.11 : 0.07;
   for (const s of J.smoke) { if (s.life <= 0) continue; s.life -= dt; const f = 1 - s.life / s.max; s.s.position.addScaledVector(s.v, dt); s.v.multiplyScalar(1 - dt * 0.9); s.s.scale.setScalar(0.6 + f * 3.2); s.s.material.opacity = Math.sin(Math.PI * Math.min(1, f * 1.4)) * 0.55; s.s.material.rotation += s.spin * dt; if (s.life <= 0) s.s.visible = false; }
   const dp = J.dust.geometry.attributes.position; for (let i = 0; i < dp.count; i++) { let y = dp.getY(i) + dt * 0.08; if (y > 4.5) y = 0; dp.setY(i, y); dp.setX(i, dp.getX(i) + Math.sin(t * 0.5 + i) * dt * 0.03); } dp.needsUpdate = true;
-  const ck = J.camK || 0, sh = J.shake || 0; J.cam.position.set(Math.sin(t * 0.3) * 0.15 + (Math.random() - 0.5) * sh * 0.4, M.camY - ck * 0.2 + (Math.random() - 0.5) * sh * 0.4, M.dist - ck * 1.4); J.cam.lookAt(0, M.look, 0);
+  const ck = J.camK || 0, sh = J.shake || 0; const cv = J.camV || { y: 0, d: 0, l: 0 }; J.cam.position.set(Math.sin(t * 0.3) * 0.15 + (Math.random() - 0.5) * sh * 0.4, M.camY + cv.y - ck * 0.2 + (Math.random() - 0.5) * sh * 0.4, M.dist + cv.d - ck * 1.4); J.cam.lookAt(0, M.look + cv.l, 0); if (J.preRender) J.preRender(dt);
   J.r.render(J.scene, J.cam);
 }
 function sj3Blit(cv) { const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(SJ3.r.domElement, 0, 0, cv.width, cv.height); }

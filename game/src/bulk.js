@@ -49,11 +49,11 @@ function bkShow(C, res) {
   const best = bkBest(order), dupN = order.filter(r => r.dup).length, dz = order.reduce((a, r) => a + (r.refund || 0), 0), u = bkJar(), big = C.n > 15;
   const ov = document.createElement('div'); ov.id = 'bkOv'; ov.style.setProperty('--bc', C.col);
   ov.innerHTML = `<div class="bko-in"><small>${C.name} · ${C.n} PACKS</small><button class="bko-case" data-act="rw-bk-crack">${bk3 ? '<canvas class="bk3c" width="1400" height="1000"></canvas>' : bkArt(C)}</button><div class="bko-tip">CLICK THE CASE TO OPEN IT</div>
-<div class="bko-grid${big ? ' big' : ''}">${order.map((r, i) => `<div class="bko-p" style="--rc:${RAR[r.it.r].col};--d:${i}"><div class="bko-f">${bkPkg(r.it, i)}</div><div class="bko-b"><img src="${swatchUrl(r.it.id)}" alt=""><b>${r.it.name}</b><small>${RAR[r.it.r].name}${r.dup ? ` · +${r.refund} DZ` : ' · NEW'}</small></div></div>`).join('')}</div>
+<div class="bko-grid${big ? ' big' : ''}">${order.map((r, i) => `<div class="bko-p" style="--rc:${RAR[r.it.r].col};--d:${i}"><div class="bko-f">${bkPkg(r.it, i)}</div><div class="bko-b"><img src="${swatchUrl(r.it.id)}" alt=""><b>${r.it.name}${r.gun && ARM[r.gun] ? ' · ' + ARM[r.gun].name : ''}</b><small>${r.it.sprout ? 'GREEN SPROUT' : RAR[r.it.r].name}${r.dup ? ` · +${r.refund} DZ` : ' · NEW'}</small></div></div>`).join('')}</div>
 <div class="bko-sum hide"><span><b>${order.length - dupN}</b> NEW</span><span><b>${dupN}</b> DUPLICATE${dupN === 1 ? '' : 'S'} · +${dz.toLocaleString()} DZ</span><span>BEST: <b style="color:${RAR[best.it.r].col}">${best.it.name}</b></span>
 <div class="bko-acts">${best.dup ? '' : '<button class="btn primary" data-act="rw-bk-eq">EQUIP BEST</button>'}<button class="btn" data-act="rw-bk-close">OK</button></div></div></div>`;
   document.body.appendChild(ov); BKV.ov = ov; BKV.cracked = false;
-  if (bk3) { try { sj3Reset('case'); bkLabel(SJ3.m, C); SJ3.r.setSize(700, 500, false); SJ3.cam.aspect = 1.4; SJ3.cam.fov = 37; SJ3.cam.updateProjectionMatrix(); sj3Loop(ov.querySelector('.bk3c')); ov.classList.add('d3'); } catch (e) { reportError(e); } } try { sfx.ui(); } catch (e) {} setTimeout(() => focusFirst('#bkOv .bko-case'), 30);
+  if (bk3) { try { sj3Reset('case'); bkLabel(SJ3.m, C); SJ3.r.setSize(840, 600, false); SJ3.cam.aspect = 1.4; SJ3.cam.fov = 37; SJ3.cam.updateProjectionMatrix(); sj3Loop(ov.querySelector('.bk3c')); ov.classList.add('d3'); } catch (e) { reportError(e); } } try { sfx.ui(); } catch (e) {} setTimeout(() => focusFirst('#bkOv .bko-case'), 30);
 }
 function bkCrack() {
   const ov = BKV.ov; if (!ov || BKV.cracked) return; BKV.cracked = true; try { sfx.click && sfx.click(); } catch (e) {}
@@ -74,7 +74,7 @@ function bkClose() { cancelAnimationFrame(SJ3.raf); if (BKV.ov) BKV.ov.remove();
 function bkBest(L) { return [...L].reverse().find(r => !r.dup) || L[L.length - 1]; }
 function bkEquipBest() {
   const best = BKV.res && bkBest(BKV.res); if (!best || best.dup) return bkClose();
-  if (best.it.secret && !best.it.universal) { BOXV.res = best; lockerAct('rw-box-equip'); return bkClose(); }
+  if ((best.it.secret && !best.it.universal) || best.it.sprout) { BOXV.res = best; lockerAct('rw-box-equip'); return bkClose(); }
   PK3.cur = { it: best.it }; pk3Equip(); bkClose();
 }
 // the PACKS tab: the old boxes section becomes the cases

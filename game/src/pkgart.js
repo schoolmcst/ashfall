@@ -148,7 +148,7 @@ function sj3Case() {
   const sm = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.35), new THREE.MeshStandardMaterial({ map: stT, roughness: 0.6 })); sm.rotation.x = -Math.PI / 2; sm.position.set(0, HL + 0.004, D * 0.72); lid.add(sm);
   const setLabel = (name, sub, col) => { const x = stC.getContext('2d'), w = 512, h = 200; x.clearRect(0, 0, w, h); x.fillStyle = '#f4f1e8'; pkgRR(x, 4, 4, w - 8, h - 8, 12); x.fill(); x.fillStyle = col || '#5dff7a'; x.fillRect(4, 4, 30, h - 8); x.fillStyle = '#111'; x.font = '900 70px Arial'; x.textAlign = 'left'; x.fillText(name || 'BULK', 56, 96); x.font = '800 34px Arial'; x.fillText(sub || '', 58, 150); x.fillStyle = 'rgba(0,0,0,.4)'; x.font = '700 18px Arial'; x.fillText('HANDLE WITH CARE · KEEP SEALED', 58, 182); stT.needsUpdate = true; };
   setLabel('THE ZIP', '32 PACKS · 28 G', '#ffb02e');
-  const M = { id: 'case', g, lid, lidY: 0, hinge: true, mouth: HB + 0.05, innerY: HB + 0.5, beamW: 1.35, look: 0.75, dist: 7.4, camY: 3.3, turns: 0, rise: 0, fly: new THREE.Vector3(), setLabel };
+  const M = { id: 'case', g, lid, lidY: 0, hinge: true, mouth: HB + 0.05, innerY: HB + 0.5, beamW: 1.35, look: 0.75, dist: 7.4, camY: 3.3, turns: 0, rise: 0, fly: new THREE.Vector3(), setLabel, pkgs, latches, W, D, HB, base };
   M.reset = () => { lid.position.set(0, HB, -D / 2); lid.rotation.set(0, 0, 0); for (const l of latches) l.rotation.x = 0; for (const p of pkgs) p.position.y = p.userData.by; };
   M.latch = a => { for (const l of latches) l.rotation.x = a; };
   M.unscrew = u => { const a = Math.min(1, u / 0.5), e = a * a * (3 - 2 * a); for (const l of latches) l.rotation.x = e * 1.35; const b = Math.max(0, (u - 0.5) / 0.5); lid.rotation.x = -b * 0.16 + (b > 0 ? Math.sin(b * 30) * 0.008 : 0); };
