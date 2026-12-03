@@ -42,7 +42,7 @@ function opModel(it, gun) {
   if (OP.cache.size > 48) OP.cache.delete(OP.cache.keys().next().value); OP.cache.set(key, h); return h;
 }
 function opGlow(col, sc, op) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: SJ3.glowTex, color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(sc); return s; }
-function opItemNode(it, gun, size) { const g = new THREE.Group(), m = opModel(it, gun), glow = opGlow(sj3Col(it.r), size * 1.6, 0.55); glow.position.z = -0.3; g.add(glow); g.add(m); g.userData.m = m; g.userData.glow = glow; g.userData.size = size; return g; }
+function opItemNode(it, gun, size) { const g = new THREE.Group(), m = opModel(it, gun), glow = opGlow(sj3Col(it.r), size * 1.15, 0.3); glow.position.z = -0.3; g.add(glow); g.add(m); g.userData.m = m; g.userData.glow = glow; g.userData.size = size; return g; }
 
 /* ----------------------------------------------------------------- particles: kief (grinder) and wisps (the joint) */
 function opKiefBuild() { if (OP.kief) return OP.kief; const N = 320, p = new Float32Array(N * 3), v = new Float32Array(N * 3), L = new Float32Array(N), g = new THREE.BufferGeometry(); for (let i = 0; i < N; i++) p[i * 3 + 1] = -99; g.setAttribute('position', new THREE.BufferAttribute(p, 3));
@@ -59,7 +59,7 @@ function opTick(dt) {
   if (OP.pend && t >= OP.pend.at && !OP.pend.on) { const P = OP.pend; P.on = true; const n = opItemNode(P.it, P.gun, P.size); n.position.set(0, P.y0, 0); n.scale.setScalar(0.01); opRoot().add(n); OP.item = { n, t0: t, P };
     try { (P.it.r >= 2 ? sfx.streak : sfx.ui)(); } catch (e) {} for (let i = 0; i < 60; i++) { const a = Math.random() * 6.28, s = 1 + Math.random() * 2.5; sj3Spark(0, P.y1, 0, Math.cos(a) * s, (Math.random() - 0.3) * 3, Math.sin(a) * s, 0.7 + Math.random() * 0.6); } }
   if (OP.item) { const I = OP.item, u = t - I.t0, e = opBack(u / 0.9), P = I.P, n = I.n; n.position.y = P.y0 + (P.y1 - P.y0) * opEase(u / 0.9) + Math.sin(u * 2) * 0.05 * opK(0.9, 1.5, u); n.scale.setScalar(P.size * Math.max(0.01, e));
-    const m = n.userData.m; if (m.userData.spin) m.rotation.y += dt * 1.6; else m.rotation.y = Math.sin(u * 0.9) * 0.55 - (1 - opEase(u / 0.9)) * 3; n.userData.glow.material.opacity = 0.55 + Math.sin(u * 3) * 0.12;
+    const m = n.userData.m; if (m.userData.spin) m.rotation.y += dt * 1.6; else m.rotation.y = Math.sin(u * 0.9) * 0.55 - (1 - opEase(u / 0.9)) * 3; n.userData.glow.material.opacity = 0.28 + Math.sin(u * 3) * 0.06;
     const cv = J.camV || (J.camV = { y: 0, d: 0, l: 0 }), k = opEase(u / 1.1); cv.l += ((P.y1 - J.m.look) * 0.75 * k - cv.l) * Math.min(1, dt * 4); cv.d += (P.back * k - cv.d) * Math.min(1, dt * 4); cv.y += (P.lift * k - cv.y) * Math.min(1, dt * 4);
     if (!P.shown && u > P.show) { P.shown = true; opResult(); } }
   if (OP.kief) { const K = OP.kief; let any = false; for (let i = 0; i < K.L.length; i++) { if (K.L[i] <= 0) continue; any = true; K.L[i] -= dt; const d = 1 - Math.min(1, dt * 1.8); K.v[i * 3] *= d; K.v[i * 3 + 2] *= d; K.v[i * 3 + 1] = K.v[i * 3 + 1] * d - dt * 0.9;
@@ -77,13 +77,13 @@ sj3Pop = function () {
   const J = SJ3, M = J.m, c = sj3Col(J.rar); J.state = 'pop'; J.t0 = J.t; J.lv2 = null; sj3SetCol(c);
   if (M.id === 'case') { J.shake = 0.15; try { sfx.ui(); } catch (e) {} return; }
   const it = PK3.cur && PK3.cur.it; if (it) OP.pend = { it, gun: null, at: J.t + ({ jar: 0.2, grinder: 0.7, tube: 1.75 })[M.id], size: 2.3,
-    y0: M.id === 'tube' ? 3.0 : M.mouth, y1: M.id === 'tube' ? 3.05 : M.mouth + (M.id === 'grinder' ? 1.35 : 1.45), back: M.id === 'tube' ? 0.6 : 1.1, lift: M.id === 'tube' ? 0.2 : 0.5, show: 1.5 };
+    y0: M.id === 'tube' ? 3.0 : M.mouth, y1: M.id === 'tube' ? 3.05 : M.mouth + (M.id === 'grinder' ? 1.35 : 1.45), back: M.id === 'tube' ? 2.2 : 1.1, lift: M.id === 'tube' ? 0.2 : 0.5, show: 1.5 };
   if (M.id === 'jar') { J.shake = 1; sj3Smoke(14, 1.4); for (let i = 0; i < 180; i++) { const a = Math.random() * 6.28, s = 1.5 + Math.random() * 4.5, up = 3 + Math.random() * 6; sj3Spark(Math.cos(a) * 0.5 * M.beamW, M.mouth + 0.05, Math.sin(a) * 0.5 * M.beamW, Math.cos(a) * s, up, Math.sin(a) * s, 0.8 + Math.random() * 1.2); }
     const ov = $('pkOv'); if (ov) { const f = document.createElement('div'); f.className = 'sj3-flash'; f.style.background = RAR[J.rar].col; ov.appendChild(f); setTimeout(() => f.remove(), 700); } }
   if (M.id === 'grinder') J.shake = 0.5;
   if (M.id === 'tube') { J.shake = 0.6; for (let i = 0; i < 60; i++) { const a = Math.random() * 6.28, s = 0.5 + Math.random() * 1.5; sj3Spark(Math.cos(a) * 0.3, M.mouth + 0.1, Math.sin(a) * 0.3, Math.cos(a) * s, 2 + Math.random() * 3, Math.sin(a) * s, 0.6 + Math.random() * 0.6); } }
   try { (J.rar >= 2 ? sfx.streak : sfx.ui)(); } catch (e) {}
-  setTimeout(() => { if (OP.pend && !OP.pend.shown && $('pkOv') && !$('pkOv').classList.contains('sj3-done')) { OP.pend.shown = true; opResult(); } }, 9000);   // a stalled loop never leaves you stuck
+  { let lastT = -1; const chk = () => { const P = OP.pend; if (!P || P.shown || !$('pkOv') || J.manual) return; if (J.t === lastT) { P.shown = true; opResult(); return; } lastT = J.t; setTimeout(chk, 2500); }; setTimeout(chk, 4000); }   // a stalled loop never leaves you stuck
 };
 
 /* ----------------------------------------------------------------- THE GRINDER */
@@ -96,7 +96,7 @@ function opGrinderPrep(M) { if (M.own) return; const S = 1.35, rim = 1.08 * S;
       if (J.beat > 0.95) opKief(10 + J.lv * 8, rim, 1.35, 0.6);
       J.beat = Math.max(0, J.beat - dt * 3); J.inner.intensity += ((1 + J.lv * 1.1 + J.beat * 3) - J.inner.intensity) * Math.min(1, dt * 10); J.ring.material.opacity = 0.5 + J.lv * 0.12 + J.beat * 0.4; J.camK = Math.min(1, J.camK + dt * 0.2); return true; }
     if (st === 'unscrew') { const u = Math.min(1, (t - J.t0) / 1.0), e = opEase(u); L.rotation.y = -e * Math.PI * 1.5; L.position.y = M.lidY + e * 0.1; G.position.set(0, 0.04, 0); J.inner.intensity += (5 - J.inner.intensity) * dt * 2; if (Math.random() < dt * 30) opKief(2, rim, 1.2, 0.4); if (u >= 1) sj3Pop(); return true; }
-    if (st === 'pop') { const u = t - J.t0, a = opEase(u / 0.4), b = opEase((u - 0.3) / 0.85); L.position.set(0, M.lidY + 0.1 + a * 1.0 - b * 0.55, -b * 1.35); L.rotation.x = b * Math.PI * 0.92; L.rotation.y = -Math.PI * 1.5 - u * 0.3;
+    if (st === 'pop') { const u = t - J.t0, a = opEase(u / 0.4), b = opEase((u - 0.3) / 0.85); L.position.set(0, M.lidY + 0.1 + a * 1.0 - b * 1.05, -b * 2.1); L.rotation.x = b * Math.PI * 0.92; L.rotation.y = -Math.PI * 1.5 - u * 0.3;
       if (u > 0.3 && !J.kiefOn) { J.kiefOn = true; opKief(260, rim + 0.05, 0.9, 3.2); sj3Smoke(8, 0.8); try { sfx.ui(); } catch (e) {} }
       J.inner.intensity = Math.max(1.5, 9 * Math.exp(-u * 2)); J.ring.material.opacity = 0.6 + 0.6 * Math.exp(-u * 1.5); J.shake = Math.max(0, J.shake - dt * 2.5); return true; }
     return false; };
@@ -123,13 +123,13 @@ function opTubePrep(M) { if (M.own) return; const JY = 1.34, g = M.g;
       const tj = u - 0.12;
       if (tj > 0) { const v0 = 6.4, gr = 9, fl = Math.min(tj, 0.72), y = JY + v0 * fl - 0.5 * gr * fl * fl, h = opEase((tj - 0.72) / 0.6), hy = JY + v0 * 0.72 - 0.5 * gr * 0.5184, hov = 3.05;
         const drift = opEase((tj - 1.45) / 0.7);
-        joint.position.set(drift * 1.25, (tj < 0.72 ? y : hy + (hov - hy) * h) - drift * 0.55 + Math.sin(t * 1.8) * 0.04 * h, drift * 0.25);
+        joint.position.set(drift * 1.9, (tj < 0.72 ? y : hy + (hov - hy) * h) - drift * 1.05 + Math.sin(t * 1.8) * 0.04 * h, -drift * 0.7);
         const spin = Math.min(tj, 0.72) * 10.5, rest = Math.PI * 0.42; joint.rotation.z = tj < 0.72 ? spin : spin + (rest + Math.PI * 2 - (spin % (Math.PI * 2)) - 0) * h * 0 + (rest - (spin % (Math.PI * 2))) * h; joint.rotation.x = Math.sin(t * 1.3) * 0.08 * h;
         if (tj > 0.68 && !M.lit) { M.lit = true; ember.visible = true; ember.updateMatrixWorld(true); ember.getWorldPosition(ep); for (let i = 0; i < 70; i++) { const a = Math.random() * 6.28, s = 0.4 + Math.random() * 1.4; sj3Spark(ep.x, ep.y, ep.z, Math.cos(a) * s, Math.random() * 2, Math.sin(a) * s, 0.4 + Math.random() * 0.5); } try { sfx.click && sfx.click(); } catch (e) {} }
         if (tj > 1.45 && !M.puff) { M.puff = true; for (const s of J.smoke) { if (s.life > 0) continue; s.s.position.set((Math.random() - 0.5) * 0.8, 3.0 + (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.5); s.v.set((Math.random() - 0.5) * 1.6, (Math.random() - 0.3) * 1.2, (Math.random() - 0.5) * 1.2); s.max = s.life = 1.8 + Math.random(); s.spin = (Math.random() - 0.5) * 2; s.s.visible = true; } }
         if (M.lit) { const fl2 = 0.75 + Math.sin(t * 13) * 0.12 + Math.sin(t * 29) * 0.08; M.ember.light.intensity = 1.6 * fl2; M.ember.glow.material.opacity = 0.7 * fl2; M.wT -= dt; if (M.wT <= 0) { M.wT = 0.07; ember.getWorldPosition(ep); opWisp(ep, 1); } } }
       J.inner.intensity = Math.max(1.2, 6 * Math.exp(-u * 2)); J.ring.material.opacity = 0.6 + 0.6 * Math.exp(-u * 1.5); J.shake = Math.max(0, J.shake - dt * 2.5);
-      const cv = J.camV || (J.camV = { y: 0, d: 0, l: 0 }), ck = opEase(tj / 0.8); if (!OP.item) { cv.l = 1.45 * ck; cv.d = 0.6 * ck; cv.y = 0.3 * ck; } return true; }
+      const cv = J.camV || (J.camV = { y: 0, d: 0, l: 0 }), ck = opEase(tj / 0.8); if (!OP.item) { cv.l = 1.35 * ck; cv.d = 2.2 * ck; cv.y = 0.3 * ck; } return true; }
     return false; };
 }
 /* ----------------------------------------------------------------- THE CASE: faces you, latches, lid, then the packs in 3D */
@@ -181,7 +181,7 @@ function opSeqTick(dt) {
   if (C.tore) { const b = opK(0.34, 0.55, u); pk.top.position.set(b * 0.7, 0.8 / 2 - 0.0344 + b * 0.55, b * 0.1); pk.top.rotation.z = -b * 1.2; pk.top.visible = b < 1; pk.bot.position.y = -0.0344 - opEase(opK(0.38, 0.62, u)) * 1.2; pk.bot.visible = u < 0.62; }
   if (u >= 0.4) { if (!C.out) { C.out = true; it.visible = true; try { (C.r.it.r >= 2 ? sfx.streak : sfx.ui)(); } catch (e) {} } const e = opBack(opK(0.4, 0.58, u)), f = opEase(opK(0.82, 1, u)), home = S.sl.pos[S.i], hs = S.sl.s * 0.82;
     const big = C.best ? 2.4 : 1.7; it.position.set(home.x * f, stage.y + 0.15 + (home.y - stage.y - 0.15) * f, stage.z + (home.z - stage.z) * f); it.scale.setScalar(Math.max(0.01, e * (big + (hs - big) * f)));
-    const m = it.userData.m; if (!f) { if (m.userData.spin) m.rotation.y += dt * 2; else m.rotation.y = (1 - opEase(opK(0.4, 0.6, u))) * -3 + Math.sin(S.t * 2) * 0.3; } it.userData.glow.material.opacity = 0.35 + 0.35 * (1 - f); }
+    const m = it.userData.m; if (!f) { if (m.userData.spin) m.rotation.y += dt * 2; else m.rotation.y = (1 - opEase(opK(0.4, 0.6, u))) * -3 + Math.sin(S.t * 2) * 0.3; } it.userData.glow.material.opacity = 0.2 + 0.15 * (1 - f); }
   if (u >= 1) { it.userData.home = true; it.position.copy(S.sl.pos[S.i]); opSeqNext(); }
 }
 function opCaseDone() { const ov = BKV.ov; if (!ov || ov.classList.contains('done') || ov.classList.contains('d3done')) return; ov.classList.add('d3done'); for (const c of ov.querySelectorAll('.bko-p')) c.classList.add('tear', 'flip');
@@ -197,6 +197,6 @@ function opCaseDone() { const ov = BKV.ov; if (!ov || ov.classList.contains('don
 { const st = document.createElement('style'); st.textContent = `#bkOv.d3 .bko-case{cursor:pointer}#bkOv.d3.go .bko-tip{visibility:visible}#bkOv.d3.go .bko-tip::before{content:'CLICK TO SPEED UP · '}#bkOv.d3.go .bko-tip{font-size:0}#bkOv.d3.go .bko-tip::before{font-size:12px}
 #bkOv.d3done .bko-tip{display:none}#bkOv.d3done .bko-grid{display:grid}#bkOv.d3done .bko-f{display:none}#bkOv.d3done .bko-p{aspect-ratio:auto;height:118px}#bkOv.d3done .bko-grid.big .bko-p{height:100px}
 #bkOv.d3 .bk3c{width:840px;height:600px}#bkOv.d3done .bk3c{width:700px;height:500px;transition:width .6s,height .6s}
-#pkOv.sj3.sj3-done .pko-pack{position:relative;opacity:1;pointer-events:none}#pkOv.sj3.sj3-done .pko-in{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:10px}#pkOv.sj3.sj3-done .pko-in>small{grid-column:1/3}
+#pkOv.sj3{background:radial-gradient(circle at 50% 40%,#141a24,#040508) #040508}#pkOv.sj3.sj3-done .pko-pack{position:relative;opacity:1;pointer-events:none}#pkOv.sj3.sj3-done .pko-tip{display:none}#pkOv.sj3.sj3-done .pko-in{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:10px;max-width:none}#pkOv.sj3.sj3-done .pko-in>small{grid-column:1/3}#pkOv.sj3.sj3-done .pko-pack{grid-column:1;grid-row:2}#pkOv.sj3.sj3-done .pko-res{grid-column:2;grid-row:2}
 #pkOv.sj3.sj3-done .pko-res{text-align:center;max-width:320px}`; document.head.appendChild(st); }
 window.OP_GET = () => OP;

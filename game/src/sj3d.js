@@ -334,4 +334,4 @@ function sj3Run(maxR, ovId, onDone) {
 .sjp .stp-odds span{padding:4px 8px}.sjp .stp-b .sh-b{min-width:130px}@media (max-width:1100px){.sjp-row{grid-template-columns:1fr}}`; document.head.appendChild(st); }
 // tests: SJ3_GET() = the state; SJ3_STEP(sec) stops the live loop and steps the scene at 60 fps, drawing into the canvas
 window.SJ3_GET = () => SJ3;
-window.SJ3_STEP = sec => { cancelAnimationFrame(SJ3.raf); SJ3.raf = 0; const n = Math.round(sec * 60); for (let i = 0; i < n; i++) sj3Frame(1 / 60); const cv = document.querySelector('#pkOv .sj3c') || document.querySelector('#bkOv .bk3c'); if (cv) sj3Blit(cv); };
+window.SJ3_STEP = sec => { cancelAnimationFrame(SJ3.raf); SJ3.raf = 0; SJ3.manual = true; const n = Math.round(sec * 60); for (let i = 0; i < n; i++) sj3Frame(1 / 60); const cv = document.querySelector('#pkOv .sj3c') || document.querySelector('#bkOv .bk3c'); if (cv) sj3Blit(cv); };

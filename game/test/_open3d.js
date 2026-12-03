@@ -22,6 +22,6 @@ module.exports = async p => {
   await ev(a => { (document.querySelector('[data-act="' + a + '"]') || document.querySelector('[data-act^="rw-stp"]')).click(); window.SJ3_STEP(1); }, act); await shot('1_closed');
   await ev(async () => { document.querySelector('[data-act="rw-pkcrack"]').click(); const J = window.SJ3_GET(); await window.__stepU(() => J.lv >= 1 && J.beat > 0.6); }); await shot('2_charge');
   await ev(async () => { const J = window.SJ3_GET(); await window.__stepU(() => J.state === 'unscrew' && J.t - J.t0 > 0.6); }); await shot('3_open');
-  for (const [n, tt] of [['4_pop', 0.35], ['5_pop', 0.8], ['6_pop', 1.4], ['7_pop', 2.1]]) { await ev(async tt => { const J = window.SJ3_GET(); document.querySelectorAll('.sj3-flash').forEach(f => f.remove()); await window.__stepU(() => J.state === 'pop' && J.t - J.t0 > tt); }, tt); await shot(n); }
+  for (const [n, tt] of [['4_pop', 0.35], ['5_pop', 0.8], ['6_pop', 1.5], ['7_pop', 2.3], ['7b_pop', 3.2]]) { await ev(async tt => { const J = window.SJ3_GET(); document.querySelectorAll('.sj3-flash').forEach(f => f.remove()); await window.__stepU(() => J.state === 'pop' && J.t - J.t0 > tt); }, tt); await shot(n); }
   await ev(async () => { await window.__stepU(() => document.querySelector('#pkOv.sj3-done'), 600); window.SJ3_STEP(0.6); const st = document.createElement('style'); st.textContent = '#pkOv *{transition:none!important;animation:none!important}'; document.head.appendChild(st); }); await shot('8_done');
 };
