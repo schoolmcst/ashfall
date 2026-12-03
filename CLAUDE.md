@@ -161,6 +161,16 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.139 TEST (owner sent a picture of a tactical shooter's HUD: "make the game hud like this"; then "in team deathmatch you
+  should only see your team mates or enemies like in snd, not modes like tdm"). hudtac.js (loaded last): the TACTICAL HUD (our
+  own layout/art): #tacTop score strip (blue / orange score blocks, clock + mode under it, the mode line copied from #mhud .minfo;
+  player tiles .tt-p only when !M.def.respawn = S&D / 2v2, dead = dark + slash), #tacHp (big number / max, thin bar, LAST TOKE
+  plates), #tacAmmo (kills, equipment, held gun in a white block, other gun grey, RELOADING). updateHud / updateModeHud wrapped;
+  the old #health #ammo #mhud get visibility:hidden under body.tachud (they still update). Setting S.hudStyle 'tac' (default) /
+  'classic' in ui.js. hudApply wrapper moves the new pieces with the HUD editor offsets. The state is TACH (TAC is the tactical
+  equipment object). window.TAC_GET. Tests s_tachud; pictures test/_tachud.js MODE=tdm|snd|ffa.
+  1.2.138 was released from a worktree at the commit before the HUD (git worktree add <dir> <sha>; tools/release.sh test there;
+  copy release-test/ashfall.html + version.json into release-test/ and release/): news.js is rebuilt from git history anyway.
 - 1.2.138 PUBLIC (owner said send it) (owner: "fix an issue where I select the camo and it doesn't work"). Not reproduced in the locker itself (clicks,
   EQUIP, preview, held gun all fine: test/_lkclick.js, _camomatch.js, _lkprev.js). Found and fixed: EQUIP ON ALL WEAPONS kept
   every gun that had a secret / mastery / challenge / sprout pick or REMOVE CAMO ('none'), so the new camo never showed on those
