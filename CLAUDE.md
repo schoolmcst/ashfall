@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.135 TEST (owner sent a picture of an emerald AK with chrome parts: "make an emerald skin that looks just like this ... a new type of
+- 1.2.135 PUBLIC (owner sent a picture of an emerald AK with chrome parts: "make an emerald skin that looks just like this ... a new type of
   skin called green sprout ... you have to get green sprout on every gun. It's not a universal camo and make it pretty rare"). sprout.js
   (after mastery): gs_sprout (kind camo, r 3, sprout:1, pattern 'memerald' = two Voronoi layers of crystal facets, dark seams, lit rims,
   twinkling glints). Per gun like the grind camos: owned key 'gs_sprout@<gun>'; ownsFor/camoFor/openBox/locker (no EQUIP ON ALL, lk-all
@@ -161,7 +161,17 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
-- 1.2.136 TEST (owner: "the box flashes and becomes transparent, it opens facing away, make the items 3d, each stash pack its own
+- 1.2.137 TEST (owner: "make diamond, nova and gold more shiny; organise the locker and let me sort it; default = mastery and the
+  camo grind camos at the top, then green sprout if that gun has it, then primes and other rare skins, then legendary down").
+  mastery.js: lower roughness, gold metal 0.82 env 1.35 (pure metal went brown in shade, too much env bleached it white in sun),
+  diamond 20% glints + emis 3, a thin clear coat on DIAMOND / NOVA / GREEN SPROUT via cosmPhys(id, m, ccRough, strength): the
+  camo materials are MeshStandardMaterial, so sprout's old clearcoat line did nothing; cosmPhys swaps in a MeshPhysicalMaterial
+  (COS_MAT + COS_ANIM updated). A full-strength coat bleaches side-on guns white. lksort.js (after sprout): gunItems wrapper sorts
+  by LK.sort / PROG.lkSort (def, rd, ra, new, az, za); lkGroup: MASTERY (nova, diamond, gold), CAMO CHALLENGES (g_m by tier
+  desc), GREEN SPROUT, PRIME & SECRET (r >= 4), then LEGENDARY..COMMON; headers .lks-h in the grid (hidden when a search
+  empties them, lk3Filter wrapper); SORT select #lksSel in the filter bar. window.LKS_GET. Test s_lksort; pictures _mastshot.js
+  now takes MAP=<id>.
+- 1.2.136 PUBLIC (owner said send it; includes 1.2.135) (owner: "the box flashes and becomes transparent, it opens facing away, make the items 3d, each stash pack its own
   animation, the king tube: a joint pops out"; then "the case should be filled with the weed packaging in 3d, then you see what you
   got the regular way"). opening.js (after cosm4). The blink/see-through was the GLOBAL `.go` class (head.html: opacity blink) on
   #bkOv -> renamed bkgo; `.big` -> bkbig. BULK CASE: faces you, thumps on each beat, latches flip one by one, lid swings toward
