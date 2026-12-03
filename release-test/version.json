@@ -1,9 +1,9 @@
 {
- "version": "1.2.133",
+ "version": "1.2.134",
  "notes": [
-  "BULK CASES are now a black STASH CASE in 3D: the latches flip, the lid swings open and the packs rise out of the foam",
-  "Every pack in a case is real weed packaging: smell-proof bags (common), STASHIES flower pouches (rare), SOUR STASH GUMMIES (epic), CLOUD CARTS holo boxes (legendary). Each one tears open and your item rises out"
+  "THE VAULT: 5,000 new cosmetics - variants of every epic and legendary camo, finish, charm and banner in 24 styles (NOCTURNE, TOXIC, PRISM, PURPLE HAZE, TRICHOME, OG KUSH, BLOOD MOON...)",
+  "New shop tab THE VAULT: every line with all its variants. They drop from boxes, bulk cases and STASH PACKS too"
  ],
- "sha256": "81b053e4a2f8efee9dff4f7bb866a6d0b0da270faad14af64131b8bcc30d4afd",
+ "sha256": "00f191d34d736774f189861d7fd173d7f01f77e30432b8933056eeefc847213a",
  "minApp": "1.0.0"
 }

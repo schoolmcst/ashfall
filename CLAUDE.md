@@ -152,6 +152,14 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.134 PUBLIC (owner: "start making 5000 different cosmetics, expanding upon some of the rarer items ... once done send out that
+  update"). cosm4.js (after shop): cosm4Make(COSM) runs in progress.js right after cosm3Make. THE VAULT = exactly 5000 variants of the
+  game's EPIC/LEGENDARY camos, finishes, charms and banners (493 "lines"; no secret/prime/grind/gold/diamond/level/prestige/trophy/
+  grow/pack-master/sticker items). 24 styles ST (NOCTURNE ... SUNSET) recolour g.c / line / nebula / skin glow / banner em; style
+  rounds go over every line (legendary lines first) until 5000, ~10 per line. Ids 'v4_<base>_<style>', rarity from a hash of the id
+  (stable across versions); legendary lines 55/30/15 (L/E/R), epic lines 12/50/30/8; anim only on legendary; gold hues -> no metal;
+  names unique (II/III). Items carry c4:1 and ln (base id); all are in BOX_POOL. COS4 {items, lines, byLine}. Shop tab THE VAULT
+  (SH_TABS splice; shRender wrapper; actions rw-v4-line-<id> / rw-v4-back / rw-v4-more). Test s_vault (+ pictures).
 - 1.2.133 PUBLIC (owner said send it) (owner sent 5 pictures: a black hard case + weed packaging; "make the box look like the first image ... when you open
   it you see weed themed packaging ... then you get your reward"; our own designs/names only). pkgart.js (after sj3d, before bulk):
   sj3Case() = 4th sj3d model 'case' (rugged black case: ribs, 2 latches hinged at the bottom, handle, red-ring valve, rear hinges,
