@@ -6,7 +6,7 @@ module.exports = async p => {
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.evaluate(() => { for (const o of document.querySelectorAll('.onb-ov,#hcSplash,.app-notes')) o.remove(); window.__A.showScreen('menu'); });
   await p.waitForTimeout(3000);
-  if (process.env.INTRO) for (const s of [0.3, 0.9, 1.6, 2.3, 2.85, 3.3, 3.9]) {
+  if (process.env.INTRO) for (const s of (process.env.TIMES || "0.3,0.95,1.21,1.75,2.3,2.75,3.12,3.3,3.9,5.0").split(",").map(Number)) {
     await p.evaluate(s => { const M = window.MD_GET(); M.intro = s; for (const c of M.tvs) c.snd = 1; window.__A.G.noRender = false; }, s);
     await p.evaluate(s => { const M = window.MD_GET(); M.intro = s; }, s); await p.waitForTimeout(250); await p.evaluate(s => { window.MD_GET().intro = s; }, s); await p.waitForTimeout(400);
     await p.screenshot({ path: path.join(out, `mr_intro_${s}.png`) });
