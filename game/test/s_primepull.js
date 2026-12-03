@@ -15,7 +15,7 @@ const OUT = process.argv[2] || '/tmp';
   await p.waitForTimeout(1000);
   await p.evaluate(() => { document.querySelectorAll('.pn-ov,#patchNotes,#pnOv').forEach(e => e.remove()); window.__A.openRewards(); }); await p.waitForTimeout(1200);
   await p.evaluate(() => window.__A.forceBox('x_reaper_prime'));
-  await p.click('[data-act="rw-box-std"]');
+  await p.evaluate(() => window.__A.actions('rw-box-std'));
   await p.waitForSelector('#secVid', { timeout: 15000 });
   await p.waitForTimeout(2600);
   const vid = await p.evaluate(() => { const v = document.querySelector('#secVid video'); return { prime: v && v.src === window.__A.SECRET_VID.x_reaper_prime, t: v && v.currentTime, dur: v && v.duration }; });

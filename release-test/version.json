@@ -1,10 +1,11 @@
 {
- "version": "1.2.131",
+ "version": "1.2.132",
  "notes": [
-  "PACKS ARE NOW THE PREMIUM OPTION: every pack pull is an item you don't own yet (never a duplicate) and the odds beat every loot box",
-  "STASH PACK 900 DZ (40% common / 38% rare / 16% epic / 6% legendary), GRINDER PACK 2,000 DZ (rare or better, 13% legendary), KING TUBE 4,000 DZ (epic or better, 35% legendary)",
-  "Loot boxes stay as the budget option (same prices and odds, duplicates still pay DZ back)"
+  "LOOT BOXES ARE NOW BULK CASES - buy flower packs in bulk like the dispensary",
+  "THE EIGHTH (3 packs, 1,200 DZ), THE QUARTER (7 packs, 2,400 DZ, 1 rare+ guaranteed), THE HALF (15 packs, 4,500 DZ, 1 epic+ guaranteed), THE ZIP (32 packs, 8,000 DZ, 1 legendary guaranteed)",
+  "Bulk packs are cheaper per pack (down to 250 DZ) with lower odds than the premium packs; duplicates pay DZ back",
+  "Opening a case: the flaps open and every pack flips over, best last, then EQUIP BEST"
  ],
- "sha256": "9c6ea053c544e4b386f84adfb0ba4492224a1803d3ad85e23bb0af12851ab1e5",
+ "sha256": "5c4c980a4bdfbbc722f1a3b557fd619dfc77773fc5221b6d86f6c8356a398bd2",
  "minApp": "1.0.0"
 }

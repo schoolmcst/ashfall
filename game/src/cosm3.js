@@ -174,7 +174,7 @@ function stpOpen(free) {
 function stpHtml() {
   const tok = PROG.pkt | 0, ch = pk3Chance(), all = BOX_POOL.filter(c => c.kind !== 'sticker'), own = all.filter(c => PROG.owned[c.id]).length;
   return `<div class="stp"><div class="stp-pack">${sjHtml(tok ? tok + ' TO OPEN' : '')}</div>
-<div class="stp-t"><small>THE STASH PACK</small><b>ONE PACK · EVERY ITEM IN THE SHOP</b><div class="stp-prem"><span>PREMIUM</span><span>NEVER A DUPLICATE</span><span>BETTER ODDS THAN LOOT BOXES</span><span>3D OPENING</span></div><p>EARN THEM BY PLAYING: EVERY LOSS ADDS ${PK3.loss}%, EVERY WIN ${PK3.win}% AND ROLLS FOR A PACK. EVERY PULL IS AN ITEM YOU DON'T HAVE YET.</p>
+<div class="stp-t"><small>THE STASH PACK</small><b>ONE PACK · EVERY ITEM IN THE SHOP</b><div class="stp-prem"><span>PREMIUM</span><span>NEVER A DUPLICATE</span><span>BETTER ODDS THAN BULK CASES</span><span>3D OPENING</span></div><p>EARN THEM BY PLAYING: EVERY LOSS ADDS ${PK3.loss}%, EVERY WIN ${PK3.win}% AND ROLLS FOR A PACK. EVERY PULL IS AN ITEM YOU DON'T HAVE YET.</p>
 <div class="stp-earn"><b>${tok}</b><span>PACK${tok === 1 ? '' : 'S'} TO OPEN</span><i><u style="width:${ch}%"></u></i><span>NEXT PACK CHANCE ${Math.round(ch * 10) / 10}%</span></div>
 <div class="stp-odds">${STP.odds.map((o, r) => `<span style="--rc:${RAR[r].col}"><b>${o}%</b>${RAR[r].name}</span>`).join('')}</div>
 <div class="stp-b"><button class="sh-b${tok ? '' : ' ghost'}" data-act="rw-stp-open"${tok ? '' : ' disabled'}>OPEN${tok ? ' · ' + tok : ''}</button><button class="sh-b${tok ? ' ghost' : ''}" data-act="rw-stp-buy"${PROG.dz < STP.cost ? ' disabled' : ''}>BUY · ${dzIcon()}${STP.cost}</button><span class="sh-note">${own} / ${all.length} COLLECTED</span></div></div></div>`;

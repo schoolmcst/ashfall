@@ -152,6 +152,15 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.132 TEST (owner: change the loot boxes into bulk "flower packs like real dispensaries ... a case of packs with lower odds,
+  cheaper, you get more"). bulk.js (after sj3d): a renderRewards wrapper replaces the .rw-boxes block (and its header/refund line)
+  with BULK CASES: THE EIGHTH 3 packs 1,200 / THE QUARTER 7 for 2,400 (1 rare+ guaranteed) / THE HALF 15 for 4,500 (1 epic+) /
+  THE ZIP 32 for 8,000 (1 legendary). Each pack is openBox() on hidden box ids BOXK.bulk (STANDARD odds, cost 0) and the last
+  one on bulk1-3 (that rarity or better, same proportions, the two tiny top entries unchanged), so every box rule still applies;
+  the case is paid once. Overlay #bkOv: a cardboard case with jar pictures (sj3Snap), click (rw-bk-crack) -> cards flip lowest
+  rarity first, summary NEW / DUPLICATES +DZ / BEST (best NEW item, bkBest), EQUIP BEST (pk3Equip; per-gun items via the old
+  rw-box-equip). Pass box tokens show as FREE PACKS FROM THE PASS (rw-tok-*). The old rw-box-* actions still work (s_locker,
+  s_primepull call them through actions()). Test s_bulk (prices, counts, guarantees, pictures).
 - 1.2.131 TEST (owner: "make the packs the more premium option compared to the loot boxes"). Packs cost more than the boxes and
   are better: STASH PACK 900 DZ 40/38/16/6 (STANDARD box 500), GRINDER 2,000 0/55/32/13 (ELITE 1,200), KING TUBE 4,000 0/0/65/35
   (PRESTIGE 2,500). Packs NEVER give a duplicate: stpPick(odds) (cosm3.js) takes an unowned item of the rolled rarity, else the next

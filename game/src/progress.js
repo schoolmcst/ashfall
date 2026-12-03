@@ -1005,7 +1005,7 @@ const cosmSwatch = (id, N = 64) => { try { return cosmCanvas(id, N).cc.toDataURL
 const SWATCH = {};
 function swatchUrl(id) { return SWATCH[id] || (SWATCH[id] = cosmSwatch(id, 72)); }
 function lockerGuns() { return ARMORY.filter(d => CATS[d.cat] && (CATS[d.cat].slot === 'primary' || CATS[d.cat].slot === 'secondary')); }
-function howToGet(c) { if (c.grow) return 'HARVEST ' + (STRAIN[c.grow] ? STRAIN[c.grow].name : 'IT') + ' IN THE GROW OP'; if (c.pres) return 'REACH PRESTIGE ' + c.pres; if (c.ev) return 'PLAY 3 MATCHES IN ITS EVENT'; return c.lvl ? 'REACH LEVEL ' + c.lvl : 'FOUND IN CHANCE BOXES'; }
+function howToGet(c) { if (c.grow) return 'HARVEST ' + (STRAIN[c.grow] ? STRAIN[c.grow].name : 'IT') + ' IN THE GROW OP'; if (c.pres) return 'REACH PRESTIGE ' + c.pres; if (c.ev) return 'PLAY 3 MATCHES IN ITS EVENT'; return c.lvl ? 'REACH LEVEL ' + c.lvl : 'FOUND IN PACKS AND BULK CASES'; }
 const kindName = c => c.secret ? 'CAMO' : ({ camo: 'CAMO', skin: 'SKIN', sticker: 'STICKER', charm: 'CHARM', banner: 'BANNER' })[c.kind] || 'ITEM';
 function openLocker() {
   if (curScreen !== 'locker' && curScreen !== 'rewards') LK.ret = curScreen || 'lobby';
