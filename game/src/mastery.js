@@ -10,7 +10,7 @@
 const MASTERY = {
   g_gold: { g: { t: 'mgold', c: [0xf0b22a, 0x9a6410, 0xffe08a] }, m: { rough: 0.24, metal: 1 }, env: 1.0 },
   g_diamond: { g: { t: 'mpave', c: [0xb8c0cc, 0xffffff, 0xe7b84a] }, m: { rough: 0.1, metal: 0.6, anim: 'twinkle', emis: 2.2 }, env: 1.1 },
-  g_nova: { g: { t: 'mswirl', c: [0x030208, 0x1e1670, 0x8a2ae6, 0xd49aff] }, m: { rough: 0.28, metal: 0.15, anim: 'scroll', emis: 2.4 }, env: 0.45 },
+  g_nova: { g: { t: 'mswirl', c: [0x120c40, 0x2638c8, 0x8a2ee6, 0xd8a8ff] }, m: { rough: 0.32, metal: 0.5, anim: 'scroll', emis: 2.2 }, env: 0.6 },
 };
 for (const id in MASTERY) { const c = COS[id]; if (c) { c.g = MASTERY[id].g; c.m = MASTERY[id].m; } }
 
@@ -46,9 +46,9 @@ function mastPaint(c, N) {
     fn = (u, v) => {
       const qx = a(u, v), qy = b(u, v), t = w((u + qx * 0.9) % 1, (v + qy * 0.9) % 1);       // swirled noise
       const s = 0.5 + 0.5 * Math.sin((t * 5 + qx * 2) * Math.PI * 2), ridge = Math.pow(1 - Math.abs(s * 2 - 1), 6);
-      let col = mix(C[0], C[1], cl(s * s * 0.95)); col = mix(col, C[2], cl((qy - 0.42) * 2.4) * s * s);
-      const glow = cl(ridge * (0.4 + qx)); col = mix(col, C[3], glow * 0.8);
-      return [col[0], col[1], col[2], glow > 0.35 ? glow : 0];
+      let col = mix(C[0], C[1], cl(s)); col = mix(col, C[2], cl((qy - 0.4) * 2.6) * cl(s * 1.3));
+      const glow = cl(ridge * (0.3 + qx)); col = mix(col, C[3], glow * 0.6);
+      return [col[0], col[1], col[2], glow > 0.5 ? glow * 0.7 : 0];
     };
   }
   const cc = document.createElement('canvas'); cc.width = cc.height = N;
@@ -62,6 +62,8 @@ function mastPaint(c, N) {
 { const _mm = cosmMat; cosmMat = function (id) { const had = !!COS_MAT[id], m = _mm.apply(this, arguments); const M = MASTERY[id]; if (M && m && !had) { m.envMapIntensity = M.env;
   // the edge sheen (pbr.js addFresnel) is a white-blue rim: on these it takes the camo's own colour, so gold stays gold side-on
   const prev = m.onBeforeCompile; m.onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('vec3(0.55, 0.66, 0.82) * fr', 'mix(vec3(0.55, 0.66, 0.82), diffuseColor.rgb, 0.9) * fr * 0.6'); };
+  if (M.gloss && 0) { const p2 = m.onBeforeCompile; m.onBeforeCompile = function (sh, r) { p2.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <tonemapping_fragment>',
+    '{ vec3 nn = normalize(normal), vv = normalize(vViewPosition); float ct = 1.0 - clamp(dot(nn, vv), 0.0, 1.0); gl_FragColor.rgb += mix(vec3(0.55, 0.4, 1.0), vec3(1.0), 0.35) * pow(ct, 3.0) * 0.2; }\n#include <tonemapping_fragment>'); }; }
   m.customProgramCacheKey = () => 'mast' + id; m.needsUpdate = true; }
   return m; }; }
 // anything painted before this file ran (menu card, swatches) is drawn again with the new look

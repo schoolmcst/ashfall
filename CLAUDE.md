@@ -152,6 +152,12 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.126 TEST (owner sent 3 pictures: make GOLD / DIAMOND / the last mastery look like them): mastery.js (after gfxfix) gives
+  g_gold / g_diamond / g_nova new g/m (MASTERY) and paints them itself (cosmPaint wrapper, types mgold = polished gold with
+  scrollwork, mpave = jittered-grid crushed crystals with 3 faces, seams, pale rainbow stones and twinkling sparkles, mswirl =
+  domain-warped blue/purple swirl with glowing ridges, scrolling). cosmMat wrapper sets envMapIntensity and tints pbr.js's
+  white-blue fresnel rim with the camo colour (side-on faces were washing out to white). Cached COS_TEX/COS_MAT for the three
+  are cleared at load. Pictures: test/_mastshot.js (MC = JSON [[camo, gun], ...]), test/_novadiag.js.
 - 1.2.125 TEST (owner: prime video when bought; "i dont see the camo master camos in the test" -> both kinds): shBuy plays
   playSecretReveal(c.id) after buying a c.secret item (box drops already did). TEST APP only (shTestDz): shTestGrind owns every
   grind camo (g_m0-7, gold, diamond, nova) on every gun once a launch; shMastersHtml = PACK MASTERS row on FEATURED (the 12

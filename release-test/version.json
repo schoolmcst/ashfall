@@ -1,9 +1,8 @@
 {
- "version": "1.2.125",
+ "version": "1.2.126",
  "notes": [
-  "PRIME camos bought in the shop now play their reveal video",
-  "TEST APP only: every weapon-grind camo unlocked, and the 12 PACK MASTER skins for sale on FEATURED"
+  "MASTERY CAMOS REMADE: GOLD is polished engraved gold, DIAMOND is covered in sparkling crystals, NOVA is a glossy blue-purple swirl"
  ],
- "sha256": "cb1a6bac7584176cd97180fc5053a08282de59b5676388b9db03524a15681931",
+ "sha256": "41170bad22bc90ff617d9d0a36a7b9ced6fd5afd1c13a479de1077760646370a",
  "minApp": "1.0.0"
 }
