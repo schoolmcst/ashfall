@@ -212,3 +212,6 @@ openRewards = function () { const r = _shOpen.apply(this, arguments); setTimeout
 .sh-det>b{font-size:19px;letter-spacing:.03em}.sh-det-pr{display:flex;flex-direction:column}.sh-det-pr .sh-dz{font-size:22px}.sh-note{font-size:9px;opacity:.55;letter-spacing:.1em}
 #rewards .rw-card{background:var(--sh-pan);border-color:var(--sh-line)}
 @media (max-width:1250px){.sh-body,.sh-body.noside{grid-template-columns:minmax(0,1fr)}#shLeft{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.sh-hero{grid-template-columns:1fr}.sh-buns{grid-template-columns:1fr}}`; document.head.appendChild(st); })();
+/* ---------- TEST APP only (owner asked): endless DZ. The live game (channel not 'test') never runs this. */
+function shTestDz() { const A = window.ASHFALL_APP; return !!((A && A.channel === 'test') || window.SH_TESTDZ); }
+setInterval(() => { try { if (shTestDz() && PROG.dz < 900000000) { PROG.dz = 999999999; saveProg(); } } catch (e) {} }, 1000);

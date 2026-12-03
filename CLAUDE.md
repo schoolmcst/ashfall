@@ -152,6 +152,9 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.123 TEST (owner: "in the test account give me infinite money"): shop.js end - shTestDz() is true only when
+  window.ASHFALL_APP.channel === 'test' (or window.SH_TESTDZ for tests); every second PROG.dz is topped back to 999,999,999
+  and saved. The live app never runs it (its channel is not 'test'). Test s_testdz.
 - 1.2.122 PUBLIC (owner said send it) (owner sent a picture of a dark skin-marketplace site: "make it like this"). shop.js render rewritten (logic kept):
   #shLeft sidebar (wallet, STASH PACKS + chance, DEAL OF THE DAY, LAST PULLS), filter bar (search + TYPE/RARITY/PRICE/SORT selects,
   data-shf; typing on FEATURED jumps to the EVERYTHING tab), hero banner with the featured pack's top camo on a gun + a CTA strip

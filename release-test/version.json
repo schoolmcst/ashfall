@@ -1,10 +1,8 @@
 {
- "version": "1.2.122",
+ "version": "1.2.123",
  "notes": [
-  "SHOP REMADE: dark marketplace look - wallet + packs sidebar, search and filters, big featured banner, BEST DEAL card, HOT DEALS",
-  "Every skin and charm card shows a gun WEARING it, with discount badges and quick BUY / EQUIP",
-  "New EVERYTHING tab to browse all items"
+  "TEST APP only: endless DZ for testing the shop"
  ],
- "sha256": "8b5be889fdee0a266eb639993ed0bd3370cc418c94bcb89c8453db47786047d6",
+ "sha256": "4fbb0ad47e435dbb68114dec12fbc15c2914ea8e9ff9cbd81f648cc8e96aaa11",
  "minApp": "1.0.0"
 }
