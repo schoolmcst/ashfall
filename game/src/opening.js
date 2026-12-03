@@ -159,8 +159,8 @@ function opPack(it, i) { const p = pkgFor(it), tex = opPackTex(p.type, (p.seed +
   const part = (y0, y1) => { const tx = tex.clone(); tx.needsUpdate = true; tx.repeat.set(1, y1 - y0); tx.offset.set(0, y0); const fm = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.42, metalness: p.type === 'cart' ? 0.35 : 0.15, envMapIntensity: 0.7 });
     const m = new THREE.Mesh(new THREE.BoxGeometry(W, H * (y1 - y0), 0.04), [side, side, side, side, fm, side]); m.position.y = (y0 + y1) / 2 * H - H / 2; g.add(m); return m; };
   const bot = part(0, 1 - T), top = part(1 - T, 1); return { g, bot, top }; }
-function opSlots(n) { const cols = n <= 8 ? n : 8, rows = Math.ceil(n / cols), s = Math.min(1.05, 6.6 / cols, 3.1 / rows), out = [];
-  for (let i = 0; i < n; i++) { const c = i % cols, r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols); out.push(new THREE.Vector3((c - (inRow - 1) / 2) * s, 2.05 + (rows - 1 - r) * s * 0.92, -1.45)); }
+function opSlots(n) { const cols = n <= 8 ? n : 8, rows = Math.ceil(n / cols), s = Math.min(1.3, 8.2 / cols, 3.6 / rows), out = [];
+  for (let i = 0; i < n; i++) { const c = i % cols, r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols); out.push(new THREE.Vector3((c - (inRow - 1) / 2) * s, 2.15 + (rows - 1 - r) * s * 0.9, -1.1)); }
   return { pos: out, s, rows }; }
 function opSeqStart() { const J = SJ3, list = (BKV.res || []).slice(); J.state = 'cpacks'; const sl = opSlots(list.length), n = list.length, base = n <= 3 ? 1.9 : n <= 7 ? 1.45 : n <= 15 ? 1.05 : 0.7;
   OP.seq = { list, sl, i: -1, t: 0, cur: null, dur: base, done: false, items: [] }; opSeqNext(); }
@@ -171,7 +171,7 @@ function opSeqNext() { const S = OP.seq, J = SJ3, M = J.m; S.i++; S.t = 0; if (S
   const last = S.i === S.list.length - 1, best = last && r.it.r >= 2; S.cur = { r, pk, item, len: S.dur + (best ? 1.1 : last ? 0.4 : 0), best, tore: false, out: false }; S.items.push(item); }
 function opSeqTick(dt) {
   const S = OP.seq, J = SJ3, M = J.m; if (!S || !M || M.id !== 'case') return; const sp = OP.fast ? 7 : 1; S.t += dt * sp;
-  const cv = J.camV || (J.camV = { y: 0, d: 0, l: 0 }), tgt = { y: 1.2 + S.sl.rows * 0.25, d: 0.6 + S.sl.rows * 0.55, l: 1.05 + S.sl.rows * 0.35 }; for (const k in tgt) cv[k] += (tgt[k] - cv[k]) * Math.min(1, dt * 2.5);
+  const cv = J.camV || (J.camV = { y: 0, d: 0, l: 0 }), tgt = { y: 1.0 + S.sl.rows * 0.25, d: 0.9 + S.sl.rows * 0.45, l: 1.2 + S.sl.rows * 0.4 }; for (const k in tgt) cv[k] += (tgt[k] - cv[k]) * Math.min(1, dt * 2.5);
   S.items.forEach((n, i) => { if (n.userData.home) { const m = n.userData.m; if (m.userData.spin) m.rotation.y += dt; else m.rotation.y = Math.sin(J.t * 0.8 + i) * 0.45; } });
   const C = S.cur; if (!C) return; const L = C.len, u = S.t / L, pk = C.pk, it = C.item, stage = new THREE.Vector3(0, M.HB + 1.25, 0.75), sc = 1.5;
   // 0-.22 rise out of the foam to the front; .22-.34 shake; .34 tear; .34-.6 bag drops, item comes out; hold; .82-1 fly to the shelf
@@ -179,7 +179,7 @@ function opSeqTick(dt) {
   if (u > 0.22 && u < 0.34 && Math.random() < dt * 25) sj3Spark((Math.random() - 0.5) * 0.9, stage.y + 0.6, stage.z, (Math.random() - 0.5) * 0.8, 0.5 + Math.random(), 0.2, 0.5);
   if (u >= 0.34 && !C.tore) { C.tore = true; try { sfx.click && sfx.click(); } catch (e) {} sj3SetCol(sj3Col(C.r.it.r)); for (let i = 0; i < (C.best ? 120 : 30); i++) { const ang = Math.random() * 6.28, s = 0.6 + Math.random() * (C.best ? 3.5 : 1.6); sj3Spark(Math.cos(ang) * 0.2, stage.y + 0.55, stage.z, Math.cos(ang) * s, 1 + Math.random() * 2.5, Math.sin(ang) * s * 0.5, 0.6 + Math.random() * 0.6); } }
   if (C.tore) { const b = opK(0.34, 0.55, u); pk.top.position.set(b * 0.7, 0.8 / 2 - 0.0344 + b * 0.55, b * 0.1); pk.top.rotation.z = -b * 1.2; pk.top.visible = b < 1; pk.bot.position.y = -0.0344 - opEase(opK(0.38, 0.62, u)) * 1.2; pk.bot.visible = u < 0.62; }
-  if (u >= 0.4) { if (!C.out) { C.out = true; it.visible = true; try { (C.r.it.r >= 2 ? sfx.streak : sfx.ui)(); } catch (e) {} } const e = opBack(opK(0.4, 0.58, u)), f = opEase(opK(0.82, 1, u)), home = S.sl.pos[S.i], hs = S.sl.s * 0.82;
+  if (u >= 0.4) { if (!C.out) { C.out = true; it.visible = true; try { (C.r.it.r >= 2 ? sfx.streak : sfx.ui)(); } catch (e) {} } const e = opBack(opK(0.4, 0.58, u)), f = opEase(opK(0.82, 1, u)), home = S.sl.pos[S.i], hs = S.sl.s * 0.95;
     const big = C.best ? 2.4 : 1.7; it.position.set(home.x * f, stage.y + 0.15 + (home.y - stage.y - 0.15) * f, stage.z + (home.z - stage.z) * f); it.scale.setScalar(Math.max(0.01, e * (big + (hs - big) * f)));
     const m = it.userData.m; if (!f) { if (m.userData.spin) m.rotation.y += dt * 2; else m.rotation.y = (1 - opEase(opK(0.4, 0.6, u))) * -3 + Math.sin(S.t * 2) * 0.3; } it.userData.glow.material.opacity = 0.2 + 0.15 * (1 - f); }
   if (u >= 1) { it.userData.home = true; it.position.copy(S.sl.pos[S.i]); opSeqNext(); }
@@ -200,5 +200,5 @@ function opCaseDone() { const ov = BKV.ov; if (!ov || ov.classList.contains('don
 #bkOv.d3done .bko-tip{display:none}#bkOv.d3done .bko-grid{display:grid}#bkOv.d3done .bko-f{display:none}#bkOv.d3done .bko-p{aspect-ratio:auto;height:118px}#bkOv.d3done .bko-grid.bkbig .bko-p{height:100px}
 #bkOv.d3 .bk3c{width:840px;height:600px}#bkOv.d3done .bk3c{width:700px;height:500px;transition:width .6s,height .6s}
 #pkOv.sj3{background:radial-gradient(circle at 50% 40%,#141a24,#040508) #040508}#pkOv.sj3.sj3-done .pko-pack{position:relative;opacity:1;pointer-events:none}#pkOv.sj3.sj3-done .pko-tip{display:none}#pkOv.sj3.sj3-done .pko-in{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:10px;max-width:none}#pkOv.sj3.sj3-done .pko-in>small{grid-column:1/3}#pkOv.sj3.sj3-done .pko-pack{grid-column:1;grid-row:2}#pkOv.sj3.sj3-done .pko-res{grid-column:2;grid-row:2}
-#pkOv.sj3.sj3-done .pko-res{text-align:center;max-width:320px}`; document.head.appendChild(st); }
+#pkOv.sj3.sj3-done .pko-res{text-align:center;width:320px}#pkOv.sj3.sj3-done .pko-acts{display:flex;gap:10px;justify-content:center;width:100%}#pkOv.sj3.sj3-done .pko-acts .btn{flex:1;min-width:0;margin:0}`; document.head.appendChild(st); }
 window.OP_GET = () => OP;
