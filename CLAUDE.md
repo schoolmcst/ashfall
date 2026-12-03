@@ -152,6 +152,13 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.127 TEST (owner: "make the packs in the store like the packs in R6 like the alpha pack, and bundles be like the packs you
+  have now"). cosm3.js: THE STASH PACK (STP, stpOpen/stpRoll/stpHtml): one pack for every shop item (BOX_POOL minus stickers),
+  COMMON 60 / RARE 27 / EPIC 10 / LEGENDARY 3, duplicates pay RAR refund back, 250 DZ or earned by playing (PROG.pkt, the
+  PROG.pkc chance); it heads the PACKS tab (#rwBox .stp, actions rw-stp-open / rw-stp-buy) above the old chance boxes and opens
+  in the same #pkOv crack overlay (pk3Reveal(p, it, fin, dup), p.stash). The 12 event packs are EVENT BUNDLES on the BUNDLES
+  tab (pk3Html, PULL 250 each, every pull new, MASTER on completion; no free opens: rw-pkf-* now opens a STASH PACK), theme
+  bundles below them. Featured hero says FEATURED BUNDLE / PULL ONE. Tests s_cosm3, s_shop updated.
 - 1.2.126 TEST (owner sent 3 pictures: make GOLD / DIAMOND / the last mastery look like them): mastery.js (after gfxfix) gives
   g_gold / g_diamond / g_nova new g/m (MASTERY) and paints them itself (cosmPaint wrapper, types mgold = polished gold with
   scrollwork, mpave = jittered-grid crushed crystals with 3 faces, seams, pale rainbow stones and twinkling sparkles, mswirl =

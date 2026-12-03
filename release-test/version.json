@@ -1,8 +1,9 @@
 {
- "version": "1.2.126",
+ "version": "1.2.127",
  "notes": [
-  "MASTERY CAMOS REMADE: GOLD is polished engraved gold, DIAMOND is covered in sparkling crystals, NOVA is a glossy blue-purple swirl"
+  "STASH PACK: one pack with every shop item - earn it by playing or buy it for 250 DZ, duplicates pay DZ back",
+  "The 12 event packs are now EVENT BUNDLES on the BUNDLES tab (pull one at a time, finish one for its MASTER)"
  ],
- "sha256": "41170bad22bc90ff617d9d0a36a7b9ced6fd5afd1c13a479de1077760646370a",
+ "sha256": "659b5b9c2471ef06fbc607bcd285116c3f0941b5aaa75532f9272023372c8d93",
  "minApp": "1.0.0"
 }
