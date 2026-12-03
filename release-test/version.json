@@ -1,12 +1,10 @@
 {
- "version": "1.2.136",
+ "version": "1.2.137",
  "notes": [
-  "BETA 1.2.136: bulk cases no longer flash or go see-through, and open facing you",
-  "The case thumps, the latches flip, the lid swings open and it is packed with 3D weed packaging, then your cards flip like before",
-  "Every stash pack opens its own way: the JAR pops, the GRINDER grinds and flips its lid, the KING TUBE pops a joint out that lights up",
-  "What you got rises out of the pack in 3D (the gun wearing the skin)",
-  "Still in: GREEN SPROUT, collect it on every gun, 0.5% per pack"
+  "BETA 1.2.137: GOLD, DIAMOND and NOVA are shinier: sharper reflections, brighter gold, more diamond sparkles, a glossy top coat",
+  "LOCKER: your camos are organised in groups with headers: MASTERY, CAMO CHALLENGES, GREEN SPROUT, PRIME & SECRET, then LEGENDARY down to COMMON",
+  "LOCKER: new SORT menu: default, rarity high/low, newest, name A-Z / Z-A (it remembers your choice)"
  ],
- "sha256": "5ea0c2ffb072d67e4cb112127120a7248ffa11cac06387e2db0990b3d7e2839e",
+ "sha256": "217ceffa7bab5e6c658803ae87d9920b792a4f6e64440b9a53f1ac79f28d98bf",
  "minApp": "1.0.0"
 }
