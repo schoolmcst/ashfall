@@ -161,10 +161,16 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
-- 1.2.136 IN PROGRESS (not released; opening.js is in build.sh but was left out of the 1.2.135 build): owner: "the box flashes and
-  becomes transparent, it opens facing away, make the items in the box 3d, each stash pack its own animation, the king tube: a joint
-  pops out". See the header of opening.js; sj3Frame skips its shared states when M.own(dt,t) returns true, SJ3.preRender = opTick,
-  SJ3.camV = camera offsets. Pictures: test/_open3d.js WHAT=case|jar|grinder|king.
+- 1.2.136 TEST (owner: "the box flashes and becomes transparent, it opens facing away, make the items 3d, each stash pack its own
+  animation, the king tube: a joint pops out"; then "the case should be filled with the weed packaging in 3d, then you see what you
+  got the regular way"). opening.js (after cosm4). The blink/see-through was the GLOBAL `.go` class (head.html: opacity blink) on
+  #bkOv -> renamed bkgo; `.big` -> bkbig. BULK CASE: faces you, thumps on each beat, latches flip one by one, lid swings toward
+  the back, opCaseFill puts one 3D package per pack (opPack: mylar/pouch bags, gummy/cart boxes from pkgCanvas art) in rows that
+  pop up; then opCaseDone -> the normal bkPacks cards under the shrunk case (#bkOv.d3open). PACKS: jar keeps its pop, GRINDER
+  grinds then the lid flips off, KING TUBE: push-and-turn, cap flies, a joint launches, lights, smokes; the item rises in 3D
+  (opModel: gun wearing the camo / charm / swatch) and the card shows beside it (#pkOv.sj3-done grid). sj3Frame skips its shared
+  states when M.own(dt,t) returns true, SJ3.preRender = opTick, SJ3.camV = camera offsets; safety timers are stall-based (skip
+  when SJ3.manual). Pictures: test/_open3d.js WHAT=case|jar|grinder|king. s_bulk checks the case overlay stays opaque.
 - 1.2.134 PUBLIC (owner: "start making 5000 different cosmetics, expanding upon some of the rarer items ... once done send out that
   update"). cosm4.js (after shop): cosm4Make(COSM) runs in progress.js right after cosm3Make. THE VAULT = exactly 5000 variants of the
   game's EPIC/LEGENDARY camos, finishes, charms and banners (493 "lines"; no secret/prime/grind/gold/diamond/level/prestige/trophy/
