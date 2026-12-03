@@ -13,7 +13,16 @@ module.exports = async p => {
     A.S.hudStyle = 'tac'; A.actions('res-lobby');
     A.startMatch('snd', { score: 2, perTeam: 4, players: 8, skill: 'regular', custom: true });
     for (let i = 0; i < 80 && (A.G.state !== 'playing' || A.G.holdT > 0); i++) { A.G.holdT = Math.min(A.G.holdT || 0, 0.05); A.G.loadT = Math.min(A.G.loadT || 0, 0.05); await w(100); } await w(700);
-    o.sndTiles = document.querySelectorAll('#ttA .tt-p').length + '/' + document.querySelectorAll('#ttB .tt-p').length; return o; });
+    o.sndTiles = document.querySelectorAll('#ttA .tt-p').length + '/' + document.querySelectorAll('#ttB .tt-p').length;
+    // 1.2.140: zombies, then LAST TOKE: no zombie points / candy / streaks left over, the strip says ALIVE / KILLS
+    A.leaveGame(); await w(300); A.ZL.net = 'solo'; A.openZLobby(); A.zombAct('z-start');
+    for (let i = 0; i < 80 && (A.G.state !== 'playing' || A.G.holdT > 0); i++) { A.G.holdT = Math.min(A.G.holdT || 0, 0.05); A.G.loadT = Math.min(A.G.loadT || 0, 0.05); await w(100); } A.G.state = 'playing'; await w(700);
+    const shown = id => { const n = document.getElementById(id); return !!n && getComputedStyle(n).display !== 'none' && !n.classList.contains('hide'); };
+    o.zPts = shown('zHud');
+    A.leaveGame(); await w(300); A.startMatch('br', {});
+    for (let i = 0; i < 120 && (A.G.state !== 'playing' || A.G.holdT > 0); i++) { A.G.holdT = Math.min(A.G.holdT || 0, 0.05); A.G.loadT = Math.min(A.G.loadT || 0, 0.05); await w(100); } A.G.state = 'playing'; await w(900);
+    o.br = { zHud: shown('zHud'), mcHud: shown('mcHud'), stk: shown('stkHud'), lt: shown('ltHud'), la: document.getElementById('ttSa').dataset.l, lb: document.getElementById('ttSb').dataset.l, alive: T().text('ttSa') };
+    return o; });
   console.log(JSON.stringify(r), JSON.stringify(errs.slice(0, 4)));
   const bad = [];
   if (!r.on || !r.top || r.sa !== '11' || r.sb !== '4') bad.push('top ' + [r.on, r.top, r.sa, r.sb]);
@@ -21,6 +30,7 @@ module.exports = async p => {
   if (r.tiles !== '0/0' || !/\d:\d\d/.test(r.clock)) bad.push('tiles/clock ' + r.tiles + ' ' + r.clock);
   if (r.oldHidden !== 'hidden' || r.cOn || r.cOld !== 'visible' || r.cNew !== 'none') bad.push('classic ' + [r.oldHidden, r.cOn, r.cOld, r.cNew]);
   if (r.sndTiles !== '4/4') bad.push('snd tiles ' + r.sndTiles);
+  if (!r.zPts || r.br.zHud || r.br.mcHud || r.br.stk || !r.br.lt || r.br.la !== 'ALIVE' || r.br.lb !== 'KILLS' || !(+r.br.alive > 1)) bad.push('cleanup ' + r.zPts + ' ' + JSON.stringify(r.br));
   if (errs.length) bad.push('errors ' + errs[0]);
   if (bad.length) throw new Error(bad.join(' | '));
 };

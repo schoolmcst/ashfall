@@ -161,6 +161,12 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.140 TEST (owner: "fix the other game modes to have a similar hud and remove anything on it like kill streaks that don't
+  apply to the mode"). streaks.js stkOn is false in LAST TOKE / HORDE / PROP HUNT (M.br / M.hh / M.ph; HORDE's D-UP crew orders
+  are a stkUse wrapper that runs before stkOn). hudtac.js tacClean() every frame: zHud + mcHud (zombies points / candy) only in
+  zombies, ltHud only in LAST TOKE, fuHud only when fuOn(), stkHud only when stkOn() - each mode's piece used to hide itself
+  only while its own mode ran, so they leaked into the next mode. The strip: LAST TOKE = ALIVE / KILLS (labels data-l on the
+  score blocks), FFA = YOU / LEADER, HORDE hides it (own top bar). Pictures test/_hudmodes.js WHAT=zomb,br,hh,camp,ph,range,tdm.
 - 1.2.139 PUBLIC (owner said send it) (owner sent a picture of a tactical shooter's HUD: "make the game hud like this"; then "in team deathmatch you
   should only see your team mates or enemies like in snd, not modes like tdm"). hudtac.js (loaded last): the TACTICAL HUD (our
   own layout/art): #tacTop score strip (blue / orange score blocks, clock + mode under it, the mode line copied from #mhud .minfo;
