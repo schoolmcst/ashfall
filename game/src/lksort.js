@@ -52,7 +52,7 @@ function lksHeads() { const grid = $('lkGrid'); if (!grid) return; let h = null,
   for (const el of grid.children) { if (el.classList.contains('lks-h')) { end(); h = el; any = false; } else if (el.dataset && el.dataset.lk && el.style.display !== 'none') any = true; }
   end(); }
 { const _lf = lk3Filter; lk3Filter = function () { const r = _lf.apply(this, arguments); try { lksHeads(); } catch (e) {} return r; }; }
-window.LKS_GET = () => ({ sort: LK.sort || PROG.lkSort || 'def', group: lkGroup, list: (gun, tab) => gunItems(gun, tab || 'camo').map(c => c.id), mat: id => cosmMat(id) });
+window.LKS_GET = () => ({ sort: LK.sort || PROG.lkSort || 'def', group: lkGroup, list: (gun, tab) => gunItems(gun, tab || 'camo').map(c => c.id), mat: id => cosmMat(id), shEquip: id => shEquip(COS[id]), pkEquip: (id, gun) => { PK3.cur = { it: COS[id], gun }; pk3Equip(); }, act: a => lockerAct(a), all: (id, gun) => equipCamoAll(id, gun) });
 (() => { const st = document.createElement('style'); st.textContent = `
 .lks{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.15em;opacity:.9;margin-right:6px}
 .lks select{background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.2);font:inherit;font-size:11px;padding:3px 6px;letter-spacing:.05em}

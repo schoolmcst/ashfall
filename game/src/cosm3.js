@@ -133,7 +133,7 @@ function pk3Crack() {
 }
 function pk3Equip() {
   const C = PK3.cur; if (!C) return; const it = C.it;
-  if (it.kind === 'camo' || it.kind === 'skin') { PROG.equip.all = it.id; for (const g in PROG.equip.guns) delete PROG.equip.guns[g]; }
+  if (it.kind === 'camo' || it.kind === 'skin') { if (!equipCamoAll(it.id, C.gun)) { try { toast2('EQUIP ' + it.name + ' ON ITS GUN IN THE LOCKER'); } catch (e) {} pk3Close(); return; } }
   else if (it.kind === 'charm') { PROG.chm = PROG.chm || { all: null, guns: {} }; PROG.chm.all = it.id; }
   else if (it.kind === 'sticker') { PROG.stk = PROG.stk || { all: null, guns: {} }; PROG.stk.all = it.id; }
   else if (it.kind === 'banner') PROG.banner = it.id;

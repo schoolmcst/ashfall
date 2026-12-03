@@ -132,11 +132,11 @@ renderRewards = function () { shLayout(); const r = _shRender.apply(this, argume
 /* ---------- buying */
 function shGive(c) { PROG.owned[c.id] = Date.now(); PROG.drops.unshift({ id: c.id, gun: null, dup: false, t: Date.now() }); PROG.drops = PROG.drops.slice(0, 8); }
 function shEquip(c) {
-  if (c.kind === 'camo' || c.kind === 'skin') { PROG.equip.all = c.id; for (const g in PROG.equip.guns) delete PROG.equip.guns[g]; }
+  if (c.kind === 'camo' || c.kind === 'skin') { if (!equipCamoAll(c.id)) { try { toast2('EQUIP ' + c.name + ' ON ITS GUN IN THE LOCKER'); } catch (e) {} return; } }
   else if (c.kind === 'charm') { PROG.chm = PROG.chm || { all: null, guns: {} }; PROG.chm.all = c.id; }
   else if (c.kind === 'sticker') { PROG.stk = PROG.stk || { all: null, guns: {} }; PROG.stk.all = c.id; }
   else if (c.kind === 'banner') PROG.banner = c.id;
-  saveProg(); try { toast2(c.name + ' EQUIPPED'); renderMenuCard(); } catch (e) {}
+  saveProg(); try { refreshHeldCamos(); toast2(c.name + ' EQUIPPED'); renderMenuCard(); } catch (e) {}
 }
 function shBuy() {
   const c = COS[SHOP.sel]; if (!c || PROG.owned[c.id] || (c.r >= 4 && !shPrimeLive(c))) return; const price = shPrice(c, shDealK(c)); if (PROG.dz < price) return;

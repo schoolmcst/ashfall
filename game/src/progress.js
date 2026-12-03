@@ -915,6 +915,13 @@ function applyCamo(g, id) {
 const secretKey = (id, gun) => id + '@' + gun;
 function ownsFor(id, gunId) { const c = COS[id]; return !!c && ((c.secret && !c.universal) || c.grind || c.sprout ? !!PROG.owned[secretKey(id, gunId)] : !!PROG.owned[id]); }
 function camoFor(gunId) { const own = PROG.equip.guns && PROG.equip.guns[gunId]; if (own === 'none') return null; const id = own || PROG.equip.all; if (!id || !COS[id]) return null; if (((COS[id].secret && !COS[id].universal) || COS[id].grind || COS[id].sprout) && own !== id) return null; return ownsFor(id, gunId) ? id : null; }
+// 1.2.137 fix: one way to put a cosmetic on every gun (shop EQUIP, pack/box/case EQUIP, the locker). A camo that only exists per gun
+// (mastery / challenge camos, GREEN SPROUT, secrets) cannot go on ALL: camoFor ignores it there, so those go on the gun given.
+function camoPerGun(c) { return !!c && ((c.secret && !c.universal) || c.grind || c.sprout); }
+function equipCamoAll(id, gun) { const c = COS[id]; if (!c) return false;
+  if (camoPerGun(c)) { if (!gun || !ownsFor(id, gun)) return false; PROG.equip.guns[gun] = id; }
+  else { PROG.equip.all = id; for (const g in PROG.equip.guns) delete PROG.equip.guns[g]; }
+  saveProg(); refreshHeldCamos(); return true; }
 function refreshHeldCamos() { try { (WEAPONS || []).forEach((w, i) => { if (gunObjs[i] && w && w.def) { applyCamo(gunObjs[i], camoFor(w.def.id)); applySticker(gunObjs[i], stickerFor(w.def.id)); applyCharm(gunObjs[i], charmFor(w.def.id)); } }); } catch (e) {} }
 const ownedCount = () => Object.keys(PROG.owned).filter(k => COS[k.split('@')[0]] && !COS[k.split('@')[0]].grind && !COS[k.split('@')[0]].sprout && !COS[k.split('@')[0]].pres && !COS[k.split('@')[0]].ev).length;
 const publicCount = () => COSM.filter(c => !c.secret && !c.grind && !c.sprout && !c.pres && !c.ev).length;
@@ -1084,7 +1091,7 @@ function lockerAct(act) {
   if (act === 'lk-banner' && LK.bsel && PROG.owned[LK.bsel]) { PROG.banner = LK.bsel; saveProg(); sfx.ui(); toast2('BANNER EQUIPPED'); renderLocker(); try { renderMenuCard(); } catch (e) {} focusFirst('#lkGrid .on'); return true; }
   if (act === 'lk-apply' && LK.sel && ownsFor(LK.sel, LK.gun)) { slot.guns[LK.gun] = LK.sel; saveProg(); refreshHeldCamos(); sfx.ui(); renderLocker(); focusFirst('#lkGrid .on'); return true; }
   if (act === 'lk-all' && LK.sel && PROG.owned[LK.sel] && (!COS[LK.sel].secret || COS[LK.sel].universal) && !COS[LK.sel].grind && !COS[LK.sel].sprout) {
-    slot.all = LK.sel; for (const g in slot.guns) if (!(COS[slot.guns[g]] && (COS[slot.guns[g]].secret || COS[slot.guns[g]].grind || COS[slot.guns[g]].sprout))) delete slot.guns[g];   // secret picks stay on their gun
+    slot.all = LK.sel; for (const g in slot.guns) delete slot.guns[g];   // 1.2.138: ALL means all: guns wearing a mastery / secret / sprout pick (or REMOVE CAMO) used to keep it, so the new camo never showed on them
     saveProg(); refreshHeldCamos(); sfx.ui(); renderLocker(); focusFirst('#lkGrid .on'); toast2('EQUIPPED ON ALL WEAPONS'); return true;
   }
   if (act === 'lk-clear-charm') { PROG.chm.guns[LK.gun] = 'none'; saveProg(); LK.sel = null; refreshHeldCamos(); sfx.ui(); renderLocker(); return true; }
@@ -1104,7 +1111,7 @@ function lockerAct(act) {
   if (act === 'rw-box-close') { boxClose(); return true; }
   if (act === 'rw-box-equip') {
     const r = BOXV.res;
-    if (r && !r.dup) { if ((r.it.secret && !r.it.universal) || r.it.sprout) { PROG.equip.guns[r.gun] = r.it.id; toast2(r.it.name + ' ON ' + ARM[r.gun].name); } else { PROG.equip.all = r.it.id; for (const g in PROG.equip.guns) if (!(COS[PROG.equip.guns[g]] && (COS[PROG.equip.guns[g]].secret || COS[PROG.equip.guns[g]].grind))) delete PROG.equip.guns[g]; toast2(r.it.name + ' ON ALL WEAPONS'); } saveProg(); refreshHeldCamos(); }
+    if (r && !r.dup) { if ((r.it.secret && !r.it.universal) || r.it.sprout) { PROG.equip.guns[r.gun] = r.it.id; toast2(r.it.name + ' ON ' + ARM[r.gun].name); } else { equipCamoAll(r.it.id); toast2(r.it.name + ' ON ALL WEAPONS'); } saveProg(); refreshHeldCamos(); }
     boxClose(); return true;
   }
   return false;
