@@ -25,10 +25,13 @@ module.exports = async p => {
     // earning by playing
     P.pkc = 2; P.pkt = 0; const e1 = K.after(false), e2 = K.after(false); P.pkc = 100; const e3 = K.after(true); r.earn = { afterLoss: e1.chance, afterTwoLosses: e2.chance, at100win: e3.got, tokens: P.pkt, reset: P.pkc };
     // open a free pack: a fresh item, the pack shakes through the rarity colours, then EQUIP puts it in the right slot
-    const fp = C3.packs[5]; for (const c of fp.items) delete P.owned[c.id]; delete P.owned[fp.fin.id]; A.openRewards(); const t0 = P.pkt; document.querySelector('[data-act="rw-pkf-' + fp.id + '"]').click(); await wait(100);
+    const fp = C3.packs[5]; for (const c of fp.items) delete P.owned[c.id]; delete P.owned[fp.fin.id]; A.openRewards(); const t0 = P.pkt; const dz0 = P.dz; document.querySelector('[data-act="rw-stp-open"]').click(); await wait(100);
     const ov = document.getElementById('pkOv'); r.reveal = { overlay: !!ov, tokenUsed: t0 - P.pkt }; document.querySelector('#pkOv .pko-pack').click(); await wait(3200);
     const st = K.st().cur; r.reveal.shown = !!document.querySelector('#pkOv .pko-res:not(.hide)'); r.reveal.kind = st && st.it.kind; r.reveal.rarity = st && st.it.r; const it = st.it; document.querySelector('[data-act="rw-pkeq"]').click(); await wait(100);
-    r.reveal.equipped = it.kind === 'camo' || it.kind === 'skin' ? P.equip.all === it.id : it.kind === 'charm' ? P.chm.all === it.id : it.kind === 'sticker' ? P.stk.all === it.id : P.banner === it.id; r.reveal.closed = !document.getElementById('pkOv');
+    r.reveal.equipped = it.kind === 'camo' || it.kind === 'skin' ? P.equip.all === it.id : it.kind === 'charm' ? P.chm.all === it.id : it.kind === 'sticker' ? P.stk.all === it.id : P.banner === it.id; r.reveal.closed = !document.getElementById('pkOv'); r.reveal.dupPaid = P.dz - dz0;
+    // buying a STASH PACK, and an event bundle pull (every pull new)
+    const b0 = P.dz; document.querySelector('[data-act="rw-stp-buy"]').click(); await wait(80); r.stpBuy = { paid: b0 - P.dz, overlay: !!document.getElementById('pkOv') }; document.querySelector('#pkOv .pko-pack').click(); await wait(3200); document.querySelector('[data-act="rw-pkclose"]').click(); await wait(80);
+    document.querySelector('[data-act="rw-sh-tab-bundles"]').click(); await wait(80); const pb = document.querySelector('[data-act="rw-pk-' + fp.id + '"]'); const got0 = fp.items.filter(c => P.owned[c.id]).length; pb.click(); await wait(80); r.bundlePull = fp.items.filter(c => P.owned[c.id]).length - got0; document.querySelector('[data-act="rw-pkclose"]').click(); await wait(80);
     // the finisher is granted after the toast delay; tracers + kill effects
     r.masters = C3.packs.filter(p => P.owned[p.fin.id]).length;
     r.tracers = A.TRACERS ? A.TRACERS.filter(t => String(t.need).startsWith('pack:')).map(t => K.styleOk(t.need)).filter(Boolean).length : 'n/a';
@@ -45,7 +48,7 @@ module.exports = async p => {
   await p.evaluate(() => { const A = window.__A; A.LK.view = 'gun'; A.LK.tab = 'camo'; A.PK3.renderLocker(); });
   await p.waitForTimeout(800); await p.screenshot({ path: path.join(out, 'cosm3_locker.png') });
   await p.evaluate(() => { window.__A.PROG.dz = 25000; const pk = window.__A.COS3_GET().packs; for (const c of pk[0].items.slice(0, 9)) delete window.__A.PROG.owned[c.id]; delete window.__A.PROG.owned[pk[0].fin.id]; window.__A.openRewards(); });
-  await p.waitForTimeout(800); await p.evaluate(() => { const e = document.querySelector('.pk3'); if (e) e.scrollIntoView(); }); await p.waitForTimeout(400); await p.screenshot({ path: path.join(out, 'cosm3_packs.png') });
+  await p.waitForTimeout(800); await p.evaluate(() => { const e = document.querySelector('.stp'); if (e) e.scrollIntoView(); }); await p.waitForTimeout(400); await p.screenshot({ path: path.join(out, 'cosm3_packs.png') });
   await p.evaluate(() => window.__A.PK3.contents('halloweed')); await p.waitForTimeout(800); await p.screenshot({ path: path.join(out, 'cosm3_pack_contents.png') });
   const sheet = await p.evaluate(() => { const C3 = window.__A.COS3_GET(), cv = document.createElement('canvas'), W = 24, S = 64; const L = C3.items.filter((c, i) => i % 4 === 0).slice(0, 240); cv.width = W * S; cv.height = Math.ceil(L.length / W) * S; const x = cv.getContext('2d');
     L.forEach((c, i) => { try { x.drawImage(window.__A.cosmCanvas(c.id, S).cc, (i % W) * S, ((i / W) | 0) * S, S - 2, S - 2); } catch (e) {} }); return cv.toDataURL('image/png'); });

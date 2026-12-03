@@ -77,9 +77,9 @@ ${opt('PRICE', [['', 'ANY'], [500, 'UNDER 500'], [1000, 'UNDER 1,000'], [2000, '
 function shHero() {
   const p = pk3Featured(), w = shPackWhole(p), tok = PROG.pkt | 0, conf = SHOP.conf === 'whole_' + p.id, top = p.items.filter(c => c.kind === 'camo' || c.kind === 'skin').sort((a, b) => b.r - a.r)[0] || p.items[0], G = SH_GUNS();
   return `<div class="sh-hero" style="--pc:${pkHex(p.tcol)}"><div class="sh-hero-bg"></div><div class="sh-hero-pic">${shImg(top, 'sh-gun hero', G[0])}</div>
-<div class="sh-hero-t"><small>FEATURED EVENT</small><b>${p.name}</b><p>${p.items.length - w.left.length} / ${p.items.length} COLLECTED · EVERY PULL IS NEW · FINISH IT FOR ${p.fin.name}</p><div class="sh-hero-art">${p.items.slice(0, 6).map(c => `<img src="${swatchUrl(c.id)}" alt="">`).join('')}</div></div></div>
-<div class="sh-cta" style="--pc:${pkHex(p.tcol)}"><span>${w.left.length ? `PACK <b>${dzIcon()}${pk3Cost(p)}</b> · 25% OFF THIS WEEK · OR GET ALL ${w.left.length} LEFT AT <b>20% OFF</b>` : '<b>COLLECTION COMPLETE</b>'}</span>
-<div>${w.left.length ? `${tok > 0 ? `<button class="sh-b" data-act="rw-pkf-${p.id}">OPEN FREE · ${tok}</button>` : ''}<button class="sh-b" data-act="rw-pk-${p.id}"${PROG.dz < pk3Cost(p) ? ' disabled' : ''}>BUY A PACK</button><button class="sh-b hot${conf ? ' conf' : ''}" data-act="rw-sh-whole-${p.id}"${PROG.dz < w.cost ? ' disabled' : ''}>${conf ? 'CONFIRM · ' : 'GET THEM ALL · '}${w.cost.toLocaleString()}</button>` : ''}<button class="sh-b ghost" data-act="rw-pks-${p.id}">CONTENTS</button></div></div>`;
+<div class="sh-hero-t"><small>FEATURED BUNDLE</small><b>${p.name}</b><p>${p.items.length - w.left.length} / ${p.items.length} COLLECTED · EVERY PULL IS NEW · FINISH IT FOR ${p.fin.name}</p><div class="sh-hero-art">${p.items.slice(0, 6).map(c => `<img src="${swatchUrl(c.id)}" alt="">`).join('')}</div></div></div>
+<div class="sh-cta" style="--pc:${pkHex(p.tcol)}"><span>${w.left.length ? `ONE PULL <b>${dzIcon()}${pk3Cost(p)}</b> · 25% OFF THIS WEEK · OR GET ALL ${w.left.length} LEFT AT <b>20% OFF</b>` : '<b>COLLECTION COMPLETE</b>'}</span>
+<div>${w.left.length ? `<button class="sh-b" data-act="rw-pk-${p.id}"${PROG.dz < pk3Cost(p) ? ' disabled' : ''}>PULL ONE</button><button class="sh-b hot${conf ? ' conf' : ''}" data-act="rw-sh-whole-${p.id}"${PROG.dz < w.cost ? ' disabled' : ''}>${conf ? 'CONFIRM · ' : 'GET THEM ALL · '}${w.cost.toLocaleString()}</button>` : ''}<button class="sh-b ghost" data-act="rw-pks-${p.id}">CONTENTS</button></div></div>`;
 }
 function shBundleHtml(b) {
   const { left, cost } = shBundleCost(b), conf = SHOP.conf === 'bun_' + b.id, full = Math.round(b.items.filter(c => !PROG.owned[c.id]).reduce((a, c) => a + shPrice(c), 0) / 10) * 10, lead = b.items.find(c => c.kind === 'camo') || b.items[0];
@@ -108,13 +108,13 @@ function shRender() {
   const scr = $('rewards'); if (!scr) return; shLayout(); const host = $('shMain');
   $('shTabs').innerHTML = SH_TABS.map(([k, n]) => `<button class="cod-tab${SHOP.tab === k ? ' on' : ''}" data-act="rw-sh-tab-${k}">${n}</button>`).join('');
   for (const s of scr.querySelectorAll('.sh-sec')) s.style.display = s.dataset.sec === SHOP.tab ? '' : 'none';
-  const pk = scr.querySelector('#rwBox .pk3'); if (pk && pk.parentNode.firstElementChild !== pk) pk.parentNode.prepend(pk);
+  const pk = scr.querySelector('#rwBox .stp'); if (pk && pk.parentNode.firstElementChild !== pk) pk.parentNode.prepend(pk);
   let h = '';
   if (SHOP.tab === 'feat') { const d = shDeals(), B = shBundles(), R = shRng(shDay()), bun = B.slice().sort(() => R() - 0.5).slice(0, 3);
     h = shFilterBar() + shPrimeHtml() + shMastersHtml() + `<div class="sh-toprow"><div class="sh-herowrap">${shHero()}</div></div>
 <div class="sh-row-h"><b class="hot">HOT DEALS</b><small>15% OFF · NEW IN ${shTimer()}</small></div><div class="sh-deals">${d.list.map(c => shCard(c)).join('')}</div>
 <div class="sh-row-h"><b>TODAY'S BUNDLES</b><small>30% OFF WHAT YOU DON'T OWN</small></div><div class="sh-buns">${bun.map(shBundleHtml).join('')}</div>`; }
-  else if (SHOP.tab === 'bundles') h = `<div class="sh-row-h"><b>BUNDLES</b><small>2 CAMOS + A FINISH + A CHARM + A BANNER · 30% OFF WHAT YOU DON'T OWN</small></div><div class="sh-buns all">${shBundles().map(shBundleHtml).join('')}</div>`;
+  else if (SHOP.tab === 'bundles') h = `<div class="sh-row-h"><b class="hot">EVENT BUNDLES</b><small>12 THEMED COLLECTIONS · PULL ONE ITEM AT A TIME OR GET THEM ALL</small></div>${pk3Html()}<div class="sh-row-h"><b>THEME BUNDLES</b><small>2 CAMOS + A FINISH + A CHARM + A BANNER · 30% OFF WHAT YOU DON'T OWN</small></div><div class="sh-buns all">${shBundles().map(shBundleHtml).join('')}</div>`;
   else if (/^(skins|charms|banners|all)$/.test(SHOP.tab)) h = shFilterBar() + shBrowse(SHOP.tab);
   host.innerHTML = h; host.style.display = h ? '' : 'none';
   $('shLeft').innerHTML = shLeft();

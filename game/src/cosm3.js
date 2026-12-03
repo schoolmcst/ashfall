@@ -110,15 +110,15 @@ showResults = function () { const r = _pk3Res.apply(this, arguments); setTimeout
 // buying or opening
 function pk3Open(pid, free) {
   const p = COS3.packs.find(q => q.id === pid); if (!p) return; const it = pk3Roll(p), cost = pk3Cost(p); if (!it) return;
-  if (free) { if (!(PROG.pkt > 0)) return; PROG.pkt--; } else { if (PROG.dz < cost) return; PROG.dz -= cost; }
+  if (free) return stpOpen(true); if (PROG.dz < cost) return; PROG.dz -= cost;
   PROG.owned[it.id] = Date.now(); PROG.boxes = (PROG.boxes | 0) + 1; PROG.drops.unshift({ id: it.id, gun: null, dup: false, t: Date.now() }); PROG.drops = PROG.drops.slice(0, 8);
   let fin = null; if (!pk3Left(p).length && !PROG.owned[p.fin.id]) { PROG.owned[p.fin.id] = Date.now(); fin = p.fin; }
   saveProg(); pk3Reveal(p, it, fin);
 }
-function pk3Reveal(p, it, fin) {
+function pk3Reveal(p, it, fin, dup) {
   const old = $('pkOv'); if (old) old.remove(); const ov = document.createElement('div'); ov.id = 'pkOv'; ov.style.setProperty('--pc', pkHex(p.tcol));
-  ov.innerHTML = `<div class="pko-in"><small>${p.name}</small><button class="pko-pack" data-act="rw-pkcrack"><span class="pko-lid"></span><span class="pko-body"><b>${p.name}</b><em>STASH PACK</em></span><span class="pko-rays"></span></button><div class="pko-tip">CLICK THE PACK TO OPEN IT</div>
-<div class="pko-res hide" style="--rc:${RAR[it.r].col}"><small>${RAR[it.r].name} ${kindName(it)}</small><div class="pko-big"><img src="${swatchUrl(it.id)}" alt=""></div><b>${it.name}</b><span>${p.items.length - pk3Left(p).length} / ${p.items.length} OF ${p.name}</span>
+  ov.innerHTML = `<div class="pko-in"><small>${p.name}</small><button class="pko-pack" data-act="rw-pkcrack"><span class="pko-lid"></span><span class="pko-body"><b>${p.name}</b><em>${p.stash ? 'OPEN IT' : 'EVENT BUNDLE'}</em></span><span class="pko-rays"></span></button><div class="pko-tip">CLICK THE PACK TO OPEN IT</div>
+<div class="pko-res hide" style="--rc:${RAR[it.r].col}"><small>${RAR[it.r].name} ${kindName(it)}</small><div class="pko-big"><img src="${swatchUrl(it.id)}" alt=""></div><b>${it.name}</b><span>${p.stash ? (dup ? `DUPLICATE · <b class="pko-dz">+${dup} DZ</b>` : 'NEW ITEM') : `${p.items.length - pk3Left(p).length} / ${p.items.length} OF ${p.name}`}</span>
 ${fin ? `<div class="pko-fin" style="--rc:${RAR[3].col}"><img src="${swatchUrl(fin.id)}" alt=""><span>PACK COMPLETE · <b>${fin.name}</b> UNLOCKED</span></div>` : ''}
 <div class="pko-acts"><button class="btn primary" data-act="rw-pkeq">EQUIP</button><button class="btn" data-act="rw-pkclose">OK</button></div></div></div>`;
   document.body.appendChild(ov); PK3.cur = { it, fin, cracked: false }; try { sfx.ui(); } catch (e) {} setTimeout(() => focusFirst('#pkOv .pko-pack'), 30);
@@ -139,15 +139,35 @@ function pk3Equip() {
   else if (it.kind === 'banner') PROG.banner = it.id;
   saveProg(); try { toast2(it.name + ' EQUIPPED'); } catch (e) {} pk3Close();
 }
-function pk3Close() { const o = $('pkOv'); if (o) o.remove(); PK3.cur = null; if (curScreen === 'rewards') { renderRewards(); focusFirst('.pk3 [data-act^="rw-pk"]'); } }
+function pk3Close() { const o = $('pkOv'); if (o) o.remove(); PK3.cur = null; if (curScreen === 'rewards') { renderRewards(); focusFirst('.stp [data-act^="rw-stp"]:not([disabled]), .pk3 [data-act^="rw-pk"]'); } }
 function pk3Html() {
-  const F = pk3Featured(), tok = PROG.pkt | 0, ch = pk3Chance();
-  return `<div class="pk3"><div class="pk3-h"><small>EVENT PACKS · EVERY PULL IS NEW · FINISH A PACK FOR ITS MASTER FINISH · OWN ANY ITEM FOR ITS TRACER + KILL EFFECT</small>
-<div class="pk3-earn"><b>${tok}</b><span>STASH PACK${tok === 1 ? '' : 'S'} TO OPEN</span><i><u style="width:${ch}%"></u></i><span>NEXT PACK CHANCE ${Math.round(ch * 10) / 10}% · WIN A MATCH TO ROLL</span></div></div><div class="pk3-row">` + COS3.packs.map(p => {
+  const F = pk3Featured();
+  return `<div class="pk3"><div class="pk3-h"><small>EVENT BUNDLES · EVERY PULL IS NEW · FINISH ONE FOR ITS MASTER FINISH · OWN ANY ITEM FOR ITS TRACER + KILL EFFECT</small></div><div class="pk3-row">` + COS3.packs.map(p => {
     const got = p.items.length - pk3Left(p).length, done = !pk3Left(p).length, cost = pk3Cost(p), feat = p === F;
     return `<div class="pk3-c${feat ? ' feat' : ''}${done ? ' done' : ''}" style="--pc:${pkHex(p.tcol)}"><div class="pk3-art">${p.items.slice(0, 4).map(c => `<img src="${swatchUrl(c.id)}" alt="">`).join('')}</div>${feat ? '<em>FEATURED · 25% OFF</em>' : ''}<b>${p.name}</b>
 <span class="pk3-bar"><i style="width:${got / p.items.length * 100}%"></i></span><small>${got} / ${p.items.length}${PROG.owned[p.fin.id] ? ' · MASTER ✓' : ''}</small>
-<div class="pk3-b">${!done && tok > 0 ? `<button class="btn primary" data-act="rw-pkf-${p.id}">OPEN FREE · ${tok}</button>` : ''}<button class="btn${done || tok > 0 ? '' : ' primary'}" data-act="rw-pk-${p.id}"${done || PROG.dz < cost ? ' disabled' : ''}>${done ? 'COMPLETE' : `BUY · ${dzIcon()}${cost.toLocaleString()}`}</button><button class="btn" data-act="rw-pks-${p.id}">CONTENTS</button></div></div>`; }).join('') + `</div></div>`;
+<div class="pk3-b"><button class="btn${done ? '' : ' primary'}" data-act="rw-pk-${p.id}"${done || PROG.dz < cost ? ' disabled' : ''}>${done ? 'COMPLETE' : `PULL · ${dzIcon()}${cost.toLocaleString()}`}</button><button class="btn" data-act="rw-pks-${p.id}">CONTENTS</button></div></div>`; }).join('') + `</div></div>`;
+}
+/* ---------- THE STASH PACK (1.2.127, the owner: "make the packs like the ones in R6"): one pack for everything in the shop.
+   Earned by playing (the chance above) or bought for DZ; a random item: COMMON 60% / RARE 27% / EPIC 10% / LEGENDARY 3%;
+   a duplicate pays DZ back (RAR refund). Opened with the same crack-open overlay. */
+const STP = { cost: 250, odds: [60, 27, 10, 3], p: { id: 'stash', name: 'STASH PACK', tcol: 0x5dff7a, items: [], stash: true } };
+function stpPool(r) { return BOX_POOL.filter(c => c.r === r && c.kind !== 'sticker'); }
+function stpRoll() { let x = Math.random() * 100, r = 0; for (; r < 3; r++) { if ((x -= STP.odds[r]) < 0) break; } const L = stpPool(r); return L[(Math.random() * L.length) | 0]; }
+function stpOpen(free) {
+  if (free) { if (!(PROG.pkt > 0)) return; } else if (PROG.dz < STP.cost) return;
+  const it = stpRoll(); if (!it) return; if (free) PROG.pkt--; else PROG.dz -= STP.cost;
+  const dup = PROG.owned[it.id] ? RAR[it.r].refund : 0; if (dup) PROG.dz += dup; else PROG.owned[it.id] = Date.now();
+  PROG.boxes = (PROG.boxes | 0) + 1; PROG.drops.unshift({ id: it.id, gun: null, dup: !!dup, t: Date.now() }); PROG.drops = PROG.drops.slice(0, 8);
+  saveProg(); pk3Reveal(STP.p, it, null, dup);
+}
+function stpHtml() {
+  const tok = PROG.pkt | 0, ch = pk3Chance(), all = BOX_POOL.filter(c => c.kind !== 'sticker'), own = all.filter(c => PROG.owned[c.id]).length;
+  return `<div class="stp"><div class="stp-pack"><span class="pko-lid"></span><span class="pko-body"><b>STASH PACK</b><em>${tok ? tok + ' TO OPEN' : 'ANY ITEM'}</em></span></div>
+<div class="stp-t"><small>THE STASH PACK</small><b>ONE PACK · EVERY ITEM IN THE SHOP</b><p>EARN THEM BY PLAYING: EVERY LOSS ADDS ${PK3.loss}%, EVERY WIN ${PK3.win}% AND ROLLS FOR A PACK. DUPLICATES PAY DZ BACK.</p>
+<div class="stp-earn"><b>${tok}</b><span>PACK${tok === 1 ? '' : 'S'} TO OPEN</span><i><u style="width:${ch}%"></u></i><span>NEXT PACK CHANCE ${Math.round(ch * 10) / 10}%</span></div>
+<div class="stp-odds">${STP.odds.map((o, r) => `<span style="--rc:${RAR[r].col}"><b>${o}%</b>${RAR[r].name}<small>DUPE +${RAR[r].refund}</small></span>`).join('')}</div>
+<div class="stp-b"><button class="sh-b${tok ? '' : ' ghost'}" data-act="rw-stp-open"${tok ? '' : ' disabled'}>OPEN${tok ? ' · ' + tok : ''}</button><button class="sh-b${tok ? ' ghost' : ''}" data-act="rw-stp-buy"${PROG.dz < STP.cost ? ' disabled' : ''}>BUY · ${dzIcon()}${STP.cost}</button><span class="sh-note">${own} / ${all.length} COLLECTED</span></div></div></div>`;
 }
 function pk3Contents(pid) {
   const p = COS3.packs.find(q => q.id === pid); if (!p) return; const old = $('boxSee'); if (old) old.remove(); const ov = document.createElement('div'); ov.id = 'boxSee';
@@ -156,12 +176,14 @@ function pk3Contents(pid) {
   document.body.appendChild(ov); setTimeout(() => focusFirst('#boxSee button'), 30);
 }
 const _pk3Render = renderRewards;
-renderRewards = function () { const r = _pk3Render.apply(this, arguments); try { const b = $('rwBox'); if (b && COS3) b.insertAdjacentHTML('beforeend', pk3Html()); } catch (e) { reportError(e); } return r; };
+renderRewards = function () { const r = _pk3Render.apply(this, arguments); try { const b = $('rwBox'); if (b && COS3) b.insertAdjacentHTML('afterbegin', stpHtml()); } catch (e) { reportError(e); } return r; };
 const _pk3Act = lockerAct;
 lockerAct = function (act) {
   let m = /^rw-pk-(\w+)$/.exec(act); if (m) { pk3Open(m[1], false); return true; }
   m = /^rw-pkf-(\w+)$/.exec(act); if (m) { pk3Open(m[1], true); return true; }
   m = /^rw-pks-(\w+)$/.exec(act); if (m) { pk3Contents(m[1]); return true; }
+  if (act === 'rw-stp-open') { stpOpen(true); return true; }
+  if (act === 'rw-stp-buy') { stpOpen(false); return true; }
   if (act === 'rw-pkcrack') { pk3Crack(); return true; }
   if (act === 'rw-pkeq') { pk3Equip(); return true; }
   if (act === 'rw-pkclose') { pk3Close(); return true; }
@@ -196,6 +218,12 @@ function lk3Filter() {
 // picking a tile marks it seen
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('#lkGrid [data-lk]'); if (t) { (PROG.seen || (PROG.seen = {}))[t.dataset.lk] = 1; t.classList.remove('lk3-new'); try { saveProg(); } catch (e) {} } }, true);
 (() => { const st = document.createElement('style'); st.textContent = `
+.stp{display:flex;gap:28px;align-items:center;padding:18px 22px;margin-bottom:14px;border:1px solid rgba(93,255,122,.35);border-radius:10px;background:radial-gradient(circle at 15% 50%,rgba(93,255,122,.18),transparent 55%),#0f1424;--pc:#5dff7a;--gc:#5dff7a}
+.stp-pack{position:relative;width:170px;height:215px;flex:none}.stp-pack .pko-body{inset:32px 0 0}.stp-pack .pko-lid{top:14px}.stp-t{display:flex;flex-direction:column;gap:8px;flex:1}.stp-t>small{color:#5dff7a;letter-spacing:.3em;font-size:11px}
+.stp-t>b{font-size:24px;letter-spacing:.06em}.stp-t p{margin:0;font-size:12px;opacity:.75;letter-spacing:.04em}.stp-earn{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;max-width:420px}.stp-earn b{grid-row:span 2;font-size:30px;color:#5dff7a}
+.stp-earn span{font-size:11px;letter-spacing:.1em;opacity:.8}.stp-earn i{display:block;height:5px;background:rgba(255,255,255,.12)}.stp-earn u{display:block;height:100%;background:#5dff7a}
+.stp-odds{display:flex;gap:8px;flex-wrap:wrap}.stp-odds span{border:1px solid var(--rc);border-radius:5px;padding:5px 10px;font-size:11px;letter-spacing:.08em;display:flex;flex-direction:column;color:var(--rc)}.stp-odds b{font-size:16px}.stp-odds small{opacity:.7;color:#ccd}
+.stp-b{display:flex;gap:10px;align-items:center}.stp-b .sh-b{min-width:150px}.pko-dz{color:#5dff7a}
 .pk3{margin-top:14px}.pk3-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .pk3-earn{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;min-width:300px}.pk3-earn b{grid-row:span 2;font-size:28px;color:#5dff7a}.pk3-earn span{font-size:11px;letter-spacing:.06em}
 .pk3-earn i{display:block;height:5px;background:rgba(255,255,255,.12)}.pk3-earn u{display:block;height:100%;background:#5dff7a}

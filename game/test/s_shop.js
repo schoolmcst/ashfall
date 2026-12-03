@@ -29,7 +29,7 @@ module.exports = async p => {
     click('[data-act="rw-sh-tab-charms"]'); await wait(100); r.charms = document.querySelectorAll('.sh-grid .sh-c').length; click('[data-act="rw-sh-tab-banners"]'); await wait(100); r.banners = document.querySelectorAll('.sh-grid .sh-c').length; await wait(2500); r.gunPics = document.querySelectorAll('#rewards img.sh-gun:not(.wait)').length;
     // packs + free still work
     click('[data-act="rw-sh-tab-packs"]'); await wait(100); const sec = s => getComputedStyle(document.querySelector(`.sh-sec[data-sec="${s}"]`)).display !== 'none';
-    r.packs = { visible: sec('packs'), packCards: document.querySelectorAll('.pk3-c').length, boxes: document.querySelectorAll('[data-act^="rw-box-"]').length, packsFirst: document.querySelector('#rwBox').firstElementChild.classList.contains('pk3') };
+    r.packs = { visible: sec('packs'), stash: !!document.querySelector('#rwBox .stp'), boxes: document.querySelectorAll('[data-act^="rw-box-"]').length, packsFirst: document.querySelector('#rwBox').firstElementChild.classList.contains('stp') }; click('[data-act="rw-sh-tab-bundles"]'); await wait(80); r.packs.eventBundles = document.querySelectorAll('.pk3-c').length;
     click('[data-act="rw-sh-tab-free"]'); await wait(100); r.free = { visible: sec('free'), daily: !!document.querySelector('#rwDaily [data-act="rw-daily"]'), track: document.querySelectorAll('#rwTrack .rw-lv').length };
     const d0 = P.dz; const db = document.querySelector('[data-act="rw-daily"]'); if (!db.disabled) { db.click(); await wait(80); } r.free.dailyPaid = P.dz - d0;
     click('[data-act="rw-sh-tab-feat"]'); await wait(80);
