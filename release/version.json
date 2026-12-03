@@ -1,10 +1,8 @@
 {
- "version": "1.2.140",
+ "version": "1.2.141",
  "notes": [
-  "BETA 1.2.140: every mode uses the TACTICAL HUD now, and each one only shows what it needs",
-  "Killstreaks are gone from LAST TOKE, HOTBOX HORDE and PROP HUNT; zombies points, LAST TOKE plates and field upgrades only show in their own modes",
-  "LAST TOKE strip shows ALIVE / KILLS, Free for All shows YOU / LEADER, HORDE keeps its own top bar"
+  "BETA 1.2.141: no killstreaks in the CAMPAIGN any more (the streak panel is gone from its HUD too)"
  ],
- "sha256": "c08636bbd5aa1f82173e396395a2166134c28aa6d64ce489af651137da25a021",
+ "sha256": "4ce9d09e80873f11d8d716a8f0159c8983e5801aedfecc54b9b5e38950f1f8e1",
  "minApp": "1.0.0"
 }
