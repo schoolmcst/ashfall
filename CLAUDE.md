@@ -152,6 +152,10 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.125 TEST (owner: prime video when bought; "i dont see the camo master camos in the test" -> both kinds): shBuy plays
+  playSecretReveal(c.id) after buying a c.secret item (box drops already did). TEST APP only (shTestDz): shTestGrind owns every
+  grind camo (g_m0-7, gold, diamond, nova) on every gun once a launch; shMastersHtml = PACK MASTERS row on FEATURED (the 12
+  COS3.packs[].fin, 3,500 DZ each). window.SHT_GET for tests. Tests s_prime (video), s_testmasters.
 - 1.2.124 TEST (owner: "add a prime camo into the shop for 5 minutes only in test app"): shop.js end - SHP {id, end}; when
   shTestDz() the FEATURED tab shows a LIMITED PRIME strip (shPrimeHtml: a random unowned r 5 camo, 25,000 DZ via SH_PRICE[5],
   clock from the first shop open of the launch, 5 min); shBuy refuses r >= 4 items unless shPrimeLive. window.SHP_GET for tests.

@@ -1,8 +1,9 @@
 {
- "version": "1.2.124",
+ "version": "1.2.125",
  "notes": [
-  "TEST APP only: a PRIME camo in the shop for 5 minutes"
+  "PRIME camos bought in the shop now play their reveal video",
+  "TEST APP only: every weapon-grind camo unlocked, and the 12 PACK MASTER skins for sale on FEATURED"
  ],
- "sha256": "f1cda5b7d26d94272485be9bfe470ef12078dc99bf6847c718901d642da546fe",
+ "sha256": "cb1a6bac7584176cd97180fc5053a08282de59b5676388b9db03524a15681931",
  "minApp": "1.0.0"
 }

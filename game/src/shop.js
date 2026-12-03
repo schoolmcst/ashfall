@@ -111,7 +111,7 @@ function shRender() {
   const pk = scr.querySelector('#rwBox .pk3'); if (pk && pk.parentNode.firstElementChild !== pk) pk.parentNode.prepend(pk);
   let h = '';
   if (SHOP.tab === 'feat') { const d = shDeals(), B = shBundles(), R = shRng(shDay()), bun = B.slice().sort(() => R() - 0.5).slice(0, 3);
-    h = shFilterBar() + shPrimeHtml() + `<div class="sh-toprow"><div class="sh-herowrap">${shHero()}</div></div>
+    h = shFilterBar() + shPrimeHtml() + shMastersHtml() + `<div class="sh-toprow"><div class="sh-herowrap">${shHero()}</div></div>
 <div class="sh-row-h"><b class="hot">HOT DEALS</b><small>15% OFF · NEW IN ${shTimer()}</small></div><div class="sh-deals">${d.list.map(c => shCard(c)).join('')}</div>
 <div class="sh-row-h"><b>TODAY'S BUNDLES</b><small>30% OFF WHAT YOU DON'T OWN</small></div><div class="sh-buns">${bun.map(shBundleHtml).join('')}</div>`; }
   else if (SHOP.tab === 'bundles') h = `<div class="sh-row-h"><b>BUNDLES</b><small>2 CAMOS + A FINISH + A CHARM + A BANNER · 30% OFF WHAT YOU DON'T OWN</small></div><div class="sh-buns all">${shBundles().map(shBundleHtml).join('')}</div>`;
@@ -142,6 +142,7 @@ function shBuy() {
   const c = COS[SHOP.sel]; if (!c || PROG.owned[c.id] || (c.r >= 4 && !shPrimeLive(c))) return; const price = shPrice(c, shDealK(c)); if (PROG.dz < price) return;
   if (SHOP.conf !== c.id) { SHOP.conf = c.id; try { sfx.ui(); } catch (e) {} renderRewards(); focusFirst(`[data-act="rw-sh-qb-${c.id}"]`); return; }
   PROG.dz -= price; shGive(c); SHOP.conf = null; saveProg(); try { (c.r >= 2 ? sfx.streak : sfx.ui)(); toast2('PURCHASED · ' + c.name); } catch (e) {} renderRewards(); focusFirst(`#shSide [data-act="rw-sh-qe-${c.id}"]`);
+  if (c.secret) try { playSecretReveal(c.id, () => focusFirst(`#shSide [data-act="rw-sh-qe-${c.id}"]`)); } catch (e) {}   // a PRIME bought in the shop gets its reveal video, like a box drop
 }
 function shBuyBundle(id) {
   const b = shBundles().find(x => x.id === id); if (!b) return; const { left, cost } = shBundleCost(b); if (!left.length || PROG.dz < cost) return;
@@ -232,3 +233,12 @@ setInterval(() => { try { if (!SHP.id || curScreen !== 'rewards' || SHOP.tab !==
 { const st = document.createElement('style'); st.textContent = `.sh-prime{margin:0 0 12px;padding:10px 12px;border-radius:8px;border:1px solid #ffd84a;background:linear-gradient(90deg,rgba(255,216,74,.16),rgba(20,26,44,.9) 60%);box-shadow:0 0 18px rgba(255,216,74,.25)}
 .sh-prime-h{display:flex;align-items:center;gap:12px;margin-bottom:8px}.sh-prime-h b{color:#ffd84a;letter-spacing:.14em}.sh-prime-h span{font-size:11px;opacity:.7;letter-spacing:.1em}
 .sh-prime-h em{margin-left:auto;font-style:normal;font-weight:700;color:#fff;background:#ff7a1a;padding:3px 10px;border-radius:4px;letter-spacing:.08em}.sh-prime-c .sh-c{max-width:420px}`; document.head.appendChild(st); }
+/* ---------- TEST APP only (owner asked): every weapon-grind camo unlocked on every gun, and the 12 event-pack MASTER
+   finishes for sale on FEATURED (normally you only get one by finishing its pack). */
+function shMastersHtml() { if (!shTestDz() || typeof COS3 === 'undefined' || !COS3.packs) return '';
+  return `<div class="sh-row-h"><b>PACK MASTERS</b><small>TEST APP ONLY · NORMALLY EARNED BY FINISHING A PACK</small></div><div class="sh-deals sh-masters">${COS3.packs.map(p => shCard(p.fin)).join('')}</div>`; }
+function shTestGrind() { if (!shTestDz() || SHP.grindDone || typeof grindGuns !== 'function') return 0; let n = 0;
+  for (const d of grindGuns()) for (const id of ['g_m0', 'g_m1', 'g_m2', 'g_m3', 'g_m4', 'g_m5', 'g_m6', 'g_m7', 'g_gold', 'g_diamond', 'g_nova']) { const k = grindKey(id, d.id); if (!PROG.owned[k]) { PROG.owned[k] = Date.now(); n++; } }
+  SHP.grindDone = true; if (n) saveProg(); return n; }
+setInterval(() => { try { shTestGrind(); } catch (e) {} }, 1000);
+window.SHT_GET = () => ({ grind: shTestGrind, masters: () => COS3.packs.map(p => p.fin.id) });
