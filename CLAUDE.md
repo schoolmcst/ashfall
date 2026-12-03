@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.133 TEST (owner sent 5 pictures: a black hard case + weed packaging; "make the box look like the first image ... when you open
+- 1.2.133 PUBLIC (owner said send it) (owner sent 5 pictures: a black hard case + weed packaging; "make the box look like the first image ... when you open
   it you see weed themed packaging ... then you get your reward"; our own designs/names only). pkgart.js (after sj3d, before bulk):
   sj3Case() = 4th sj3d model 'case' (rugged black case: ribs, 2 latches hinged at the bottom, handle, red-ring valve, rear hinges,
   STASH CASE plate, size sticker M.setLabel(name, sub, col), pick foam, egg-crate lid foam, 7 packs hidden in the foam). Hinge
@@ -164,7 +164,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   CLOUD CARTS box with a cartridge window); pkgFor(item) by rarity, window.PKG_URL. bulk.js: shelf cards show the 3D case picture;
   #bkOv (z-index 300) has a live 3D case (.bk3c, class d3) -> click -> sj3Run -> bkPacks: each card is its pack (two clipped
   copies: top 8.6% tears off .tear, the bag drops .flip, the reward card rises). Test s_bulk; pictures test/_case3d.js (CASE=id).
-- 1.2.132 TEST (owner: change the loot boxes into bulk "flower packs like real dispensaries ... a case of packs with lower odds,
+- 1.2.132 PUBLIC (owner said send it) (owner: change the loot boxes into bulk "flower packs like real dispensaries ... a case of packs with lower odds,
   cheaper, you get more"). bulk.js (after sj3d): a renderRewards wrapper replaces the .rw-boxes block (and its header/refund line)
   with BULK CASES: THE EIGHTH 3 packs 1,200 / THE QUARTER 7 for 2,400 (1 rare+ guaranteed) / THE HALF 15 for 4,500 (1 epic+) /
   THE ZIP 32 for 8,000 (1 legendary). Each pack is openBox() on hidden box ids BOXK.bulk (STANDARD odds, cost 0) and the last
@@ -173,13 +173,13 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   rarity first, summary NEW / DUPLICATES +DZ / BEST (best NEW item, bkBest), EQUIP BEST (pk3Equip; per-gun items via the old
   rw-box-equip). Pass box tokens show as FREE PACKS FROM THE PASS (rw-tok-*). The old rw-box-* actions still work (s_locker,
   s_primepull call them through actions()). Test s_bulk (prices, counts, guarantees, pictures).
-- 1.2.131 TEST (owner: "make the packs the more premium option compared to the loot boxes"). Packs cost more than the boxes and
+- 1.2.131 PUBLIC (owner said send it) (owner: "make the packs the more premium option compared to the loot boxes"). Packs cost more than the boxes and
   are better: STASH PACK 900 DZ 40/38/16/6 (STANDARD box 500), GRINDER 2,000 0/55/32/13 (ELITE 1,200), KING TUBE 4,000 0/0/65/35
   (PRESTIGE 2,500). Packs NEVER give a duplicate: stpPick(odds) (cosm3.js) takes an unowned item of the rolled rarity, else the next
   rarity up, then down; a dupe only when everything in range is owned. Earned packs (PROG.pkt) use the same roll. PREMIUM / NEVER A
   DUPLICATE / BETTER ODDS chips (.stp-prem) and a sheen on .stp/.sjp; the box header says LOOT BOXES · THE BUDGET OPTION. Boxes
   unchanged. Test s_sjpacks (prices, no dupes, rarity floors).
-- 1.2.130 TEST (owner: "make the jar super detailed and add two more types of packs"). sj3d.js rewritten around 3 models on one
+- 1.2.130 PUBLIC (owner said send it) (owner: "make the jar super detailed and add two more types of packs"). sj3d.js rewritten around 3 models on one
   stage (SJ3.models jar/grinder/tube, sj3Use(id); each {g, lid, lidY, mouth, beamW, look, dist, camY, turns, rise, fly, push}):
   stage = dark pedestal with a rarity-lit edge, dust motes, beam/sparks/smoke. JAR detail: rolled lip, thick base, neck thread,
   smudge roughness, ~60 buds merged into one mesh (sj3Merge: bodies + sugar leaves + orange hair tubes) + frost Points, printed
@@ -189,7 +189,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   stpHtml (wrapper); actions rw-sjp-<id> (lockerAct wrapper) -> sjpOpen -> pk3Reveal with p.model; #pkOv data-model. DZ only;
   earned packs still open the jar. Snapshots per model (SJ3.imgs). Orange materials are kept dark (ACES turns bright orange cream).
   Tests: s_sjpacks, pictures _jar3d.js (PK=grinder|king, RAR=0-3).
-- 1.2.129 TEST (owner: "make the jar 3d and make the open animation a lot better"). sj3d.js (after cosm3): its own small three.js
+- 1.2.129 PUBLIC (owner said send it) (owner: "make the jar 3d and make the open animation a lot better"). sj3d.js (after cosm3): its own small three.js
   renderer (preserveDrawingBuffer, ACES, PMREM studio env) draws a real 3D jar: lathed clear-coat glass, 42 lumpy vertex-coloured
   buds, navy label canvas, seal, ribbed navy lid with STASH on top, floor glow. pk3Reveal wrapper puts a live canvas (.sj3c,
   copied from the renderer each frame, radial CSS mask on the edges) in #pkOv for p.stash; pk3Crack wrapper: CHARGE beats
@@ -197,34 +197,34 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   flash .sj3-flash, shake), the item card 950 ms after the pop. sjHtml wrapper = a cached PNG snapshot (sj3Snap) on the PACKS tab,
   CSS jar if WebGL fails. Points need frustumCulled=false. Tests: window.SJ3_GET / SJ3_STEP(sec) (stops the loop, steps at 60 fps);
   pictures test/_jar3d.js (RAR=0-3).
-- 1.2.128 TEST (owner sent a picture of a real brand's flower jar: "make the stash pack look like this + an opening animation";
+- 1.2.128 PUBLIC (owner said send it) (owner sent a picture of a real brand's flower jar: "make the stash pack look like this + an opening animation";
   made our own design, no brand name/logo). cosm3.js sjHtml(): a CSS glass stash jar (.sj: navy ribbed screw lid "STASH", glass
   body with buds + hairs/frost, navy PREMIUM FLOWER / STASH label, round seal STASH PACK / 1 PULL / ANY ITEM, glow = --gc), used
   on the PACKS tab (.stp-pack) and in the #pkOv overlay when p.stash (#pkOv.stash): shake = sjTwist while the rarity colour
   climbs, then .open = sjUnscrew (lid twists up and flies off), sjPuff smoke (7 puffs), sjBeam light column; the item shows
   1.5 s after the open (event bundles keep the old box). Pictures: test/_jarshot.js (freezes the CSS animations to step frames).
-- 1.2.127 TEST (owner: "make the packs in the store like the packs in R6 like the alpha pack, and bundles be like the packs you
+- 1.2.127 PUBLIC (owner said send it) (owner: "make the packs in the store like the packs in R6 like the alpha pack, and bundles be like the packs you
   have now"). cosm3.js: THE STASH PACK (STP, stpOpen/stpRoll/stpHtml): one pack for every shop item (BOX_POOL minus stickers),
   COMMON 60 / RARE 27 / EPIC 10 / LEGENDARY 3, duplicates pay RAR refund back, 250 DZ or earned by playing (PROG.pkt, the
   PROG.pkc chance); it heads the PACKS tab (#rwBox .stp, actions rw-stp-open / rw-stp-buy) above the old chance boxes and opens
   in the same #pkOv crack overlay (pk3Reveal(p, it, fin, dup), p.stash). The 12 event packs are EVENT BUNDLES on the BUNDLES
   tab (pk3Html, PULL 250 each, every pull new, MASTER on completion; no free opens: rw-pkf-* now opens a STASH PACK), theme
   bundles below them. Featured hero says FEATURED BUNDLE / PULL ONE. Tests s_cosm3, s_shop updated.
-- 1.2.126 TEST (owner sent 3 pictures: make GOLD / DIAMOND / the last mastery look like them): mastery.js (after gfxfix) gives
+- 1.2.126 PUBLIC (owner said send it) (owner sent 3 pictures: make GOLD / DIAMOND / the last mastery look like them): mastery.js (after gfxfix) gives
   g_gold / g_diamond / g_nova new g/m (MASTERY) and paints them itself (cosmPaint wrapper, types mgold = polished gold with
   scrollwork, mpave = jittered-grid crushed crystals with 3 faces, seams, pale rainbow stones and twinkling sparkles, mswirl =
   domain-warped blue/purple swirl with glowing ridges, scrolling). cosmMat wrapper sets envMapIntensity and tints pbr.js's
   white-blue fresnel rim with the camo colour (side-on faces were washing out to white). Cached COS_TEX/COS_MAT for the three
   are cleared at load. Pictures: test/_mastshot.js (MC = JSON [[camo, gun], ...]), test/_novadiag.js.
-- 1.2.125 TEST (owner: prime video when bought; "i dont see the camo master camos in the test" -> both kinds): shBuy plays
+- 1.2.125 PUBLIC (owner said send it) (owner: prime video when bought; "i dont see the camo master camos in the test" -> both kinds): shBuy plays
   playSecretReveal(c.id) after buying a c.secret item (box drops already did). TEST APP only (shTestDz): shTestGrind owns every
   grind camo (g_m0-7, gold, diamond, nova) on every gun once a launch; shMastersHtml = PACK MASTERS row on FEATURED (the 12
   COS3.packs[].fin, 3,500 DZ each). window.SHT_GET for tests. Tests s_prime (video), s_testmasters.
-- 1.2.124 TEST (owner: "add a prime camo into the shop for 5 minutes only in test app"): shop.js end - SHP {id, end}; when
+- 1.2.124 PUBLIC (owner said send it) (owner: "add a prime camo into the shop for 5 minutes only in test app"): shop.js end - SHP {id, end}; when
   shTestDz() the FEATURED tab shows a LIMITED PRIME strip (shPrimeHtml: a random unowned r 5 camo, 25,000 DZ via SH_PRICE[5],
   clock from the first shop open of the launch, 5 min); shBuy refuses r >= 4 items unless shPrimeLive. window.SHP_GET for tests.
   Test s_prime.
-- 1.2.123 TEST (owner: "in the test account give me infinite money"): shop.js end - shTestDz() is true only when
+- 1.2.123 PUBLIC (owner said send it) (owner: "in the test account give me infinite money"): shop.js end - shTestDz() is true only when
   window.ASHFALL_APP.channel === 'test' (or window.SH_TESTDZ for tests); every second PROG.dz is topped back to 999,999,999
   and saved. The live app never runs it (its channel is not 'test'). Test s_testdz.
 - 1.2.122 PUBLIC (owner said send it) (owner sent a picture of a dark skin-marketplace site: "make it like this"). shop.js render rewritten (logic kept):

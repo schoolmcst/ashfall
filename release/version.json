@@ -1,10 +1,9 @@
 {
- "version": "1.2.122",
+ "version": "1.2.133",
  "notes": [
-  "SHOP REMADE: dark marketplace look - wallet + packs sidebar, search and filters, big featured banner, BEST DEAL card, HOT DEALS",
-  "Every skin and charm card shows a gun WEARING it, with discount badges and quick BUY / EQUIP",
-  "New EVERYTHING tab to browse all items"
+  "BULK CASES are now a black STASH CASE in 3D: the latches flip, the lid swings open and the packs rise out of the foam",
+  "Every pack in a case is real weed packaging: smell-proof bags (common), STASHIES flower pouches (rare), SOUR STASH GUMMIES (epic), CLOUD CARTS holo boxes (legendary). Each one tears open and your item rises out"
  ],
- "sha256": "8b5be889fdee0a266eb639993ed0bd3370cc418c94bcb89c8453db47786047d6",
+ "sha256": "81b053e4a2f8efee9dff4f7bb866a6d0b0da270faad14af64131b8bcc30d4afd",
  "minApp": "1.0.0"
 }
