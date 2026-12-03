@@ -1,11 +1,12 @@
 {
- "version": "1.2.120",
+ "version": "1.2.121",
  "notes": [
-  "STASH PACKS: earn packs by playing - every match raises your pack chance (+2% after a loss, +1.5% after a win), every win rolls for a free pack, and at 100% it is certain; the results screen shows your chance",
-  "Packs are opened one at a time: click the pack, it shakes while its glow climbs to the rarity inside, then it bursts open; EQUIP puts the item in the right slot",
-  "Buying a pack pull is now 250 DZ (featured pack 188), half the price of the cheapest box; every pull is still something new",
-  "FIX: the locker rarity and NEW filter buttons now work"
+  "THE SHOP: REWARDS is now the SHOP - FEATURED, PACKS, BUNDLES, WEAPON SKINS, CHARMS, BANNERS and FREE tabs",
+  "FEATURED: the event pack of the moment (buy a pack, open earned ones free, or buy the whole pack at 20% off), a DEAL OF THE DAY at 40% off and 6 daily deals at 15% off - new every midnight",
+  "BUNDLES: 15 themed bundles (2 camos, a finish, a charm and a banner) at 30% off",
+  "Buy any item outright with DZ: pick it to see it big, PURCHASE, then CONFIRM, then EQUIP",
+  "The daily reward and level rewards are on the FREE tab"
  ],
- "sha256": "ce6b054c6fed98decbf6dbe1c22a7e7a38c29f5671fc315e5e5bfdf630d4b681",
+ "sha256": "610a11253a45df610cf249d176aa9d7f5a5b3556253b8bbe9e62ab653fec7aa2",
  "minApp": "1.0.0"
 }
