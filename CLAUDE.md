@@ -152,6 +152,14 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.129 TEST (owner: "make the jar 3d and make the open animation a lot better"). sj3d.js (after cosm3): its own small three.js
+  renderer (preserveDrawingBuffer, ACES, PMREM studio env) draws a real 3D jar: lathed clear-coat glass, 42 lumpy vertex-coloured
+  buds, navy label canvas, seal, ribbed navy lid with STASH on top, floor glow. pk3Reveal wrapper puts a live canvas (.sj3c,
+  copied from the renderer each frame, radial CSS mask on the edges) in #pkOv for p.stash; pk3Crack wrapper: CHARGE beats
+  (620 ms per rarity step, colour/rattle/sparks/camera creep), UNSCREW (2 turns, 1 s), POP (lid flies, beam, 160 sparks, smoke,
+  flash .sj3-flash, shake), the item card 950 ms after the pop. sjHtml wrapper = a cached PNG snapshot (sj3Snap) on the PACKS tab,
+  CSS jar if WebGL fails. Points need frustumCulled=false. Tests: window.SJ3_GET / SJ3_STEP(sec) (stops the loop, steps at 60 fps);
+  pictures test/_jar3d.js (RAR=0-3).
 - 1.2.128 TEST (owner sent a picture of a real brand's flower jar: "make the stash pack look like this + an opening animation";
   made our own design, no brand name/logo). cosm3.js sjHtml(): a CSS glass stash jar (.sj: navy ribbed screw lid "STASH", glass
   body with buds + hairs/frost, navy PREMIUM FLOWER / STASH label, round seal STASH PACK / 1 PULL / ANY ITEM, glow = --gc), used

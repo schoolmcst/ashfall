@@ -1,8 +1,9 @@
 {
- "version": "1.2.128",
+ "version": "1.2.129",
  "notes": [
-  "The STASH PACK is now a glass stash jar - it twists, the lid unscrews and flies off, smoke and a beam in the rarity colour, then your item"
+  "STASH PACK: the jar is now a real 3D model (glass, buds, label, ribbed lid)",
+  "New opening: the jar rattles and glows through each rarity, the lid unscrews and flies off, a light beam, sparks and smoke, then your item"
  ],
- "sha256": "251353f54ef94d06de2b5b3a9a3c9f71aae89386d4a77fb89fb1cce0e03562ee",
+ "sha256": "61885b48a1b6acc4b06890fa16c3346eb5a4375703db875e36040d9a04c0c418",
  "minApp": "1.0.0"
 }
