@@ -34925,10 +34925,13 @@ try { if (!S.fix117) { S.fix117 = 1; if (qKey() === 'ultraplus') { S.chroma = fa
            veins glow and slowly drift.
    cosmPaint is wrapped for the three new pattern types; the material settings are put on after gfxfix.js's camo pass
    (this file loads after it), so gold keeps its shine. */
+/* 1.2.137 (owner: "make diamond, nova and gold more shiny"): lower roughness, stronger reflections (env), a clear top coat (cc =
+   clearcoat roughness, ccs = its strength: a full coat reflects the sky white at the side-on angle you see the gun from),
+   more diamond sparkles and a brighter gold highlight. */
 const MASTERY = {
-  g_gold: { g: { t: 'mgold', c: [0xf0b22a, 0x9a6410, 0xffe08a] }, m: { rough: 0.24, metal: 1 }, env: 1.0 },
-  g_diamond: { g: { t: 'mpave', c: [0xb8c0cc, 0xffffff, 0xe7b84a] }, m: { rough: 0.1, metal: 0.6, anim: 'twinkle', emis: 2.2 }, env: 1.1 },
-  g_nova: { g: { t: 'mswirl', c: [0x120c40, 0x2638c8, 0x8a2ee6, 0xd8a8ff] }, m: { rough: 0.32, metal: 0.5, anim: 'scroll', emis: 2.2 }, env: 0.6 },
+  g_gold: { g: { t: 'mgold', c: [0xf6bc30, 0x9a6410, 0xfff0b0] }, m: { rough: 0.14, metal: 0.82 }, env: 1.35 },
+  g_diamond: { g: { t: 'mpave', c: [0xc4ccd8, 0xffffff, 0xe7b84a] }, m: { rough: 0.05, metal: 0.7, anim: 'twinkle', emis: 3.0 }, env: 1.1, cc: 0.03, ccs: 0.35 },
+  g_nova: { g: { t: 'mswirl', c: [0x120c40, 0x2638c8, 0x8a2ee6, 0xd8a8ff] }, m: { rough: 0.16, metal: 0.5, anim: 'scroll', emis: 2.7 }, env: 0.6, cc: 0.04, ccs: 0.3 },
 };
 for (const id in MASTERY) { const c = COS[id]; if (c) { c.g = MASTERY[id].g; c.m = MASTERY[id].m; } }
 
@@ -34948,7 +34951,7 @@ function mastPaint(c, N) {
     };
   } else if (g.t === 'mpave') {   // crushed crystals: a jittered grid of stones (irregular cells), 3 faces each, thin dark seams
     const n = 40, pts = new Float32Array(n * n * 6), tint = [[255, 255, 255], [170, 215, 255], [255, 185, 230], [185, 255, 215], [255, 234, 165]];
-    for (let i = 0; i < n * n; i++) { pts[i * 6] = 0.15 + R() * 0.7; pts[i * 6 + 1] = 0.15 + R() * 0.7; pts[i * 6 + 2] = 0.55 + R() * 0.45; pts[i * 6 + 3] = R() < 0.25 ? 1 + ((R() * 4) | 0) : 0; pts[i * 6 + 4] = R() < 0.09 ? 0.6 + R() * 0.4 : 0; pts[i * 6 + 5] = R() * Math.PI * 2; }
+    for (let i = 0; i < n * n; i++) { pts[i * 6] = 0.15 + R() * 0.7; pts[i * 6 + 1] = 0.15 + R() * 0.7; pts[i * 6 + 2] = 0.55 + R() * 0.45; pts[i * 6 + 3] = R() < 0.25 ? 1 + ((R() * 4) | 0) : 0; pts[i * 6 + 4] = R() < 0.2 ? 0.6 + R() * 0.4 : 0; pts[i * 6 + 5] = R() * Math.PI * 2; }
     fn = (u, v) => {
       const X = u * n, Y = v * n, gx = Math.floor(X), gy = Math.floor(Y); let d1 = 9, d2 = 9, bi = 0, bdx = 0, bdy = 0;
       for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) { const cx = ((gx + ox) % n + n) % n, cy = ((gy + oy) % n + n) % n, i = (cy * n + cx) * 6, px = gx + ox + pts[i], py = gy + oy + pts[i + 1], dx = X - px, dy = Y - py, d = dx * dx + dy * dy;
@@ -34977,12 +34980,18 @@ function mastPaint(c, N) {
   return { cc, ec };
 }
 { const _mp = cosmPaint; cosmPaint = function (c, N) { return c && c.g && /^m(gold|pave|swirl)$/.test(c.g.t) ? mastPaint(c, N) : _mp.apply(this, arguments); }; }
-{ const _mm = cosmMat; cosmMat = function (id) { const had = !!COS_MAT[id], m = _mm.apply(this, arguments); const M = MASTERY[id]; if (M && m && !had) { m.envMapIntensity = M.env;
+// 1.2.137: the camo materials are MeshStandardMaterial (no clear coat): turn one into a MeshPhysicalMaterial with a glassy top coat
+// (same maps and shader patches; the COS_ANIM entry follows it). sprout.js uses it too.
+function cosmPhys(id, m, ccRough, ccs) { ccs = ccs == null ? 1 : ccs; if (!m || m.isMeshPhysicalMaterial) { if (m) { m.clearcoat = ccs; m.clearcoatRoughness = ccRough; } return m; }
+  const p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, m); p.defines = { STANDARD: '', PHYSICAL: '' };
+  p.clearcoat = ccs; p.clearcoatRoughness = ccRough; p.onBeforeCompile = m.onBeforeCompile; p.customProgramCacheKey = m.customProgramCacheKey; p.userData = Object.assign({}, m.userData);
+  for (const a of COS_ANIM) if (a.mat === m) a.mat = p; COS_MAT[id] = p; m.dispose(); return p; }
+{ const _mm = cosmMat; cosmMat = function (id) { const had = !!COS_MAT[id]; let m = _mm.apply(this, arguments); const M = MASTERY[id]; if (M && m && !had) { m.envMapIntensity = M.env;
   // the edge sheen (pbr.js addFresnel) is a white-blue rim: on these it takes the camo's own colour, so gold stays gold side-on
   const prev = m.onBeforeCompile; m.onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('vec3(0.55, 0.66, 0.82) * fr', 'mix(vec3(0.55, 0.66, 0.82), diffuseColor.rgb, 0.9) * fr * 0.6'); };
   if (M.gloss && 0) { const p2 = m.onBeforeCompile; m.onBeforeCompile = function (sh, r) { p2.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <tonemapping_fragment>',
     '{ vec3 nn = normalize(normal), vv = normalize(vViewPosition); float ct = 1.0 - clamp(dot(nn, vv), 0.0, 1.0); gl_FragColor.rgb += mix(vec3(0.55, 0.4, 1.0), vec3(1.0), 0.35) * pow(ct, 3.0) * 0.2; }\n#include <tonemapping_fragment>'); }; }
-  m.customProgramCacheKey = () => 'mast' + id; m.needsUpdate = true; }
+  m.customProgramCacheKey = () => 'mast' + id; if (M.cc != null) m = cosmPhys(id, m, M.cc, M.ccs); m.needsUpdate = true; }
   return m; }; }
 // anything painted before this file ran (menu card, swatches) is drawn again with the new look
 for (const id in MASTERY) { for (const k of Object.keys(COS_TEX)) if (k.startsWith(id + '@')) delete COS_TEX[k]; delete COS_MAT[id]; }
@@ -35030,7 +35039,7 @@ function sprPaint(c, N) {
   return { cc, ec };
 }
 { const _sp = cosmPaint; cosmPaint = function (c, N) { return c && c.g && c.g.t === 'memerald' ? sprPaint(c, N) : _sp.apply(this, arguments); }; }
-{ const _sm = cosmMat; cosmMat = function (id) { const had = !!COS_MAT[id], m = _sm.apply(this, arguments); if (id === SPR.id && m && !had) { m.envMapIntensity = 1.25; if ('clearcoat' in m) { m.clearcoat = 1; m.clearcoatRoughness = 0.04; } m.needsUpdate = true; } return m; }; }
+{ const _sm = cosmMat; cosmMat = function (id) { const had = !!COS_MAT[id]; let m = _sm.apply(this, arguments); if (id === SPR.id && m && !had) { m.envMapIntensity = 1.25; m = cosmPhys(id, m, 0.04, 0.3); m.needsUpdate = true; } return m; }; }
 function sprChrome() { return SPR.chrome || (SPR.chrome = new THREE.MeshStandardMaterial({ color: 0xe4e9ef, metalness: 1, roughness: 0.07, envMapIntensity: 1.45 })); }
 { const _ac = applyCamo; applyCamo = function (g, id) { const r = _ac.apply(this, arguments); try { if (g && id === SPR.id) { const steel = new Set([VM.steel, VM.steelStd].filter(Boolean)), ch = sprChrome();
   g.traverse(o => { if (!o.isMesh || o.userData.att) return; for (let p = o; p && p !== g; p = p.parent) if (p.name === 'attachments' || /^hand/.test(p.name)) return; if (o.userData.cBase === undefined) o.userData.cBase = o.material; let part = o; while (part.parent && part.parent !== g) part = part.parent; if (steel.has(o.userData.cBase) || SPR_CHROME.has(part.name)) o.material = ch; }); } } catch (e) {} return r; }; }
@@ -35048,6 +35057,67 @@ function sprChrome() { return SPR.chrome || (SPR.chrome = new THREE.MeshStandard
 window.SPR_GET = () => ({ SPR, count: sprCount(), guns: sprGuns(), has: sprHas });
 window.SPR_APPLY = (g, id) => applyCamo(g, id);
 window.SPR_LOCKER = () => renderLocker();
+/* ================================================================== LOCKER SORTING (1.2.137)
+   Owner: "your skins are organized and you can sort them, but the default way: the very top has mastery and the camo grind
+   camos, then green sprout if it is on that gun, then primes and any other rare skin, then the rest from legendary down".
+   gunItems is wrapped: LK.sort (saved as PROG.lkSort) picks the order; DEFAULT puts the tiles in groups (lkGroup) and the
+   grid gets a small header above each group. A SORT select sits in the locker filter bar (next to search / rarity / NEW).
+   Sorts: DEFAULT, RARITY HIGH-LOW, RARITY LOW-HIGH, NEWEST (time it was got), NAME A-Z, NAME Z-A. */
+const LKS_MAST = ['g_nova', 'g_diamond', 'g_gold'];
+const LKS_SORTS = [['def', 'DEFAULT'], ['rd', 'RARITY: HIGH TO LOW'], ['ra', 'RARITY: LOW TO HIGH'], ['new', 'NEWEST FIRST'], ['az', 'NAME A-Z'], ['za', 'NAME Z-A']];
+const LKS_GROUPS = ['MASTERY', 'CAMO CHALLENGES', 'GREEN SPROUT', 'PRIME & SECRET', 'LEGENDARY', 'EPIC', 'RARE', 'COMMON'];
+// which group an item goes in on the DEFAULT sort, and its place inside it
+function lkGroup(c) {
+  const mi = LKS_MAST.indexOf(c.id); if (mi >= 0) return [0, mi];
+  if (c.grind) return [1, -(c.tier | 0)];                      // the camo challenges, the hardest first
+  if (c.sprout) return [2, 0];
+  if (c.r >= 4) return [3, -c.r];                               // primes, then secrets
+  return [4 + (3 - Math.max(0, Math.min(3, c.r))), 0];          // legendary .. common
+}
+function lkGot(c, gun) { const o = PROG.owned || {}; const v = o[c.id] || (gun && o[c.id + '@' + gun]) || 0; return typeof v === 'number' ? v : 0; }
+function lkSortList(list, gun) {
+  const k = LK.sort || PROG.lkSort || 'def', nm = (a, b) => a.name.localeCompare(b.name);
+  const f = {
+    def: (a, b) => { const A = lkGroup(a), B = lkGroup(b); return (A[0] - B[0]) || (A[1] - B[1]) || nm(a, b); },
+    rd: (a, b) => (b.r - a.r) || nm(a, b), ra: (a, b) => (a.r - b.r) || nm(a, b),
+    new: (a, b) => (lkGot(b, gun) - lkGot(a, gun)) || (b.r - a.r) || nm(a, b),
+    az: nm, za: (a, b) => nm(b, a),
+  }[k] || null;
+  return f ? list.slice().sort(f) : list;
+}
+{ const _gi = gunItems; gunItems = function (gunId, tab) { const r = _gi.apply(this, arguments); try { return lkSortList(r, gunId); } catch (e) { return r; } }; }
+// the SORT select + the group headers
+{ const _rl = renderLocker; renderLocker = function () {
+  const r = _rl.apply(this, arguments);
+  try {
+    if (LK.view !== 'gun' || LK.tab === 'grind') return r;
+    const k = LK.sort || PROG.lkSort || 'def', bar = document.querySelector('#lkFilters .lk3') || $('lkFilters');
+    if (bar && !$('lksSel')) {
+      bar.insertAdjacentHTML('afterbegin', `<label class="lks">SORT <select id="lksSel">${LKS_SORTS.map(([v, n]) => `<option value="${v}"${v === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`);
+      const s = $('lksSel'); s.onchange = () => { LK.sort = PROG.lkSort = s.value; try { saveProg(); } catch (e) {} sfx.ui(); renderLocker(); }; s.onkeydown = ev => ev.stopPropagation();
+    }
+    const grid = $('lkGrid'); if (!grid) return r;
+    if (k === 'def' || k === 'rd' || k === 'ra') { let last = -1;
+      for (const t of [...grid.querySelectorAll('[data-lk]')]) { const c = COS[t.dataset.lk]; if (!c) continue;
+        const g = k === 'def' ? lkGroup(c)[0] : (c.r >= 4 ? 3 : 4 + (3 - c.r));
+        if (g !== last) { last = g; t.insertAdjacentHTML('beforebegin', `<div class="lks-h" data-lksh="${g}">${LKS_GROUPS[g]}</div>`); } } }
+    lksHeads();
+  } catch (e) { reportError(e); }
+  return r;
+}; }
+// a header hides when the search / rarity filter hides every tile under it
+function lksHeads() { const grid = $('lkGrid'); if (!grid) return; let h = null, any = false;
+  const end = () => { if (h) h.style.display = any ? '' : 'none'; };
+  for (const el of grid.children) { if (el.classList.contains('lks-h')) { end(); h = el; any = false; } else if (el.dataset && el.dataset.lk && el.style.display !== 'none') any = true; }
+  end(); }
+{ const _lf = lk3Filter; lk3Filter = function () { const r = _lf.apply(this, arguments); try { lksHeads(); } catch (e) {} return r; }; }
+window.LKS_GET = () => ({ sort: LK.sort || PROG.lkSort || 'def', group: lkGroup, list: (gun, tab) => gunItems(gun, tab || 'camo').map(c => c.id), mat: id => cosmMat(id) });
+(() => { const st = document.createElement('style'); st.textContent = `
+.lks{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.15em;opacity:.9;margin-right:6px}
+.lks select{background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.2);font:inherit;font-size:11px;padding:3px 6px;letter-spacing:.05em}
+.lks-h{grid-column:1/-1;font-size:11px;letter-spacing:.3em;color:#cfd6dc;padding:8px 2px 2px;border-bottom:1px solid rgba(255,255,255,.12);margin-top:4px}
+.lks-h[data-lksh="0"]{color:#ffd84a}.lks-h[data-lksh="1"]{color:#9fd0ff}.lks-h[data-lksh="2"]{color:#2cf28c}.lks-h[data-lksh="3"]{color:#ff4a6a}
+.lks-h[data-lksh="4"]{color:#f2b84b}.lks-h[data-lksh="5"]{color:#b46cff}.lks-h[data-lksh="6"]{color:#4aa3ff}.lks-h[data-lksh="7"]{color:#a7b0b6}`; document.head.appendChild(st); })();
 /* ================================================================== OPTIMISATION 3 (1.2.118, the owner: "optimize everything you can")
    Measured with test/_passcost.js (every drawing pass forced to finish and timed): on ULTRA the SUN SHADOW MAP was about
    75% of the drawing work on every map (a 4096 x 4096 depth picture of everything round you, redrawn every frame), the

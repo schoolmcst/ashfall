@@ -7,10 +7,13 @@
            veins glow and slowly drift.
    cosmPaint is wrapped for the three new pattern types; the material settings are put on after gfxfix.js's camo pass
    (this file loads after it), so gold keeps its shine. */
+/* 1.2.137 (owner: "make diamond, nova and gold more shiny"): lower roughness, stronger reflections (env), a clear top coat (cc =
+   clearcoat roughness, ccs = its strength: a full coat reflects the sky white at the side-on angle you see the gun from),
+   more diamond sparkles and a brighter gold highlight. */
 const MASTERY = {
-  g_gold: { g: { t: 'mgold', c: [0xf0b22a, 0x9a6410, 0xffe08a] }, m: { rough: 0.24, metal: 1 }, env: 1.0 },
-  g_diamond: { g: { t: 'mpave', c: [0xb8c0cc, 0xffffff, 0xe7b84a] }, m: { rough: 0.1, metal: 0.6, anim: 'twinkle', emis: 2.2 }, env: 1.1 },
-  g_nova: { g: { t: 'mswirl', c: [0x120c40, 0x2638c8, 0x8a2ee6, 0xd8a8ff] }, m: { rough: 0.32, metal: 0.5, anim: 'scroll', emis: 2.2 }, env: 0.6 },
+  g_gold: { g: { t: 'mgold', c: [0xf6bc30, 0x9a6410, 0xfff0b0] }, m: { rough: 0.14, metal: 0.82 }, env: 1.35 },
+  g_diamond: { g: { t: 'mpave', c: [0xc4ccd8, 0xffffff, 0xe7b84a] }, m: { rough: 0.05, metal: 0.7, anim: 'twinkle', emis: 3.0 }, env: 1.1, cc: 0.03, ccs: 0.35 },
+  g_nova: { g: { t: 'mswirl', c: [0x120c40, 0x2638c8, 0x8a2ee6, 0xd8a8ff] }, m: { rough: 0.16, metal: 0.5, anim: 'scroll', emis: 2.7 }, env: 0.6, cc: 0.04, ccs: 0.3 },
 };
 for (const id in MASTERY) { const c = COS[id]; if (c) { c.g = MASTERY[id].g; c.m = MASTERY[id].m; } }
 
@@ -30,7 +33,7 @@ function mastPaint(c, N) {
     };
   } else if (g.t === 'mpave') {   // crushed crystals: a jittered grid of stones (irregular cells), 3 faces each, thin dark seams
     const n = 40, pts = new Float32Array(n * n * 6), tint = [[255, 255, 255], [170, 215, 255], [255, 185, 230], [185, 255, 215], [255, 234, 165]];
-    for (let i = 0; i < n * n; i++) { pts[i * 6] = 0.15 + R() * 0.7; pts[i * 6 + 1] = 0.15 + R() * 0.7; pts[i * 6 + 2] = 0.55 + R() * 0.45; pts[i * 6 + 3] = R() < 0.25 ? 1 + ((R() * 4) | 0) : 0; pts[i * 6 + 4] = R() < 0.09 ? 0.6 + R() * 0.4 : 0; pts[i * 6 + 5] = R() * Math.PI * 2; }
+    for (let i = 0; i < n * n; i++) { pts[i * 6] = 0.15 + R() * 0.7; pts[i * 6 + 1] = 0.15 + R() * 0.7; pts[i * 6 + 2] = 0.55 + R() * 0.45; pts[i * 6 + 3] = R() < 0.25 ? 1 + ((R() * 4) | 0) : 0; pts[i * 6 + 4] = R() < 0.2 ? 0.6 + R() * 0.4 : 0; pts[i * 6 + 5] = R() * Math.PI * 2; }
     fn = (u, v) => {
       const X = u * n, Y = v * n, gx = Math.floor(X), gy = Math.floor(Y); let d1 = 9, d2 = 9, bi = 0, bdx = 0, bdy = 0;
       for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) { const cx = ((gx + ox) % n + n) % n, cy = ((gy + oy) % n + n) % n, i = (cy * n + cx) * 6, px = gx + ox + pts[i], py = gy + oy + pts[i + 1], dx = X - px, dy = Y - py, d = dx * dx + dy * dy;
@@ -59,12 +62,18 @@ function mastPaint(c, N) {
   return { cc, ec };
 }
 { const _mp = cosmPaint; cosmPaint = function (c, N) { return c && c.g && /^m(gold|pave|swirl)$/.test(c.g.t) ? mastPaint(c, N) : _mp.apply(this, arguments); }; }
-{ const _mm = cosmMat; cosmMat = function (id) { const had = !!COS_MAT[id], m = _mm.apply(this, arguments); const M = MASTERY[id]; if (M && m && !had) { m.envMapIntensity = M.env;
+// 1.2.137: the camo materials are MeshStandardMaterial (no clear coat): turn one into a MeshPhysicalMaterial with a glassy top coat
+// (same maps and shader patches; the COS_ANIM entry follows it). sprout.js uses it too.
+function cosmPhys(id, m, ccRough, ccs) { ccs = ccs == null ? 1 : ccs; if (!m || m.isMeshPhysicalMaterial) { if (m) { m.clearcoat = ccs; m.clearcoatRoughness = ccRough; } return m; }
+  const p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, m); p.defines = { STANDARD: '', PHYSICAL: '' };
+  p.clearcoat = ccs; p.clearcoatRoughness = ccRough; p.onBeforeCompile = m.onBeforeCompile; p.customProgramCacheKey = m.customProgramCacheKey; p.userData = Object.assign({}, m.userData);
+  for (const a of COS_ANIM) if (a.mat === m) a.mat = p; COS_MAT[id] = p; m.dispose(); return p; }
+{ const _mm = cosmMat; cosmMat = function (id) { const had = !!COS_MAT[id]; let m = _mm.apply(this, arguments); const M = MASTERY[id]; if (M && m && !had) { m.envMapIntensity = M.env;
   // the edge sheen (pbr.js addFresnel) is a white-blue rim: on these it takes the camo's own colour, so gold stays gold side-on
   const prev = m.onBeforeCompile; m.onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('vec3(0.55, 0.66, 0.82) * fr', 'mix(vec3(0.55, 0.66, 0.82), diffuseColor.rgb, 0.9) * fr * 0.6'); };
   if (M.gloss && 0) { const p2 = m.onBeforeCompile; m.onBeforeCompile = function (sh, r) { p2.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <tonemapping_fragment>',
     '{ vec3 nn = normalize(normal), vv = normalize(vViewPosition); float ct = 1.0 - clamp(dot(nn, vv), 0.0, 1.0); gl_FragColor.rgb += mix(vec3(0.55, 0.4, 1.0), vec3(1.0), 0.35) * pow(ct, 3.0) * 0.2; }\n#include <tonemapping_fragment>'); }; }
-  m.customProgramCacheKey = () => 'mast' + id; m.needsUpdate = true; }
+  m.customProgramCacheKey = () => 'mast' + id; if (M.cc != null) m = cosmPhys(id, m, M.cc, M.ccs); m.needsUpdate = true; }
   return m; }; }
 // anything painted before this file ran (menu card, swatches) is drawn again with the new look
 for (const id in MASTERY) { for (const k of Object.keys(COS_TEX)) if (k.startsWith(id + '@')) delete COS_TEX[k]; delete COS_MAT[id]; }
