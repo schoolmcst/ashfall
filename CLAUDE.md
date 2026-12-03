@@ -161,6 +161,12 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.138 TEST (owner: "fix an issue where I select the camo and it doesn't work"). Not reproduced in the locker itself (clicks,
+  EQUIP, preview, held gun all fine: test/_lkclick.js, _camomatch.js, _lkprev.js). Found and fixed: EQUIP ON ALL WEAPONS kept
+  every gun that had a secret / mastery / challenge / sprout pick or REMOVE CAMO ('none'), so the new camo never showed on those
+  guns; shop EQUIP (shEquip) and pack EQUIP (pk3Equip) put per-gun camos in equip.all, where camoFor ignores them (EQUIPPED toast,
+  no change). progress.js camoPerGun(c) + equipCamoAll(id, gun): ALL clears every per-gun pick; per-gun camos only go on the
+  given gun (shop/pack without a gun: toast "EQUIP IT ON ITS GUN IN THE LOCKER"); refreshHeldCamos after each. Test s_equipfix.
 - 1.2.137 PUBLIC (owner said send it) (owner: "make diamond, nova and gold more shiny; organise the locker and let me sort it; default = mastery and the
   camo grind camos at the top, then green sprout if that gun has it, then primes and other rare skins, then legendary down").
   mastery.js: lower roughness, gold metal 0.82 env 1.35 (pure metal went brown in shade, too much env bleached it white in sun),
