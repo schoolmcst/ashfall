@@ -76,7 +76,7 @@ const TRO_THUMB = {};
 function achThumb(id) { if (TRO_THUMB[id]) return TRO_THUMB[id]; try { const src = cosmCanvas(id, 512).cc, c = document.createElement('canvas'); c.width = 192; c.height = 48; c.getContext('2d').drawImage(src, 0, 0, 192, 48); return (TRO_THUMB[id] = c.toDataURL('image/jpeg', 0.8)); } catch (e) { return bannerUrl(id); } }
 /* ---------- STYLE: tracers, kill effects, emotes */
 function styleOk(need) { if (!need) return true; if (typeof need === 'number') { try { return (lvlInfo(PROG.xp).l | 0) >= need || (PROG.pres | 0) > 0; } catch (e) { return false; } } if (need.startsWith('pres')) return (PROG.pres | 0) >= +need.slice(4); if (need.startsWith('ach')) return Object.keys(PROG.ach || {}).length >= +need.slice(3); return false; }
-const needTxt = need => typeof need === 'number' ? `LEVEL ${need}` : need.startsWith('pres') ? `PRESTIGE ${need.slice(4)}` : `${need.slice(3)} ACHIEVEMENTS`;
+const needTxt = need => typeof need === 'string' && need.startsWith('pack:') && typeof pk3Need === 'function' ? pk3Need(need) : typeof need === 'number' ? `LEVEL ${need}` : need.startsWith('pres') ? `PRESTIGE ${need.slice(4)}` : `${need.slice(3)} ACHIEVEMENTS`;
 // my tracers get my colour (from shoot, right after addTracer)
 function trcPaint() {
   const id = PROG.trc || 'std'; if (id === 'std') return; const T = TRACERS.find(t => t.id === id); if (!T || !styleOk(T.need)) return;

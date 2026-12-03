@@ -412,6 +412,7 @@ COSM.push({ id: 'ev_420', name: '4/20 FEST', kind: 'banner', r: 3, ev: 1, g: { t
 COSM.push({ id: 'pr_chrome', name: 'GREENHOUSE CHROME', kind: 'skin', r: 2, pres: 3, g: { t: 'solid', c: [0x2f8a4a], fx: 'brushed' }, m: { rough: 0.12, metal: 0.95 } });
 COSM.push({ id: 'pr_resin', name: 'AMBER RESIN', kind: 'skin', r: 3, pres: 6, g: { t: 'solid', c: [0xa8541a], fx: 'bands' }, m: { rough: 0.18, metal: 0.25 } });
 COSM.push({ id: 'pr_frost', name: 'FROSTED TRICHOME', kind: 'camo', r: 3, pres: 10, g: { t: 'hex', c: [0xe8f2ea, 0xcfe3d4, 0xf8fff9, 0xb8d4c0], line: 0x7fd16b, glowLine: true }, m: { rough: 0.3, metal: 0.5 } });
+try { cosm3Make(COSM); } catch (e) { console.error(e); }   // 1.2.119: 1000 more cosmetics + event packs (cosm3.js)
 const COS = Object.fromEntries(COSM.map(c => [c.id, c]));
 const LEVEL_ITEM = Object.fromEntries(COSM.filter(c => c.lvl).map(c => [c.lvl, c.id]));
 const BOX_POOL = COSM.filter(c => !c.lvl && c.kind !== 'sticker' && !c.secret && !c.bp && !c.pres && !c.ev && !c.ach);   // battle pass items never drop from boxes

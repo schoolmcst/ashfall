@@ -152,6 +152,17 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.119 TEST (owner: "add 1000 new skins and charms and cosmetics with event packs and more"). cosm3.js (after progress2):
+  cosm3Make(COSM) is called from progress.js right before `const COS = ...` (a hoisted function; it uses no top-level consts of
+  its file; `var COS3` has no initializer so it is not reset). Exactly 1000 items, ids c3_/c3s_/c3c_/c3b_ (general, c3:1, in
+  BOX_POOL) and pk_<pack>_* (ev+pack, not in boxes): 360 camos (15 themes TH x 24 patterns), 160 finishes, 160 charms, 80
+  banners, 12 EVENT PACKS x 20 (19 pulls + a MASTER finish on completion). Rarities 0-3 only; no gold-looking metal (finishes on
+  hues 20-60 get metal 0.25, coins/crowns never metal). Pack shop on the REWARDS screen (pk3Html after renderRewards, actions
+  rw-pk-<id> / rw-pks-<id> via a lockerAct wrapper): a pull is a BOXK['pk_<id>'] + BOX_FORCE so boxOpen's reel/reveal is reused;
+  rollBox wrapper fills the reel with pack items; every pull is unowned; cost 800, the FEATURED pack (season by month, else
+  weekly rotation) 600. Packs push TRACERS + KILLFX entries with need 'pack:<id>' (styleOk wrapper; progress2's needTxt const
+  calls pk3Need). LOCKER: renderLocker wrapper adds search (LK.q), rarity filter (LK.rf), NEW (PROG.seen), count; lk3Filter
+  hides tiles. __A.COS3_GET / __A.PK3. Test s_cosm3 (all 1000 draw, charms build, packs complete, pictures).
 - 1.2.118 PUBLIC (owner said send it) (owner: "optimize everything you can"). test/_passcost.js times every drawing pass with a 1-pixel readback
   from the screen after each (gl.finish does NOT wait in this software renderer) and subtracts nested passes: on ULTRA the sun
   SHADOW MAP was ~75% of the drawing work on every map, the final post pass ~13%, bounce light ~8%, the world itself small.
