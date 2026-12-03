@@ -152,6 +152,15 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.122 TEST (owner sent a picture of a dark skin-marketplace site: "make it like this"). shop.js render rewritten (logic kept):
+  #shLeft sidebar (wallet, STASH PACKS + chance, DEAL OF THE DAY, LAST PULLS), filter bar (search + TYPE/RARITY/PRICE/SORT selects,
+  data-shf; typing on FEATURED jumps to the EVERYTHING tab), hero banner with the featured pack's top camo on a gun + a CTA strip
+  (OPEN FREE / BUY A PACK / GET THEM ALL), #shSide BEST DEAL card (the deal of the day, or the selected item), HOT DEALS and grid
+  cards (.sh-c: name, rarity, -% badge, the gun WEARING the skin, struck-out price, VIEW + BUY; rw-sh-qb-<id> buy (twice =
+  confirm), rw-sh-qe-<id> equip). Navy panels, blue .sh-b buttons, orange discounts. Gun pictures: gunPic(gun, camo) / charms
+  gunPic(gun, null, null, charm) on a showcase gun per item (SH_GUNS, hashed); thumbTick wrapper also runs on the shop screen and
+  swaps img[data-pk] when the render is cached (this container renders ~1 gun a frame; a real GPU several). New tab EVERYTHING.
+  __A.THUMB_GET / thumbTickL / thumbOneL.
 - 1.2.121 TEST (owner: "make the rewards tab a shop" -> "make the shop like in Rainbow 6 but with what we have"; storefront layout,
   our items, DZ only - no real money). shop.js (after cosm3): the REWARDS screen is the SHOP (tab label, title; texts that said
   REWARDS now say SHOP; lang.js has SHOP). shLayout() rebuilds #rewards .rw-body once into #shMain + .sh-sec[data-sec] (packs
