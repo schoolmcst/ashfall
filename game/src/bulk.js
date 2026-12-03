@@ -49,7 +49,7 @@ function bkShow(C, res) {
   const best = bkBest(order), dupN = order.filter(r => r.dup).length, dz = order.reduce((a, r) => a + (r.refund || 0), 0), u = bkJar(), big = C.n > 15;
   const ov = document.createElement('div'); ov.id = 'bkOv'; ov.style.setProperty('--bc', C.col);
   ov.innerHTML = `<div class="bko-in"><small>${C.name} · ${C.n} PACKS</small><button class="bko-case" data-act="rw-bk-crack">${bk3 ? '<canvas class="bk3c" width="1400" height="1000"></canvas>' : bkArt(C)}</button><div class="bko-tip">CLICK THE CASE TO OPEN IT</div>
-<div class="bko-grid${big ? ' big' : ''}">${order.map((r, i) => `<div class="bko-p" style="--rc:${RAR[r.it.r].col};--d:${i}"><div class="bko-f">${bkPkg(r.it, i)}</div><div class="bko-b"><img src="${swatchUrl(r.it.id)}" alt=""><b>${r.it.name}${r.gun && ARM[r.gun] ? ' · ' + ARM[r.gun].name : ''}</b><small>${r.it.sprout ? 'GREEN SPROUT' : RAR[r.it.r].name}${r.dup ? ` · +${r.refund} DZ` : ' · NEW'}</small></div></div>`).join('')}</div>
+<div class="bko-grid${big ? ' bkbig' : ''}">${order.map((r, i) => `<div class="bko-p" style="--rc:${RAR[r.it.r].col};--d:${i}"><div class="bko-f">${bkPkg(r.it, i)}</div><div class="bko-b"><img src="${swatchUrl(r.it.id)}" alt=""><b>${r.it.name}${r.gun && ARM[r.gun] ? ' · ' + ARM[r.gun].name : ''}</b><small>${r.it.sprout ? 'GREEN SPROUT' : RAR[r.it.r].name}${r.dup ? ` · +${r.refund} DZ` : ' · NEW'}</small></div></div>`).join('')}</div>
 <div class="bko-sum hide"><span><b>${order.length - dupN}</b> NEW</span><span><b>${dupN}</b> DUPLICATE${dupN === 1 ? '' : 'S'} · +${dz.toLocaleString()} DZ</span><span>BEST: <b style="color:${RAR[best.it.r].col}">${best.it.name}</b></span>
 <div class="bko-acts">${best.dup ? '' : '<button class="btn primary" data-act="rw-bk-eq">EQUIP BEST</button>'}<button class="btn" data-act="rw-bk-close">OK</button></div></div></div>`;
   document.body.appendChild(ov); BKV.ov = ov; BKV.cracked = false;
@@ -57,7 +57,7 @@ function bkShow(C, res) {
 }
 function bkCrack() {
   const ov = BKV.ov; if (!ov || BKV.cracked) return; BKV.cracked = true; try { sfx.click && sfx.click(); } catch (e) {}
-  if (BKV.d3 && ov.classList.contains('d3')) { ov.classList.add('go'); const top = BKV.res.reduce((a, r) => Math.max(a, r.it.r), 0); sj3Run(top, 'bkOv', bkPacks); } else bkPacks();
+  if (BKV.d3 && ov.classList.contains('d3')) { ov.classList.add('bkgo'); const top = BKV.res.reduce((a, r) => Math.max(a, r.it.r), 0); sj3Run(top, 'bkOv', bkPacks); } else bkPacks();
 }
 // every pack: a little shake, the top tears off along the notch, the bag drops away, the reward rises out
 function bkPacks() {
@@ -98,7 +98,7 @@ function bkEquipBest() {
 .bko-case{background:none;border:0;padding:0;cursor:pointer;transform:scale(1.8);margin:60px 0 50px;transition:transform .5s,opacity .5s}.bko-case:focus-visible .bk-box{outline:2px solid #fff}
 .bko-case .bk-art{animation:bkBob 1.8s ease-in-out infinite}@keyframes bkBob{50%{transform:translateY(-4px) rotate(-1deg)}}
 #bkOv.open .bko-case{transform:scale(1.1);margin:0;opacity:.0;height:0;overflow:hidden;pointer-events:none}#bkOv.open .bk-flap{transform:rotateX(120deg)}#bkOv.open .bko-tip{display:none}
-.bko-grid{display:none;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;width:100%}.bko-grid.big{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}#bkOv.open .bko-grid{display:grid}
+.bko-grid{display:none;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;width:100%}.bko-grid.bkbig{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}#bkOv.open .bko-grid{display:grid}
 .bko-p{position:relative;aspect-ratio:3/4;perspective:600px;animation:bkIn .35s calc(var(--d) * 25ms) both}@keyframes bkIn{from{opacity:0;transform:translateY(30px) scale(.7)}}
 .bko-f,.bko-b{position:absolute;inset:0;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .bko-f>i{position:absolute;inset:0;background:linear-gradient(180deg,#1a2234,#0d1220);border-radius:6px}.bko-pk{position:absolute;inset:0;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}.bko-pk img{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -109,6 +109,6 @@ function bkEquipBest() {
 .bko-b img{width:66%;border-radius:4px}.bko-b b{font-size:11px;letter-spacing:.06em;line-height:1.1}.bko-b small{font-size:9px;letter-spacing:.1em;color:var(--rc)}
 .bko-p.flip .bko-b{opacity:1;transform:none;box-shadow:0 0 22px color-mix(in srgb,var(--rc) 60%,transparent)}
 .bk-3d{height:150px;align-items:center}.bk-3d img{width:100%;max-width:230px;height:auto;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}.bk-sz{position:absolute;top:4px;right:4px;font-style:normal;font-size:9px;letter-spacing:.15em;font-weight:800;background:var(--bc);color:#111;padding:2px 6px;border-radius:3px}
-#bkOv.d3 .bko-case{transform:none;margin:-40px 0 -30px;outline:none}#bkOv.d3 .bk3c{width:700px;height:500px;display:block;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 50%,transparent 95%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 50%,transparent 95%)}#bkOv.d3 .bko-case .bk-art{animation:none}#bkOv.go .bko-tip{visibility:hidden}
+#bkOv.d3 .bko-case{transform:none;margin:-40px 0 -30px;outline:none}#bkOv.d3 .bk3c{width:700px;height:500px;display:block;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 50%,transparent 95%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 50%,transparent 95%)}#bkOv.d3 .bko-case .bk-art{animation:none}#bkOv.bkgo .bko-tip{visibility:hidden}
 .bko-tip{letter-spacing:.3em;font-size:12px;opacity:.8}.bko-sum{display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center;letter-spacing:.1em;font-size:13px}.bko-sum.hide{display:none}.bko-sum b{font-size:18px}.bko-acts{display:flex;gap:10px}`; document.head.appendChild(st); }
 window.BK_GET = () => ({ BULK, BKV, BOXK });

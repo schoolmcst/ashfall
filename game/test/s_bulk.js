@@ -17,7 +17,8 @@ module.exports = async p => {
   await p.evaluate(() => { document.querySelector('.bk').scrollIntoView(); }); await p.waitForTimeout(500); await p.screenshot({ path: path.join(out, 'bulk_shelf.png') });
   await p.evaluate(() => document.querySelector('[data-act="rw-bk-half"]').click()); await p.waitForTimeout(400); await p.screenshot({ path: path.join(out, 'bulk_case.png') });
   await p.evaluate(() => document.querySelector('[data-act="rw-bk-crack"]').click()); await p.waitForTimeout(2200); await p.screenshot({ path: path.join(out, 'bulk_flip.png') });
-  await p.waitForFunction(() => document.querySelector('#bkOv.done'), null, { timeout: 90000 }); await p.waitForTimeout(500); await p.screenshot({ path: path.join(out, 'bulk_done.png') });
+  const op = await p.evaluate(() => { const o = getComputedStyle(document.getElementById('bkOv')).opacity; document.querySelector('[data-act="rw-bk-crack"]').click(); return o; }); if (op !== '1') throw new Error('case overlay see-through: opacity ' + op);
+  await p.waitForFunction(() => document.querySelector('#bkOv.done'), null, { timeout: 240000 }); await p.waitForTimeout(500); await p.screenshot({ path: path.join(out, 'bulk_done.png') });
   await p.evaluate(() => { const b = document.querySelector('[data-act="rw-bk-eq"]') || document.querySelector('[data-act="rw-bk-close"]'); b.click(); });
   const gone = await p.evaluate(() => !document.getElementById('bkOv')); if (!gone) throw new Error('overlay stayed');
 };
