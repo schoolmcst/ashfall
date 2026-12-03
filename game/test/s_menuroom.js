@@ -7,9 +7,9 @@ const run = async (p, r) => {
     navigator.getGamepads = () => [{ id: 'fake', index: 0, connected: true, mapping: 'standard', buttons: window.__pad.buttons, axes: window.__pad.axes, timestamp: performance.now() }];
     window.__btn = (i, on) => { window.__pad.buttons[i] = { pressed: on, value: on ? 1 : 0 }; };
     for (const o of document.querySelectorAll('.onb-ov,#hcSplash,.app-notes')) o.remove(); window.__A.showScreen('menu'); });
-  const tap = async (i, ms = 300) => { await p.evaluate(i => window.__btn(i, true), i); await p.waitForTimeout(ms); await p.evaluate(i => window.__btn(i, false), i); await p.waitForTimeout(600); };
+  const tap = async (i, ms = 1300) => { await p.evaluate(i => window.__btn(i, true), i); await p.waitForTimeout(ms); await p.evaluate(i => window.__btn(i, false), i); await p.waitForTimeout(600); };
   await p.waitForTimeout(5000);
-  r.room = await p.evaluate(() => { const M = window.MD_GET(); return { on: M.on, built: M.built, failed: !!M.failed, body: document.body.classList.contains('mdOn'), list: [...document.querySelectorAll('#mdList button')].map(b => b.textContent), tiles: getComputedStyle(document.querySelector('#menu .cod-tiles')).display, tv: document.getElementById('mdTv').style.transform.startsWith('matrix3d') }; });
+  r.room = await p.evaluate(() => { const M = window.MD_GET(); return { on: M.on, built: M.built, failed: !!M.failed, body: document.body.classList.contains('mdOn'), list: [...document.querySelectorAll('#mdList button')].map(b => b.textContent), tiles: getComputedStyle(document.querySelector('#menu .cod-main')).display, top: getComputedStyle(document.querySelector('#menu .cod-top')).display, news: (document.getElementById('mdNs') || {}).textContent.length, newsShown: getComputedStyle(document.getElementById('mdNews')).display, tv: document.getElementById('mdTv').style.transform.startsWith('matrix3d') }; });
   // the list holds every visible tile
   r.tileCount = await p.evaluate(() => [...document.querySelectorAll('#menu .cod-tile')].filter(t => !t.hidden && t.style.display !== 'none').length);
   // controller: focus the first entry, D-pad down twice, the desc set follows; A on MULTIPLAYER opens the lobby
@@ -19,6 +19,13 @@ const run = async (p, r) => {
   await p.evaluate(() => document.querySelector('#mdList button[data-i="1"]').focus()); await tap(0); await p.waitForTimeout(800);
   r.padA = await p.evaluate(() => window.__A.curScreen);
   await p.evaluate(() => window.__A.showScreen('menu')); await p.waitForTimeout(800);
+  // page 2: every top-bar tab; LOCKER opens the locker; Escape goes back
+  await p.evaluate(() => window.MD_PAGE(1)); await p.waitForTimeout(600);
+  r.page2 = await p.evaluate(() => [...document.querySelectorAll('#mdList button')].map(b => b.textContent));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(500); r.back = await p.evaluate(() => window.MD_GET().page);
+  await p.evaluate(() => window.MD_PAGE(1)); await p.waitForTimeout(400);
+  await p.evaluate(() => [...document.querySelectorAll('#mdList button')].find(b => b.textContent === 'LOCKER').click()); await p.waitForTimeout(1200);
+  r.opened = await p.evaluate(() => window.__A.curScreen); await p.evaluate(() => window.__A.showScreen('menu')); await p.waitForTimeout(800);
   // CLASSIC
   await p.evaluate(() => { window.__A.S.menuStyle = 'classic'; }); await p.waitForTimeout(1000);
   r.classic = await p.evaluate(() => ({ on: window.MD_GET().on, body: document.body.classList.contains('mdOn'), tiles: getComputedStyle(document.querySelector('#menu .cod-tiles')).display, tv: getComputedStyle(document.getElementById('mdTv')).display }));
@@ -28,7 +35,9 @@ const run = async (p, r) => {
   r.match = await p.evaluate(() => ({ on: window.MD_GET().on, vis: window.MD_GET().g.visible, body: document.body.classList.contains('mdOn'), layers: window.__A.camera.layers.mask }));
   const bad = [];
   if (!r.room.on || !r.room.built || r.room.failed || !r.room.body || !r.room.tv) bad.push('room');
-  if (r.room.tiles !== 'none') bad.push('tiles shown');
+  if (r.room.tiles !== 'none' || r.room.top !== 'none') bad.push('top bar / tiles shown');
+  if (!(r.room.news > 50) || r.room.newsShown === 'none') bad.push('news tv');
+  if (!r.page2.includes('WEAPONS') || !r.page2.includes('SHOP') || r.back !== 0 || r.opened !== 'locker') bad.push('page 2 ' + JSON.stringify([r.page2, r.back, r.opened]));
   if (r.room.list.length !== r.tileCount) bad.push('list ' + r.room.list.length + ' vs tiles ' + r.tileCount);
   if (r.room.list[0] !== 'CAMPAIGN' || r.room.list[1] !== 'MULTIPLAYER') bad.push('order');
   if (!r.padFocus.f || r.padFocus.f === r.room.list[0] || r.padFocus.on !== r.padFocus.f || !r.room.list.includes(r.padFocus.f)) bad.push('pad focus ' + JSON.stringify(r.padFocus));

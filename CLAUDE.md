@@ -161,6 +161,15 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.143 TEST (owner: "take away the bar at the top, patch notes on their own TV, no next event, plain main menu, darker, the
+  lights flicker and the TVs turn on when you first load in, a lot of details"). menuroom.js: in body.mdOn #menu's .cod-top,
+  #evStrip, .cod-foot and .cod-main are display:none (tiles and tabs are still clicked programmatically). TV list page 0 =
+  MD_ITEMS (+ THE STASH ▸), page 1 = every #menu .cod-nav .cod-tab except PLAY/ZOMBIES/SETTINGS + BACK (mdPage, Escape / pad B);
+  MD.rows hold {lab, el|fn}. #mdNews on the right rack's big set (MD.news) copies #newsBody and crawls. Start-up: MD.intro
+  counts from 0 the first time the room shows in a launch (MD_SEQ times; mdApplyLights scales every light/emissive, sets power
+  on with screen.scale.y + a CSS .pwr animation, sounds via tone/burst); any pointerdown/keydown skips. run.js and mp_lib set
+  window.MD_NOINTRO unless INTRO=1. The list/news refresh runs on real time (the container renders ~1 fps). Pictures
+  _menuroom.js (INTRO=1 for the sequence).
 - 1.2.142 TEST (owner sent a picture of a dark room with the menu text on an old CRT: "make the main menu look something like this
   but in a dispensary"; our own room). menuroom.js (loaded last): THE BACK ROOM - a group on layer MD_L (7) at y 600; while shown,
   renderFrame wrapper sets camera.layers to MD_L and swaps scene fog/background/environment/exposure for the draw only (the map is
