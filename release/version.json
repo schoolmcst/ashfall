@@ -1,9 +1,10 @@
 {
- "version": "1.2.138",
+ "version": "1.2.139",
  "notes": [
-  "BETA 1.2.138: equipping camos fixed: EQUIP ON ALL WEAPONS now really changes every gun (guns wearing a mastery or GREEN SPROUT kept it before)",
-  "EQUIP in the SHOP, cases and packs puts the camo on every gun; gun-only camos (mastery, GREEN SPROUT, secrets) go on their own gun"
+  "BETA 1.2.139: new TACTICAL HUD: a slim score strip on top (blue / orange scores, the clock and mode), big health number, the gun you hold in a white ammo block",
+  "Search & Destroy and 2v2: player tiles on the strip show who is still alive on each team",
+  "SETTINGS > HUD STYLE: TACTICAL or CLASSIC (the old HUD)"
  ],
- "sha256": "ca9f4fa51762b8476363481807d4c9e3eee02a72241b873f8bf8e73c20abcc8f",
+ "sha256": "794fe5cce0176b0859452d1e867d06683398c28abc89e2a47ffceb558122c5c0",
  "minApp": "1.0.0"
 }
