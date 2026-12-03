@@ -1,11 +1,9 @@
 {
- "version": "1.2.132",
+ "version": "1.2.133",
  "notes": [
-  "LOOT BOXES ARE NOW BULK CASES - buy flower packs in bulk like the dispensary",
-  "THE EIGHTH (3 packs, 1,200 DZ), THE QUARTER (7 packs, 2,400 DZ, 1 rare+ guaranteed), THE HALF (15 packs, 4,500 DZ, 1 epic+ guaranteed), THE ZIP (32 packs, 8,000 DZ, 1 legendary guaranteed)",
-  "Bulk packs are cheaper per pack (down to 250 DZ) with lower odds than the premium packs; duplicates pay DZ back",
-  "Opening a case: the flaps open and every pack flips over, best last, then EQUIP BEST"
+  "BULK CASES are now a black STASH CASE in 3D: the latches flip, the lid swings open and the packs rise out of the foam",
+  "Every pack in a case is real weed packaging: smell-proof bags (common), STASHIES flower pouches (rare), SOUR STASH GUMMIES (epic), CLOUD CARTS holo boxes (legendary). Each one tears open and your item rises out"
  ],
- "sha256": "5c4c980a4bdfbbc722f1a3b557fd619dfc77773fc5221b6d86f6c8356a398bd2",
+ "sha256": "81b053e4a2f8efee9dff4f7bb866a6d0b0da270faad14af64131b8bcc30d4afd",
  "minApp": "1.0.0"
 }

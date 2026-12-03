@@ -152,6 +152,18 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.133 TEST (owner sent 5 pictures: a black hard case + weed packaging; "make the box look like the first image ... when you open
+  it you see weed themed packaging ... then you get your reward"; our own designs/names only). pkgart.js (after sj3d, before bulk):
+  sj3Case() = 4th sj3d model 'case' (rugged black case: ribs, 2 latches hinged at the bottom, handle, red-ring valve, rear hinges,
+  STASH CASE plate, size sticker M.setLabel(name, sub, col), pick foam, egg-crate lid foam, 7 packs hidden in the foam). Hinge
+  models use hooks in sj3Frame: M.hinge, M.latch(a) (charge rattle), M.unscrew(u) (latches flip, lid cracks), M.popAnim(u) (lid
+  swings back, packs rise), M.reset. sj3Run(maxR, ovId, onDone) = the shared opening (beats, open, pop, onDone ~1 s after the pop;
+  a safety timer calls onDone anyway). sj3Snap(id, col, key, pre) caches per key (case_<bulk id> with its sticker). pkgCanvas(type,
+  seed) 300x400: 'mylar' (common: black smell-proof bag, 58-62% HUMIDITY, icons, window of buds, tear line + scissors), 'pouch'
+  (rare: STASHIES dessert flower pouch, 3.5G), 'gummy' (epic: SOUR STASH GUMMIES, 100MG), 'cart' (legendary+: holographic
+  CLOUD CARTS box with a cartridge window); pkgFor(item) by rarity, window.PKG_URL. bulk.js: shelf cards show the 3D case picture;
+  #bkOv (z-index 300) has a live 3D case (.bk3c, class d3) -> click -> sj3Run -> bkPacks: each card is its pack (two clipped
+  copies: top 8.6% tears off .tear, the bag drops .flip, the reward card rises). Test s_bulk; pictures test/_case3d.js (CASE=id).
 - 1.2.132 TEST (owner: change the loot boxes into bulk "flower packs like real dispensaries ... a case of packs with lower odds,
   cheaper, you get more"). bulk.js (after sj3d): a renderRewards wrapper replaces the .rw-boxes block (and its header/refund line)
   with BULK CASES: THE EIGHTH 3 packs 1,200 / THE QUARTER 7 for 2,400 (1 rare+ guaranteed) / THE HALF 15 for 4,500 (1 epic+) /
