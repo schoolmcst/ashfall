@@ -119,6 +119,7 @@ const SCHEMA = {
   GAMEPLAY: [
     { k: 'lang', t: 'seg', name: 'LANGUAGE', hint: 'Menus, buttons, settings and results (mode, map and gun names stay in English)', opts: () => LANGS },
     { k: 'difficulty', t: 'seg', name: 'DIFFICULTY', hint: 'Changes enemy health, damage, accuracy and numbers', opts: [['recruit', 'RECRUIT'], ['regular', 'REGULAR'], ['veteran', 'VETERAN']] },
+    { k: 'hudStyle', t: 'seg', name: 'HUD STYLE', hint: 'TACTICAL: score strip with team tiles on top, big health number, ammo block. CLASSIC: the old HUD', opts: [['tac', 'TACTICAL'], ['classic', 'CLASSIC']] },
     { t: 'action', name: 'EDIT HUD', hint: 'Move and resize the minimap, health, ammo, kill feed, scorestreaks, score and mode bar', label: 'EDIT HUD', act: 'hud-edit' },
     { k: 'crosshair', t: 'seg', name: 'CROSSHAIR', opts: [['cross', 'CROSS'], ['dot', 'DOT'], ['none', 'NONE']] },
     { k: 'cbFilter', t: 'seg', name: 'COLOUR FILTER', hint: 'Corrects the whole picture (neon, glow, camos, maps) so the colours you see less of stand out', opts: [['off', 'OFF'], ['deut', 'DEUTERANOPIA'], ['prot', 'PROTANOPIA'], ['trit', 'TRITANOPIA']] },
