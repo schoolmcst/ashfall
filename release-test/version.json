@@ -1,8 +1,8 @@
 {
- "version": "1.2.123",
+ "version": "1.2.124",
  "notes": [
-  "TEST APP only: endless DZ for testing the shop"
+  "TEST APP only: a PRIME camo in the shop for 5 minutes"
  ],
- "sha256": "4fbb0ad47e435dbb68114dec12fbc15c2914ea8e9ff9cbd81f648cc8e96aaa11",
+ "sha256": "f1cda5b7d26d94272485be9bfe470ef12078dc99bf6847c718901d642da546fe",
  "minApp": "1.0.0"
 }

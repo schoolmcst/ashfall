@@ -152,6 +152,10 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.124 TEST (owner: "add a prime camo into the shop for 5 minutes only in test app"): shop.js end - SHP {id, end}; when
+  shTestDz() the FEATURED tab shows a LIMITED PRIME strip (shPrimeHtml: a random unowned r 5 camo, 25,000 DZ via SH_PRICE[5],
+  clock from the first shop open of the launch, 5 min); shBuy refuses r >= 4 items unless shPrimeLive. window.SHP_GET for tests.
+  Test s_prime.
 - 1.2.123 TEST (owner: "in the test account give me infinite money"): shop.js end - shTestDz() is true only when
   window.ASHFALL_APP.channel === 'test' (or window.SH_TESTDZ for tests); every second PROG.dz is topped back to 999,999,999
   and saved. The live app never runs it (its channel is not 'test'). Test s_testdz.
