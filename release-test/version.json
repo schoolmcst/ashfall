@@ -1,9 +1,10 @@
 {
- "version": "1.2.134",
+ "version": "1.2.135",
  "notes": [
-  "THE VAULT: 5,000 new cosmetics - variants of every epic and legendary camo, finish, charm and banner in 24 styles (NOCTURNE, TOXIC, PRISM, PURPLE HAZE, TRICHOME, OG KUSH, BLOOD MOON...)",
-  "New shop tab THE VAULT: every line with all its variants. They drop from boxes, bulk cases and STASH PACKS too"
+  "BETA 1.2.135: GREEN SPROUT - a new kind of skin: crushed emerald with polished chrome metal",
+  "Not universal: you collect GREEN SPROUT one gun at a time, on every gun",
+  "Very rare: 0.5% from any pack in a bulk case or box, never a duplicate"
  ],
- "sha256": "00f191d34d736774f189861d7fd173d7f01f77e30432b8933056eeefc847213a",
+ "sha256": "4132c2e9275fb15df5872fba4a1393ec7b6fa0f04994ca7fa3bcd1b160ebc7ce",
  "minApp": "1.0.0"
 }
