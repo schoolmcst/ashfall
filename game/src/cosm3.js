@@ -106,7 +106,7 @@ const _pk3Xp = progMatchXP;
 progMatchXP = function (won, partial) { const r = _pk3Xp.apply(this, arguments); try { if (!partial && r !== null && !(M && M.mode === 'range')) pk3AfterMatch(won === true || won > 0); } catch (e) {} return r; };
 const _pk3Res = showResults;
 showResults = function () { const r = _pk3Res.apply(this, arguments); setTimeout(() => { try { const L = PK3.last; PK3.last = null; const host = $('resMine'); if (!L || !host || $('pkRes')) return;
-  host.insertAdjacentHTML('afterend', `<div id="pkRes" class="pk-res${L.got ? ' got' : ''}">${L.got ? '<b>STASH PACK EARNED</b><span>OPEN IT ON THE REWARDS SCREEN</span>' : `<b>STASH PACK CHANCE ${Math.round(L.chance * 10) / 10}%</b><span>${L.won ? 'NO PACK THIS TIME · ' : ''}+${L.won ? PK3.win : PK3.loss}% NEXT MATCH · WINS ROLL FOR A PACK</span>`}<i style="width:${L.got ? 100 : L.chance}%"></i></div>`); } catch (e) {} }, 60); return r; };
+  host.insertAdjacentHTML('afterend', `<div id="pkRes" class="pk-res${L.got ? ' got' : ''}">${L.got ? '<b>STASH PACK EARNED</b><span>OPEN IT IN THE SHOP</span>' : `<b>STASH PACK CHANCE ${Math.round(L.chance * 10) / 10}%</b><span>${L.won ? 'NO PACK THIS TIME · ' : ''}+${L.won ? PK3.win : PK3.loss}% NEXT MATCH · WINS ROLL FOR A PACK</span>`}<i style="width:${L.got ? 100 : L.chance}%"></i></div>`); } catch (e) {} }, 60); return r; };
 // buying or opening
 function pk3Open(pid, free) {
   const p = COS3.packs.find(q => q.id === pid); if (!p) return; const it = pk3Roll(p), cost = pk3Cost(p); if (!it) return;

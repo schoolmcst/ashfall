@@ -152,6 +152,16 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.121 TEST (owner: "make the rewards tab a shop" -> "make the shop like in Rainbow 6 but with what we have"; storefront layout,
+  our items, DZ only - no real money). shop.js (after cosm3): the REWARDS screen is the SHOP (tab label, title; texts that said
+  REWARDS now say SHOP; lang.js has SHOP). shLayout() rebuilds #rewards .rw-body once into #shMain + .sh-sec[data-sec] (packs
+  holds #rwBox, free holds #rwDaily + #rwTrack, so the old renderRewards still fills them) + #shSide (detail panel); renderRewards
+  wrapper = shLayout, original, shRender. Tabs SHOP.tab feat/packs/bundles/skins/charms/banners/free (rw-sh-tab-*). FEATURED:
+  hero = pk3Featured (BUY / OPEN FREE / BUY THE WHOLE PACK = left x pack price x 0.8, grants the MASTER), DEAL OF THE DAY (epic+,
+  x0.6) + 6 daily deals (x0.85) seeded by the date (shDeals), 3 bundles of the day. BUNDLES: one per c3 colour theme (2 camos,
+  finish, charm, banner) at 70% of the unowned items' price. Browse = BOX_POOL by kind, search SHOP.q, rarity SHOP.rf, 60 at a
+  time (rw-sh-more). Direct price SH_PRICE 400/900/1800/3500. Every purchase is PURCHASE -> CONFIRM (SHOP.conf); EQUIP by kind
+  (shEquip). Test s_shop (every tab, buy/confirm/equip, bundle, whole pack, filters, pictures). __A.SHOP_GET.
 - 1.2.120 TEST (owner: "packs like they are in Rainbow 6 and cheaper than boxes"; original names/look, mechanics only). cosm3.js
   pack shop rewritten: STASH PACKS are EARNED BY PLAYING - progMatchXP wrapper -> pk3AfterMatch(won): PROG.pkc chance (start 2%,
   +2% after a loss/draw, +1.5% after a win; every win rolls it; a pack resets it to 2%, 100% is certain), PROG.pkt = packs to

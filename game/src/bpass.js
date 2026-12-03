@@ -125,10 +125,10 @@ function renderBpDetail() {
   } else if (r.type === 'box') {
     pic = `<div class="bp-pic box"><span class="bp-crate big" style="--bc:${BOX_COL[r.box]}"><span>${BOX_NAME[r.box][0]}</span></span></div>`;
     head = `<small style="color:${BOX_COL[r.box]}">FREE CHANCE BOX</small><b>${BOX_NAME[r.box]} BOX</b><p>One free opening of the ${BOX_NAME[r.box].toLowerCase()} box. Open it in REWARDS${PROG.tok[r.box] ? ` · you have ${PROG.tok[r.box]}` : ''}.</p>`;
-    if ((PROG.tok[r.box] | 0) > 0) acts = `<button class="btn primary" data-act="rewards">GO TO REWARDS</button>`;
+    if ((PROG.tok[r.box] | 0) > 0) acts = `<button class="btn primary" data-act="rewards">GO TO THE SHOP</button>`;
   } else {
     pic = `<div class="bp-pic dz"><i class="dzi">DZ</i><b>${r.n}</b></div>`;
-    head = `<small>DZ</small><b>${r.n} DZ</b><p>Spend DZ on chance boxes in REWARDS.</p>`;
+    head = `<small>DZ</small><b>${r.n} DZ</b><p>Spend DZ in the SHOP.</p>`;
   }
   el.innerHTML = `${pic}<div class="bp-dh">${head}</div><div class="bp-st${have ? ' got' : ''}">${have ? 'UNLOCKED' : s.prem && !bpPremium() ? `PREMIUM · TIER ${s.t}` : `REACH TIER ${s.t}`} · ${s.prem ? 'PREMIUM ROW' : 'FREE ROW'}</div><div class="lk-acts">${acts}</div>`;
 }

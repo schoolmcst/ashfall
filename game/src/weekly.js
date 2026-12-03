@@ -96,7 +96,7 @@ function wkMatch(won, partial) {
   }
   if (!W.bonus && W.list.every(q => q.done)) { W.bonus = true; PROG.tok = PROG.tok || { std: 0, elite: 0, prestige: 0 }; PROG.tok.prestige = (PROG.tok.prestige | 0) + 1; got.push({ name: "THE PLUG'S BONUS", xp: 0, dz: 0, box: 1 }); }
   saveProg();
-  got.forEach((d, i) => setTimeout(() => toast2(d.box ? "ALL SIX JOBS DONE · FREE PRESTIGE BOX IN REWARDS" : `WEEKLY JOB DONE · ${d.name} · +${d.xp.toLocaleString()} XP · +${d.dz} DZ`), 400 + i * 2600));
+  got.forEach((d, i) => setTimeout(() => toast2(d.box ? "ALL SIX JOBS DONE · FREE PRESTIGE BOX IN THE SHOP" : `WEEKLY JOB DONE · ${d.name} · +${d.xp.toLocaleString()} XP · +${d.dz} DZ`), 400 + i * 2600));
   WK.lastGot = got;
 }
 const WK = { lastGot: [] };
