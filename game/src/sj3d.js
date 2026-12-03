@@ -3,21 +3,21 @@
    Its own small three.js renderer draws the pack in the overlay (and once, as a still picture, on the PACKS tab).
    Three containers, one shared stage (studio reflections, a dark pedestal with a rarity-lit edge, floor glow, dust motes,
    sparks, smoke, a light beam):
-     JAR      THE STASH PACK (any item; earned by playing or 250 DZ). Glass with a rolled lip, a thick base and a screw
+     JAR      THE STASH PACK (any item; earned by playing or 900 DZ). Glass with a rolled lip, a thick base and a screw
               thread on the neck, finger smudges; ~60 buds made of a lumpy body + sugar leaves + orange hairs, with frost
               (trichome) points; a printed label (leaf logo, PREMIUM FLOWER / STASH, small print, barcode); a holo seal; a
               knurled navy lid with an embossed top and a foam liner; a SEALED strip across the lid that tears on opening.
-     GRINDER  THE GRINDER PACK (RARE or better, 600 DZ). A 4-piece anodised purple grinder: catcher, screen, collector,
+     GRINDER  THE GRINDER PACK (RARE or better, 2000 DZ). A 4-piece anodised purple grinder: catcher, screen, collector,
               teeth chamber (diamond teeth, ground flower, magnet), an etched lid with its own teeth underneath.
-     TUBE     THE KING TUBE (EPIC or better, 1500 DZ). A black pre-roll tube with an orange push-and-turn cap, a clear
+     TUBE     THE KING TUBE (EPIC or better, 4000 DZ). A black pre-roll tube with an orange push-and-turn cap, a clear
               window showing the pre-roll inside, a tamper band; on opening the pre-roll slides up out of it.
    Opening (click it): CHARGE (one beat per rarity step: rattle, the inner light, rim light, pedestal edge and floor glow change
    colour, sparks, camera creeps in), OPEN (the lid unscrews / the cap pushes, turns and lifts), POP (it flies off, flash, beam,
    sparks, smoke, shake), then the item card rises. If WebGL fails the old CSS jar is used. */
 const SJ3 = { r: null, scene: null, cam: null, models: {}, m: null, raf: 0, t: 0, state: 'idle', imgs: {} };
 const SJP = {
-  grinder: { id: 'grinder', name: 'GRINDER PACK', tag: 'THE GRINDER PACK', line: 'RARE OR BETTER EVERY PULL. DUPLICATES PAY DZ BACK.', cost: 600, odds: [0, 70, 24, 6], tcol: 0xb36bff, model: 'grinder' },
-  king: { id: 'king', name: 'KING TUBE', tag: 'THE KING TUBE', line: 'EPIC OR BETTER EVERY PULL. DUPLICATES PAY DZ BACK.', cost: 1500, odds: [0, 0, 80, 20], tcol: 0xff8a2a, model: 'tube' },
+  grinder: { id: 'grinder', name: 'GRINDER PACK', tag: 'THE GRINDER PACK', line: 'RARE OR BETTER EVERY PULL. NEVER A DUPLICATE.', cost: 2000, odds: [0, 55, 32, 13], tcol: 0xb36bff, model: 'grinder' },
+  king: { id: 'king', name: 'KING TUBE', tag: 'THE KING TUBE', line: 'EPIC OR BETTER EVERY PULL. NEVER A DUPLICATE.', cost: 4000, odds: [0, 0, 65, 35], tcol: 0xff8a2a, model: 'tube' },
 };
 function sj3Canvas(w, h, fn, lin) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = lin ? THREE.LinearEncoding : THREE.sRGBEncoding; t.anisotropy = 8; return t; }
 function sj3Rng(s) { return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
@@ -289,7 +289,7 @@ function sj3Snap(id, col) {
 { const _sjH = sjHtml; sjHtml = function (tag) { const u = sj3Snap('jar'); return u ? `<span class="sj3img"><img src="${u}" alt="">${tag ? `<span class="sj-tag">${tag}</span>` : ''}</span>` : _sjH.apply(this, arguments); }; }
 
 /* ----------------------------------------------------------------- the two new packs */
-function sjpRoll(P) { let x = Math.random() * 100, r = 0; for (; r < 3; r++) { if ((x -= P.odds[r]) < 0) break; } while (!P.odds[r] && r < 3) r++; const L = stpPool(r); return L[(Math.random() * L.length) | 0]; }
+function sjpRoll(P) { return stpPick(P.odds); }
 function sjpOpen(id) {
   const P = SJP[id]; if (!P || PROG.dz < P.cost) return; const it = sjpRoll(P); if (!it) return; PROG.dz -= P.cost;
   const dup = PROG.owned[it.id] ? RAR[it.r].refund : 0; if (dup) PROG.dz += dup; else PROG.owned[it.id] = Date.now();
@@ -298,8 +298,8 @@ function sjpOpen(id) {
 }
 function sjpHtml() {
   return `<div class="sjp-row">${Object.values(SJP).map(P => { const u = sj3Snap(P.model, pkHex(P.tcol)), pool = BOX_POOL.filter(c => c.kind !== 'sticker' && P.odds[c.r]), own = pool.filter(c => PROG.owned[c.id]).length;
-    return `<div class="sjp" style="--pc:${pkHex(P.tcol)}"><div class="sjp-pic">${u ? `<img src="${u}" alt="">` : ''}</div><div class="sjp-t"><small>${P.tag}</small><b>${P.name}</b><p>${P.line}</p>
-<div class="stp-odds">${P.odds.map((o, r) => o ? `<span style="--rc:${RAR[r].col}"><b>${o}%</b>${RAR[r].name}<small>DUPE +${RAR[r].refund}</small></span>` : '').join('')}</div>
+    return `<div class="sjp" style="--pc:${pkHex(P.tcol)}"><div class="sjp-pic">${u ? `<img src="${u}" alt="">` : ''}</div><div class="sjp-t"><small>${P.tag}</small><b>${P.name}</b><div class="stp-prem"><span>PREMIUM</span><span>NEVER A DUPLICATE</span></div><p>${P.line}</p>
+<div class="stp-odds">${P.odds.map((o, r) => o ? `<span style="--rc:${RAR[r].col}"><b>${o}%</b>${RAR[r].name}</span>` : '').join('')}</div>
 <div class="stp-b"><button class="sh-b" data-act="rw-sjp-${P.id}"${PROG.dz < P.cost ? ' disabled' : ''}>BUY · ${dzIcon()}${P.cost.toLocaleString()}</button><span class="sh-note">${own} / ${pool.length}</span></div></div></div>`; }).join('')}</div>`;
 }
 { const _st = stpHtml; stpHtml = function () { let h = _st.apply(this, arguments); try { h += sjpHtml(); } catch (e) { reportError(e); } return h; }; }

@@ -156,9 +156,14 @@ function sjHtml(tag) {
   return `<span class="sj"><span class="sj-smoke">${'<i></i>'.repeat(7)}</span><span class="sj-beam"></span><span class="sj-lid"><b>STASH</b></span><span class="sj-body"><span class="sj-buds"></span><span class="sj-label"><small>PREMIUM FLOWER</small><b>STASH</b></span><span class="sj-shine"></span></span>
 <span class="sj-seal"><small>STASH PACK</small><b>1 PULL</b><small>ANY ITEM</small></span>${tag ? `<span class="sj-tag">${tag}</span>` : ''}</span>`;
 }
-const STP = { cost: 250, odds: [60, 27, 10, 3], p: { id: 'stash', name: 'STASH PACK', tcol: 0x5dff7a, items: [], stash: true } };
+const STP = { cost: 900, odds: [40, 38, 16, 6], p: { id: 'stash', name: 'STASH PACK', tcol: 0x5dff7a, items: [], stash: true } };
 function stpPool(r) { return BOX_POOL.filter(c => c.r === r && c.kind !== 'sticker'); }
-function stpRoll() { let x = Math.random() * 100, r = 0; for (; r < 3; r++) { if ((x -= STP.odds[r]) < 0) break; } const L = stpPool(r); return L[(Math.random() * L.length) | 0]; }
+// premium packs never give a duplicate: the rolled rarity's unowned items, else the next rarity up (then down) that has one
+function stpPick(odds) { let x = Math.random() * 100, r = 0; for (; r < 3; r++) { if ((x -= odds[r]) < 0) break; } while (!odds[r] && r < 3) r++;
+  const lo = odds.findIndex(o => o > 0), order = [r]; for (let k = r + 1; k <= 3; k++) order.push(k); for (let k = r - 1; k >= lo; k--) order.push(k);
+  for (const k of order) { const L = stpPool(k).filter(c => !PROG.owned[c.id]); if (L.length) return L[(Math.random() * L.length) | 0]; }
+  const L = stpPool(r); return L[(Math.random() * L.length) | 0]; }
+function stpRoll() { return stpPick(STP.odds); }
 function stpOpen(free) {
   if (free) { if (!(PROG.pkt > 0)) return; } else if (PROG.dz < STP.cost) return;
   const it = stpRoll(); if (!it) return; if (free) PROG.pkt--; else PROG.dz -= STP.cost;
@@ -169,9 +174,9 @@ function stpOpen(free) {
 function stpHtml() {
   const tok = PROG.pkt | 0, ch = pk3Chance(), all = BOX_POOL.filter(c => c.kind !== 'sticker'), own = all.filter(c => PROG.owned[c.id]).length;
   return `<div class="stp"><div class="stp-pack">${sjHtml(tok ? tok + ' TO OPEN' : '')}</div>
-<div class="stp-t"><small>THE STASH PACK</small><b>ONE PACK · EVERY ITEM IN THE SHOP</b><p>EARN THEM BY PLAYING: EVERY LOSS ADDS ${PK3.loss}%, EVERY WIN ${PK3.win}% AND ROLLS FOR A PACK. DUPLICATES PAY DZ BACK.</p>
+<div class="stp-t"><small>THE STASH PACK</small><b>ONE PACK · EVERY ITEM IN THE SHOP</b><div class="stp-prem"><span>PREMIUM</span><span>NEVER A DUPLICATE</span><span>BETTER ODDS THAN LOOT BOXES</span><span>3D OPENING</span></div><p>EARN THEM BY PLAYING: EVERY LOSS ADDS ${PK3.loss}%, EVERY WIN ${PK3.win}% AND ROLLS FOR A PACK. EVERY PULL IS AN ITEM YOU DON'T HAVE YET.</p>
 <div class="stp-earn"><b>${tok}</b><span>PACK${tok === 1 ? '' : 'S'} TO OPEN</span><i><u style="width:${ch}%"></u></i><span>NEXT PACK CHANCE ${Math.round(ch * 10) / 10}%</span></div>
-<div class="stp-odds">${STP.odds.map((o, r) => `<span style="--rc:${RAR[r].col}"><b>${o}%</b>${RAR[r].name}<small>DUPE +${RAR[r].refund}</small></span>`).join('')}</div>
+<div class="stp-odds">${STP.odds.map((o, r) => `<span style="--rc:${RAR[r].col}"><b>${o}%</b>${RAR[r].name}</span>`).join('')}</div>
 <div class="stp-b"><button class="sh-b${tok ? '' : ' ghost'}" data-act="rw-stp-open"${tok ? '' : ' disabled'}>OPEN${tok ? ' · ' + tok : ''}</button><button class="sh-b${tok ? ' ghost' : ''}" data-act="rw-stp-buy"${PROG.dz < STP.cost ? ' disabled' : ''}>BUY · ${dzIcon()}${STP.cost}</button><span class="sh-note">${own} / ${all.length} COLLECTED</span></div></div></div>`;
 }
 function pk3Contents(pid) {
@@ -228,7 +233,8 @@ document.addEventListener('click', ev => { const t = ev.target.closest && ev.tar
 .stp-t>b{font-size:24px;letter-spacing:.06em}.stp-t p{margin:0;font-size:12px;opacity:.75;letter-spacing:.04em}.stp-earn{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;max-width:420px}.stp-earn b{grid-row:span 2;font-size:30px;color:#5dff7a}
 .stp-earn span{font-size:11px;letter-spacing:.1em;opacity:.8}.stp-earn i{display:block;height:5px;background:rgba(255,255,255,.12)}.stp-earn u{display:block;height:100%;background:#5dff7a}
 .stp-odds{display:flex;gap:8px;flex-wrap:wrap}.stp-odds span{border:1px solid var(--rc);border-radius:5px;padding:5px 10px;font-size:11px;letter-spacing:.08em;display:flex;flex-direction:column;color:var(--rc)}.stp-odds b{font-size:16px}.stp-odds small{opacity:.7;color:#ccd}
-.stp-b{display:flex;gap:10px;align-items:center}.stp-b .sh-b{min-width:150px}.pko-dz{color:#5dff7a}
+.stp-b{display:flex;gap:10px;align-items:center}.stp-prem{display:flex;gap:6px;flex-wrap:wrap}.stp-prem span{font-size:10px;letter-spacing:.14em;padding:3px 8px;border-radius:3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#dfe6f2}.stp-prem span:first-child{background:linear-gradient(90deg,#5dff7a,#4aa3ff,#b36bff);color:#071018;border:0;font-weight:800}
+.stp,.sjp{position:relative;overflow:hidden}.stp::after,.sjp::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.07) 50%,transparent 60%) -100% 0/250% 100% no-repeat;animation:stpSheen 5s ease-in-out infinite}@keyframes stpSheen{0%,60%{background-position:150% 0}100%{background-position:-100% 0}}.stp-b .sh-b{min-width:150px}.pko-dz{color:#5dff7a}
 .sjw{--gc:#5dff7a}.sj{position:relative;display:block;width:200px;height:236px;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--gc) 55%,transparent))}
 .sj-lid{position:absolute;left:10px;right:10px;top:0;height:64px;border-radius:16px 16px 7px 7px;z-index:3;display:flex;align-items:center;justify-content:center;transform-origin:50% 100%;
  background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 30%),repeating-linear-gradient(90deg,rgba(0,0,0,.0) 0 7px,rgba(0,0,0,.18) 7px 8px) 0 52px/100% 12px no-repeat,linear-gradient(90deg,#0d1830,#2a4670 28%,#1b3052 62%,#0b1428);box-shadow:inset 0 -5px 0 rgba(0,0,0,.4),0 4px 8px rgba(0,0,0,.4)}

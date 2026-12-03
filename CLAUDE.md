@@ -152,6 +152,12 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.131 TEST (owner: "make the packs the more premium option compared to the loot boxes"). Packs cost more than the boxes and
+  are better: STASH PACK 900 DZ 40/38/16/6 (STANDARD box 500), GRINDER 2,000 0/55/32/13 (ELITE 1,200), KING TUBE 4,000 0/0/65/35
+  (PRESTIGE 2,500). Packs NEVER give a duplicate: stpPick(odds) (cosm3.js) takes an unowned item of the rolled rarity, else the next
+  rarity up, then down; a dupe only when everything in range is owned. Earned packs (PROG.pkt) use the same roll. PREMIUM / NEVER A
+  DUPLICATE / BETTER ODDS chips (.stp-prem) and a sheen on .stp/.sjp; the box header says LOOT BOXES · THE BUDGET OPTION. Boxes
+  unchanged. Test s_sjpacks (prices, no dupes, rarity floors).
 - 1.2.130 TEST (owner: "make the jar super detailed and add two more types of packs"). sj3d.js rewritten around 3 models on one
   stage (SJ3.models jar/grinder/tube, sj3Use(id); each {g, lid, lidY, mouth, beamW, look, dist, camY, turns, rise, fly, push}):
   stage = dark pedestal with a rarity-lit edge, dust motes, beam/sparks/smoke. JAR detail: rolled lip, thick base, neck thread,
