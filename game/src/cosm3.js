@@ -116,8 +116,8 @@ function pk3Open(pid, free) {
   saveProg(); pk3Reveal(p, it, fin);
 }
 function pk3Reveal(p, it, fin, dup) {
-  const old = $('pkOv'); if (old) old.remove(); const ov = document.createElement('div'); ov.id = 'pkOv'; ov.style.setProperty('--pc', pkHex(p.tcol));
-  ov.innerHTML = `<div class="pko-in"><small>${p.name}</small><button class="pko-pack" data-act="rw-pkcrack"><span class="pko-lid"></span><span class="pko-body"><b>${p.name}</b><em>${p.stash ? 'OPEN IT' : 'EVENT BUNDLE'}</em></span><span class="pko-rays"></span></button><div class="pko-tip">CLICK THE PACK TO OPEN IT</div>
+  const old = $('pkOv'); if (old) old.remove(); const ov = document.createElement('div'); ov.id = 'pkOv'; if (p.stash) ov.classList.add('stash'); ov.style.setProperty('--pc', pkHex(p.tcol));
+  ov.innerHTML = `<div class="pko-in"><small>${p.name}</small>${p.stash ? `<button class="pko-pack sjw" data-act="rw-pkcrack">${sjHtml()}<span class="pko-rays"></span></button><div class="pko-tip">CLICK THE JAR TO OPEN IT</div>` : `<button class="pko-pack" data-act="rw-pkcrack"><span class="pko-lid"></span><span class="pko-body"><b>${p.name}</b><em>EVENT BUNDLE</em></span><span class="pko-rays"></span></button><div class="pko-tip">CLICK THE PACK TO OPEN IT</div>`}
 <div class="pko-res hide" style="--rc:${RAR[it.r].col}"><small>${RAR[it.r].name} ${kindName(it)}</small><div class="pko-big"><img src="${swatchUrl(it.id)}" alt=""></div><b>${it.name}</b><span>${p.stash ? (dup ? `DUPLICATE · <b class="pko-dz">+${dup} DZ</b>` : 'NEW ITEM') : `${p.items.length - pk3Left(p).length} / ${p.items.length} OF ${p.name}`}</span>
 ${fin ? `<div class="pko-fin" style="--rc:${RAR[3].col}"><img src="${swatchUrl(fin.id)}" alt=""><span>PACK COMPLETE · <b>${fin.name}</b> UNLOCKED</span></div>` : ''}
 <div class="pko-acts"><button class="btn primary" data-act="rw-pkeq">EQUIP</button><button class="btn" data-act="rw-pkclose">OK</button></div></div></div>`;
@@ -128,7 +128,7 @@ function pk3Crack() {
   for (let r = 0; r <= C.it.r; r++) steps.push(r); let i = 0;
   const step = () => { if (i < steps.length) { pack.style.setProperty('--gc', RAR[steps[i]].col); ov.dataset.r = steps[i]; try { sfx.click && sfx.click(); } catch (e) {} i++; setTimeout(step, 520); return; }
     ov.classList.remove('shake'); ov.classList.add('open'); try { (C.it.r >= 2 ? sfx.streak : sfx.ui)(); } catch (e) {}
-    setTimeout(() => { const r = ov.querySelector('.pko-res'); pack.style.display = 'none'; if (r) r.classList.remove('hide'); focusFirst('#pkOv .pko-acts .btn'); }, 450); };
+    setTimeout(() => { const r = ov.querySelector('.pko-res'); pack.style.display = 'none'; if (r) r.classList.remove('hide'); focusFirst('#pkOv .pko-acts .btn'); }, ov.classList.contains('stash') ? 1500 : 450); };
   step();
 }
 function pk3Equip() {
@@ -151,6 +151,11 @@ function pk3Html() {
 /* ---------- THE STASH PACK (1.2.127, the owner: "make the packs like the ones in R6"): one pack for everything in the shop.
    Earned by playing (the chance above) or bought for DZ; a random item: COMMON 60% / RARE 27% / EPIC 10% / LEGENDARY 3%;
    a duplicate pays DZ back (RAR refund). Opened with the same crack-open overlay. */
+/* the STASH PACK is a glass stash jar: navy screw lid, buds inside, a navy STASH label and a round seal (our own design) */
+function sjHtml(tag) {
+  return `<span class="sj"><span class="sj-smoke">${'<i></i>'.repeat(7)}</span><span class="sj-beam"></span><span class="sj-lid"><b>STASH</b></span><span class="sj-body"><span class="sj-buds"></span><span class="sj-label"><small>PREMIUM FLOWER</small><b>STASH</b></span><span class="sj-shine"></span></span>
+<span class="sj-seal"><small>STASH PACK</small><b>1 PULL</b><small>ANY ITEM</small></span>${tag ? `<span class="sj-tag">${tag}</span>` : ''}</span>`;
+}
 const STP = { cost: 250, odds: [60, 27, 10, 3], p: { id: 'stash', name: 'STASH PACK', tcol: 0x5dff7a, items: [], stash: true } };
 function stpPool(r) { return BOX_POOL.filter(c => c.r === r && c.kind !== 'sticker'); }
 function stpRoll() { let x = Math.random() * 100, r = 0; for (; r < 3; r++) { if ((x -= STP.odds[r]) < 0) break; } const L = stpPool(r); return L[(Math.random() * L.length) | 0]; }
@@ -163,7 +168,7 @@ function stpOpen(free) {
 }
 function stpHtml() {
   const tok = PROG.pkt | 0, ch = pk3Chance(), all = BOX_POOL.filter(c => c.kind !== 'sticker'), own = all.filter(c => PROG.owned[c.id]).length;
-  return `<div class="stp"><div class="stp-pack"><span class="pko-lid"></span><span class="pko-body"><b>STASH PACK</b><em>${tok ? tok + ' TO OPEN' : 'ANY ITEM'}</em></span></div>
+  return `<div class="stp"><div class="stp-pack">${sjHtml(tok ? tok + ' TO OPEN' : '')}</div>
 <div class="stp-t"><small>THE STASH PACK</small><b>ONE PACK · EVERY ITEM IN THE SHOP</b><p>EARN THEM BY PLAYING: EVERY LOSS ADDS ${PK3.loss}%, EVERY WIN ${PK3.win}% AND ROLLS FOR A PACK. DUPLICATES PAY DZ BACK.</p>
 <div class="stp-earn"><b>${tok}</b><span>PACK${tok === 1 ? '' : 'S'} TO OPEN</span><i><u style="width:${ch}%"></u></i><span>NEXT PACK CHANCE ${Math.round(ch * 10) / 10}%</span></div>
 <div class="stp-odds">${STP.odds.map((o, r) => `<span style="--rc:${RAR[r].col}"><b>${o}%</b>${RAR[r].name}<small>DUPE +${RAR[r].refund}</small></span>`).join('')}</div>
@@ -219,11 +224,44 @@ function lk3Filter() {
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('#lkGrid [data-lk]'); if (t) { (PROG.seen || (PROG.seen = {}))[t.dataset.lk] = 1; t.classList.remove('lk3-new'); try { saveProg(); } catch (e) {} } }, true);
 (() => { const st = document.createElement('style'); st.textContent = `
 .stp{display:flex;gap:28px;align-items:center;padding:18px 22px;margin-bottom:14px;border:1px solid rgba(93,255,122,.35);border-radius:10px;background:radial-gradient(circle at 15% 50%,rgba(93,255,122,.18),transparent 55%),#0f1424;--pc:#5dff7a;--gc:#5dff7a}
-.stp-pack{position:relative;width:170px;height:215px;flex:none}.stp-pack .pko-body{inset:32px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:0 8px}.stp-pack .pko-lid{top:14px}.stp-t{display:flex;flex-direction:column;gap:8px;flex:1}.stp-t>small{color:#5dff7a;letter-spacing:.3em;font-size:11px}
+.stp-pack{position:relative;width:180px;height:215px;flex:none;display:flex;justify-content:center}.stp-pack .pko-body{inset:32px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:0 8px}.stp-pack .pko-lid{top:14px}.stp-t{display:flex;flex-direction:column;gap:8px;flex:1}.stp-t>small{color:#5dff7a;letter-spacing:.3em;font-size:11px}
 .stp-t>b{font-size:24px;letter-spacing:.06em}.stp-t p{margin:0;font-size:12px;opacity:.75;letter-spacing:.04em}.stp-earn{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;max-width:420px}.stp-earn b{grid-row:span 2;font-size:30px;color:#5dff7a}
 .stp-earn span{font-size:11px;letter-spacing:.1em;opacity:.8}.stp-earn i{display:block;height:5px;background:rgba(255,255,255,.12)}.stp-earn u{display:block;height:100%;background:#5dff7a}
 .stp-odds{display:flex;gap:8px;flex-wrap:wrap}.stp-odds span{border:1px solid var(--rc);border-radius:5px;padding:5px 10px;font-size:11px;letter-spacing:.08em;display:flex;flex-direction:column;color:var(--rc)}.stp-odds b{font-size:16px}.stp-odds small{opacity:.7;color:#ccd}
 .stp-b{display:flex;gap:10px;align-items:center}.stp-b .sh-b{min-width:150px}.pko-dz{color:#5dff7a}
+.sjw{--gc:#5dff7a}.sj{position:relative;display:block;width:200px;height:236px;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--gc) 55%,transparent))}
+.sj-lid{position:absolute;left:10px;right:10px;top:0;height:64px;border-radius:16px 16px 7px 7px;z-index:3;display:flex;align-items:center;justify-content:center;transform-origin:50% 100%;
+ background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 30%),repeating-linear-gradient(90deg,rgba(0,0,0,.0) 0 7px,rgba(0,0,0,.18) 7px 8px) 0 52px/100% 12px no-repeat,linear-gradient(90deg,#0d1830,#2a4670 28%,#1b3052 62%,#0b1428);box-shadow:inset 0 -5px 0 rgba(0,0,0,.4),0 4px 8px rgba(0,0,0,.4)}
+.sj-lid b{font-size:13px;letter-spacing:.55em;color:rgba(150,180,225,.55);text-shadow:0 1px 0 rgba(0,0,0,.6);margin-left:.55em}
+.sj-body{position:absolute;left:6px;right:6px;top:58px;bottom:0;border-radius:8px 8px 24px 24px;overflow:hidden;z-index:2;border:1px solid rgba(255,255,255,.28);
+ background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 18%,rgba(255,255,255,.02) 72%,rgba(255,255,255,.18)),rgba(190,210,230,.08)}
+.sj-buds{position:absolute;inset:0;background:
+ radial-gradient(ellipse 9px 7px at 10% 12%,#9bbf55,#5e7d26 70%,transparent 72%),radial-gradient(ellipse 11px 8px at 24% 6%,#86aa45,#4f6c1f 70%,transparent 72%),radial-gradient(ellipse 8px 10px at 37% 14%,#a3c45e,#5a7a25 70%,transparent 72%),
+ radial-gradient(ellipse 12px 8px at 52% 7%,#8db04b,#4d6a1e 70%,transparent 72%),radial-gradient(ellipse 9px 9px at 66% 13%,#9cbc57,#587822 70%,transparent 72%),radial-gradient(ellipse 11px 7px at 80% 6%,#88ab47,#4f6c1f 70%,transparent 72%),
+ radial-gradient(ellipse 9px 8px at 93% 13%,#a0c05a,#5c7b24 70%,transparent 72%),radial-gradient(ellipse 12px 9px at 8% 90%,#8db04b,#4b671d 70%,transparent 72%),radial-gradient(ellipse 10px 10px at 22% 96%,#a3c45e,#56751f 70%,transparent 72%),
+ radial-gradient(ellipse 13px 9px at 38% 89%,#88ab47,#4a661c 70%,transparent 72%),radial-gradient(ellipse 10px 8px at 54% 96%,#9cbc57,#55741f 70%,transparent 72%),radial-gradient(ellipse 12px 10px at 70% 90%,#8db04b,#4b671d 70%,transparent 72%),
+ radial-gradient(ellipse 10px 8px at 86% 96%,#a0c05a,#587822 70%,transparent 72%),radial-gradient(ellipse 9px 9px at 97% 88%,#86aa45,#4f6c1f 70%,transparent 72%),
+ linear-gradient(#3e5a1a,#2f4613 30%,#2f4613 70%,#3e5a1a);opacity:.95}
+.sj-buds::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(255,250,230,.8) 0 .8px,transparent 1.2px) 0 0/7px 6px,radial-gradient(circle,rgba(230,130,40,.9) 0 1px,transparent 1.4px) 3px 2px/13px 11px;opacity:.3}
+.sj-label{position:absolute;left:0;right:0;top:30%;height:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ background:linear-gradient(90deg,#0b1730,#1c3254 40%,#13254a 75%,#0a142a);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.5)}
+.sj-label small{font-size:11px;font-weight:800;letter-spacing:.08em;color:#9cc4ff}.sj-label b{font-size:34px;font-weight:900;letter-spacing:.2em;color:#fff;margin-left:.2em;line-height:1}
+.sj-shine{position:absolute;left:12%;top:0;bottom:0;width:9%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);opacity:.8}
+.sj-seal{position:absolute;right:-12px;top:66px;z-index:4;width:76px;height:76px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0e1d38;
+ background:radial-gradient(circle at 35% 30%,#fff3c4,#f2d27a 55%,#d7aa45);border:3px solid #0e1d38;box-shadow:0 0 0 3px var(--gc),0 3px 10px rgba(0,0,0,.5);transform:rotate(-8deg)}
+.sj-seal small{font-size:7.5px;font-weight:800;letter-spacing:.08em}.sj-seal b{font-size:15px;font-weight:900;line-height:1.1}
+.sj-tag{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);z-index:5;background:#5dff7a;color:#06130a;font-size:11px;font-weight:800;letter-spacing:.12em;padding:3px 10px;border-radius:4px;white-space:nowrap}
+.sj-beam{position:absolute;left:18%;right:18%;top:30px;height:0;z-index:1;background:linear-gradient(0deg,var(--gc),transparent);opacity:0;filter:blur(6px)}
+.sj-smoke{position:absolute;left:0;right:0;top:40px;height:0;z-index:5;pointer-events:none}.sj-smoke i{position:absolute;left:50%;top:0;width:46px;height:46px;margin-left:-23px;border-radius:50%;opacity:0;
+ background:radial-gradient(circle,rgba(210,240,210,.75),rgba(150,200,150,.25) 55%,transparent 70%)}
+#pkOv.stash .pko-pack{width:auto;height:auto;border:0;outline:none;background:none;box-shadow:none}#pkOv.stash .pko-pack:focus-visible .sj-label{box-shadow:0 0 0 2px #fff}#pkOv.stash.shake .pko-pack{animation:sjTwist .16s infinite}@keyframes sjTwist{0%,100%{transform:rotate(0)}30%{transform:rotate(-2.5deg) translateY(-2px)}70%{transform:rotate(2.5deg)}}
+#pkOv.stash.open .pko-pack{transform:none;opacity:1}#pkOv.stash.open .sj-lid{animation:sjUnscrew 1s cubic-bezier(.4,.1,.3,1) forwards}
+@keyframes sjUnscrew{0%{transform:none}18%{transform:translateY(-4px) rotate(-6deg) scaleX(.97)}36%{transform:translateY(-10px) rotate(5deg) scaleX(.95)}54%{transform:translateY(-18px) rotate(-7deg)}100%{transform:translate(-120px,-260px) rotate(-55deg);opacity:0}}
+#pkOv.stash.open .sj-beam{animation:sjBeam 1.2s .35s ease-out forwards}@keyframes sjBeam{0%{height:0;top:30px;opacity:0}40%{opacity:.9}100%{height:420px;top:-390px;opacity:0}}
+#pkOv.stash.open .sj-smoke i{animation:sjPuff 1.3s ease-out forwards}@keyframes sjPuff{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:.85}100%{opacity:0;transform:translate(var(--dx),-170px) scale(2.6)}}
+.sj-smoke i:nth-child(1){--dx:-70px;animation-delay:.3s!important}.sj-smoke i:nth-child(2){--dx:-30px;animation-delay:.38s!important}.sj-smoke i:nth-child(3){--dx:10px;animation-delay:.34s!important}.sj-smoke i:nth-child(4){--dx:50px;animation-delay:.42s!important}
+.sj-smoke i:nth-child(5){--dx:80px;animation-delay:.5s!important}.sj-smoke i:nth-child(6){--dx:-50px;animation-delay:.55s!important}.sj-smoke i:nth-child(7){--dx:25px;animation-delay:.6s!important}
+#pkOv.stash .pko-rays{z-index:0}#pkOv.stash .pko-pack .sj{transform:scale(1.4);margin:50px 40px 40px}.stp-pack .sj{transform:scale(.82);transform-origin:50% 40%}
 .pk3{margin-top:14px}.pk3-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .pk3-earn{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;min-width:300px}.pk3-earn b{grid-row:span 2;font-size:28px;color:#5dff7a}.pk3-earn span{font-size:11px;letter-spacing:.06em}
 .pk3-earn i{display:block;height:5px;background:rgba(255,255,255,.12)}.pk3-earn u{display:block;height:100%;background:#5dff7a}
