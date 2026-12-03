@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.118 TEST (owner: "optimize everything you can"). test/_passcost.js times every drawing pass with a 1-pixel readback
+- 1.2.118 PUBLIC (owner said send it) (owner: "optimize everything you can"). test/_passcost.js times every drawing pass with a 1-pixel readback
   from the screen after each (gl.finish does NOT wait in this software renderer) and subtracts nested passes: on ULTRA the sun
   SHADOW MAP was ~75% of the drawing work on every map, the final post pass ~13%, bounce light ~8%, the world itself small.
   optshadow.js (after gfxfix, before gfxperf): S1 shadow cache - a renderer.shadowMap.render wrapper (only when it is given
