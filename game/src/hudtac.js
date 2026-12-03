@@ -1,7 +1,8 @@
 /* ================================================================== TACTICAL HUD (1.2.139)
    Owner sent a picture of a tactical shooter's HUD: "make the game hud like this". Our own take on that layout (no copied art):
-   TOP     a slim score strip: your team's player tiles, your score in a blue block, the clock with the mode under it, the
-           enemy score in an orange block, their tiles. Dead players' tiles go dark with a slash. FFA: you vs the leader.
+   TOP     a slim score strip: (one-life round modes only, S&D / 2v2: your team's player tiles), your score in a blue block, the clock with the mode under it, the
+           enemy score in an orange block, their tiles. Dead players' tiles go dark with a slash. FFA: your score vs the leader's.
+           Owner: "in team deathmatch you should only see ... like snd, not modes like tdm" -> tiles only when !M.def.respawn.
    LEFT    health as a plain big number "100 / 100" with a thin bar under it (yellow under 60, red under 30), armour plates.
    RIGHT   kills; your equipment counts; the weapon you hold in a white block (name, big magazine count, reserve), the
            other weapon below it in grey (name, magazine, reserve); RELOADING.
@@ -54,11 +55,12 @@ function tacTop() {
   if (M.def.teams) {
     tacSet('ttSa', String(M.teamScore[M.myTeam] | 0)); tacSet('ttSb', String(M.teamScore[1 - M.myTeam] | 0));
     const A = M.entries.filter(e => e.team === M.myTeam).sort((a, b) => (b === M.me) - (a === M.me)), B = M.entries.filter(e => e.team !== M.myTeam);
-    tacSet('ttA', tacTiles(A.reverse(), 6), true); tacSet('ttB', tacTiles(B, 6), true);
+    // player tiles only in one-life round modes (S&D, 2v2): there who is still alive matters. Respawn modes (TDM ...) show the scores only
+    const tiles = !M.def.respawn; tacSet('ttA', tiles ? tacTiles(A.reverse(), 6) : '', true); tacSet('ttB', tiles ? tacTiles(B, 6) : '', true);
   } else {
     const key = M.mode === 'gun' ? e => e.level + 1 : e => e.kills | 0, lead = M.entries.filter(e => e !== M.me).sort((a, b) => key(b) - key(a))[0];
     tacSet('ttSa', String(key(M.me))); tacSet('ttSb', lead ? String(key(lead)) : '0');
-    tacSet('ttA', tacTiles([M.me], 1), true); tacSet('ttB', lead ? tacTiles([lead], 1) : '', true);
+    tacSet('ttA', '', true); tacSet('ttB', '', true);
   }
 }
 // the HUD editor: the new pieces follow the old ones' offsets
@@ -75,7 +77,7 @@ body.tachud #tacHp,body.tachud #tacAmmo{display:block}body.tachud #tacTop{displa
 .tt-side.b .tt-p{border-bottom-color:#ff8a1e}.tt-p.me{background:rgba(47,140,255,.55)}
 .tt-p.dead{opacity:.45;background:rgba(10,10,12,.8);color:#888}.tt-p.dead::after{content:'';position:absolute;left:5px;right:5px;top:50%;height:2px;background:#ff3b30;transform:rotate(-35deg)}
 .tt-more{align-self:center;font-size:11px;opacity:.8;padding:0 4px}
-.tt-sc{min-width:42px;padding:0 8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;text-shadow:none}
+.tt-sc{min-width:42px;padding:0 8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;text-shadow:none!important}
 .tt-sc.a{background:#2f8cff;color:#fff}.tt-sc.b{background:#ff8a1e;color:#1a1208}
 .tt-mid{min-width:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,14,20,.72);padding:0 10px}
 .tt-mid b{font-size:21px;font-weight:800;letter-spacing:.04em;line-height:1}.tt-mid small{font-size:9px;letter-spacing:.2em;opacity:.8;margin-top:2px}
