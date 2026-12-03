@@ -1,10 +1,10 @@
 {
- "version": "1.2.139",
+ "version": "1.2.140",
  "notes": [
-  "BETA 1.2.139: new TACTICAL HUD: a slim score strip on top (blue / orange scores, the clock and mode), big health number, the gun you hold in a white ammo block",
-  "Search & Destroy and 2v2: player tiles on the strip show who is still alive on each team",
-  "SETTINGS > HUD STYLE: TACTICAL or CLASSIC (the old HUD)"
+  "BETA 1.2.140: every mode uses the TACTICAL HUD now, and each one only shows what it needs",
+  "Killstreaks are gone from LAST TOKE, HOTBOX HORDE and PROP HUNT; zombies points, LAST TOKE plates and field upgrades only show in their own modes",
+  "LAST TOKE strip shows ALIVE / KILLS, Free for All shows YOU / LEADER, HORDE keeps its own top bar"
  ],
- "sha256": "794fe5cce0176b0859452d1e867d06683398c28abc89e2a47ffceb558122c5c0",
+ "sha256": "c08636bbd5aa1f82173e396395a2166134c28aa6d64ce489af651137da25a021",
  "minApp": "1.0.0"
 }
