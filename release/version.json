@@ -1,9 +1,12 @@
 {
- "version": "1.2.134",
+ "version": "1.2.136",
  "notes": [
-  "THE VAULT: 5,000 new cosmetics - variants of every epic and legendary camo, finish, charm and banner in 24 styles (NOCTURNE, TOXIC, PRISM, PURPLE HAZE, TRICHOME, OG KUSH, BLOOD MOON...)",
-  "New shop tab THE VAULT: every line with all its variants. They drop from boxes, bulk cases and STASH PACKS too"
+  "BETA 1.2.136: bulk cases no longer flash or go see-through, and open facing you",
+  "The case thumps, the latches flip, the lid swings open and it is packed with 3D weed packaging, then your cards flip like before",
+  "Every stash pack opens its own way: the JAR pops, the GRINDER grinds and flips its lid, the KING TUBE pops a joint out that lights up",
+  "What you got rises out of the pack in 3D (the gun wearing the skin)",
+  "Still in: GREEN SPROUT, collect it on every gun, 0.5% per pack"
  ],
- "sha256": "00f191d34d736774f189861d7fd173d7f01f77e30432b8933056eeefc847213a",
+ "sha256": "5ea0c2ffb072d67e4cb112127120a7248ffa11cac06387e2db0990b3d7e2839e",
  "minApp": "1.0.0"
 }
