@@ -19,16 +19,26 @@ module.exports = async p => {
     // packs: pull each to the end
     const P = A.PROG; P.dz = 1e7; const pk = {}; A.toLobby && A.toLobby(); A.openRewards();
     for (const pack of C3.packs) { const before = P.dz; let pulls = 0, dup = 0; const seen = new Set();
-      while (K.left(pack).length && pulls < 40) { const left0 = K.left(pack).length; K.open(pack.id); pulls++; const ov = document.getElementById('boxOv'); if (ov) ov.remove(); if (K.left(pack).length !== left0 - 1) dup++; }
-      await wait(5000 / 12); pk[pack.id] = { pulls, dup, spent: before - P.dz, master: !!P.owned[pack.fin.id], expectedCost: K.cost(pack) * 19 }; }
-    r.packs = pk;
+      while (K.left(pack).length && pulls < 40) { const left0 = K.left(pack).length; K.open(pack.id); pulls++; const ov = document.getElementById('pkOv'); if (ov) ov.remove(); if (K.left(pack).length !== left0 - 1) dup++; }
+      pk[pack.id] = { pulls, dup, spent: before - P.dz, master: !!P.owned[pack.fin.id], expectedCost: K.cost(pack) * 19 }; }
+    r.packs = pk; r.price = { pack: K.cost(C3.packs[1]), featured: K.cost(C3.packs[0]), cheapestBox: 500 };
+    // earning by playing
+    P.pkc = 2; P.pkt = 0; const e1 = K.after(false), e2 = K.after(false); P.pkc = 100; const e3 = K.after(true); r.earn = { afterLoss: e1.chance, afterTwoLosses: e2.chance, at100win: e3.got, tokens: P.pkt, reset: P.pkc };
+    // open a free pack: a fresh item, the pack shakes through the rarity colours, then EQUIP puts it in the right slot
+    const fp = C3.packs[5]; for (const c of fp.items) delete P.owned[c.id]; delete P.owned[fp.fin.id]; A.openRewards(); const t0 = P.pkt; document.querySelector('[data-act="rw-pkf-' + fp.id + '"]').click(); await wait(100);
+    const ov = document.getElementById('pkOv'); r.reveal = { overlay: !!ov, tokenUsed: t0 - P.pkt }; document.querySelector('#pkOv .pko-pack').click(); await wait(3200);
+    const st = K.st().cur; r.reveal.shown = !!document.querySelector('#pkOv .pko-res:not(.hide)'); r.reveal.kind = st && st.it.kind; r.reveal.rarity = st && st.it.r; const it = st.it; document.querySelector('[data-act="rw-pkeq"]').click(); await wait(100);
+    r.reveal.equipped = it.kind === 'camo' || it.kind === 'skin' ? P.equip.all === it.id : it.kind === 'charm' ? P.chm.all === it.id : it.kind === 'sticker' ? P.stk.all === it.id : P.banner === it.id; r.reveal.closed = !document.getElementById('pkOv');
     // the finisher is granted after the toast delay; tracers + kill effects
-    await wait(5200); r.masters = C3.packs.filter(p => P.owned[p.fin.id]).length;
+    r.masters = C3.packs.filter(p => P.owned[p.fin.id]).length;
     r.tracers = A.TRACERS ? A.TRACERS.filter(t => String(t.need).startsWith('pack:')).map(t => K.styleOk(t.need)).filter(Boolean).length : 'n/a';
     // locker search
     A.openLocker(); A.lockerAct && 0; A.LK.view = 'gun'; A.LK.tab = 'charm'; K.renderLocker(); const tot = document.querySelectorAll('#lkGrid [data-lk]').length; A.LK.q = 'KUSH'; K.filter(); const kush = [...document.querySelectorAll('#lkGrid [data-lk]')].filter(t => t.style.display !== 'none').length;
-    A.LK.q = ''; A.LK.rf = 3; K.renderLocker(); const leg = [...document.querySelectorAll('#lkGrid [data-lk]')].filter(t => t.style.display !== 'none').length; r.locker = { charms: tot, kush, legendary: leg, bar: !!document.querySelector('.lk3') };
+    A.LK.q = ''; A.LK.rf = null; K.renderLocker(); document.querySelector('[data-act="lk-3r3"]').click(); await wait(100); const leg = [...document.querySelectorAll('#lkGrid [data-lk]')].filter(t => t.style.display !== 'none').length; r.locker = { charms: tot, kush, legendary: leg, bar: !!document.querySelector('.lk3') };
     A.LK.rf = null; K.renderLocker();
+    // the results screen after a real match shows the pack chance
+    A.LK.rf = null; A.startMatch('tdm', { map: 'docks', perTeam: 2 }); await wait(9000); A.G.holdT = 0.01; A.G.loadT = 0; await wait(1200); A.G.state = 'playing'; P.pkc = 10; A.endMatch(null); await wait(2500);
+    const pr = document.getElementById('pkRes'); r.results = pr ? pr.textContent.trim().slice(0, 80) : 'none'; r.chanceAfter = P.pkc;
     return r; });
   // pictures
   await p.setViewportSize({ width: 1600, height: 900 });

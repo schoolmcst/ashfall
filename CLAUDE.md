@@ -152,6 +152,15 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.120 TEST (owner: "packs like they are in Rainbow 6 and cheaper than boxes"; original names/look, mechanics only). cosm3.js
+  pack shop rewritten: STASH PACKS are EARNED BY PLAYING - progMatchXP wrapper -> pk3AfterMatch(won): PROG.pkc chance (start 2%,
+  +2% after a loss/draw, +1.5% after a win; every win rolls it; a pack resets it to 2%, 100% is certain), PROG.pkt = packs to
+  open; the results screen shows #pkRes (showResults wrapper, from PK3.last). Earned packs open on any event pack ("OPEN FREE",
+  rw-pkf-<id>); buying is 250 DZ (featured 188; the cheapest box is 500). Opening is its own overlay #pkOv (no reel): click the
+  pack (rw-pkcrack) -> it shakes while --gc climbs RAR colours up to the item's rarity -> lid flies off -> item card; EQUIP
+  (rw-pkeq) puts it in the slot for its kind (equip.all / chm.all / stk.all / banner). Every pull is unowned; finishing a pack
+  adds its MASTER on the card. FIXED: the locker filter buttons were data-act lk3-* which ui.js never routes (only lk-/rw-);
+  now lk-3r0..3 / lk-3ra / lk-3new. __A.PK3 has after/st/crack/equip/close.
 - 1.2.119 TEST (owner: "add 1000 new skins and charms and cosmetics with event packs and more"). cosm3.js (after progress2):
   cosm3Make(COSM) is called from progress.js right before `const COS = ...` (a hoisted function; it uses no top-level consts of
   its file; `var COS3` has no initializer so it is not reset). Exactly 1000 items, ids c3_/c3s_/c3c_/c3b_ (general, c3:1, in

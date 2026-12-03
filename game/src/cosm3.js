@@ -83,29 +83,71 @@ function cosm3Make(COSM) {
   COS3 = { packs, n: out.length, items: out };
   return out.length;
 }
-/* ---------- the pack shop */
-const PK3 = { cost: 800 };
+/* ---------- the pack shop (1.2.120: earned by playing, opened one at a time, much cheaper than boxes)
+   STASH PACKS: every match raises your pack chance (+2% after a loss, +1.5% after a win) and every win rolls it; getting one
+   resets it to 2%, at 100% it is certain. Earned packs open on any event pack you choose. Buying a pull costs 250 DZ (the
+   featured pack 190); the cheapest chance box is 500. Opening: click the pack, it shakes while its glow climbs the rarity
+   colours up to the one inside, then it bursts open. Every pull is something you don't own yet. */
+const PK3 = { cost: 250, base: 2, win: 1.5, loss: 2 };
 function pk3Featured() { const P = COS3.packs, m = new Date().getMonth() + 1, ev = P.find(p => p.months && p.months.includes(m)); if (ev) return ev; const wk = Math.floor(Date.now() / (7 * 864e5)), rot = P.filter(p => !p.months); return rot[wk % rot.length]; }
 function pk3Cost(p) { return pk3Featured() === p ? Math.round(PK3.cost * 0.75) : PK3.cost; }
 function pk3Left(p) { return p.items.filter(c => !PROG.owned[c.id]); }
 function pk3Roll(p) { const L = pk3Left(p); if (!L.length) return null; const w = L.map(c => [60, 27, 10, 3][c.r]); let x = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) { if ((x -= w[i]) < 0) return L[i]; } return L[L.length - 1]; }
-function pk3Open(pid) {
-  const p = COS3.packs.find(q => q.id === pid); if (!p) return; const it = pk3Roll(p), cost = pk3Cost(p); if (!it || PROG.dz < cost) return;
-  BOXK['pk_' + pid] = { id: 'pk_' + pid, name: p.name, cost, odds: [60, 27, 10, 3, 0, 0], col: pkHex(p.tcol), pack: p }; BOX_FORCE = { it, gun: null };
-  boxOpen('pk_' + pid);
-  if (!pk3Left(p).length && !PROG.owned[p.fin.id]) { PROG.owned[p.fin.id] = Date.now(); saveProg(); setTimeout(() => { try { toast2(p.name + ' COMPLETE · ' + p.fin.name + ' UNLOCKED'); sfx.streak(); } catch (e) {} }, 4800); }
-}
 const pkHex = n => '#' + n.toString(16).padStart(6, '0');
-// the reel shows the pack's own items while a pack box spins
-const _pk3Roll = rollBox;
-rollBox = function (boxId) { const b = BOXK[boxId]; if (b && b.pack) { const L = b.pack.items; return { it: L[(Math.random() * L.length) | 0], gun: null }; } return _pk3Roll.apply(this, arguments); };
+const pk3Chance = () => (PROG.pkc == null ? PK3.base : PROG.pkc);
+// after every finished match (won: true / false; null = a draw or a mode without a winner counts as a loss)
+function pk3AfterMatch(won) {
+  let c = pk3Chance(), got = false;
+  if (won === true) { if (Math.random() * 100 < c || c >= 100) { got = true; PROG.pkt = (PROG.pkt | 0) + 1; c = PK3.base; } else c = Math.min(100, c + PK3.win); }
+  else c = Math.min(100, c + PK3.loss);
+  PROG.pkc = c; PK3.last = { got, chance: c, won: won === true }; try { saveProg(); } catch (e) {} return PK3.last;
+}
+const _pk3Xp = progMatchXP;
+progMatchXP = function (won, partial) { const r = _pk3Xp.apply(this, arguments); try { if (!partial && r !== null && !(M && M.mode === 'range')) pk3AfterMatch(won === true || won > 0); } catch (e) {} return r; };
+const _pk3Res = showResults;
+showResults = function () { const r = _pk3Res.apply(this, arguments); setTimeout(() => { try { const L = PK3.last; PK3.last = null; const host = $('resMine'); if (!L || !host || $('pkRes')) return;
+  host.insertAdjacentHTML('afterend', `<div id="pkRes" class="pk-res${L.got ? ' got' : ''}">${L.got ? '<b>STASH PACK EARNED</b><span>OPEN IT ON THE REWARDS SCREEN</span>' : `<b>STASH PACK CHANCE ${Math.round(L.chance * 10) / 10}%</b><span>${L.won ? 'NO PACK THIS TIME · ' : ''}+${L.won ? PK3.win : PK3.loss}% NEXT MATCH · WINS ROLL FOR A PACK</span>`}<i style="width:${L.got ? 100 : L.chance}%"></i></div>`); } catch (e) {} }, 60); return r; };
+// buying or opening
+function pk3Open(pid, free) {
+  const p = COS3.packs.find(q => q.id === pid); if (!p) return; const it = pk3Roll(p), cost = pk3Cost(p); if (!it) return;
+  if (free) { if (!(PROG.pkt > 0)) return; PROG.pkt--; } else { if (PROG.dz < cost) return; PROG.dz -= cost; }
+  PROG.owned[it.id] = Date.now(); PROG.boxes = (PROG.boxes | 0) + 1; PROG.drops.unshift({ id: it.id, gun: null, dup: false, t: Date.now() }); PROG.drops = PROG.drops.slice(0, 8);
+  let fin = null; if (!pk3Left(p).length && !PROG.owned[p.fin.id]) { PROG.owned[p.fin.id] = Date.now(); fin = p.fin; }
+  saveProg(); pk3Reveal(p, it, fin);
+}
+function pk3Reveal(p, it, fin) {
+  const old = $('pkOv'); if (old) old.remove(); const ov = document.createElement('div'); ov.id = 'pkOv'; ov.style.setProperty('--pc', pkHex(p.tcol));
+  ov.innerHTML = `<div class="pko-in"><small>${p.name}</small><button class="pko-pack" data-act="rw-pkcrack"><span class="pko-lid"></span><span class="pko-body"><b>${p.name}</b><em>STASH PACK</em></span><span class="pko-rays"></span></button><div class="pko-tip">CLICK THE PACK TO OPEN IT</div>
+<div class="pko-res hide" style="--rc:${RAR[it.r].col}"><small>${RAR[it.r].name} ${kindName(it)}</small><div class="pko-big"><img src="${swatchUrl(it.id)}" alt=""></div><b>${it.name}</b><span>${p.items.length - pk3Left(p).length} / ${p.items.length} OF ${p.name}</span>
+${fin ? `<div class="pko-fin" style="--rc:${RAR[3].col}"><img src="${swatchUrl(fin.id)}" alt=""><span>PACK COMPLETE · <b>${fin.name}</b> UNLOCKED</span></div>` : ''}
+<div class="pko-acts"><button class="btn primary" data-act="rw-pkeq">EQUIP</button><button class="btn" data-act="rw-pkclose">OK</button></div></div></div>`;
+  document.body.appendChild(ov); PK3.cur = { it, fin, cracked: false }; try { sfx.ui(); } catch (e) {} setTimeout(() => focusFirst('#pkOv .pko-pack'), 30);
+}
+function pk3Crack() {
+  const ov = $('pkOv'), C = PK3.cur; if (!ov || !C || C.cracked) return; C.cracked = true; ov.classList.add('shake'); const pack = ov.querySelector('.pko-pack'), steps = [];
+  for (let r = 0; r <= C.it.r; r++) steps.push(r); let i = 0;
+  const step = () => { if (i < steps.length) { pack.style.setProperty('--gc', RAR[steps[i]].col); ov.dataset.r = steps[i]; try { sfx.click && sfx.click(); } catch (e) {} i++; setTimeout(step, 520); return; }
+    ov.classList.remove('shake'); ov.classList.add('open'); try { (C.it.r >= 2 ? sfx.streak : sfx.ui)(); } catch (e) {}
+    setTimeout(() => { const r = ov.querySelector('.pko-res'); pack.style.display = 'none'; if (r) r.classList.remove('hide'); focusFirst('#pkOv .pko-acts .btn'); }, 450); };
+  step();
+}
+function pk3Equip() {
+  const C = PK3.cur; if (!C) return; const it = C.it;
+  if (it.kind === 'camo' || it.kind === 'skin') { PROG.equip.all = it.id; for (const g in PROG.equip.guns) delete PROG.equip.guns[g]; }
+  else if (it.kind === 'charm') { PROG.chm = PROG.chm || { all: null, guns: {} }; PROG.chm.all = it.id; }
+  else if (it.kind === 'sticker') { PROG.stk = PROG.stk || { all: null, guns: {} }; PROG.stk.all = it.id; }
+  else if (it.kind === 'banner') PROG.banner = it.id;
+  saveProg(); try { toast2(it.name + ' EQUIPPED'); } catch (e) {} pk3Close();
+}
+function pk3Close() { const o = $('pkOv'); if (o) o.remove(); PK3.cur = null; if (curScreen === 'rewards') { renderRewards(); focusFirst('.pk3 [data-act^="rw-pk"]'); } }
 function pk3Html() {
-  const F = pk3Featured();
-  return `<div class="pk3"><small>EVENT PACKS · EVERY PULL IS NEW · FINISH A PACK FOR ITS MASTER FINISH · OWN ANY ITEM FOR ITS TRACER + KILL EFFECT</small><div class="pk3-row">` + COS3.packs.map(p => {
+  const F = pk3Featured(), tok = PROG.pkt | 0, ch = pk3Chance();
+  return `<div class="pk3"><div class="pk3-h"><small>EVENT PACKS · EVERY PULL IS NEW · FINISH A PACK FOR ITS MASTER FINISH · OWN ANY ITEM FOR ITS TRACER + KILL EFFECT</small>
+<div class="pk3-earn"><b>${tok}</b><span>STASH PACK${tok === 1 ? '' : 'S'} TO OPEN</span><i><u style="width:${ch}%"></u></i><span>NEXT PACK CHANCE ${Math.round(ch * 10) / 10}% · WIN A MATCH TO ROLL</span></div></div><div class="pk3-row">` + COS3.packs.map(p => {
     const got = p.items.length - pk3Left(p).length, done = !pk3Left(p).length, cost = pk3Cost(p), feat = p === F;
     return `<div class="pk3-c${feat ? ' feat' : ''}${done ? ' done' : ''}" style="--pc:${pkHex(p.tcol)}"><div class="pk3-art">${p.items.slice(0, 4).map(c => `<img src="${swatchUrl(c.id)}" alt="">`).join('')}</div>${feat ? '<em>FEATURED · 25% OFF</em>' : ''}<b>${p.name}</b>
 <span class="pk3-bar"><i style="width:${got / p.items.length * 100}%"></i></span><small>${got} / ${p.items.length}${PROG.owned[p.fin.id] ? ' · MASTER ✓' : ''}</small>
-<div class="pk3-b"><button class="btn${done ? '' : ' primary'}" data-act="rw-pk-${p.id}"${done || PROG.dz < cost ? ' disabled' : ''}>${done ? 'COMPLETE' : `PULL · ${dzIcon()}${cost.toLocaleString()}`}</button><button class="btn" data-act="rw-pks-${p.id}">CONTENTS</button></div></div>`; }).join('') + `</div></div>`;
+<div class="pk3-b">${!done && tok > 0 ? `<button class="btn primary" data-act="rw-pkf-${p.id}">OPEN FREE · ${tok}</button>` : ''}<button class="btn${done || tok > 0 ? '' : ' primary'}" data-act="rw-pk-${p.id}"${done || PROG.dz < cost ? ' disabled' : ''}>${done ? 'COMPLETE' : `BUY · ${dzIcon()}${cost.toLocaleString()}`}</button><button class="btn" data-act="rw-pks-${p.id}">CONTENTS</button></div></div>`; }).join('') + `</div></div>`;
 }
 function pk3Contents(pid) {
   const p = COS3.packs.find(q => q.id === pid); if (!p) return; const old = $('boxSee'); if (old) old.remove(); const ov = document.createElement('div'); ov.id = 'boxSee';
@@ -117,10 +159,14 @@ const _pk3Render = renderRewards;
 renderRewards = function () { const r = _pk3Render.apply(this, arguments); try { const b = $('rwBox'); if (b && COS3) b.insertAdjacentHTML('beforeend', pk3Html()); } catch (e) { reportError(e); } return r; };
 const _pk3Act = lockerAct;
 lockerAct = function (act) {
-  let m = /^rw-pk-(\w+)$/.exec(act); if (m) { pk3Open(m[1]); return true; }
+  let m = /^rw-pk-(\w+)$/.exec(act); if (m) { pk3Open(m[1], false); return true; }
+  m = /^rw-pkf-(\w+)$/.exec(act); if (m) { pk3Open(m[1], true); return true; }
   m = /^rw-pks-(\w+)$/.exec(act); if (m) { pk3Contents(m[1]); return true; }
-  m = /^lk3-r(\d|a)$/.exec(act); if (m) { LK.rf = m[1] === 'a' ? null : +m[1]; renderLocker(); return true; }
-  if (act === 'lk3-new') { LK.newOnly = !LK.newOnly; renderLocker(); return true; }
+  if (act === 'rw-pkcrack') { pk3Crack(); return true; }
+  if (act === 'rw-pkeq') { pk3Equip(); return true; }
+  if (act === 'rw-pkclose') { pk3Close(); return true; }
+  m = /^lk-3r(\d|a)$/.exec(act); if (m) { LK.rf = m[1] === 'a' ? null : +m[1]; renderLocker(); return true; }
+  if (act === 'lk-3new') { LK.newOnly = !LK.newOnly; renderLocker(); return true; }
   return _pk3Act.apply(this, arguments);
 };
 /* ---------- tracers + kill effects from the packs */
@@ -136,7 +182,7 @@ const _pk3Lk = renderLocker;
 renderLocker = function () {
   const r = _pk3Lk.apply(this, arguments);
   try { if (LK.view === 'guns') return r; const f = $('lkFilters'); if (!f || f.querySelector('.lk3')) return r;
-    f.insertAdjacentHTML('beforeend', `<span class="lk3"><input id="lk3q" placeholder="SEARCH" value="${(LK.q || '').replace(/"/g, '')}" autocomplete="off"><button class="cod-tab${LK.rf == null ? ' on' : ''}" data-act="lk3-ra">ALL</button>${[0, 1, 2, 3].map(i => `<button class="cod-tab${LK.rf === i ? ' on' : ''}" data-act="lk3-r${i}" style="color:${RAR[i].col}">${RAR[i].name}</button>`).join('')}<button class="cod-tab${LK.newOnly ? ' on' : ''}" data-act="lk3-new">NEW</button><em id="lk3n"></em></span>`);
+    f.insertAdjacentHTML('beforeend', `<span class="lk3"><input id="lk3q" placeholder="SEARCH" value="${(LK.q || '').replace(/"/g, '')}" autocomplete="off"><button class="cod-tab${LK.rf == null ? ' on' : ''}" data-act="lk-3ra">ALL</button>${[0, 1, 2, 3].map(i => `<button class="cod-tab${LK.rf === i ? ' on' : ''}" data-act="lk-3r${i}" style="color:${RAR[i].col}">${RAR[i].name}</button>`).join('')}<button class="cod-tab${LK.newOnly ? ' on' : ''}" data-act="lk-3new">NEW</button><em id="lk3n"></em></span>`);
     const q = $('lk3q'); q.oninput = () => { LK.q = q.value; lk3Filter(); }; q.onkeydown = ev => ev.stopPropagation(); lk3Filter(); } catch (e) { reportError(e); }
   return r;
 };
@@ -150,7 +196,27 @@ function lk3Filter() {
 // picking a tile marks it seen
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('#lkGrid [data-lk]'); if (t) { (PROG.seen || (PROG.seen = {}))[t.dataset.lk] = 1; t.classList.remove('lk3-new'); try { saveProg(); } catch (e) {} } }, true);
 (() => { const st = document.createElement('style'); st.textContent = `
-.pk3{margin-top:14px}.pk3-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px;margin-top:6px}
+.pk3{margin-top:14px}.pk3-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.pk3-earn{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;min-width:300px}.pk3-earn b{grid-row:span 2;font-size:28px;color:#5dff7a}.pk3-earn span{font-size:11px;letter-spacing:.06em}
+.pk3-earn i{display:block;height:5px;background:rgba(255,255,255,.12)}.pk3-earn u{display:block;height:100%;background:#5dff7a}
+.pk-res{margin:10px auto 0;max-width:520px;padding:8px 12px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);position:relative;overflow:hidden;text-align:center}
+.pk-res b{display:block;letter-spacing:.08em}.pk-res span{font-size:11px;opacity:.75;letter-spacing:.05em}.pk-res i{position:absolute;left:0;bottom:0;height:3px;background:#5dff7a}
+.pk-res.got{border-color:#5dff7a;box-shadow:0 0 18px rgba(93,255,122,.35)}.pk-res.got b{color:#5dff7a}
+#pkOv{position:fixed;inset:0;z-index:300;background:radial-gradient(circle at 50% 45%,rgba(20,24,20,.92),rgba(0,0,0,.96));display:flex;align-items:center;justify-content:center}
+.pko-in{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}.pko-in>small{letter-spacing:.3em;opacity:.7}
+.pko-pack{--gc:#a7b0b6;position:relative;width:220px;height:280px;border:0;padding:0;background:none;cursor:pointer;transition:transform .5s,opacity .4s}
+.pko-body{position:absolute;inset:40px 0 0;background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 55%,#111),#0d0f0e 70%);border:2px solid var(--gc);box-shadow:0 0 30px var(--gc),inset 0 0 40px rgba(0,0,0,.6);display:flex;flex-direction:column;justify-content:center;gap:6px;transition:box-shadow .3s,border-color .3s}
+.pko-body b{font-size:20px;letter-spacing:.08em;color:#fff}.pko-body em{font-style:normal;font-size:11px;letter-spacing:.3em;color:var(--pc)}
+.pko-lid{position:absolute;left:-6px;right:-6px;top:20px;height:36px;background:linear-gradient(#2a2d2b,#151716);border:2px solid var(--gc);transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .45s;z-index:2}
+.pko-rays{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;background:var(--gc);opacity:0;transform:translate(-50%,-50%);transition:all .45s}
+#pkOv.shake .pko-pack{animation:pkoShake .12s infinite}@keyframes pkoShake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,1px) rotate(-1.5deg)}75%{transform:translate(3px,-1px) rotate(1.5deg)}}
+#pkOv.open .pko-lid{transform:translateY(-160px) rotate(-18deg);opacity:0}#pkOv.open .pko-rays{width:900px;height:900px;opacity:.0;box-shadow:0 0 120px 60px var(--gc)}#pkOv.open .pko-pack{transform:scale(.6);opacity:.25;pointer-events:none}
+#pkOv.open .pko-tip{display:none}.pko-tip{font-size:12px;letter-spacing:.2em;opacity:.7;animation:pkoBlink 1.2s infinite}@keyframes pkoBlink{50%{opacity:.25}}
+.pko-res{display:flex;flex-direction:column;align-items:center;gap:6px;animation:pkoIn .45s ease-out}.pko-res.hide{display:none}@keyframes pkoIn{from{transform:scale(.6);opacity:0}}
+.pko-res small{color:var(--rc);letter-spacing:.2em;font-weight:700}.pko-res>b{font-size:26px;letter-spacing:.06em}.pko-res>span{font-size:11px;opacity:.7;letter-spacing:.08em}
+.pko-big{width:190px;height:190px;border:2px solid var(--rc);box-shadow:0 0 40px var(--rc);background:#0b0c0d}.pko-big img{width:100%;height:100%;object-fit:cover}
+.pko-fin{display:flex;align-items:center;gap:8px;border:1px solid var(--rc);padding:6px 10px;background:rgba(0,0,0,.4)}.pko-fin img{width:40px;height:40px}.pko-fin span{font-size:12px}
+.pko-acts{display:flex;gap:10px;margin-top:8px;justify-content:center}.pko-acts .btn{min-width:150px;text-align:center}.pk3-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px;margin-top:6px}
 .pk3-c{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-top:3px solid var(--pc);padding:8px;display:flex;flex-direction:column;gap:4px;position:relative}
 .pk3-c.feat{box-shadow:0 0 0 1px var(--pc),0 0 18px color-mix(in srgb,var(--pc) 35%,transparent)}.pk3-c.done{opacity:.7}
 .pk3-c em{position:absolute;top:6px;right:6px;font-style:normal;font-size:10px;background:var(--pc);color:#000;padding:1px 5px;font-weight:700}
