@@ -1,10 +1,9 @@
 {
- "version": "1.2.137",
+ "version": "1.2.138",
  "notes": [
-  "BETA 1.2.137: GOLD, DIAMOND and NOVA are shinier: sharper reflections, brighter gold, more diamond sparkles, a glossy top coat",
-  "LOCKER: your camos are organised in groups with headers: MASTERY, CAMO CHALLENGES, GREEN SPROUT, PRIME & SECRET, then LEGENDARY down to COMMON",
-  "LOCKER: new SORT menu: default, rarity high/low, newest, name A-Z / Z-A (it remembers your choice)"
+  "BETA 1.2.138: equipping camos fixed: EQUIP ON ALL WEAPONS now really changes every gun (guns wearing a mastery or GREEN SPROUT kept it before)",
+  "EQUIP in the SHOP, cases and packs puts the camo on every gun; gun-only camos (mastery, GREEN SPROUT, secrets) go on their own gun"
  ],
- "sha256": "217ceffa7bab5e6c658803ae87d9920b792a4f6e64440b9a53f1ac79f28d98bf",
+ "sha256": "ca9f4fa51762b8476363481807d4c9e3eee02a72241b873f8bf8e73c20abcc8f",
  "minApp": "1.0.0"
 }
