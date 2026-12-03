@@ -119,6 +119,7 @@ const SCHEMA = {
   GAMEPLAY: [
     { k: 'lang', t: 'seg', name: 'LANGUAGE', hint: 'Menus, buttons, settings and results (mode, map and gun names stay in English)', opts: () => LANGS },
     { k: 'difficulty', t: 'seg', name: 'DIFFICULTY', hint: 'Changes enemy health, damage, accuracy and numbers', opts: [['recruit', 'RECRUIT'], ['regular', 'REGULAR'], ['veteran', 'VETERAN']] },
+    { k: 'menuStyle', t: 'seg', name: 'MENU STYLE', hint: 'BACK ROOM: the main menu on an old TV in the dispensary back room. CLASSIC: the old tiles over the map', opts: [['room', 'BACK ROOM'], ['classic', 'CLASSIC']] },
     { k: 'hudStyle', t: 'seg', name: 'HUD STYLE', hint: 'TACTICAL: score strip with team tiles on top, big health number, ammo block. CLASSIC: the old HUD', opts: [['tac', 'TACTICAL'], ['classic', 'CLASSIC']] },
     { t: 'action', name: 'EDIT HUD', hint: 'Move and resize the minimap, health, ammo, kill feed, scorestreaks, score and mode bar', label: 'EDIT HUD', act: 'hud-edit' },
     { k: 'crosshair', t: 'seg', name: 'CROSSHAIR', opts: [['cross', 'CROSS'], ['dot', 'DOT'], ['none', 'NONE']] },

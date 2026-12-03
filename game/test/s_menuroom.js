@@ -1,0 +1,39 @@
+// THE BACK ROOM main menu: the list on the TV matches the menu tiles, mouse + controller work, CLASSIC brings the tiles back,
+// the room is hidden in a match.
+module.exports = async p => { const r = {}; try { await run(p, r); } catch (e) { r.FAIL = String(e).slice(0, 300); } return r; };
+const run = async (p, r) => {
+  await p.evaluate(() => {
+    window.__pad = { buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] };
+    navigator.getGamepads = () => [{ id: 'fake', index: 0, connected: true, mapping: 'standard', buttons: window.__pad.buttons, axes: window.__pad.axes, timestamp: performance.now() }];
+    window.__btn = (i, on) => { window.__pad.buttons[i] = { pressed: on, value: on ? 1 : 0 }; };
+    for (const o of document.querySelectorAll('.onb-ov,#hcSplash,.app-notes')) o.remove(); window.__A.showScreen('menu'); });
+  const tap = async (i, ms = 300) => { await p.evaluate(i => window.__btn(i, true), i); await p.waitForTimeout(ms); await p.evaluate(i => window.__btn(i, false), i); await p.waitForTimeout(600); };
+  await p.waitForTimeout(5000);
+  r.room = await p.evaluate(() => { const M = window.MD_GET(); return { on: M.on, built: M.built, failed: !!M.failed, body: document.body.classList.contains('mdOn'), list: [...document.querySelectorAll('#mdList button')].map(b => b.textContent), tiles: getComputedStyle(document.querySelector('#menu .cod-tiles')).display, tv: document.getElementById('mdTv').style.transform.startsWith('matrix3d') }; });
+  // the list holds every visible tile
+  r.tileCount = await p.evaluate(() => [...document.querySelectorAll('#menu .cod-tile')].filter(t => !t.hidden && t.style.display !== 'none').length);
+  // controller: focus the first entry, D-pad down twice, the desc set follows; A on MULTIPLAYER opens the lobby
+  await p.evaluate(() => document.querySelector('#mdList button').focus());
+  await tap(13);
+  r.padFocus = await p.evaluate(() => ({ f: document.activeElement && document.activeElement.textContent, on: (document.querySelector('#mdList button.on') || {}).textContent, desc: document.getElementById('mdDh').textContent }));
+  await p.evaluate(() => document.querySelector('#mdList button[data-i="1"]').focus()); await tap(0); await p.waitForTimeout(800);
+  r.padA = await p.evaluate(() => window.__A.curScreen);
+  await p.evaluate(() => window.__A.showScreen('menu')); await p.waitForTimeout(800);
+  // CLASSIC
+  await p.evaluate(() => { window.__A.S.menuStyle = 'classic'; }); await p.waitForTimeout(1000);
+  r.classic = await p.evaluate(() => ({ on: window.MD_GET().on, body: document.body.classList.contains('mdOn'), tiles: getComputedStyle(document.querySelector('#menu .cod-tiles')).display, tv: getComputedStyle(document.getElementById('mdTv')).display }));
+  await p.evaluate(() => { window.__A.S.menuStyle = 'room'; }); await p.waitForTimeout(800);
+  // in a match the room is hidden (its lights must not cost the game anything)
+  await p.evaluate(() => window.__A.startMatch('tdm', { score: 50, time: 8 })); await p.waitForTimeout(3000);
+  r.match = await p.evaluate(() => ({ on: window.MD_GET().on, vis: window.MD_GET().g.visible, body: document.body.classList.contains('mdOn'), layers: window.__A.camera.layers.mask }));
+  const bad = [];
+  if (!r.room.on || !r.room.built || r.room.failed || !r.room.body || !r.room.tv) bad.push('room');
+  if (r.room.tiles !== 'none') bad.push('tiles shown');
+  if (r.room.list.length !== r.tileCount) bad.push('list ' + r.room.list.length + ' vs tiles ' + r.tileCount);
+  if (r.room.list[0] !== 'CAMPAIGN' || r.room.list[1] !== 'MULTIPLAYER') bad.push('order');
+  if (!r.padFocus.f || r.padFocus.f === r.room.list[0] || r.padFocus.on !== r.padFocus.f || !r.room.list.includes(r.padFocus.f)) bad.push('pad focus ' + JSON.stringify(r.padFocus));
+  if (r.padA !== 'lobby') bad.push('pad A');
+  if (r.classic.on || r.classic.body || r.classic.tiles === 'none' || r.classic.tv !== 'none') bad.push('classic');
+  if (r.match.on || r.match.vis || r.match.body || r.match.layers !== 1) bad.push('match');
+  if (bad.length) r.SCEN = bad.join(', ');
+};

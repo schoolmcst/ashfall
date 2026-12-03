@@ -161,6 +161,17 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.142 TEST (owner sent a picture of a dark room with the menu text on an old CRT: "make the main menu look something like this
+  but in a dispensary"; our own room). menuroom.js (loaded last): THE BACK ROOM - a group on layer MD_L (7) at y 600; while shown,
+  renderFrame wrapper sets camera.layers to MD_L and swaps scene fog/background/environment/exposure for the draw only (the map is
+  untouched); MD.g.visible = false outside the menu (its 8 lights cost nothing in a match). menuCamera wrapper = mdCamera (sway +
+  mouse parallax). Props: big CRT with the menu (MD.scr), small CRT (MD.desc: what the highlighted entry is), 4 camera-feed CRTs
+  (canvas, 12 fps round robin), red LED counter = PROG.dz, humidity scope, glass counter of jars, neon OPEN LATE (canvas, flickers),
+  grow-room doorway canvas, tube flicker, red lamp. The menu is DOM: #mdTv/#mdList placed on the 3D screen with a matrix3d
+  homography (mdMatrix from the 4 projected corners) each frame; each button clicks the hidden old tile (MD_ITEMS selectors), so
+  every wrapper/action still applies. Only when curScreen === 'menu' and S.menuStyle !== 'classic' (setting MENU STYLE). Playwright
+  hover/click on the TV needs mouse.move to coordinates (the element is never "stable"). Tests s_menuroom; pictures _menuroom.js;
+  s_hhpad focuses the TV entry when the room is on.
 - 1.2.141 PUBLIC (owner said send it) (owner: "remove kill streaks from campaign too"): streaks.js stkOn is also false when M.mode === 'camp'. The
   FIRING RANGE keeps them. Pictures of every mode's HUD: test/_hudmodes.js WHAT=<modes> (camp uses CAMP.sel 'm1').
 - 1.2.140 PUBLIC (owner said send it) (owner: "fix the other game modes to have a similar hud and remove anything on it like kill streaks that don't

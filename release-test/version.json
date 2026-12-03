@@ -1,8 +1,10 @@
 {
- "version": "1.2.141",
+ "version": "1.2.142",
  "notes": [
-  "BETA 1.2.141: no killstreaks in the CAMPAIGN any more (the streak panel is gone from its HUD too)"
+  "BETA 1.2.142: NEW MAIN MENU - THE BACK ROOM: the menu glows on an old TV in a dispensary back room after closing",
+  "Security camera feeds, a neon OPEN LATE sign, the grow room glowing through the door, your DZ on a red counter; the small TV says what each option is",
+  "Works with mouse and controller; SETTINGS > MENU STYLE > CLASSIC brings the old tiles back"
  ],
- "sha256": "4ce9d09e80873f11d8d716a8f0159c8983e5801aedfecc54b9b5e38950f1f8e1",
+ "sha256": "2a7192006f8306d5b9196fedb3d6ee18de68bbf036f99ab402079ba56d07412b",
  "minApp": "1.0.0"
 }
