@@ -1,12 +1,10 @@
 {
- "version": "1.2.121",
+ "version": "1.2.122",
  "notes": [
-  "THE SHOP: REWARDS is now the SHOP - FEATURED, PACKS, BUNDLES, WEAPON SKINS, CHARMS, BANNERS and FREE tabs",
-  "FEATURED: the event pack of the moment (buy a pack, open earned ones free, or buy the whole pack at 20% off), a DEAL OF THE DAY at 40% off and 6 daily deals at 15% off - new every midnight",
-  "BUNDLES: 15 themed bundles (2 camos, a finish, a charm and a banner) at 30% off",
-  "Buy any item outright with DZ: pick it to see it big, PURCHASE, then CONFIRM, then EQUIP",
-  "The daily reward and level rewards are on the FREE tab"
+  "SHOP REMADE: dark marketplace look - wallet + packs sidebar, search and filters, big featured banner, BEST DEAL card, HOT DEALS",
+  "Every skin and charm card shows a gun WEARING it, with discount badges and quick BUY / EQUIP",
+  "New EVERYTHING tab to browse all items"
  ],
- "sha256": "610a11253a45df610cf249d176aa9d7f5a5b3556253b8bbe9e62ab653fec7aa2",
+ "sha256": "8b5be889fdee0a266eb639993ed0bd3370cc418c94bcb89c8453db47786047d6",
  "minApp": "1.0.0"
 }
