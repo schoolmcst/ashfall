@@ -1,10 +1,9 @@
 {
- "version": "1.2.148",
+ "version": "1.2.149",
  "notes": [
-  "BETA 1.2.148: PICK A MODE ON THE TV - the camera zooms into the screen and each mode has its own load-in",
-  "MULTIPLAYER radar lock-on, ZOMBIES blood on the glass, LAST TOKE a bong cloud, HOTBOX HORDE vines grow over the screen, CAMPAIGN a VHS tape",
-  "Press any button to skip it"
+  "BETA 1.2.149: the mode load-ins last longer and are darker and more serious; the mode names no longer shake",
+  "Every lobby is its own room now: THE ARMORY (multiplayer), THE WARD (zombies), THE LOOKOUT (LAST TOKE), THE BARN (HOTBOX HORDE)"
  ],
- "sha256": "377ecaacc54ae56eb9232113c45a724ebe26bd3f8c34df3fc5333a2611a87cba",
+ "sha256": "53d2c45a7bb32f99636987aac97c2f8521180951e21687cffbded1114ffef31a",
  "minApp": "1.0.0"
 }
