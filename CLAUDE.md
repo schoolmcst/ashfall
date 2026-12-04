@@ -161,6 +161,17 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.152 (owner sent two pictures of a shooter's weapon select + gunsmith: "make the loadout tab look like this ... add your own
+  small things"; our own layout/art). loadout3.js (last): #l3 full-screen layer inside #loadout (#loadout.l3on hides the class
+  panel). Clicking PRIMARY / SECONDARY WEAPON opens WEAPON SELECT (L3.mode 'ws': category tabs LB/RB, gun cards with silhouettes
+  from gunThumb (thumbTick wrapper runs here), info + chips + bullets-to-kill + EQUIP AND OPEN GUNSMITH (G), the gun on a drawn
+  workbench (l3Bench canvas: mat, brass, mag, rolling tray, grinder, jar), six bars ACCURACY..CONTROL (l3Bars) with +/- on hover).
+  The ATTACHMENTS rows open the GUNSMITH (mode 'gs'): part boxes round the 3D gun (L3_SLOTPOS, guns point right), EQUIPPED n/5
+  dots, a drawer (#l3Dr) per slot with pros/cons (hover previews on the gun and bars; 5 max), CUSTOMIZE tab CAMO / STICKER /
+  CHARM (gunItems, per-gun PROG.equip/stk/chm.guns), RANDOM BUILD, DESELECT ALL (Y), CHANGE WEAPON. Wrappers: renderLoadout
+  (row clicks), goBack + capture Escape (drawer, then screen), loadoutTab (LB/RB), actions lo-reset, openLoadout (resets).
+  attach.js updatePreview draws into window.L3_CV with the canvas's data-w/h (render target rebuilt on size change).
+  window.L3_GET / L3_OPEN(mode,row) / L3_ACT(a). Test s_l3 (+ pictures).
 - 1.2.151 PUBLIC (owner said: send everything waiting when done; includes 1.2.148-1.2.150) (owner's balance list: TTK curves, stepped drop-off, body zones, bullet velocity/drop, class stat budgets, attachment
   limit (no wildcards: owner said leave them out), counterbalanced parts, stacking caps, recoil patterns, flinch/visual recoil).
   gunbal.js (before armory.js; gbDerive(d) runs in the ARMORY map before freeze, after BALANCE/RANGES): GB_TTK per class target

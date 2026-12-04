@@ -633,9 +633,9 @@ function pvInspectWire(cv) {
 function pvInspectPad(rx, ry, dt) { const I = PV.ins; if (Math.abs(rx) < 0.2 && Math.abs(ry) < 0.2) return; I.yaw += rx * dt * 3; I.pitch = clamp(I.pitch + ry * dt * 2, -1.3, 1.3); I.idle = 0; }
 function updatePreview(dt) {
   if ((curScreen !== 'loadout' && curScreen !== 'locker') || !PV.want) return;
-  const cv = $(curScreen === 'locker' ? 'lkPrev' : 'loPrev'); if (!cv || !cv.getContext) return;
+  const cv = $(curScreen === 'locker' ? 'lkPrev' : (window.L3_CV || 'loPrev')); if (!cv || !cv.getContext) return;
   PV.acc += dt; if (PV.acc < 1 / 30) return; PV.acc = 0; PV.t += 1 / 30;
-  const W = 480, H = 200;
+  const W = cv.dataset.w ? +cv.dataset.w : 480, H = cv.dataset.h ? +cv.dataset.h : 200;   // 1.2.152: the weapon select / gunsmith draw bigger
   if (!PV.scene) {
     PV.scene = new THREE.Scene(); PV.scene.environment = scene.environment || null;
     PV.scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x3a3226, 1.7));
@@ -645,6 +645,7 @@ function updatePreview(dt) {
     PV.rt = new THREE.WebGLRenderTarget(W, H); PV.rt.texture.encoding = THREE.sRGBEncoding;
     PV.buf = new Uint8Array(W * H * 4);
   }
+  if (PV.rt && (PV.rt.width !== W || PV.rt.height !== H)) { PV.rt.dispose(); PV.rt = new THREE.WebGLRenderTarget(W, H); PV.rt.texture.encoding = THREE.sRGBEncoding; PV.buf = new Uint8Array(W * H * 4); PV.cam.aspect = W / H; PV.cam.updateProjectionMatrix(); PV.cv = null; }
   if (PV.cv !== cv) { PV.cv = cv; cv.width = W; cv.height = H; PV.ctx = cv.getContext('2d'); PV.img = PV.ctx.createImageData(W, H); pvInspectWire(cv); }
   const key = previewKey(PV.want);
   if (key !== PV.key) {
