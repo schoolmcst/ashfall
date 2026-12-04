@@ -18,6 +18,7 @@ module.exports = async p => {
   const it = await p.$$('#l3Dr .l3-it'); if (it[2]) await it[2].hover(); await p.waitForTimeout(2500);
   await p.screenshot({ path: path.join(out, 'l3_gs_optic.png') });
   // equip six parts: the sixth is refused
+  await p.evaluate(() => { window.GS_ALL = 1; });
   const n = await p.evaluate(() => { const A = window.L3_ACT, st = [['optic', 'holo'], ['muzzle', 'comp'], ['barrel', 'long'], ['underbarrel', 'vgrip'], ['magazine', 'extmag'], ['stock', 'tacstock']];
     for (const [s, a] of st) { A('dr:' + s); A('att:' + a); } return window.GB_API.picks('marc'); });
   if (n !== 5) bad.push('picks ' + n);
