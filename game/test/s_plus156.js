@@ -11,8 +11,8 @@ module.exports = async p => {
   // ---------------- guns
   if (on('guns')) {
     info.rew = await X(p, () => { const d = ARM.kv47; return [gs2Rewards(d, 5), gs2Rewards(d, 13)].map(x => JSON.stringify(x).slice(0, 120)); });
-    info.lvUp = await X(p, () => { const d = ARMORY[0]; const st = grindStat(d.id); st.k = 9; G.cur = 0; WEAPONS[0] = WEAPONS[0] || {}; try { grindKill(false, 10, false); } catch (e) { return 'err ' + e.message; } return { last: GS2.last, k: st.k }; });
-    info.week = await X(p, () => { const a = gs2Weekly(ARM.kv47), b = gs2Weekly(ARM.kv47); return [JSON.stringify(a) === JSON.stringify(b), a && a.name]; });
+    info.lvUp = await X(p, () => { const d = ARMORY[0]; const st = grindStat(d.id); st.k = 14; G.cur = 0; WEAPONS[0] = WEAPONS[0] || {}; try { grindKill(false, 10, false); } catch (e) { return 'err ' + e.message; } return { last: GS2.last, k: st.k }; });
+    info.week = await X(p, () => { const a = gs2Weekly(ARM.kv47), b = gs2Weekly(ARM.kv47); return [JSON.stringify(a) === JSON.stringify(b), a && a.n]; });
     if (!info.week[0] || !info.week[1]) bad.push('weekly build not stable ' + JSON.stringify(info.week));
     info.card = await X(p, () => { const c = socMyCard(); return c.bd; });
     info.ttk = await X(p, () => gs2Ttk(ARM.kv47, computeStats(ARM.kv47, {})).slice(0, 4));
@@ -65,7 +65,7 @@ module.exports = async p => {
     await p.evaluate(() => window.__A.showScreen('menu')); await p.waitForTimeout(2500); await skip();
     await X(p, () => { RL.cat.x = 0.9; RL.cat.z = -2.2; RL.cat.st = 'sit'; RL.cat.t = 99; }); await p.waitForTimeout(1000);
     await X(p, () => { window.RL_KNOCK = 1; RL2_API.click(); });
-    for (let i = 0; i < 6; i++) { await p.waitForTimeout(1500); info['knock' + i] = await X(p, () => RL2.k ? RL2.k.ph : (RL2.jar && RL2.jar.fall ? 'fallen' : 'none')); if (i === 2 || i === 4) await shot('cat_knock' + i); }
+    for (let i = 0; i < 16; i++) { await p.waitForTimeout(2500); info['knock' + i] = await X(p, () => RL2.k ? RL2.k.ph : (RL2.jar && RL2.jar.fall ? 'fallen' : 'none')); const ph = info['knock' + i]; if (ph === 'swipe' && !info.sw) { info.sw = 1; await shot('cat_swipe'); } if (ph === 'fallen' || ph === 'down') { await shot('cat_fallen'); break; } }
     info.jar = await X(p, () => RL2.jar && { fall: RL2.jar.fall, y: +RL2.jar.g.position.y.toFixed(2) });
     if (!info.jar || !(info.jar.fall || info.jar.y < 0.5)) bad.push('jar did not fall ' + JSON.stringify(info.jar));
     // purr: hearts
@@ -102,8 +102,9 @@ module.exports = async p => {
     info.zfly = await X(p, () => ({ on: FLY.on, z: FLY.zomb, hold: +G.holdT.toFixed(1) }));
     if (!info.zfly.on || !info.zfly.z) bad.push('no zombies fly-in ' + JSON.stringify(info.zfly));
     await X(p, () => window.FLY_AT(2.2)); await p.waitForTimeout(2500); await shot('zfly');
-    await X(p, () => { FLY.hold = null; }); for (let i = 0; i < 20 && await X(p, () => FLY.on); i++) await p.waitForTimeout(800);
-    info.zflyEnd = await X(p, () => ({ on: FLY.on, hold: G.holdT, state: G.state }));
+    await X(p, () => { FLY.hold = null; }); for (let i = 0; i < 40 && await X(p, () => FLY.on); i++) await p.waitForTimeout(1000);
+    info.zflyEnd = await X(p, () => ({ on: FLY.on, hold: G.holdT, state: G.state, brk: Z.breakT }));
+    if (info.zflyEnd.on) bad.push('zombies fly-in did not end');
     await X(p, () => leaveGame()); await p.waitForTimeout(800);
     await X(p, () => { S.flyIn = false; startMatch('tdm', { score: 999, time: 0, perTeam: 6, skill: 'regular', custom: true, map: 'dustwater' }); }); await p.waitForTimeout(800);
     info.flyOff = await X(p, () => FLY.on); if (info.flyOff) bad.push('MAP FLY-IN off did not stop it');

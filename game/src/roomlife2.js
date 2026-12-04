@@ -57,9 +57,9 @@ function rl2CatTick(dt) {
   if (K) {
     K.t += dt;
     if (K.ph === 'go') { const dx = K.f.x - c.x, dz = K.f.z - c.z, d = Math.hypot(dx, dz);
-      c.yaw = Math.atan2(dx, dz); c.x += dx / Math.max(d, 1e-3) * Math.min(d, 0.5 * dt); c.z += dz / Math.max(d, 1e-3) * Math.min(d, 0.5 * dt); c.ph += dt * 9;
+      c.yaw = Math.atan2(dx, dz); c.x += dx / Math.max(d, 1e-3) * Math.min(d, 0.9 * dt); c.z += dz / Math.max(d, 1e-3) * Math.min(d, 0.9 * dt); c.ph += dt * 9;
       c.legs.forEach((L, i) => { L.rotation.x = Math.sin(c.ph + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.55; }); c.body.rotation.x = 0;
-      if (d < 0.05 || K.t > 8) { K.ph = 'jump'; K.t = 0; K.from = new THREE.Vector3(c.x, 0, c.z); } }
+      if (d < 0.05 || K.t > 5) { K.ph = 'jump'; K.t = 0; K.from = new THREE.Vector3(c.x, 0, c.z); } }
     else if (K.ph === 'jump') { const u = Math.min(1, K.t / 0.55); c.x = lerp(K.from.x, K.top.x, u); c.z = lerp(K.from.z, K.top.z, u); c.y = lerp(0, K.top.y, u) + Math.sin(u * Math.PI) * 0.35;
       c.yaw = Math.atan2(RL2.jar.g.position.x - c.x, RL2.jar.g.position.z - c.z); c.body.rotation.x = -0.4 * Math.sin(u * Math.PI); if (u >= 1) { K.ph = 'swipe'; K.t = 0; try { tone(140, 0.06, 0.05, 'triangle'); } catch (e) {} } }
     else if (K.ph === 'swipe') { c.legs[0].rotation.x = -0.9 - Math.max(0, Math.sin(K.t * 9)) * 0.7; c.head.rotation.y = 0; c.body.rotation.x = -0.15;
