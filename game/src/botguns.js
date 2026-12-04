@@ -36,7 +36,7 @@ function botApplyGun(e, def, atts) {
   e.dmg = sk.dmg * (M.cfg.hardcore ? 1.4 : 1) * clamp(per / 34, 0.55, 3.2);
   e.gap = clamp(st.interval, 0.06, 1.3); e.burstMin = semi ? 1 : 3; e.burstMax = semi ? 3 : 7;
   e.magSize = Math.max(1, st.magSize); e.mag = Math.min(e.mag || e.magSize, e.magSize) || e.magSize;
-  e.eff = st.eff; e.fallMin = st.fallMin; e.rangeK = clamp(28 / Math.max(6, st.eff), 0.35, 2.2); e.stealth = !!st.stealth;
+  e.eff = st.eff; e.fallMin = st.fallMin; e.bands = st.bands; e.rangeK = clamp(28 / Math.max(6, st.eff), 0.35, 2.2); e.stealth = !!st.stealth;
 }
 // the gun in the bot's hands
 function botGunVisual(e, def, atts, camo) {
@@ -92,5 +92,5 @@ function botLoadout(e) {
   try { botGunVisual(e, def, L.atts, L.camo); } catch (err) { reportError(err); }
 }
 // damage drop-off past the gun's effective range (bot shots)
-const botFall = (e, dist) => !e.eff || dist <= e.eff ? 1 : Math.max(e.fallMin || 0.5, e.eff / dist);
+const botFall = (e, dist) => { if (e.bands) { const g = gbFallAt(e, dist); if (g !== null) return g; } return !e.eff || dist <= e.eff ? 1 : Math.max(e.fallMin || 0.5, e.eff / dist); };
 const botGunName = e => (e && e.gunId && ARM[e.gunId] ? ARM[e.gunId].name : 'RIFLE');

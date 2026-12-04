@@ -28,7 +28,7 @@ const ATT = [
   { id: 'brake', slot: 'muzzle', c: ['ar', 'lmg', 'mr', 'sr'], name: 'Muzzle Brake', desc: 'Big recoil reduction, but the blast and flash give your position away.', mods: { recoil: -0.2, spread: 0.08, ads: 0.05, spot: 0.25, len: 0.06 } },
   { id: 'choke', slot: 'muzzle', c: ['sg'], name: 'Full Choke', desc: 'Tightens the pellet pattern so it carries further. Less forgiving up close.', mods: { spread: -0.18, adsSpread: -0.18, range: 0.15, ads: 0.06, move: -0.03, len: 0.05 } },
   { id: 'spreader', slot: 'muzzle', c: ['sg'], name: 'Spreader Choke', desc: 'Throws a wide pattern for room clearing. Falls apart at range.', mods: { spread: 0.35, adsSpread: 0.35, pellets: 2, range: -0.2, len: 0.04 } },
-  { id: 'flashhider', slot: 'muzzle', c: ['ar', 'smg', 'lmg', 'mr', 'sr'], name: 'Flash Hider', desc: 'Pronged cage that hides most of the flash. Harder to spot, a touch more kick than a brake would give.', mods: { spot: -0.2, recoil: -0.04, len: 0.04 } },
+  { id: 'flashhider', slot: 'muzzle', c: ['ar', 'smg', 'lmg', 'mr', 'sr'], name: 'Flash Hider', desc: 'Pronged cage that hides most of the flash. Harder to spot, a touch more kick than a brake would give.', mods: { spot: -0.2, recoil: -0.04, ads: 0.03, len: 0.04 } },
   // ---------- barrels
   { id: 'stdbarrel', slot: 'barrel', c: ALLC, name: 'Standard Barrel', desc: 'Factory length.', mods: {} },
   { id: 'long', slot: 'barrel', c: GUNC, not: ['coach'], name: 'Long Barrel', desc: 'More velocity and reach. Heavier and slower to swing.', mods: { dmg: 0.04, range: 0.3, adsSpread: -0.1, ads: 0.12, move: -0.05, spread: 0.1, len: 0.12 } },
@@ -67,8 +67,8 @@ const ATT = [
   { id: 'subsonic', slot: 'ammo', c: ['ar', 'smg', 'lmg', 'mr', 'sr', 'pi'], name: 'Subsonic', desc: 'No supersonic crack, softer kick. Slow and weak at range.', mods: { spot: -0.2, recoil: -0.12, dmg: -0.05, range: -0.15 } },
   { id: 'match', slot: 'ammo', c: ['ar', 'smg', 'lmg', 'mr', 'sr', 'pi'], name: 'Match Grade', desc: 'Hand-loaded for consistency: tighter groups from the hip and aimed. A little lighter per hit.', mods: { spread: -0.1, adsSpread: -0.14, dmg: -0.04 } },
   { id: 'buck', slot: 'ammo', c: ['sg'], name: '00 Buckshot', desc: 'The standard shell.', mods: {} },
-  { id: 'slug', slot: 'ammo', c: ['sg'], name: 'Slugs', desc: 'One heavy projectile: rifle-like reach, but you have to actually hit.', mods: { pellets: -8, dmgX: 5.5, spread: -0.85, adsSpread: -0.88, range: 2.0, head: -0.3, recoil: 0.25 } },
-  { id: 'flechette', slot: 'ammo', c: ['sg'], name: 'Flechette', desc: 'Darts that fly flatter and further. Each hits softer.', mods: { pellets: 3, dmg: -0.3, range: 0.4, spread: -0.1 } },
+  { id: 'slug', conv: 1, slot: 'ammo', c: ['sg'], name: 'Slugs', desc: 'One heavy projectile: rifle-like reach, but you have to actually hit.', mods: { pellets: -8, dmgX: 5.5, spread: -0.85, adsSpread: -0.88, range: 2.0, head: -0.3, recoil: 0.25 } },
+  { id: 'flechette', conv: 1, slot: 'ammo', c: ['sg'], name: 'Flechette', desc: 'Darts that fly flatter and further. Each hits softer.', mods: { pellets: 3, dmg: -0.3, range: 0.4, spread: -0.1 } },
   { id: 'he', slot: 'ammo', c: ['la'], name: 'High Explosive', desc: 'The standard warhead.', mods: {} },
   { id: 'thermo', slot: 'ammo', c: ['la'], name: 'Thermobaric', desc: 'A much wider blast that is a little weaker at the centre. Bulky rounds load slowly.', mods: { blast: 0.35, dmg: -0.1, reload: 0.15 } },
   { id: 'shaped', slot: 'ammo', c: ['la'], name: 'Shaped Charge', desc: 'Focused jet: big damage and wrecks Heavies, but a tight blast you have to land.', mods: { dmg: 0.4, blast: -0.35, vsHeavy: 0.5 } },
@@ -83,7 +83,14 @@ function stockId(def, slot) {
 const attOK = (a, def) => a.c.includes(def.cat) && (!a.only || a.only.includes(def.id)) && !(a.not && a.not.includes(def.id)) && slotsFor(def).includes(a.slot);
 function attFor(def, slot) { const st = ATT_BY_ID[stockId(def, slot)]; return [st].concat(ATT.filter(a => a.slot === slot && a !== st && attOK(a, def))); }
 const stockFor = (def, slot) => ATT_BY_ID[stockId(def, slot)];
-function equipped(def, slot) { const sel = ATTS[def.id] && ATTS[def.id][slot], a = sel && ATT_BY_ID[sel]; return a && a.slot === slot && (attOK(a, def) || a.id === stockId(def, slot)) ? a : stockFor(def, slot); }
+function equipped0(def, slot) { const sel = ATTS[def.id] && ATTS[def.id][slot], a = sel && ATT_BY_ID[sel]; return a && a.slot === slot && (attOK(a, def) || a.id === stockId(def, slot)) ? a : stockFor(def, slot); }
+// 1.2.151: at most GB_PICKS (5) parts that are not the factory part; old saves with more keep the first five in slot order
+function equipped(def, slot) {
+  const a = equipped0(def, slot); if (a === stockFor(def, slot)) return a;
+  let n = 0; for (const s2 of slotsFor(def)) { if (s2 === slot) break; if (equipped0(def, s2) !== stockFor(def, s2)) n++; }
+  return n < GB_PICKS ? a : stockFor(def, slot);
+}
+const attPicks = def => slotsFor(def).filter(s2 => equipped(def, s2) !== stockFor(def, s2)).length;
 // an attachment's effect measured against the factory part
 function relMods(a, def) {
   const st = stockFor(def, a.slot), out = {};
@@ -101,14 +108,18 @@ const recoilK = def => RECOIL_K[def && def.cat] || 1;
 const ATT_AMP = { recoil: 1.7, spread: 1.6, adsSpread: 1.6, ads: 1.5, move: 1.4, reload: 1.2, range: 1.3, spot: 1.3 };
 function computeStats(def, override, factory) {
   const b = def, m = { dmg: 0, rate: 0, spread: 0, adsSpread: 0, recoil: 0, reload: 0, mag: 0, magAdd: 0, range: 0, ads: 0, move: 0, spot: 0, pellets: 0, head: 0, vsHeavy: 0, len: 0, blast: 0, dmgX: 1 };
-  let zoom = null, stealth = !!b.stealth, laser = false, overlay = 0, optic = null;
+  let zoom = null, stealth = !!b.stealth, laser = false, overlay = 0, optic = null; const conv = { range: 0, dmg: 0, spread: 0, adsSpread: 0, recoil: 0 };
   for (const slot of slotsFor(def)) {
     const a = override && override.slot === slot ? override : factory ? stockFor(def, slot) : equipped(def, slot); if (!a) continue;
     const r = relMods(a, def);
     if (slot === 'optic') { optic = a.id; zoom = a.mods.zoom || null; overlay = a.mods.overlay || 0; }
-    for (const k in r) { const v = r[k]; if (k === 'stealth') stealth = true; else if (k === 'laser') laser = true; else if (k === 'zoom' || k === 'overlay') {} else if (k === 'dmgX') m.dmgX *= v; else m[k] += v * (ATT_AMP[k] || 1); }
+    for (const k in r) { const v = r[k]; if (k === 'stealth') stealth = true; else if (k === 'laser') laser = true; else if (k === 'zoom' || k === 'overlay') {} else if (k === 'dmgX') m.dmgX *= v; else if (a.conv && conv[k] !== undefined) conv[k] += v * (ATT_AMP[k] || 1); else m[k] += v * (ATT_AMP[k] || 1); }
   }
-  const eff = b.eff * Math.max(0.2, 1 + m.range);
+  // 1.2.151 STACKING CAPS: the summed mods stay inside GB_CAP, so parts can never erase a class's weakness
+  const capped = [];
+  for (const k in GB_CAP) { const [lo, hi] = GB_CAP[k], v = m[k]; if (v < lo - 1e-9 || v > hi + 1e-9) { capped.push(k); m[k] = clamp(v, lo, hi); } }
+  for (const k in conv) m[k] += conv[k];
+  const eff = b.eff * Math.max(0.2, 1 + m.range), rk = Math.max(0.2, 1 + m.range);
   return {
     dmg: b.dmg * Math.max(0.2, 1 + m.dmg) * m.dmgX, pellets: Math.max(1, b.pellets + m.pellets), head: b.head * (1 + m.head),
     interval: b.interval / Math.max(0.2, 1 + m.rate), spread: b.spread * Math.max(0.05, 1 + m.spread), adsSpread: b.adsSpread * Math.max(0.05, 1 + m.adsSpread),
@@ -116,6 +127,8 @@ function computeStats(def, override, factory) {
     magSize: Math.max(1, Math.round(b.mag * (1 + m.mag)) + m.magAdd), eff, fallMin: b.fallMin === undefined ? 0.6 : b.fallMin, range: Math.max(b.range, eff * 3.2),
     adsTime: b.ads * Math.max(0.4, 1 + m.ads), move: b.move * Math.max(0.7, 1 + m.move), spot: (b.spot || 1) * Math.max(0.3, 1 + m.spot), vsHeavy: (b.vsHeavy || 1) * Math.max(0.3, 1 + m.vsHeavy),
     blast: (b.blast || 0) * Math.max(0.3, 1 + m.blast), adsFov: zoom || b.adsFov, stealth, laser, overlay, optic, lenAdd: m.len, burst: b.burst || 0, burstGap: b.burstGap || 0,
+    bands: gbBands(b, rk), zm: b.zm, stf: b.stf || 0.15, strafe: b.strafe || 1, sway: (b.sway || 0) * clamp(1 + m.recoil * 0.6 + m.adsSpread * 0.4, 0.5, 1.6), flinch: b.flinch || 1, vkick: b.vkick || 1,
+    hs: (b.hs || 0) * clamp(1 + m.range * 0.5, 0.6, 1.4), vel: (b.vel || 0) * clamp(1 + m.range * 0.5, 0.7, 1.3), btk: b.btk, capped,
   };
 }
 // eye height of each optic above the rail it sits on
@@ -177,7 +190,7 @@ function applyLoadout(wi) {
   const w = WEAPONS[wi]; if (!w) return;
   const def = w.def, u = gunObjs[wi] ? gunObjs[wi].userData : null, s = computeStats(def, null, w.factory), oldMag = w.magSize;
   Object.assign(w, { dmg: s.dmg, pellets: s.pellets, head: s.head, interval: s.interval, spread: s.spread, adsSpread: s.adsSpread, recoil: s.recoil, reload: s.reload, blast: s.blast,
-    magSize: s.magSize, eff: s.eff, fallMin: s.fallMin, range: s.range, adsTime: s.adsTime, move: s.move, spot: s.spot, vsHeavy: s.vsHeavy, adsFov: s.adsFov, stealth: s.stealth, laser: s.laser, overlay: s.overlay, optic: s.optic });
+    magSize: s.magSize, eff: s.eff, fallMin: s.fallMin, range: s.range, bands: s.bands, zm: s.zm, stf: s.stf, strafe: s.strafe, sway: s.sway, flinch: s.flinch, vkick: s.vkick, hs: s.hs, vel: s.vel, adsTime: s.adsTime, move: s.move, spot: s.spot, vsHeavy: s.vsHeavy, adsFov: s.adsFov, stealth: s.stealth, laser: s.laser, overlay: s.overlay, optic: s.optic });
   if (u) { sightInfo(gunObjs[wi]); w.sightY = sightFor(def, u, s.optic); w.adsZ = u.adsZ; w.len = u.len + s.lenAdd; buildAttachmentVisuals(wi); try { applyCamo(gunObjs[wi], camoFor(def.id)); applySticker(gunObjs[wi], stickerFor(def.id)); applyCharm(gunObjs[wi], charmFor(def.id)); } catch (e) {} }
   if (w.magSize !== oldMag) { const extra = Math.max(0, w.ammo - w.magSize); w.ammo = Math.min(w.ammo, w.magSize); w.reserve = Math.min(w.reserveMax, w.reserve + extra); }
 }
@@ -477,9 +490,9 @@ const ADV = [
 // DAMAGE RANGE graph: body damage from 0 to 120 m (full damage up to the gun's range, then down to its floor at 2x)
 function dmgRangeHtml(cur, pv) {
   const W = 300, H = 92, X = m => 26 + m / 120 * (W - 34), Y = f => 10 + (1 - f) * (H - 30);
-  const fall = (s, m) => { const e = s.eff, mn = s.fallMin === undefined ? 0.6 : s.fallMin; return m <= e ? 1 : Math.max(mn, 1 - (m - e) / e * (1 - mn)); };
+  const fall = (s, m) => { const g = s.bands ? gbFallAt(s, m) : null; if (g !== null) return g; const e = s.eff, mn = s.fallMin === undefined ? 0.6 : s.fallMin; return m <= e ? 1 : Math.max(mn, 1 - (m - e) / e * (1 - mn)); };
   const line = s => { let d = ''; for (let m = 0; m <= 120; m += 2) d += (m ? 'L' : 'M') + X(m).toFixed(1) + ' ' + Y(fall(s, m)).toFixed(1); return d; };
-  const stk = (s, m) => Math.ceil(100 / (s.dmg * 1.1 * fall(s, m) * (s.pellets > 1 ? s.pellets * 0.6 : 1)) - 1e-9);
+  const stk = (s, m) => Math.ceil(100 / (s.dmg * fall(s, m) * (s.pellets > 1 ? s.pellets * 0.6 : 1)) - 1e-9);
   const sh = pv || cur, mn = sh.fallMin === undefined ? 0.6 : sh.fallMin, better = pv && pv.eff > cur.eff + 0.5, worse = pv && pv.eff < cur.eff - 0.5;
   const grid = [0, 30, 60, 90, 120].map(m => `<line x1="${X(m)}" y1="${Y(1)}" x2="${X(m)}" y2="${Y(0)}" class="g"/><text x="${X(m)}" y="${H - 4}" text-anchor="middle">${m}</text>`).join('') +
     [1, 0.5].map(f => `<line x1="${X(0)}" y1="${Y(f)}" x2="${X(120)}" y2="${Y(f)}" class="g"/><text x="${X(0) - 4}" y="${Y(f) + 3}" text-anchor="end">${f * 100}%</text>`).join('');
@@ -537,6 +550,7 @@ function renderLoadout(focusSel) {
     html += '</div>';
   } else if (loRow === 'pa' || loRow === 'sa') {
     const d = loDef(loRow), slots = slotsFor(d); if (!slots.includes(loSlot)) loSlot = slots[0];
+    html += `<div class="lo-picks${attPicks(d) >= GB_PICKS ? ' full' : ''}">ATTACHMENTS <b>${attPicks(d)} / ${GB_PICKS}</b><span>${attPicks(d) >= GB_PICKS ? 'FULL: swap a part, or put a slot back to FACTORY' : 'every part has a plus and a minus'}</span></div>`;
     html += `<div class="lo-chips">${slots.map(s => `<button class="lo-chip${s === loSlot ? ' on' : ''}" data-lo-s="${s}"><span>${SLOT_NAME[s]}</span><b>${equipped(d, s).name}</b></button>`).join('')}</div>`;
     html += attFor(d, loSlot).map(a => {
       const on = equipped(d, loSlot) === a, pc = prosCons(a, d);
@@ -562,7 +576,9 @@ function renderLoadout(focusSel) {
   for (const b of q('[data-lo-s]')) { b.onclick = () => { loSlot = b.dataset.loS; sfx.ui(); renderLoadout(`#loOpts [data-lo-s="${loSlot}"]`); }; }
   for (const b of q('[data-lo-a]')) {
     b.onclick = () => {
-      const d = loDef(loRow); (ATTS[d.id] || (ATTS[d.id] = {}))[loSlot] = b.dataset.loA; saveClasses();
+      const d = loDef(loRow), na = ATT_BY_ID[b.dataset.loA];
+      if (na && na !== stockFor(d, loSlot) && equipped(d, loSlot) === stockFor(d, loSlot) && attPicks(d) >= GB_PICKS) { sfx.click(); try { showBanner('5 ATTACHMENTS MAX', 'take one off first (pick the FACTORY part in that slot)'); } catch (e) {} renderLoadout(); return; }
+      (ATTS[d.id] || (ATTS[d.id] = {}))[loSlot] = b.dataset.loA; saveClasses();
       WEAPONS.forEach((w, i) => { if (w.def === d && !w.factory) applyLoadout(i); }); sfx.ui(); renderLoadout(`#loOpts [data-lo-a="${b.dataset.loA}"]`);
     };
     b.onfocus = b.onmouseenter = () => { loPreview = ATT_BY_ID[b.dataset.loA]; renderLoStats(); };

@@ -1,4 +1,4 @@
-const dmgFall = (w, d) => { const e = w.eff || 1e9, m = w.fallMin === undefined ? 0.6 : w.fallMin; return d <= e ? 1 : Math.max(m, 1 - (d - e) / e * (1 - m)); };
+const dmgFall = (w, d) => { if (w.bands) { const g = gbFallAt(w, d); if (g !== null) return g; } const e = w.eff || 1e9, m = w.fallMin === undefined ? 0.6 : w.fallMin; return d <= e ? 1 : Math.max(m, 1 - (d - e) / e * (1 - m)); };
 /* ================================================================== gameplay: state, player, weapons */
 const P = { x: 0, y: 0, z: 10, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: 0, eye: 1.7, onGround: true, bob: 0, recoilAcc: 0, stepK: 0 };
 const G = {
@@ -54,7 +54,7 @@ function hurtPlayer(dmg, fx, fz, boom) {
   if (M && M.hso && inMatch()) { if (boom) return; dmg = 999; }   // HEADSHOTS ONLY: what reaches me was a head hit
   if (M && M.br) dmg = ltArmorTake(dmg);   // LAST TOKE armour plates take it first
   if (boom && perk('flak')) dmg *= 0.65;
-  if (!boom && G.state === 'playing') { const kn = perk('iron') ? 0.3 : 1; P.pitch += rnd(0.004, 0.012) * kn; P.yaw += rnd(-0.008, 0.008) * kn; }   // getting shot knocks your aim
+  if (!boom && G.state === 'playing') { const w0 = WEAPONS[G.cur], kn = (perk('iron') ? 0.3 : 1) * (w0 && w0.flinch ? 1 + (G.ads || 0) * (w0.flinch - 1) : 1); P.pitch += rnd(0.004, 0.012) * kn; P.yaw += rnd(-0.008, 0.008) * kn; }   // getting shot knocks your aim
   if (typeof mcRock === 'function' && M && M.mode === 'zomb' && mcRock()) dmg *= 0.5;
   G.health -= dmg; G.lastHit = G.time; G.shake = Math.max(G.shake, 0.012);
   vig.style.opacity = clamp(0.45 + ((G.maxHp || 100) - G.health) / 120 * (100 / (G.maxHp || 100)), 0, 1);
@@ -85,7 +85,7 @@ function updatePlayer(dt) {
   const prone = mvProne(dt, crouch);   // PRONE / DIVE (movement.js)
   const sprint = !G.downed && !prone && !!(kb('sprint') || pad.sprint) && fwd > 0 && !G.adsOn && !crouch && !(isFiring() && !G.reloading) && !(typeof CAMP !== 'undefined' && CAMP.carry && M.mode === 'camp');
   if (sprint) G.sprintEnd = G.time;   // a short moment to bring the gun up after a sprint (Endurance: shorter)
-  let speed = (typeof campCarrySlow === 'function' ? campCarrySlow() : 1) * (typeof brsqSlow === 'function' ? brsqSlow() : 1) * (typeof briSwim === 'function' ? briSwim() : 1) * (sprint ? 8 * (perk('endure') ? 1.06 : 1) : crouch ? 2.6 : G.adsOn ? 3.2 * (perk('prowl') ? 1.35 : 1) : 5.2) * (w.move || 1) * (perk('light') ? 1.07 : 1) * (M && M.infMe ? 1.2 : 1) * (G.finT > 0 ? 0 : 1) * (typeof mcFizz === 'function' && M && M.mode === 'zomb' && mcFizz() ? 1.25 : 1) * (typeof zpHas === 'function' && zpHas('zoom') ? 1.15 : 1);
+  let speed = (typeof campCarrySlow === 'function' ? campCarrySlow() : 1) * (typeof brsqSlow === 'function' ? brsqSlow() : 1) * (typeof briSwim === 'function' ? briSwim() : 1) * (sprint ? 8 * (perk('endure') ? 1.06 : 1) : crouch ? 2.6 : G.adsOn ? 3.2 * (perk('prowl') ? 1.35 : 1) * (w.strafe || 1) : 5.2) * (w.move || 1) * (perk('light') ? 1.07 : 1) * (M && M.infMe ? 1.2 : 1) * (G.finT > 0 ? 0 : 1) * (typeof mcFizz === 'function' && M && M.mode === 'zomb' && mcFizz() ? 1.25 : 1) * (typeof zpHas === 'function' && zpHas('zoom') ? 1.15 : 1);
   if (G.reloading) speed *= 0.85;
   if (G.downed) speed *= 0.22;   // LAST TOKE squads: crawling
   if (prone) speed *= 0.25;
@@ -238,9 +238,11 @@ function shoot(moving) {
   let anyHit = false, anyKill = false, anyHead = false;
   for (let p = 0; p < w.pellets; p++) {
     _sdir.set(rnd(-1, 1) * spread, rnd(-1, 1) * spread, -1).normalize().applyQuaternion(camera.quaternion);
-    raycaster.set(_org, _sdir); raycaster.far = w.range;
+    const hsR = w.pellets === 1 && w.hs > 0 && w.vel > 0 && w.range > w.hs ? w.hs : 0;   // 1.2.151 BALLISTICS: instant out to w.hs, a real round past it
+    raycaster.set(_org, _sdir); raycaster.far = hsR || w.range;
     const hits = raycaster.intersectObjects(targets, false);
     const h = hits[0];
+    if (!h && hsR) { gbFire(w, _org, _sdir, hsR, _muz); G.gbFly = (G.gbFly || 0) + 1; continue; }
     if (!h) { if (!w.stealth && p === 0 && w.pellets === 1 && (G.shots & 1)) { addTracer(_muz, _v.copy(_org).addScaledVector(_sdir, 70), 0.05, 0.012); try { trcPaint(); } catch (e) {} } continue; }
     const ud = h.object.userData;
     // full damage up to the gun's MAX DAMAGE RANGE, then down to its floor (fallMin) at twice that distance
@@ -248,17 +250,17 @@ function shoot(moving) {
     if (ud.barrel) damageBarrel(ud.barrel, w.dmg * fall);
     if (ud.brk !== undefined) brkHit(ud.brk, w.dmg * fall);
     if (ud.enemy) {
-      const head = !!ud.head, armour = ud.enemy.type === 'heavy' && !ud.enemy.pvp ? (w.vsHeavy || 1) : 1, killed = damageEnemy(ud.enemy, w.dmg * fall * armour * (head ? w.head : (ud.mult || 1)), head, _sdir);
+      const head = !!ud.head, armour = ud.enemy.type === 'heavy' && !ud.enemy.pvp ? (w.vsHeavy || 1) : 1, killed = damageEnemy(ud.enemy, w.dmg * fall * armour * gbZoneMul(w, ud), head, _sdir);
       anyHit = true; anyKill = anyKill || killed; anyHead = anyHead || head; hitEffects(h, true); if (p === 0) try { sfx.flesh(); } catch (err) {}
     } else {
       hitEffects(h, false); if (p === 0 || p === 3) try { sfx.impact(at(h.point.x, h.point.z, 9, h.point.y - 1.1), Math.random() < 0.14); } catch (err) {}
       const wb = typeof wbPierce === 'function' ? wbPierce(w, _org, _sdir, h, hits) : null;   // WALLBANG: through thin cover (wallbang.js)
-      if (wb) { const u2 = wb.hit.object.userData, head = !!u2.head, killed = (G.killSrc = 'wall', damageEnemy(u2.enemy, w.dmg * dmgFall(w, wb.hit.distance) * wb.k * (head ? w.head : (u2.mult || 1)), head, _sdir)); G.killSrc = ''; anyHit = true; anyKill = anyKill || killed; anyHead = anyHead || head; G.wbT = G.time; try { hitEffects(wb.hit, true); puff(wb.exit.x, wb.exit.y, wb.exit.z, { color: 0xbbb4a8, size: 0.35, grow: 0.8, life: 0.6, vy: 0.3, op: 0.5, minor: 1 }); } catch (err) {} }
+      if (wb) { const u2 = wb.hit.object.userData, head = !!u2.head, killed = (G.killSrc = 'wall', damageEnemy(u2.enemy, w.dmg * dmgFall(w, wb.hit.distance) * wb.k * gbZoneMul(w, u2), head, _sdir)); G.killSrc = ''; anyHit = true; anyKill = anyKill || killed; anyHead = anyHead || head; G.wbT = G.time; try { hitEffects(wb.hit, true); puff(wb.exit.x, wb.exit.y, wb.exit.z, { color: 0xbbb4a8, size: 0.35, grow: 0.8, life: 0.6, vy: 0.3, op: 0.5, minor: 1 }); } catch (err) {} }
     }
     if (!w.stealth && (w.pellets === 1 ? (!w.auto || (G.shots & 1)) : p < 3)) { addTracer(_muz, h.point, 0.045, w.pellets > 1 ? 0.01 : 0.014); try { trcPaint(); } catch (e) {} }
   }
-  statShot(anyHit);
-  if (M && M.ph && !anyHit) phMissed();
+  if (!G.gbFly || anyHit) statShot(anyHit);
+  if (M && M.ph && !anyHit && !G.gbFly) phMissed(); G.gbFly = 0;
   if (anyHit && S.hitMarkers) {
     fbMarker(true, anyKill, anyHead);
     sfx.hit(anyHead);
@@ -266,9 +268,11 @@ function shoot(moving) {
   // holding the trigger climbs: each shot of a spray kicks a bit more (LMGs most), with a steady sideways pull per gun
   const cat = w.def.cat, sprayN = G.sprayN = G.time - (G.lastKickT || -9) < Math.max(0.25, w.interval * 2.2) ? Math.min(14, (G.sprayN || 0) + 1) : 0; G.lastKickT = G.time;
   const climb = 1 + sprayN * (cat === 'lmg' ? 0.07 : cat === 'smg' ? 0.05 : cat === 'ar' ? 0.06 : 0);
-  const kick = w.recoil * rnd(0.9, 1.1) * (G.adsOn ? 0.72 : 1) * climb * (P.prone ? 0.7 : 1), pull = (w.def.id.charCodeAt(0) % 3 - 1) * 0.45;
-  P.pitch = clamp(P.pitch + kick, -1.5, 1.5); P.recoilAcc += kick * (cat === 'lmg' ? 0.35 : 0.42); P.yaw += (rnd(-1, 1) + pull * Math.min(1, sprayN / 4)) * w.recoil * (G.adsOn ? 0.42 : 0.6) * (cat === 'lmg' ? 1.3 : 1);   // less snaps back on its own: you pull down
-  G.kick = clamp(w.recoil / ((w.def.recoil || w.recoil || 0.011) * recoilK(w.def)), 0.5, 2.2); G.shake = Math.max(G.shake, w.pellets > 1 ? 0.01 : 0.003);   // the gun visibly kicks harder or softer with recoil attachments
+  // 1.2.151 RECOIL PATTERNS: every spray of a gun kicks the same way (learn it, pull against it) + a small random wobble
+  const pat = gbPattern(w.def), pi = Math.min(39, sprayN), wob = 0.1 * (1 - 0.4 * ((w.def.lean || [0, 0, 0])[2]));
+  const kick = w.recoil * (pat.p[pi] + rnd(-wob, wob)) * (G.adsOn ? 0.72 : 1) * climb * (P.prone ? 0.7 : 1);
+  P.pitch = clamp(P.pitch + kick, -1.5, 1.5); P.recoilAcc += kick * (cat === 'lmg' ? 0.35 : 0.42); P.yaw += (pat.y[pi] + rnd(-wob, wob)) * w.recoil * (G.adsOn ? 0.42 : 0.6) * (cat === 'lmg' ? 1.3 : 1);   // less snaps back on its own: you pull down
+  G.kick = clamp(w.recoil / ((w.def.recoil || w.recoil || 0.011) * recoilK(w.def)), 0.5, 2.2) * (w.vkick || 1); G.shake = Math.max(G.shake, w.pellets > 1 ? 0.01 : 0.003);   // the gun visibly kicks harder or softer with recoil attachments
   // muzzle flash on the weapon, light on the world, smoke and a brass casing
   u.flash.visible = !w.stealth; const fs = rnd(0.22, 0.38) * (w.pellets > 1 ? 1.6 : 1) * (G.ads > 0.5 ? 0.38 : 1); u.flash.scale.set(fs, fs, 1); u.flash.material.rotation = rnd(0, 6.28); G.flashT = 0.045;
   vmFlashLight.position.set(viewmodel.position.x, viewmodel.position.y + 0.03, viewmodel.position.z - w.len - 0.1); vmFlashLight.intensity = w.stealth ? 0 : 2.2;

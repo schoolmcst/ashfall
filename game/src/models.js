@@ -185,6 +185,7 @@ function buildSoldierTemplates() {
     // hit zones: head (gun's headshot multiplier) > chest 1.1 > stomach 1.0 > hips 0.9 > upper arm / thigh 0.8 > forearm / shin 0.7
     torso.add(hit(Bx(0.5 * tw, 0.3, 0.34), 0, 0.48, 0, { mult: 1.1, zone: 'chest' }));
     torso.add(hit(Bx(0.5 * tw, 0.36, 0.34), 0, 0.15, 0, { mult: 1, zone: 'stomach' }));
+    torso.add(hit(Bx(0.16, 0.08, 0.36), 0, 0.65, 0, { mult: 1.15, zone: 'neck' }));   // 1.2.151 neck zone
     const head = new THREE.Bone(); head.name = 'head'; head.position.set(0, 0.7, 0); torso.add(head);
     const hparts = [Pt(Sp(1, 12, 10), v.skin, 0, 0, 0, 0, 0, 0, 0.105, 0.13, 0.12), Pt(Bx(0.17, 0.045, 0.05), v.goggle, 0, 0.025, 0.105)];
     if (!scout) hparts.push(Pt(Sp(1, 14, 8, 0, TAU, 0, HALF), v.helm, 0, 0.035, 0, 0, 0, 0, 0.14, 0.125, 0.16), Pt(Cy(0.145, 0.15, 0.025, 14), v.helm, 0, 0.04, 0.0));

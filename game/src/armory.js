@@ -145,6 +145,7 @@ ARMORY_SRC.push(
 );
 const ARMORY = ARMORY_SRC.map(src => {
   const rg = RANGES[src.id], d = Object.assign({ move: 1, ads: 1 }, CAT_BASE[src.cat], src, BALANCE[src.id] || {}, rg ? { eff: rg[0], fallMin: rg[1] } : {});
+  gbDerive(d);   // 1.2.151 GUN BALANCE 2.0 (gunbal.js): TTK-derived damage, bands, zones, lean
   d.recoil *= RECOIL_MUL[d.cat] || 1;
   d.sfxP = SND[d.snd] || SND.rifle; d.base = d; d.magSize = d.mag;
   return Object.freeze(d);

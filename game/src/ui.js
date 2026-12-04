@@ -648,11 +648,12 @@ function tick(dt) {
     const lkx = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0), lky = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0);
     if (lkx || lky) { const k = lerp(1, adsSensMul(), G.ads) * S.sens / 100; P.yaw += lkx * 2.4 * k * dt; P.pitch = clamp(P.pitch + lky * 1.7 * k * dt, -1.5, 1.5); }
     const { moving, sprint } = updatePlayer(dt);
+    try { gbSwayTick(dt); } catch (e) {}
     G.fireT -= dt; if (G.swapT > 0) G.swapT -= dt;
     const w = WEAPONS[G.cur];
     if (G.reloading) { G.reloadT -= dt; if (G.reloadT <= 0) finishReload(); }
     const want = (w.auto ? isFiring() : clickQueued) && !(G.holdT > 0);
-    if (want && !sprint && !G.reloading && G.swapT <= 0 && G.fireT <= 0 && G.state === 'playing' && G.time - (G.sprintEnd || -9) > (perk('endure') ? 0.09 : 0.15)) {
+    if (want && !sprint && !G.reloading && G.swapT <= 0 && G.fireT <= 0 && G.state === 'playing' && G.time - (G.sprintEnd || -9) > (w.stf || 0.15) * (perk('endure') ? 0.6 : 1)) {
       if (w.ammo > 0) shoot(moving); else { sfx.click(); G.fireT = 0.25; startReload(); }
     }
     else if (G.burstLeft > 0 && G.fireT <= 0 && !G.reloading && G.swapT <= 0 && w.ammo > 0 && G.state === 'playing') shoot(moving);
@@ -661,7 +662,7 @@ function tick(dt) {
     try { finTick(dt); } catch (e) {}
     const used = inMatch() ? playerInteract(dt, kb('use') || pad.use) : false; if (M && M.feat) try { featTick(); } catch (e) {}
     if (inMatch()) { updateBots(dt); updateMatch(dt); } else if (M.mode === 'zomb') { zombNav(); updateZombies(dt); } else { updateNav(P.x, P.z); updateWaves(dt); updateEnemies(dt); }
-    updateGrenades(dt); updatePickups(dt); updateHud();
+    updateGrenades(dt); try { gbTick(dt); } catch (e) { reportError(e); } updatePickups(dt); updateHud();
   } else if (G.state === 'menu') { menuCamera(); updateMenuSoldiers(dt); }
   else if (M.mode === 'zomb' && typeof ZC !== 'undefined' && ZC.on && ZC.inGame && (G.state === 'paused' || G.state === 'zdown' || G.state === 'zspec')) { try { zcBackTick(dt); } catch (err) { reportError(err); } }
   else if (G.state === 'paused' && M.online) {   // online the match carries on behind the pause menu (bots, rounds, gravity)

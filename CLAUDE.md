@@ -161,6 +161,21 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.151 (owner's balance list: TTK curves, stepped drop-off, body zones, bullet velocity/drop, class stat budgets, attachment
+  limit (no wildcards: owner said leave them out), counterbalanced parts, stacking caps, recoil patterns, flinch/visual recoil).
+  gunbal.js (before armory.js; gbDerive(d) runs in the ARMORY map before freeze, after BALANCE/RANGES): GB_TTK per class target
+  close kill time (ms, upper torso) x (1 - 0.08 L) -> bullets-to-kill nearest that (gbShotTime handles bursts) -> gbDmgFor(n)
+  (kills in exactly n with room for the +8% damage cap). GB_BANDS edges (scaled by the gun's RANGES reach and L): each band
+  adds exactly one bullet; d.bandsAbs, live stats bands = [[m, k]] (gbBands, range parts stretch edges), dmgFall/botFall
+  use gbFallAt. Zones GB_ZONE head/neck/upper/lower/limb per class (models.js has a neck hitbox now; gbZoneMul maps hitbox
+  zone names). Snipers 101 upper (GB_SRZ: which one-shot the lower torso). Shotguns GB_SG [shots, pellet share]. GB_LEAN
+  [L,H,C] per gun sums to 0 (H: ads, move, sprint-to-fire stf, aimed strafe; C: recoil, sway, velocity). GB_CAP caps the
+  summed attachment mods (slug/flechette have conv:1 and are exempt); GB_PICKS 5 (attach.js equipped() ignores parts past
+  the 5th in slot order; loadout refuses a 6th; .lo-picks counter). gbPattern(def) fixed recoil per gun (shoot() uses it).
+  gunbal2.js (last): gbFire/gbTick ballistic rounds past w.hs (GB_HS) at w.vel (GB_VEL) with gravity, hits through gbHit
+  (no wallbang); gbSwayTick aim sway (hold SPRINT while aimed with mr/sr = hold breath 4 s, then 2 s shaky); flinch by
+  class (game1 hurt knock x w.flinch when aimed); G.kick x w.vkick; ui.js sprint-to-fire uses w.stf. BALANCE panel in the
+  class editor (renderLoStats wrapper, .gb-box). window.GB_API / GB_GET. Test s_gunbal.
 - 1.2.150 TEST (owner: "a little dark; I meant the tone; about as bright as the main menu"): lobbysets.js LS_EXP per set multiplies the
   room exposure (menuroom.js renderFrame wrapper uses 0.9 * MD.expK), lighter/thinner fog, more ward fill light; tvzoom.js
   backgrounds lifted and a lighter vignette.
