@@ -582,3 +582,15 @@ renderFrame = function () {
 };
 window.MD_GET = () => MD;
 window.MD_PAGE = n => mdPage(n);
+
+// 1.2.146: the controller steps through the TV list in order. ui.js spatialFocus compares on-screen boxes; the rows on the
+// tilted, perspective-drawn TV have boxes that overlap their neighbours, so the next row was ruled out and one got skipped.
+const _mdSpatial = spatialFocus;
+spatialFocus = function (d) {
+  const bs = MD.on ? [...document.querySelectorAll('#mdList button')] : [];
+  if (!bs.length || (d !== 'up' && d !== 'down')) return _mdSpatial.apply(this, arguments);
+  const a = document.activeElement, i = bs.indexOf(a);
+  const n = i < 0 ? bs[0] : bs[(i + (d === 'down' ? 1 : -1) + bs.length) % bs.length];
+  try { n.focus(); } catch (e) {} try { sfx.ui(); } catch (e) {}
+};
+window.MD_STEP = d => spatialFocus(d);

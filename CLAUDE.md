@@ -161,6 +161,10 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.146 TEST (owner: "on controller some of the tabs are being skipped"). ui.js spatialFocus picks by on-screen boxes; the TV rows
+  are drawn with a perspective matrix3d, their bounding boxes overlap the next row, so it was ruled out (along < -2) and the one
+  after got focus. menuroom.js wraps spatialFocus: up/down while #mdList has buttons steps by list order (wraps); window.MD_STEP(d)
+  for tests. s_menuroom checks every entry in order + wrap.
 - 1.2.145 PUBLIC (owner said send it) (owner: "take out featured, stash yard, the stash tab; only campaign, multiplayer, zombies, last toke, hotbox horde,
   settings and quit"). menuroom.js MD_ITEMS has only those (REJOIN MATCH went too). Page 1 (the old STASH list: weapons, locker,
   shop, pass...) is still in the code (MD_PAGE(1)) but nothing on the TV opens it; CREATE A CLASS stays reachable from the lobbies.

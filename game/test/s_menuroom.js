@@ -19,6 +19,11 @@ const run = async (p, r) => {
   await p.evaluate(() => document.querySelector('#mdList button[data-i="1"]').focus()); await tap(0); await p.waitForTimeout(800);
   r.padA = await p.evaluate(() => window.__A.curScreen);
   await p.evaluate(() => window.__A.showScreen('menu')); await p.waitForTimeout(800);
+  // controller steps: down from the first entry visits every entry in order, then wraps; up goes back
+  for (let i = 0; i < 40; i++) { if (await p.evaluate(() => { const b = document.querySelector('#mdList button'); if (!window.MD_GET().on || !b) return false; b.focus(); return document.activeElement === b; })) break; await p.waitForTimeout(500); }
+  r.steps = await p.evaluate(() => { const bs = () => [...document.querySelectorAll('#mdList button')], at = () => { const a = document.activeElement; return a && a.closest && a.closest('#mdList') ? a.textContent : '?' + (a && a.tagName); }; const seen = [at()];
+    for (let i = 0; i < bs().length; i++) { window.MD_STEP('down'); seen.push(at()); } window.MD_STEP('up'); seen.push(at()); return { seen, list: bs().map(b => b.textContent) }; });
+  await p.evaluate(() => window.__A.showScreen('menu')); await p.waitForTimeout(800);
   // page 2: every top-bar tab; LOCKER opens the locker; Escape goes back
   await p.evaluate(() => window.MD_PAGE(1)); await p.waitForTimeout(600);
   r.page2 = await p.evaluate(() => [...document.querySelectorAll('#mdList button')].map(b => b.textContent));
@@ -42,6 +47,7 @@ const run = async (p, r) => {
   if (r.room.list[0] !== 'CAMPAIGN' || r.room.list[1] !== 'MULTIPLAYER') bad.push('order');
   if (!r.padFocus.f || r.padFocus.f === r.room.list[0] || r.padFocus.on !== r.padFocus.f || !r.room.list.includes(r.padFocus.f)) bad.push('pad focus ' + JSON.stringify(r.padFocus));
   if (r.padA !== 'lobby') bad.push('pad A');
+  { const L = r.steps.list, want = [...L, L[0], L[L.length - 1]]; if (r.steps.seen.join() !== want.join()) bad.push('pad steps ' + r.steps.seen.join('/')); }
   if (r.classic.on || r.classic.body || r.classic.tiles === 'none' || r.classic.tv !== 'none') bad.push('classic');
   if (r.match.on || r.match.vis || r.match.body || r.match.layers !== 1) bad.push('match');
   if (bad.length) r.SCEN = bad.join(', ');

@@ -1,8 +1,8 @@
 {
- "version": "1.2.145",
+ "version": "1.2.146",
  "notes": [
-  "BETA 1.2.145: the main menu TV lists only CAMPAIGN, MULTIPLAYER, ZOMBIES, LAST TOKE, HOTBOX HORDE, SETTINGS and QUIT"
+  "BETA 1.2.146: controller fix - the D-pad / stick no longer skips entries on the main menu TV; it steps through every one in order"
  ],
- "sha256": "40fe9febfe0f18fe5bf4c2c67b2befc69f09314068e8b1916bbee7f40e679434",
+ "sha256": "809fedb7ad6299be8246ac3052f793d87c2e9ecfc5ca3837bcbfad1334cb4e8d",
  "minApp": "1.0.0"
 }
