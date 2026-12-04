@@ -7,7 +7,7 @@
    STICKER / CHARM. A drawer on the right lists the choices; hovering one previews it on the gun and on the six bars.
    Extras: RANDOM BUILD, DESELECT ALL, bullets-to-kill line, the gun's kills, the workbench (tray, grinder, jar, brass).
    The big 3D picture is the loadout preview (PV in attach.js) drawn into #l3cv (window.L3_CV names the canvas). */
-const L3 = { mode: null, tab: 'att', drawer: null, hov: null, bg: null };
+const L3 = { adv: (() => { try { return localStorage.getItem('ashfall.l3adv') === '1'; } catch (e) { return false; } })(), mode: null, tab: 'att', drawer: null, hov: null, bg: null };
 const L3_CATS = { primary: ['ar', 'smg', 'sg', 'lmg', 'mr', 'sr'], secondary: ['pi', 'la'] };
 const L3_SLOTPOS = { stock: [1, 20], optic: [36, 2], barrel: [58, 6], muzzle: [80, 24], magazine: [34, 80], ammo: [52, 80], underbarrel: [70, 80] };   // our guns point right
 const L3_CUSPOS = { camo: [20, 4], sticker: [52, 4], charm: [8, 70] };
@@ -100,8 +100,9 @@ function l3Render() {
     const want = prim ? 'primary' : 'secondary', cats = L3_CATS[want].filter(k => armoryBy(k).length);
     if (!loCat || !cats.includes(loCat)) loCat = d.cat;
     const list = armoryBy(loCat), idx = Math.max(0, list.findIndex(g => g.id === d.id));
-    h.innerHTML = `<div class="l3-top"><div class="l3-title">${prim ? 'PRIMARY' : 'SECONDARY'} WEAPON SELECT</div><div class="l3-cls">${l3Esc(c.name)}</div></div>` +
-      `<div class="l3-tabs"><span class="l3-pill">LB</span>${cats.map(k => `<button class="l3-tab${k === loCat ? ' on' : ''}" data-l3="cat:${k}">${CATS[k].name}</button>`).join('')}<span class="l3-pill">RB</span></div>` +
+    h.innerHTML = `<div class="l3-top"><div class="l3-title">${prim ? 'PRIMARY' : 'SECONDARY'} WEAPON SELECT</div><div class="l3-cls">${l3Esc(c.name)}</div>` +
+      `<div class="l3-rows"><button class="l3-row${prim ? ' on' : ''}" data-l3="row:p">PRIMARY</button><button class="l3-row${prim ? '' : ' on'}" data-l3="row:s">SECONDARY</button><button class="l3-row" data-l3="cls">CLASS · PERKS · EQUIPMENT</button></div></div>` +
+      `<div class="l3-tabs"><span class="l3-pill">LB</span>${cats.map(k => `<button class="l3-tab${k === loCat ? ' on' : ''}" data-l3="cat:${k}">${CATS[k].name}</button>`).join('')}<span class="l3-pill">RB</span>${l3AdvBtn()}</div>` +
       `<div class="l3-list">${list.map(g => { const th = gunThumb(g.id); return `<button class="l3-card${g.id === d.id ? ' on' : ''}" data-l3="eq:${g.id}" data-l3h="${g.id}"><b>${g.name}</b>${g.id === d.id ? '<i class="l3-dot"></i>' : ''}<span class="l3-sil" data-l3th="${g.id}">${th ? `<img src="${th}" alt="">` : ''}</span></button>`; }).join('')}<div class="l3-count">${idx + 1} / ${list.length}</div></div>` +
       `<div class="l3-info" id="l3Info"></div><canvas id="l3cv" class="l3-cv" data-w="900" data-h="400"></canvas><div class="l3-shadow"></div>` +
       `<div class="l3-bars" id="l3Bars"></div>` + l3Foot([['ESC', 'BACK'], ['CLICK', 'EQUIP'], ['G', 'EQUIP AND OPEN GUNSMITH'], ['DRAG', 'INSPECT']]);
@@ -112,18 +113,33 @@ function l3Render() {
       : slots.map(sl => { const a = equipped(d, sl), p = L3_SLOTPOS[sl] || [5, 5], fac = a === stockFor(d, sl), bottom = p[1] > 60;
         return `<button class="l3-box${L3.drawer === sl ? ' on' : ''}${fac ? '' : ' set'}" style="left:${p[0]}%;${bottom ? 'bottom:' + (100 - p[1] - 14) + '%' : 'top:' + p[1] + '%'}" data-l3="dr:${sl}"><small>${SLOT_NAME[sl]}</small><b>${fac ? '' : l3Esc(a.name)}</b>${fac ? '' : '<i class="l3-dot"></i>'}</button>`; }).join('');
     h.innerHTML = `<div class="l3-top"><div class="l3-title">${l3Esc(d.name)}</div><div class="l3-cls">${CATS[d.cat].name} · ${l3Esc(c.name)}</div></div>` +
-      `<div class="l3-tabs"><span class="l3-pill">LB</span><button class="l3-tab${cus ? '' : ' on'}" data-l3="tab:att">ATTACHMENTS</button><button class="l3-tab${cus ? ' on' : ''}" data-l3="tab:cus">CUSTOMIZE</button><span class="l3-pill">RB</span></div>` +
+      `<div class="l3-tabs"><span class="l3-pill">LB</span><button class="l3-tab${cus ? '' : ' on'}" data-l3="tab:att">ATTACHMENTS</button><button class="l3-tab${cus ? ' on' : ''}" data-l3="tab:cus">CUSTOMIZE</button><span class="l3-pill">RB</span>${l3AdvBtn()}</div>` +
       `<div class="l3-stage"><canvas id="l3cv" class="l3-cv" data-w="1100" data-h="460"></canvas>${boxes}</div>` +
       `<div class="l3-left"><div class="l3-eq">EQUIPPED ${n} / ${GB_PICKS} <span>${Array.from({ length: GB_PICKS }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></div><div class="l3-bars" id="l3Bars"></div>` +
       `<div class="l3-acts"><button class="l3-btn" data-l3="rand">RANDOM BUILD</button><button class="l3-btn" data-l3="clear">DESELECT ALL</button><button class="l3-btn" data-l3="ws">CHANGE WEAPON</button></div></div>` +
       `<div class="l3-drawer${L3.drawer ? ' open' : ''}" id="l3Dr"></div>` + l3Foot([['ESC', L3.drawer ? 'CLOSE' : 'BACK'], ['CLICK', 'SELECT'], ['Y', 'DESELECT ALL'], ['DRAG', 'INSPECT'], ['SCROLL', 'ZOOM']]);
     l3Drawer();
   }
+  if (L3.adv) h.insertAdjacentHTML('beforeend', '<div class="l3-adv" id="l3Adv"></div>');
+  h.classList.toggle('adv', !!L3.adv);
   window.L3_CV = 'l3cv'; l3Side(); l3Want();
+}
+// ADVANCED: the whole stat sheet (damage range, advanced stats, balance) for the gun / the part under the pointer
+function l3AdvBtn() { return `<button class="l3-tab l3-advb${L3.adv ? ' on' : ''}" data-l3="adv">ADVANCED <em>V</em></button>`; }
+function l3AdvFill() {
+  const el = $('l3Adv'); if (!el) return;
+  const d = l3Def(); let cur, pv = null, shown = d;
+  if (L3.mode === 'ws') { cur = computeStats(d); if (loPrevW && loPrevW !== d) { pv = computeStats(loPrevW); shown = loPrevW; } }
+  else { cur = computeStats(d); if (loPreview) pv = computeStats(d, loPreview); }
+  const sh = pv || cur;
+  el.innerHTML = `<div class="l3-advh">${l3Esc(shown.name)}<span>${pv ? (L3.mode === 'ws' ? 'COMPARED WITH ' + l3Esc(d.name) : 'WITH ' + l3Esc(loPreview.name)) : 'ADVANCED STATS'}</span></div>` +
+    (pv ? '<div class="lo-legend"><span class="up">GREEN = BETTER</span><span class="down">RED = WORSE</span></div>' : '') +
+    (sh.blast ? '' : dmgRangeHtml(cur, pv)) + advStatsHtml(cur, pv) + gbStatsHtml(sh, shown);
 }
 function l3Foot(items) { return `<div class="l3-foot">${items.map(([k, t]) => `<span><em>${k}</em>${t}</span>`).join('')}<span class="l3-beta">ASHFALL · BETA</span></div>`; }
 // the parts that change on hover: the info block and the bars
 function l3Side() {
+  try { l3AdvFill(); } catch (e) { reportError(e); }
   const d = l3Def(), bars = $('l3Bars');
   if (L3.mode === 'ws') {
     const g = loPrevW || d, s = computeStats(g), cur = computeStats(d), eq = g.id === d.id, info = $('l3Info');
@@ -157,6 +173,9 @@ function l3Drawer() {
 function l3Act(a, el) {
   const c = activeClass(), d = l3Def(), [k, v] = a.split(':');
   if (k === 'cat') { loCat = v; l3Render(); sfx.ui(); return; }
+  if (k === 'adv') { L3.adv = !L3.adv; try { localStorage.setItem('ashfall.l3adv', L3.adv ? '1' : ''); } catch (e) {} l3Render(); sfx.ui(); return; }
+  if (k === 'row') { loRow = v; loCat = null; loPrevW = null; L3.hov = null; l3Render(); sfx.ui(); return; }
+  if (k === 'cls') { L3.drawer = null; l3Close(); return; }
   if (k === 'eq' || k === 'eqgs') { if (loRow === 'p' || loRow === 'pa') c.p = v; else c.s = v; saveClasses(); loPrevW = null; sfx.ui();
     if (k === 'eqgs') { L3.mode = 'gs'; loRow = loRow === 'p' || loRow === 'pa' ? 'pa' : 'sa'; L3.tab = 'att'; L3.drawer = null; }
     l3Render(); setTimeout(() => { const f = document.querySelector(k === 'eqgs' ? '#l3 .l3-box' : `#l3 [data-l3="eq:${v}"]`); if (f) f.focus(); }, 0); return; }
@@ -211,6 +230,7 @@ actions = function (a) { if (a === 'lo-reset' && curScreen === 'loadout' && L3.m
 addEventListener('keydown', e => {
   if (curScreen !== 'loadout' || !L3.mode) return;
   if (e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); l3Close(); }
+  else if (e.code === 'KeyV' && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) { e.preventDefault(); l3Act('adv'); }
   else if (e.code === 'KeyG' && L3.mode === 'ws') { e.preventDefault(); l3Act('eqgs:' + (loPrevW || l3Def()).id); }
 }, true);
 const _l3Thumb = thumbTick;
@@ -256,6 +276,14 @@ thumbTick = function () {
 #l3 .l3-bar{display:grid;grid-template-columns:82px 1fr;gap:10px;align-items:center;font-size:10.5px;letter-spacing:.1em;margin:4px 0}
 #l3 .l3-bar div{position:relative;height:4px;background:rgba(255,255,255,.1)}
 #l3 .l3-bar i{position:absolute;left:0;top:0;height:100%;background:#e4ece0}#l3 .l3-bar i.up{background:#8fe06a}#l3 .l3-bar i.dn{background:#ff6a50}
+#l3 .l3-rows{display:flex;gap:4px;margin-left:14px}#l3 .l3-row{background:rgba(20,26,22,.7);border:1px solid rgba(255,255,255,.16);color:#dfe8dc;font-size:11px;font-weight:700;letter-spacing:.14em;padding:6px 12px;cursor:pointer}
+#l3 .l3-row.on{background:#b6f08f;color:#0d140b;border-color:#b6f08f}#l3 .l3-row:hover,#l3 .l3-row:focus{border-color:#b6f08f;outline:none}
+#l3 .l3-advb{margin-left:18px;border:1px solid rgba(182,240,143,.4)!important}#l3 .l3-advb em{font-style:normal;font-size:9px;opacity:.6;margin-left:6px;border:1px solid rgba(255,255,255,.35);padding:0 4px}
+#l3 .l3-adv{position:absolute;right:2vw;top:15vh;bottom:7vh;width:min(410px,30vw);min-width:300px;overflow-y:auto;background:rgba(8,11,9,.92);border:1px solid rgba(160,230,140,.22);padding:12px 16px;z-index:4;font-size:12px}
+#l3 .l3-advh{font-size:18px;font-weight:800;letter-spacing:.06em;margin-bottom:6px}#l3 .l3-advh span{display:block;font-size:10px;font-weight:600;letter-spacing:.16em;opacity:.6}
+#l3.adv.l3-ws .l3-cv{right:calc(min(410px,30vw) + 3vw);width:min(44vw,720px);top:36vh}#l3.adv.l3-ws .l3-bars{left:30vw}#l3.adv .l3-stage{right:calc(min(410px,30vw) + 3vw)}
+#l3.adv.l3-ws .l3-info{width:min(30vw,440px)}
+#l3.dr.adv .l3-adv{right:calc(min(380px,32vw) + 8px);width:300px;min-width:280px;font-size:11px}#l3.dr.adv .l3-stage{right:calc(min(380px,32vw) + 318px)}
 #l3 .l3-foot{position:absolute;left:0;right:0;bottom:0;height:5.5vh;min-height:34px;display:flex;gap:20px;align-items:center;padding:0 3vw;background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:11px;letter-spacing:.12em}
 #l3 .l3-foot em{font-style:normal;font-weight:700;background:rgba(255,255,255,.16);padding:2px 6px;border-radius:3px;margin-right:6px;font-size:10px}
 #l3 .l3-beta{margin-left:auto;opacity:.5}
@@ -293,4 +321,6 @@ thumbTick = function () {
 })();
 window.L3_GET = () => L3; window.L3_OPEN = (m, r) => { if (curScreen !== 'loadout') openLoadout('menu'); l3Open(m, r); }; window.L3_ACT = a => l3Act(a);
 const _l3OpenLo = openLoadout;
-openLoadout = function () { L3.mode = null; L3.drawer = null; const el = $('loadout'); if (el) el.classList.remove('l3on'); return _l3OpenLo.apply(this, arguments); };
+openLoadout = function () { L3.mode = null; L3.drawer = null; const el = $('loadout'); if (el) el.classList.remove('l3on'); const r = _l3OpenLo.apply(this, arguments);
+  if (!window.L3_CLASSIC) try { l3Open('ws', 'p'); setTimeout(() => { const f = document.querySelector('#l3 .l3-card.on'); if (f) f.focus(); }, 0); } catch (e) { reportError(e); }   // 1.2.153: the WEAPONS tab lands on the new weapon select
+  return r; };

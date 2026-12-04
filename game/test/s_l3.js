@@ -30,6 +30,22 @@ module.exports = async p => {
   const st = await p.evaluate(() => ({ mode: window.L3_GET().mode, scr: document.querySelector('#loadout').classList.contains('l3on') }));
   if (st.mode || st.scr) bad.push('did not close ' + JSON.stringify(st));
   await p.evaluate(() => window.L3_ACT('clear'));
+  // 1.2.153: the WEAPONS tab lands on the weapon select; ADVANCED panel; CLASS goes to the class panel
+  await p.evaluate(() => window.GB_API.openLo()); await p.waitForTimeout(2500);
+  if (await p.evaluate(() => window.L3_GET().mode) !== 'ws') bad.push('WEAPONS tab did not open the weapon select');
+  await p.evaluate(() => { if (!window.L3_GET().adv) window.L3_ACT('adv'); }); await p.waitForTimeout(2500);
+  if (!(await p.evaluate(() => /ADVANCED STATS/.test((document.querySelector('#l3Adv') || {}).textContent || '')))) bad.push('no advanced panel');
+  await p.hover('#l3 .l3-card:nth-child(3)'); await p.waitForTimeout(2000);
+  await p.screenshot({ path: path.join(out, 'l3_ws_adv.png') });
+  await p.evaluate(() => window.L3_ACT('eqgs:marc')); await p.waitForTimeout(2500);
+  await p.evaluate(() => window.L3_ACT('dr:muzzle')); await p.waitForTimeout(600);
+  const mz = await p.$$('#l3Dr .l3-it'); if (mz[1]) await mz[1].hover(); await p.waitForTimeout(2000);
+  if (!(await p.evaluate(() => /WITH /.test((document.querySelector('#l3Adv .l3-advh') || {}).textContent || '')))) bad.push('advanced panel does not compare the part');
+  await p.screenshot({ path: path.join(out, 'l3_gs_adv.png') });
+  await p.evaluate(() => { window.L3_ACT('x'); window.L3_ACT('ws'); window.L3_ACT('row:s'); }); await p.waitForTimeout(1200);
+  await p.screenshot({ path: path.join(out, 'l3_ws_sec.png') });
+  await p.evaluate(() => { window.L3_ACT('adv'); window.L3_ACT('cls'); }); await p.waitForTimeout(800);
+  if (await p.evaluate(() => window.L3_GET().mode)) bad.push('CLASS did not go back to the class panel');
   if (bad.length) throw new Error(bad.join('; '));
   return { ok: 1 };
 };

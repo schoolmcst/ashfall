@@ -43,8 +43,8 @@ animEnemy = function (e, dt, sp) {
   try {
     if (sp < 0.3 && !(e.crouchK > 0.3)) { const t = NOW * 0.55 + (e.phase0 || 0); g.hips.rotation.z = Math.sin(t) * 0.025; g.torso.rotation.z = -Math.sin(t) * 0.02; g.head.rotation.z = Math.sin(t * 0.7) * 0.03; } else { g.hips.rotation.z *= 0.9; g.torso.rotation.z *= 0.9; }
     if (!gcHi() || e.zombie || e.hhMob || e.dog) return r;
-    if (!e.gcEyes && g.head) { if (!GC.eyeGeo) { const a = new THREE.SphereGeometry(0.017, 6, 4), b2 = a.clone(); a.translate(-0.05, 0, 0); b2.translate(0.05, 0, 0); GC.eyeGeo = gmMerge ? gmMerge([a, b2]) : a; GC.eyeMat = new THREE.MeshStandardMaterial({ color: 0x14100c, roughness: 0.2 }); }
-      const m = new THREE.Mesh(GC.eyeGeo, GC.eyeMat); m.position.set(0, 0.12, 0.112); g.head.add(m); e.gcEyes = m; e.gcBlink = rnd(1, 4); }
+    if (!e.gcEyes && g.head) { if (!GC.eyeGeo) { const a = new THREE.SphereGeometry(0.0065, 6, 4), b2 = a.clone(); a.translate(-0.034, 0, 0); b2.translate(0.034, 0, 0); GC.eyeGeo = gmMerge ? gmMerge([a, b2]) : a; GC.eyeMat = new THREE.MeshStandardMaterial({ color: 0x14100c, roughness: 0.2 }); }
+      const m = new THREE.Mesh(GC.eyeGeo, GC.eyeMat); m.position.set(0, -0.012, 0.106); g.head.add(m); e.gcEyes = m; e.gcBlink = rnd(1, 4); }
     if (e.gcEyes) { e.gcBlink -= dt; e.gcEyes.scale.y = e.gcBlink < 0.12 && e.gcBlink > 0 ? 0.15 : 1; if (e.gcBlink <= 0) e.gcBlink = rnd(2, 5); }
     if (e.tg && e.tg !== 'P' && e.tg.group) { /* bots aiming at a bot */ }
     const tgt = e.lkp || (e.target && e.target.group ? e.target.group.position : null) || (e.los && typeof P !== 'undefined' ? P : null);

@@ -161,6 +161,22 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.153 TEST (owner: "add an advanced tab to see the advanced stats; fix all of the player models and bot models, as realistic as possible
+  and actually hold the gun right"; also "the weapons tab didn't change in the test game"). loadout3.js: the WEAPONS tab (openLoadout wrapper)
+  now lands on WEAPON SELECT (primary); PRIMARY / SECONDARY / CLASS · PERKS · EQUIPMENT buttons in its header (actions row:p/s, cls = back to
+  the old class panel); ADVANCED button (V; L3.adv, saved in ashfall.l3adv) shows #l3Adv = dmgRangeHtml + advStatsHtml + gbStatsHtml for the
+  gun / hovered gun / hovered part (l3AdvFill from l3Side). window.L3_CLASSIC skips the auto-open. solreal.js (last): HOLD - botguns.js
+  calls srGrips(g, holder, L) before merging: grip points from the view model's handR / handL gloves + the stock end, stored in
+  tpl.userData.grips. seatGun is replaced by srSeat: stock in the shoulder pocket (aim level, relaxed low ready -0.46 rad), pistols out in
+  front, torso bladed into the gun, then two-bone IK srIK (L1 0.28, L2 0.3, poles down/out) puts each hand on its grip; the support hand
+  slides back along the handguard until reachable; reloads move it to the mag. BODY - a skinify wrapper (srDress) swaps the blocky
+  Blender limbs ('upper','fore','thigh','shin' groups) for lathed muscle-shaped ones, gloved fists with fingers, elbow/knee pads, boots
+  with soles/heel/laces, thigh pockets + holster, watch, collar, radio + antenna, helmet rails + NVG mount, face shapes (brow, nose,
+  chin, ears) in the atlas, plus a vertex-coloured 'srFace' mesh on the head bone (eyes, irises, brows, lids, lips, stubble; colours
+  convertSRGBToLinear). The helmet rim is at head-local y ~0.015, so the face sits below it (eyes y -0.012). gfxchar's blinking eyes
+  moved there. TEST NOTE: renderer.info.autoReset is false in the game, so skinned meshes update once per info.reset(): picture
+  scripts that render several times must call renderer.info.reset() before each render. Pictures: test/_soldiers.js (TAG, MAP,
+  POSE=pistol|crouch|reload|run, MARK=1 shows hand/grip markers).
 - 1.2.152 TEST (owner sent two pictures of a shooter's weapon select + gunsmith: "make the loadout tab look like this ... add your own
   small things"; our own layout/art). loadout3.js (last): #l3 full-screen layer inside #loadout (#loadout.l3on hides the class
   panel). Clicking PRIMARY / SECONDARY WEAPON opens WEAPON SELECT (L3.mode 'ws': category tabs LB/RB, gun cards with silhouettes

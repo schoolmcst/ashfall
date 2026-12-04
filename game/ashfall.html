@@ -15386,7 +15386,8 @@ function botGunVisual(e, def, atts, camo) {
     g.traverse(o => { if (!o.isMesh || (o.material && o.material.blending === THREE.AdditiveBlending)) return; for (let p = o; p; p = p.parent) if (!p.visible) return; box.expandByObject(o); });
     const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()), L = BOT_LEN[def.cat] || 0.86;
     g.position.sub(c); holder.scale.setScalar(L / Math.max(sz.z, sz.x, 0.1)); holder.rotation.y = Math.PI;   // view models point down -z, the rig's gun points +z
-    tpl = botGunMerge(holder); tpl.userData.len = L; BOTGUN_CACHE.set(key, tpl);
+    let grips = null; try { grips = srGrips(g, holder, L); } catch (err) {}   // 1.2.153: where the hands go
+    tpl = botGunMerge(holder); tpl.userData.len = L; if (grips) tpl.userData.grips = grips; BOTGUN_CACHE.set(key, tpl);
     if (BOTGUN_CACHE.size > 48) BOTGUN_CACHE.delete(BOTGUN_CACHE.keys().next().value);
   }
   const vis = tpl.clone(), L = tpl.userData.len, cz = def.cat === 'pi' ? 0.06 : L / 2 - 0.22;
@@ -34315,8 +34316,8 @@ animEnemy = function (e, dt, sp) {
   try {
     if (sp < 0.3 && !(e.crouchK > 0.3)) { const t = NOW * 0.55 + (e.phase0 || 0); g.hips.rotation.z = Math.sin(t) * 0.025; g.torso.rotation.z = -Math.sin(t) * 0.02; g.head.rotation.z = Math.sin(t * 0.7) * 0.03; } else { g.hips.rotation.z *= 0.9; g.torso.rotation.z *= 0.9; }
     if (!gcHi() || e.zombie || e.hhMob || e.dog) return r;
-    if (!e.gcEyes && g.head) { if (!GC.eyeGeo) { const a = new THREE.SphereGeometry(0.017, 6, 4), b2 = a.clone(); a.translate(-0.05, 0, 0); b2.translate(0.05, 0, 0); GC.eyeGeo = gmMerge ? gmMerge([a, b2]) : a; GC.eyeMat = new THREE.MeshStandardMaterial({ color: 0x14100c, roughness: 0.2 }); }
-      const m = new THREE.Mesh(GC.eyeGeo, GC.eyeMat); m.position.set(0, 0.12, 0.112); g.head.add(m); e.gcEyes = m; e.gcBlink = rnd(1, 4); }
+    if (!e.gcEyes && g.head) { if (!GC.eyeGeo) { const a = new THREE.SphereGeometry(0.0065, 6, 4), b2 = a.clone(); a.translate(-0.034, 0, 0); b2.translate(0.034, 0, 0); GC.eyeGeo = gmMerge ? gmMerge([a, b2]) : a; GC.eyeMat = new THREE.MeshStandardMaterial({ color: 0x14100c, roughness: 0.2 }); }
+      const m = new THREE.Mesh(GC.eyeGeo, GC.eyeMat); m.position.set(0, -0.012, 0.106); g.head.add(m); e.gcEyes = m; e.gcBlink = rnd(1, 4); }
     if (e.gcEyes) { e.gcBlink -= dt; e.gcEyes.scale.y = e.gcBlink < 0.12 && e.gcBlink > 0 ? 0.15 : 1; if (e.gcBlink <= 0) e.gcBlink = rnd(2, 5); }
     if (e.tg && e.tg !== 'P' && e.tg.group) { /* bots aiming at a bot */ }
     const tgt = e.lkp || (e.target && e.target.group ? e.target.group.position : null) || (e.los && typeof P !== 'undefined' ? P : null);
@@ -36714,7 +36715,7 @@ window.GB_API = { ARM: () => ARM, ARMORY: () => ARMORY, stats: (id, ovr) => comp
    STICKER / CHARM. A drawer on the right lists the choices; hovering one previews it on the gun and on the six bars.
    Extras: RANDOM BUILD, DESELECT ALL, bullets-to-kill line, the gun's kills, the workbench (tray, grinder, jar, brass).
    The big 3D picture is the loadout preview (PV in attach.js) drawn into #l3cv (window.L3_CV names the canvas). */
-const L3 = { mode: null, tab: 'att', drawer: null, hov: null, bg: null };
+const L3 = { adv: (() => { try { return localStorage.getItem('ashfall.l3adv') === '1'; } catch (e) { return false; } })(), mode: null, tab: 'att', drawer: null, hov: null, bg: null };
 const L3_CATS = { primary: ['ar', 'smg', 'sg', 'lmg', 'mr', 'sr'], secondary: ['pi', 'la'] };
 const L3_SLOTPOS = { stock: [1, 20], optic: [36, 2], barrel: [58, 6], muzzle: [80, 24], magazine: [34, 80], ammo: [52, 80], underbarrel: [70, 80] };   // our guns point right
 const L3_CUSPOS = { camo: [20, 4], sticker: [52, 4], charm: [8, 70] };
@@ -36807,8 +36808,9 @@ function l3Render() {
     const want = prim ? 'primary' : 'secondary', cats = L3_CATS[want].filter(k => armoryBy(k).length);
     if (!loCat || !cats.includes(loCat)) loCat = d.cat;
     const list = armoryBy(loCat), idx = Math.max(0, list.findIndex(g => g.id === d.id));
-    h.innerHTML = `<div class="l3-top"><div class="l3-title">${prim ? 'PRIMARY' : 'SECONDARY'} WEAPON SELECT</div><div class="l3-cls">${l3Esc(c.name)}</div></div>` +
-      `<div class="l3-tabs"><span class="l3-pill">LB</span>${cats.map(k => `<button class="l3-tab${k === loCat ? ' on' : ''}" data-l3="cat:${k}">${CATS[k].name}</button>`).join('')}<span class="l3-pill">RB</span></div>` +
+    h.innerHTML = `<div class="l3-top"><div class="l3-title">${prim ? 'PRIMARY' : 'SECONDARY'} WEAPON SELECT</div><div class="l3-cls">${l3Esc(c.name)}</div>` +
+      `<div class="l3-rows"><button class="l3-row${prim ? ' on' : ''}" data-l3="row:p">PRIMARY</button><button class="l3-row${prim ? '' : ' on'}" data-l3="row:s">SECONDARY</button><button class="l3-row" data-l3="cls">CLASS · PERKS · EQUIPMENT</button></div></div>` +
+      `<div class="l3-tabs"><span class="l3-pill">LB</span>${cats.map(k => `<button class="l3-tab${k === loCat ? ' on' : ''}" data-l3="cat:${k}">${CATS[k].name}</button>`).join('')}<span class="l3-pill">RB</span>${l3AdvBtn()}</div>` +
       `<div class="l3-list">${list.map(g => { const th = gunThumb(g.id); return `<button class="l3-card${g.id === d.id ? ' on' : ''}" data-l3="eq:${g.id}" data-l3h="${g.id}"><b>${g.name}</b>${g.id === d.id ? '<i class="l3-dot"></i>' : ''}<span class="l3-sil" data-l3th="${g.id}">${th ? `<img src="${th}" alt="">` : ''}</span></button>`; }).join('')}<div class="l3-count">${idx + 1} / ${list.length}</div></div>` +
       `<div class="l3-info" id="l3Info"></div><canvas id="l3cv" class="l3-cv" data-w="900" data-h="400"></canvas><div class="l3-shadow"></div>` +
       `<div class="l3-bars" id="l3Bars"></div>` + l3Foot([['ESC', 'BACK'], ['CLICK', 'EQUIP'], ['G', 'EQUIP AND OPEN GUNSMITH'], ['DRAG', 'INSPECT']]);
@@ -36819,18 +36821,33 @@ function l3Render() {
       : slots.map(sl => { const a = equipped(d, sl), p = L3_SLOTPOS[sl] || [5, 5], fac = a === stockFor(d, sl), bottom = p[1] > 60;
         return `<button class="l3-box${L3.drawer === sl ? ' on' : ''}${fac ? '' : ' set'}" style="left:${p[0]}%;${bottom ? 'bottom:' + (100 - p[1] - 14) + '%' : 'top:' + p[1] + '%'}" data-l3="dr:${sl}"><small>${SLOT_NAME[sl]}</small><b>${fac ? '' : l3Esc(a.name)}</b>${fac ? '' : '<i class="l3-dot"></i>'}</button>`; }).join('');
     h.innerHTML = `<div class="l3-top"><div class="l3-title">${l3Esc(d.name)}</div><div class="l3-cls">${CATS[d.cat].name} · ${l3Esc(c.name)}</div></div>` +
-      `<div class="l3-tabs"><span class="l3-pill">LB</span><button class="l3-tab${cus ? '' : ' on'}" data-l3="tab:att">ATTACHMENTS</button><button class="l3-tab${cus ? ' on' : ''}" data-l3="tab:cus">CUSTOMIZE</button><span class="l3-pill">RB</span></div>` +
+      `<div class="l3-tabs"><span class="l3-pill">LB</span><button class="l3-tab${cus ? '' : ' on'}" data-l3="tab:att">ATTACHMENTS</button><button class="l3-tab${cus ? ' on' : ''}" data-l3="tab:cus">CUSTOMIZE</button><span class="l3-pill">RB</span>${l3AdvBtn()}</div>` +
       `<div class="l3-stage"><canvas id="l3cv" class="l3-cv" data-w="1100" data-h="460"></canvas>${boxes}</div>` +
       `<div class="l3-left"><div class="l3-eq">EQUIPPED ${n} / ${GB_PICKS} <span>${Array.from({ length: GB_PICKS }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></div><div class="l3-bars" id="l3Bars"></div>` +
       `<div class="l3-acts"><button class="l3-btn" data-l3="rand">RANDOM BUILD</button><button class="l3-btn" data-l3="clear">DESELECT ALL</button><button class="l3-btn" data-l3="ws">CHANGE WEAPON</button></div></div>` +
       `<div class="l3-drawer${L3.drawer ? ' open' : ''}" id="l3Dr"></div>` + l3Foot([['ESC', L3.drawer ? 'CLOSE' : 'BACK'], ['CLICK', 'SELECT'], ['Y', 'DESELECT ALL'], ['DRAG', 'INSPECT'], ['SCROLL', 'ZOOM']]);
     l3Drawer();
   }
+  if (L3.adv) h.insertAdjacentHTML('beforeend', '<div class="l3-adv" id="l3Adv"></div>');
+  h.classList.toggle('adv', !!L3.adv);
   window.L3_CV = 'l3cv'; l3Side(); l3Want();
+}
+// ADVANCED: the whole stat sheet (damage range, advanced stats, balance) for the gun / the part under the pointer
+function l3AdvBtn() { return `<button class="l3-tab l3-advb${L3.adv ? ' on' : ''}" data-l3="adv">ADVANCED <em>V</em></button>`; }
+function l3AdvFill() {
+  const el = $('l3Adv'); if (!el) return;
+  const d = l3Def(); let cur, pv = null, shown = d;
+  if (L3.mode === 'ws') { cur = computeStats(d); if (loPrevW && loPrevW !== d) { pv = computeStats(loPrevW); shown = loPrevW; } }
+  else { cur = computeStats(d); if (loPreview) pv = computeStats(d, loPreview); }
+  const sh = pv || cur;
+  el.innerHTML = `<div class="l3-advh">${l3Esc(shown.name)}<span>${pv ? (L3.mode === 'ws' ? 'COMPARED WITH ' + l3Esc(d.name) : 'WITH ' + l3Esc(loPreview.name)) : 'ADVANCED STATS'}</span></div>` +
+    (pv ? '<div class="lo-legend"><span class="up">GREEN = BETTER</span><span class="down">RED = WORSE</span></div>' : '') +
+    (sh.blast ? '' : dmgRangeHtml(cur, pv)) + advStatsHtml(cur, pv) + gbStatsHtml(sh, shown);
 }
 function l3Foot(items) { return `<div class="l3-foot">${items.map(([k, t]) => `<span><em>${k}</em>${t}</span>`).join('')}<span class="l3-beta">ASHFALL · BETA</span></div>`; }
 // the parts that change on hover: the info block and the bars
 function l3Side() {
+  try { l3AdvFill(); } catch (e) { reportError(e); }
   const d = l3Def(), bars = $('l3Bars');
   if (L3.mode === 'ws') {
     const g = loPrevW || d, s = computeStats(g), cur = computeStats(d), eq = g.id === d.id, info = $('l3Info');
@@ -36864,6 +36881,9 @@ function l3Drawer() {
 function l3Act(a, el) {
   const c = activeClass(), d = l3Def(), [k, v] = a.split(':');
   if (k === 'cat') { loCat = v; l3Render(); sfx.ui(); return; }
+  if (k === 'adv') { L3.adv = !L3.adv; try { localStorage.setItem('ashfall.l3adv', L3.adv ? '1' : ''); } catch (e) {} l3Render(); sfx.ui(); return; }
+  if (k === 'row') { loRow = v; loCat = null; loPrevW = null; L3.hov = null; l3Render(); sfx.ui(); return; }
+  if (k === 'cls') { L3.drawer = null; l3Close(); return; }
   if (k === 'eq' || k === 'eqgs') { if (loRow === 'p' || loRow === 'pa') c.p = v; else c.s = v; saveClasses(); loPrevW = null; sfx.ui();
     if (k === 'eqgs') { L3.mode = 'gs'; loRow = loRow === 'p' || loRow === 'pa' ? 'pa' : 'sa'; L3.tab = 'att'; L3.drawer = null; }
     l3Render(); setTimeout(() => { const f = document.querySelector(k === 'eqgs' ? '#l3 .l3-box' : `#l3 [data-l3="eq:${v}"]`); if (f) f.focus(); }, 0); return; }
@@ -36918,6 +36938,7 @@ actions = function (a) { if (a === 'lo-reset' && curScreen === 'loadout' && L3.m
 addEventListener('keydown', e => {
   if (curScreen !== 'loadout' || !L3.mode) return;
   if (e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); l3Close(); }
+  else if (e.code === 'KeyV' && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) { e.preventDefault(); l3Act('adv'); }
   else if (e.code === 'KeyG' && L3.mode === 'ws') { e.preventDefault(); l3Act('eqgs:' + (loPrevW || l3Def()).id); }
 }, true);
 const _l3Thumb = thumbTick;
@@ -36963,6 +36984,14 @@ thumbTick = function () {
 #l3 .l3-bar{display:grid;grid-template-columns:82px 1fr;gap:10px;align-items:center;font-size:10.5px;letter-spacing:.1em;margin:4px 0}
 #l3 .l3-bar div{position:relative;height:4px;background:rgba(255,255,255,.1)}
 #l3 .l3-bar i{position:absolute;left:0;top:0;height:100%;background:#e4ece0}#l3 .l3-bar i.up{background:#8fe06a}#l3 .l3-bar i.dn{background:#ff6a50}
+#l3 .l3-rows{display:flex;gap:4px;margin-left:14px}#l3 .l3-row{background:rgba(20,26,22,.7);border:1px solid rgba(255,255,255,.16);color:#dfe8dc;font-size:11px;font-weight:700;letter-spacing:.14em;padding:6px 12px;cursor:pointer}
+#l3 .l3-row.on{background:#b6f08f;color:#0d140b;border-color:#b6f08f}#l3 .l3-row:hover,#l3 .l3-row:focus{border-color:#b6f08f;outline:none}
+#l3 .l3-advb{margin-left:18px;border:1px solid rgba(182,240,143,.4)!important}#l3 .l3-advb em{font-style:normal;font-size:9px;opacity:.6;margin-left:6px;border:1px solid rgba(255,255,255,.35);padding:0 4px}
+#l3 .l3-adv{position:absolute;right:2vw;top:15vh;bottom:7vh;width:min(410px,30vw);min-width:300px;overflow-y:auto;background:rgba(8,11,9,.92);border:1px solid rgba(160,230,140,.22);padding:12px 16px;z-index:4;font-size:12px}
+#l3 .l3-advh{font-size:18px;font-weight:800;letter-spacing:.06em;margin-bottom:6px}#l3 .l3-advh span{display:block;font-size:10px;font-weight:600;letter-spacing:.16em;opacity:.6}
+#l3.adv.l3-ws .l3-cv{right:calc(min(410px,30vw) + 3vw);width:min(44vw,720px);top:36vh}#l3.adv.l3-ws .l3-bars{left:30vw}#l3.adv .l3-stage{right:calc(min(410px,30vw) + 3vw)}
+#l3.adv.l3-ws .l3-info{width:min(30vw,440px)}
+#l3.dr.adv .l3-adv{right:calc(min(380px,32vw) + 8px);width:300px;min-width:280px;font-size:11px}#l3.dr.adv .l3-stage{right:calc(min(380px,32vw) + 318px)}
 #l3 .l3-foot{position:absolute;left:0;right:0;bottom:0;height:5.5vh;min-height:34px;display:flex;gap:20px;align-items:center;padding:0 3vw;background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:11px;letter-spacing:.12em}
 #l3 .l3-foot em{font-style:normal;font-weight:700;background:rgba(255,255,255,.16);padding:2px 6px;border-radius:3px;margin-right:6px;font-size:10px}
 #l3 .l3-beta{margin-left:auto;opacity:.5}
@@ -37000,7 +37029,225 @@ thumbTick = function () {
 })();
 window.L3_GET = () => L3; window.L3_OPEN = (m, r) => { if (curScreen !== 'loadout') openLoadout('menu'); l3Open(m, r); }; window.L3_ACT = a => l3Act(a);
 const _l3OpenLo = openLoadout;
-openLoadout = function () { L3.mode = null; L3.drawer = null; const el = $('loadout'); if (el) el.classList.remove('l3on'); return _l3OpenLo.apply(this, arguments); };
+openLoadout = function () { L3.mode = null; L3.drawer = null; const el = $('loadout'); if (el) el.classList.remove('l3on'); const r = _l3OpenLo.apply(this, arguments);
+  if (!window.L3_CLASSIC) try { l3Open('ws', 'p'); setTimeout(() => { const f = document.querySelector('#l3 .l3-card.on'); if (f) f.focus(); }, 0); } catch (e) { reportError(e); }   // 1.2.153: the WEAPONS tab lands on the new weapon select
+  return r; };
+/* ================================================================== REAL SOLDIERS (1.2.153)
+   HOLD: every soldier (bots, online players, lobby squads) now holds the gun like a person. srGrips (called from
+   botGunVisual) finds where the first-person hands sit on each gun (pistol grip, handguard / pump / support hand) and
+   the end of the stock. srSeat replaces seatGun: the stock goes in the shoulder pocket (aiming: level, cheek on the
+   stock; relaxed: low ready, muzzle down), pistols out at arm's length; then both arms are solved with two-bone IK
+   (srIK) onto the grip and the handguard, elbows down and out. Reloads move the support hand to the magazine.
+   BODY: srDress (a skinify wrapper, so it runs while the templates are built) adds a face (nose, brows, cheeks, jaw,
+   lips, ears, stubble), gloved hands with fingers, collar, shoulder seams, elbow + knee pads, boot laces and soles,
+   pouches, a radio, a helmet cover band + NVG mount, and rounded muscle-shaped sleeves over the blocky limbs. */
+const SR = { on: true, L1: 0.28, L2: 0.3, tR: new THREE.Vector3(), tL: new THREE.Vector3(), mag: new THREE.Vector3(), gL0: new THREE.Vector3() };
+const _srA = new THREE.Vector3(), _srB = new THREE.Vector3(), _srC = new THREE.Vector3(), _srD = new THREE.Vector3(), _srE = new THREE.Vector3();
+const _srF = new THREE.Vector3(), _srU = new THREE.Vector3(), _srS = new THREE.Vector3(), _srM = new THREE.Matrix4(), _srM2 = new THREE.Matrix4();
+const _srQ = new THREE.Quaternion(), _srX = new THREE.Vector3(), _srY = new THREE.Vector3(), _srZ = new THREE.Vector3();
+// grip points of a bot gun, in the merged gun's own frame (the holder's)
+function srGrips(g, holder, L) {
+  holder.updateMatrixWorld(true);
+  const ctr = nm => {
+    const h = g.getObjectByName(nm); if (!h) return null;
+    const b = new THREE.Box3(); let n = 0;
+    h.traverse(o => { if (o.isMesh && o.material === VM.glove) { b.expandByObject(o); n++; } });
+    if (!n) h.traverse(o => { if (o.isMesh) { b.expandByObject(o); n++; } });
+    return n ? b.getCenter(new THREE.Vector3()).toArray().map(v => +v.toFixed(4)) : null;
+  };
+  const box = new THREE.Box3();
+  g.traverse(o => { if (!o.isMesh || (o.material && o.material.blending === THREE.AdditiveBlending)) return; for (let p = o; p; p = p.parent) if (!p.visible) return; box.expandByObject(o); });
+  let r = ctr('handR'), l = ctr('handL');
+  const z0 = box.min.z, z1 = box.max.z, len = z1 - z0;
+  if (!r) r = [0, box.min.y + (box.max.y - box.min.y) * 0.3, z0 + len * 0.3];
+  if (!l || Math.hypot(l[0] - r[0], l[1] - r[1], l[2] - r[2]) < 0.03) l = l && L < 0.4 ? l : [0, r[1] + 0.02, z0 + len * 0.62];
+  return { r, l, butt: [0, (box.min.y + box.max.y) / 2 + 0.01, z0 + 0.015], top: box.max.y, len };
+}
+// two-bone IK: arm bone (child of torso) + elbow bone; T and pole in torso space
+function srIK(arm, el, T, pole) {
+  const S = arm.position, L1 = SR.L1, L2 = SR.L2;
+  const d = _srA.copy(T).sub(S); let dist = d.length(); if (dist < 1e-4) return;
+  d.multiplyScalar(1 / dist); dist = clamp(dist, 0.1, L1 + L2 - 0.004);
+  const cosA = clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1), sinA = Math.sqrt(1 - cosA * cosA);
+  const pp = _srB.copy(pole).addScaledVector(d, -pole.dot(d)); if (pp.lengthSq() < 1e-6) pp.set(0, -1, 0); pp.normalize();
+  const E = _srC.copy(S).addScaledVector(d, L1 * cosA).addScaledVector(pp, L1 * sinA);
+  const up = _srD.copy(E).sub(S).normalize();
+  const f = _srE.copy(S).addScaledVector(d, dist).sub(E).normalize();
+  _srY.copy(up).negate();
+  _srZ.copy(f).addScaledVector(_srY, -f.dot(_srY)); if (_srZ.lengthSq() < 1e-6) _srZ.set(0, 0, 1); _srZ.normalize();
+  _srX.crossVectors(_srY, _srZ);
+  _srM.makeBasis(_srX, _srY, _srZ); arm.quaternion.setFromRotationMatrix(_srM);
+  el.rotation.set(-Math.acos(clamp(f.dot(up), -1, 1)), 0, 0);
+}
+const SR_DEF = { r: [0, -0.07, 0.08], l: [0, -0.02, 0.46], butt: [0, 0, -0.28], top: 0.07, len: 0.98 };
+const _srPoleR = new THREE.Vector3(0.75, -1, -0.35), _srPoleL = new THREE.Vector3(-0.35, -1, -0.15);
+function srSeat(e) {
+  const r = e.rig; if (!r || !r.gun || !r.elR || !r.elL || !r.torso) return;
+  const vis = e.gunVis, gp = vis && vis.userData.grips || SR_DEF, a = clamp(e.aim || 0, 0, 1);
+  const def = e.gunId && typeof ARM !== 'undefined' ? ARM[e.gunId] : null, pistol = !!(def ? def.cat === 'pi' : (vis && gp.len < 0.42));
+  const tw = Math.abs(r.armR.position.x) / 0.27 || 1;
+  // blade the body into the gun (support shoulder forward), more when aiming
+  if (!e.srNoBlade) { r.torso.rotation.y += pistol ? 0.04 * a : 0.16 + 0.22 * a; r.head.rotation.y -= pistol ? 0 : 0.14 + 0.2 * a; }
+  // forward / up of the body (root space) in torso space
+  r.root.updateMatrixWorld(true);
+  _srM.copy(r.torso.matrixWorld).invert(); _srM2.multiplyMatrices(_srM, r.root.matrixWorld);
+  const pitch = pistol ? lerp(-0.85, 0.02, a) : lerp(-0.46, 0.0, a) + (e.reloadT > 0 ? 0.25 : 0);
+  const yawIn = pistol ? 0 : lerp(0.12, 0.05, a);   // muzzle a little across the body
+  const F = _srF.set(-Math.sin(yawIn) * Math.cos(pitch), Math.sin(pitch), Math.cos(yawIn) * Math.cos(pitch)).transformDirection(_srM2);
+  const U0 = _srU.set(0, 1, 0).transformDirection(_srM2);
+  const Sd = _srS.crossVectors(U0, F).normalize(), U = _srA.crossVectors(F, Sd).normalize();
+  _srM.makeBasis(Sd, U, F); r.gun.quaternion.setFromRotationMatrix(_srM);
+  if (e.gunCant) r.gun.rotateZ(e.gunCant);
+  r.gun.updateMatrix();
+  const vp = vis ? vis.position : _srB.set(0, 0, 0);
+  // anchor: stock in the shoulder pocket, or the pistol grip out in front of the eyes
+  if (pistol) {
+    const anc = _srC.set(lerp(0.1, 0.07, a) * tw, lerp(0.22, 0.6, a), lerp(0.3, 0.5, a));
+    const gR = _srD.fromArray(gp.r).add(vp).applyQuaternion(r.gun.quaternion);
+    r.gun.position.copy(anc).sub(gR);
+  } else {
+    const anc = _srC.set(lerp(0.15, 0.14, a) * tw, lerp(0.44, 0.56, a), lerp(0.17, 0.15, a));
+    const bt = _srD.fromArray(gp.butt).add(vp).applyQuaternion(r.gun.quaternion);
+    r.gun.position.copy(anc).sub(bt);
+  }
+  r.gun.updateMatrix();
+  const hR = _srE.fromArray(gp.r).add(vp).applyMatrix4(r.gun.matrix);
+  const tR = SR.tR.copy(hR);
+  const tL = SR.tL.fromArray(gp.l).add(vp).applyMatrix4(r.gun.matrix);
+  if (e.reloadT > 0 && e.reloadDur) {   // support hand to the magazine and back
+    const p = clamp(1 - e.reloadT / e.reloadDur, 0, 1), k = Math.sin(p * Math.PI);
+    const mag = SR.mag.set(0, -0.16, 0.12).applyQuaternion(r.gun.quaternion).add(hR);
+    tL.lerp(mag, k);
+  }
+  // the support hand slides back along the handguard until the arm reaches it (never closer than 14 cm to the grip)
+  const reach = (SR.L1 + SR.L2) * 0.97, sL = r.armL.position;
+  if (tL.distanceTo(sL) > reach) {
+    const gL0 = SR.gL0.copy(tL); let lo = 0, hi = 1;
+    const span = gL0.distanceTo(tR), tMax = span > 0.15 ? 1 - 0.14 / span : 0;
+    for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; tL.copy(gL0).lerp(tR, m * tMax); if (tL.distanceTo(sL) > reach) lo = m; else hi = m; }
+    tL.copy(gL0).lerp(tR, hi * tMax);
+  }
+  srIK(r.armR, r.elR, tR, _srPoleR);
+  srIK(r.armL, r.elL, tL, _srPoleL);
+  // cheek on the stock while aiming
+  if (!pistol) { r.head.rotation.x += 0.16 * a; r.head.rotation.z = -0.14 * a; } else r.head.rotation.z = 0;
+}
+const _srSeat0 = seatGun;
+seatGun = function (e) { if (!SR.on) return _srSeat0(e); try { srSeat(e); } catch (err) { _srSeat0(e); } };
+/* ---------- BODY: srDress runs on each soldier template just before it is skinned */
+const SR_SKIN = { rifleman: 0xc79a78, scout: 0xb98a68, heavy: 0xa97c5c };
+function srLathe(prof, seg, sx, sz) {   // prof: [[y, r], ...] bottom to top
+  const g = new THREE.LatheGeometry(prof.map(([y, r]) => new THREE.Vector2(r, y)), seg || 14);
+  if (sx || sz) g.scale(sx || 1, 1, sz || 1);
+  return g;
+}
+function srFist(sx, k) {   // gloved fist round the end of the forearm (forearm local, hand at y -0.3)
+  const v = CELL, out = [], G = v.glove;
+  out.push(Pt(Cy(0.039 * k, 0.041 * k, 0.05, 12), G, 0, -0.245, 0));                       // cuff
+  out.push(Pt(Sp(1, 12, 9), G, 0, -0.295, 0.004, 0, 0, 0, 0.037 * k, 0.05 * k, 0.026 * k)); // palm + back of the hand
+  for (let f = 0; f < 4; f++) {                                                          // four curled fingers
+    const fx = (-0.024 + f * 0.016) * k, len = [0.03, 0.033, 0.031, 0.026][f] * k;
+    out.push(Pt(Cy(0.0085 * k, 0.009 * k, len, 6), G, fx, -0.338 * k, 0.012, Math.PI / 2 - 0.35, 0, 0));
+    out.push(Pt(Cy(0.008 * k, 0.0085 * k, len * 0.85, 6), G, fx, -0.333 * k, 0.034 * k, 0.45, 0, 0));
+    out.push(Pt(Sp(0.0095 * k, 6, 5), G, fx, -0.343 * k, 0.0));                             // knuckle
+  }
+  out.push(Pt(Cy(0.0095 * k, 0.011 * k, 0.045 * k, 6), G, -sx * 0.03 * k, -0.3, 0.026, 0.9, 0, sx * 0.5));   // thumb over the fingers
+  out.push(Pt(Bx(0.05 * k, 0.012, 0.03 * k), v.vest, 0, -0.268, -0.02 * k));                 // knuckle guard strap
+  return out;
+}
+function srDress(root, key) {
+  const v = CELL, mat = SOLD.mats[key], heavy = key === 'heavy', scout = key === 'scout', k = heavy ? 1.08 : scout ? 0.96 : 1;
+  const swap = (bone, name, parts) => {
+    const b = root.getObjectByName(bone); if (!b) return;
+    let grp = b.children.find(c => !c.isBone && c.name === name && !(c.userData && c.userData.hitbox));
+    if (grp) { for (const m of grp.children.slice()) if (m.isMesh) grp.remove(m); } else { grp = new THREE.Group(); grp.name = name; b.add(grp); }
+    grp.add(seg1(parts, null, mat).children[0]);
+  };
+  const add = (bone, name, parts) => { const b = root.getObjectByName(bone); if (!b) return; const g = seg1(parts, name, mat); b.add(g); };
+  for (const side of ['L', 'R']) {
+    const sx = side === 'R' ? 1 : -1;
+    // upper arm: deltoid, biceps, a seam and a flag patch on the outside
+    swap('arm' + side, 'upper', [
+      Pt(srLathe([[-0.3, 0.046 * k], [-0.26, 0.05 * k], [-0.19, 0.056 * k], [-0.12, 0.06 * k], [-0.05, 0.064 * k], [-0.01, 0.063 * k], [0.03, 0.05 * k], [0.055, 0.02 * k], [0.06, 0.001]], 16, 1, 1.08), v.cloth, 0, 0, 0),
+      Pt(Cy(0.058 * k, 0.058 * k, 0.012, 16), v.cloth, 0, -0.2, 0),
+      Pt(Bx(0.012, 0.055, 0.05), v.vest, sx * 0.062 * k, -0.085, 0, 0, 0, sx * 0.08),
+      Pt(Bx(0.008, 0.016, 0.034), v.goggle, sx * 0.066 * k, -0.1, 0, 0, 0, sx * 0.08),
+    ]);
+    // forearm, elbow pad, glove
+    const fore = [
+      Pt(srLathe([[-0.24, 0.037 * k], [-0.2, 0.04 * k], [-0.13, 0.046 * k], [-0.06, 0.05 * k], [-0.01, 0.049 * k], [0.03, 0.04 * k], [0.05, 0.02 * k]], 16, 1.08, 0.94), v.cloth, 0, 0, 0),
+      Pt(Sp(0.05 * k, 12, 10), v.cloth, 0, 0, 0),
+      Pt(Sp(1, 10, 8), v.vest, 0, -0.005, -0.03, 0, 0, 0, 0.052 * k, 0.05, 0.03),
+      Pt(Cy(0.051 * k, 0.051 * k, 0.014, 12), v.goggle, 0, -0.05, 0),
+      ...srFist(sx, k),
+    ];
+    if (side === 'L') fore.push(Pt(Cy(0.042 * k, 0.042 * k, 0.018, 12), v.goggle, 0, -0.222, 0), Pt(Bx(0.024, 0.008, 0.022), v.helm, 0, -0.222, 0.042 * k));   // wristwatch
+    swap('elbow' + side, 'fore', fore);
+    // thigh: muscle, cargo pocket, knee seam; holster on the right
+    const thigh = [
+      Pt(srLathe([[-0.47, 0.058 * k], [-0.4, 0.063 * k], [-0.3, 0.071 * k], [-0.18, 0.08 * k], [-0.08, 0.087 * k], [-0.01, 0.086 * k], [0.02, 0.07 * k]], 16, 1, 1.06), v.cloth, 0, 0, 0),
+      Pt(Bx(0.03, 0.12, 0.1), v.cloth, sx * 0.08 * k, -0.23, 0.005), Pt(Bx(0.034, 0.024, 0.105), v.vest, sx * 0.082 * k, -0.168, 0.005),
+      Pt(Cy(0.088 * k, 0.088 * k, 0.03, 16), v.vest, 0, -0.035, 0, 0, 0, 0),
+    ];
+    if (side === 'R' && !scout) thigh.push(Pt(Bx(0.045, 0.17, 0.085), v.goggle, 0.09 * k, -0.15, -0.01), Pt(Bx(0.05, 0.035, 0.09), v.pack, 0.09 * k, -0.075, -0.01), Pt(Cy(0.082 * k, 0.082 * k, 0.025, 16), v.goggle, 0, -0.2, 0));
+    swap('leg' + side, 'thigh', thigh);
+    // shin with a calf, knee pad, bloused trousers, boot with sole, heel, toe cap and laces
+    const laces = []; for (let i = 0; i < 4; i++) laces.push(Pt(Bx(0.045, 0.006, 0.008), v.vest, 0, -0.395 - i * 0.018, 0.066 + i * 0.012, -0.5));
+    swap('knee' + side, 'shin', [
+      Pt(srLathe([[-0.31, 0.047 * k], [-0.24, 0.05 * k], [-0.16, 0.058 * k], [-0.09, 0.063 * k], [-0.03, 0.059 * k], [0.01, 0.057 * k], [0.04, 0.045 * k]], 16, 1, 1.1), v.cloth, 0, 0, -0.006),
+      Pt(Sp(1, 12, 9), v.vest, 0, -0.025, 0.05, 0, 0, 0, 0.058 * k, 0.07, 0.035), Pt(Cy(0.06 * k, 0.06 * k, 0.016, 14), v.goggle, 0, -0.07, 0),
+      Pt(srLathe([[-0.33, 0.06 * k], [-0.3, 0.064 * k], [-0.28, 0.058 * k]], 16), v.cloth, 0, 0, 0),
+      Pt(srLathe([[-0.47, 0.058 * k], [-0.41, 0.057 * k], [-0.34, 0.055 * k], [-0.31, 0.052 * k]], 16, 1, 1.08), v.boot, 0, 0, 0),
+      Pt(Sp(1, 14, 10, 0, TAU, 0, Math.PI * 0.55), v.boot, 0, -0.48, 0.045, 0, 0, 0, 0.054 * k, 0.07, 0.13),
+      Pt(Bx(0.104 * k, 0.024, 0.255), v.goggle, 0, -0.493, 0.045), Pt(Bx(0.098 * k, 0.03, 0.07), v.goggle, 0, -0.485, -0.045),
+      Pt(Sp(1, 10, 6, 0, TAU, 0, HALF), v.goggle, 0, -0.475, 0.13, 0, 0, 0, 0.05 * k, 0.035, 0.05),
+      ...laces,
+    ]);
+  }
+  // head: brow, nose, cheekbones, jaw, chin, ears (skin, skinned); helmet rails + NVG mount
+  const hp = [
+    Pt(Bx(0.084, 0.013, 0.02), v.skin, 0, 0.006, 0.106),
+    Pt(Bx(0.018, 0.04, 0.024), v.skin, 0, -0.03, 0.114, -0.3), Pt(Sp(1, 8, 6), v.skin, 0, -0.052, 0.124, 0, 0, 0, 0.015, 0.012, 0.014),
+    Pt(Sp(1, 8, 6), v.skin, -0.01, -0.055, 0.118, 0, 0, 0, 0.009, 0.008, 0.009), Pt(Sp(1, 8, 6), v.skin, 0.01, -0.055, 0.118, 0, 0, 0, 0.009, 0.008, 0.009),
+    Pt(Sp(1, 8, 6), v.skin, 0, -0.106, 0.092, 0, 0, 0, 0.026, 0.017, 0.016),
+    Pt(Sp(1, 8, 6), v.skin, -0.11, -0.03, 0.0, 0, 0, 0, 0.01, 0.024, 0.017), Pt(Sp(1, 8, 6), v.skin, 0.11, -0.03, 0.0, 0, 0, 0, 0.01, 0.024, 0.017),
+  ];
+  if (!scout) hp.push(Pt(Bx(0.01, 0.018, 0.1), v.goggle, -0.151, 0.06, 0.0), Pt(Bx(0.01, 0.018, 0.1), v.goggle, 0.151, 0.06, 0.0),
+    Pt(Bx(0.034, 0.028, 0.014), v.goggle, 0, 0.105, 0.15, -0.5), Pt(Cy(0.153, 0.153, 0.016, 24), v.goggle, 0, 0.05, 0));
+  add('head', 'srHead', hp);
+  // torso: collar, radio + antenna, a dump pouch and a grenade on the vest
+  add('torso', 'srBody', [
+    Pt(Cy(0.072, 0.082, 0.04, 16), v.cloth, 0, 0.6, 0), Pt(Bx(0.05, 0.09, 0.04), v.pack, -0.14 * k, 0.4, 0.17), Pt(Cy(0.004, 0.004, 0.24, 5), v.goggle, -0.12, 0.66, -0.22),
+    Pt(Bx(0.06, 0.08, 0.05), v.pack, 0.2 * k, 0.12, -0.08), Pt(Sp(0.028, 8, 6), v.helm, -0.2 * k, 0.16, 0.09), Pt(Cy(0.008, 0.008, 0.03, 6), v.goggle, -0.2 * k, 0.19, 0.09),
+  ]);
+  // the face's own colours (eyes, iris, lips, brows, stubble): a small vertex-coloured mesh on the head bone
+  const head = root.getObjectByName('head');
+  if (head) {
+    const L = h => new THREE.Color(h).convertSRGBToLinear(), skin = L(SR_SKIN[key] || 0xc79a78), dark = skin.clone().multiplyScalar(0.45), lip = skin.clone().lerp(L(0x7a3e3a), 0.5);
+    const parts = [], P = (g, col, x, y, z, rx, ry, rz, a, b, c) => parts.push({ g, col, m: mat4(x, y, z, rx || 0, ry || 0, rz || 0, a || 1, b === undefined ? (a || 1) : b, c === undefined ? (a || 1) : c) });
+    for (const s of [-1, 1]) {
+      P(Sp(1, 10, 8), L(0xcfc8bb), s * 0.033, -0.012, 0.101, 0, 0, 0, 0.0135, 0.0085, 0.008);
+      P(Sp(1, 8, 6), L(0x2e2216), s * 0.033, -0.012, 0.108, 0, 0, 0, 0.006, 0.006, 0.003);
+      P(Bx(0.036, 0.007, 0.012), L(0x241b13), s * 0.033, 0.0045, 0.117, 0, 0, -s * 0.12);
+      P(Bx(0.03, 0.006, 0.01), skin.clone().multiplyScalar(0.7), s * 0.033, -0.003, 0.107, 0.3);
+    }
+    P(Bx(0.034, 0.006, 0.01), lip, 0, -0.078, 0.112); P(Bx(0.028, 0.006, 0.01), lip.clone().multiplyScalar(0.8), 0, -0.085, 0.11);
+    if (!heavy) P(new THREE.SphereGeometry(1, 18, 8, Math.PI / 2 - 1.1, 2.2, 2.0, 0.85), dark, 0, 0.0, 0.009, 0, 0, 0, 0.1145, 0.122, 0.12);
+    const pos = [], nor = [], col = [], idx = []; let base = 0;
+    for (const p of parts) {
+      const g = p.g.clone(); g.applyMatrix4(p.m); const pa = g.attributes.position.array, na = g.attributes.normal.array;
+      for (let i = 0; i < pa.length; i++) { pos.push(pa[i]); nor.push(na[i]); } for (let i = 0; i < pa.length / 3; i++) col.push(p.col.r, p.col.g, p.col.b);
+      const ia = g.index.array; for (let i = 0; i < ia.length; i++) idx.push(ia[i] + base); base += pa.length / 3;
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
+    SR.faceMat = SR.faceMat || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0 });
+    const face = new THREE.Mesh(geo, SR.faceMat); face.name = 'srFace'; face.castShadow = false; head.add(face);
+  }
+}
+const _srSkinify = skinify;
+skinify = function (root, key) { if (SR.on) try { srDress(root, key); } catch (e) { reportError(e); } return _srSkinify.apply(this, arguments); };
+window.SOL_API = { anim: (e, dt, sp) => animEnemy(e, dt, sp), seat: e => seatGun(e), clone: k => cloneSoldier(k), enemies: () => enemies, scene: () => scene, renderer: () => renderer, make: (t, x, z) => makeEnemy(t, x, z), gunVis: (e, d, a, c) => botGunVisual(e, d, a, c), ARM: () => ARM, SR };
 };
 </script>
 <script>
