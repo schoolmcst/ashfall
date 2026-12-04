@@ -75,9 +75,7 @@ function mpRecapHtml() {
   else if (MS.bestStreak >= 2) moment = `<b>${MS.bestStreak} KILL STREAK</b><span>WITHOUT DYING</span>`;
   else if (MS.kills) moment = `<b>${MS.kills} KILL${MS.kills > 1 ? 'S' : ''}</b><span>KEEP AT IT</span>`;
   else moment = `<b>NO KILLS</b><span>NEXT ONE IS YOURS</span>`;
-  const cell = (v, l) => `<div class="rc-c"><b>${v}</b><span>${l}</span></div>`;
-  return `<div class="rc-h">MATCH RECAP</div><div class="rc-g"><div class="rc-m"><small>BEST MOMENT</small>${moment}${fresh && MP2.clip ? '<button class="rc-w" data-rc="watch">▶ WATCH IT</button>' : ''}</div>` +
-    cell(MS.longest ? Math.round(MS.longest) + ' M' : '—', 'LONGEST SHOT') + cell(acc + '%', 'ACCURACY') + cell(MS.heads, 'HEADSHOTS') + cell(MS.bestStreak, 'BEST STREAK') + '</div>';
+  return `<div class="rc-h">MATCH RECAP</div><div class="rc-m"><small>BEST MOMENT</small><div class="rc-l">${moment}</div>${fresh && MP2.clip ? '<button class="rc-w" data-rc="watch">▶ WATCH IT</button>' : ''}</div>`;
 }
 function mpRecap() {
   let box = $('resRecap'); const html = mpRecapHtml();
@@ -125,11 +123,11 @@ requestAnimationFrame(mpPadLoop);
 #mpCrew .mc-r{display:flex;justify-content:flex-end;align-items:baseline;gap:12px;margin:6px 0;opacity:0;transform:translateX(30px);animation:mcIn .45s forwards}#mpCrew .mc-r b{font-size:20px;letter-spacing:.08em}#mpCrew .mc-r span{font-size:10px;letter-spacing:.3em;color:#9ef07a;border:1px solid rgba(158,240,122,.4);padding:2px 6px}
 #mpCrew.out{opacity:0;transition:opacity .5s}@keyframes mcIn{to{opacity:1;transform:none}}
 #resRecap{margin-top:10px;background:rgba(8,12,9,.72);border:1px solid rgba(160,230,140,.2);padding:10px 12px;font-size:11px;letter-spacing:.08em}
-#resRecap .rc-h{font-weight:800;letter-spacing:.24em;color:#9ef07a;margin-bottom:6px}#resRecap .rc-g{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:8px}
-#resRecap .rc-m,#resRecap .rc-c{background:rgba(255,255,255,.04);padding:8px;display:flex;flex-direction:column;gap:3px}#resRecap small{font-size:9px;letter-spacing:.2em;opacity:.6}
+#resRecap .rc-h{font-weight:800;letter-spacing:.24em;color:#9ef07a;margin-bottom:6px}#resRecap .rc-l{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#resRecap .rc-m{display:flex;flex-direction:column;gap:3px}#resRecap small{font-size:9px;letter-spacing:.2em;opacity:.6}
 #resRecap .rc-m b{font-size:16px;color:#f0f6ec;letter-spacing:.1em}#resRecap .rc-c b{font-size:18px;color:#e6efe2}#resRecap span{font-size:9px;letter-spacing:.16em;opacity:.65}
 #resRecap .rc-w{margin-top:4px;align-self:flex-start;background:#2f6a2a;border:1px solid #7fd16b;color:#fff;font:inherit;font-size:10px;font-weight:700;letter-spacing:.18em;padding:5px 10px;cursor:pointer}#resRecap .rc-w:hover,#resRecap .rc-w:focus{background:#3f8a38;outline:none}
-@media (max-width:700px){#resRecap .rc-g{grid-template-columns:1fr 1fr}#resRecap .rc-m{grid-column:1/-1}}`;
+`;
   document.head.appendChild(st);
 })();
 window.MP2_GET = () => MP2; window.MP2_API = { recap: mpRecap, recapHtml: mpRecapHtml, crew: mpCrewCard };

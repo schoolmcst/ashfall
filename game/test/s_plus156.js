@@ -18,7 +18,7 @@ module.exports = async p => {
     info.ttk = await X(p, () => gs2Ttk(ARM.kv47, computeStats(ARM.kv47, {})).slice(0, 4));
     if (!info.ttk || !info.ttk.length) bad.push('no TTK steps');
     // gunsmith: track drawer, builds drawer with weekly, ADVANCED chart
-    await p.evaluate(() => window.__A.openLoadout()); await p.waitForTimeout(1500);
+    await p.evaluate(() => window.__A.openLoadout()); await p.waitForTimeout(1500); await skip(); await p.waitForTimeout(300);
     await X(p, () => { window.GS_ALL = 1; L3_OPEN('gs', 'p'); }); await p.waitForTimeout(1500);
     await X(p, () => l3Act('gs2:track')); await p.waitForTimeout(800);
     if (!(await p.evaluate(() => /GUN LEVEL/.test((document.getElementById('l3') || {}).textContent || '')))) bad.push('no level track');

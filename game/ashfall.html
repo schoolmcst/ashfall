@@ -38059,7 +38059,10 @@ function gs2DistSet(d) {
   if (s) { if (s.e) { const i = enemies.indexOf(s.e); if (i >= 0) enemies.splice(i, 1); scene.remove(s.e.group); const j = RG.dummies.indexOf(s.e); if (j >= 0) RG.dummies.splice(j, 1); }
     if (s.label) scene.remove(s.label); if (s.ring) scene.remove(s.ring); s.label = s.ring = s.e = null; }
   else { s = RG2.spot = { strafe: false, t: 0, dist: true }; RG.spots.push(s); }
-  const c = openNear(P.x - Math.sin(P.yaw) * d, P.z - Math.cos(P.yaw) * d); s.x = c.x; s.z = c.z; s.y = groundAt(c.x, c.z, (P.y || 0) + 1.5);
+  let c = null;   // straight ahead if you can see it, else the nearest clear line a little to the side
+  for (const da of [0, 0.08, -0.08, 0.16, -0.16, 0.26, -0.26, 0.4, -0.4]) { const a = P.yaw + da, q = openNear(P.x - Math.sin(a) * d, P.z - Math.cos(a) * d);
+    if (!c) c = q; let ok = false; try { ok = gridClear(P.x, P.z, q.x, q.z, (P.y || 0) + 1.5, (P.y || 0) + 1.5); } catch (e) {} if (ok) { c = q; break; } }
+  s.x = c.x; s.z = c.z; s.y = groundAt(c.x, c.z, (P.y || 0) + 1.5);
   rangeDummy(s); gs2DistHud();
 }
 function gs2DistHud() {
@@ -38106,7 +38109,7 @@ window.GS2_GET = () => GS2; window.GS2_API = { weekly: gs2Weekly, ttk: gs2Ttk, r
       emote pose (splPose: wave / puff / dance / laugh / gg / taunt), rendered off-screen once per match (splShot).
    ================================================================== */
 const SPL2 = { cells: {}, tex: {}, shot: null };
-const SPL_HW = [['HELMET'], ['BEANIE', 0x2f4a26], ['CAP', 0x1b1d20], ['HOOD', 0x55585c], ['BANDANA', 0x3a6a2a]];
+const SPL_HW = [['HELMET'], ['BEANIE', 0x1e2c19], ['CAP', 0x1b1d20], ['HOOD', 0x2c2e31], ['BANDANA', 0x24401c]];
 const SPL_GL = [['NONE'], ['SHADES', 0x0a0a0c, 0x1a1a1c], ['SHOOTING', 0xe8c040, 0x2a2a2a], ['GREEN LENS', 0x2aa84a, 0x202020], ['ROUND', 0x5a3a8a, 0x9a9ea4]];
 const SPL_PT = ['NONE', 'LEAF', 'SKULL', '420', 'STASH', 'SMILEY BUD'];
 const SPL_UNLOCK = [   // [name, colours + seed, test, how]
@@ -38168,7 +38171,7 @@ function spl2Hat(grp, w, scout) {
   const R = scout ? 0.13 : 0.15;
   if (w === 1) { add(new THREE.CylinderGeometry(R + 0.012, R + 0.012, 0.045, 24, 1, true), dk, 0, 0.03, 0).material.side = THREE.DoubleSide; add(new THREE.SphereGeometry(0.03, 10, 8), dk, 0, scout ? 0.13 : 0.165, -0.005); }
   if (w === 2) { const b = add(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 20, 1, false, -Math.PI / 2, Math.PI), m, 0, 0.042, R * 0.78); b.scale.set(1, 1, 0.85); b.rotation.x = -0.12; add(new THREE.SphereGeometry(0.012, 6, 4), dk, 0, scout ? 0.125 : 0.162, 0); }
-  if (w === 3) { const h = add(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.68), m, 0, 0.0, -0.025); h.scale.set(R + 0.03, 0.2, R + 0.04); h.rotation.x = -0.35; h.material.side = THREE.DoubleSide;
+  if (w === 3) { const h = add(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.68), m, 0, 0.0, -0.025); h.scale.set(R + 0.016, 0.175, R + 0.022); h.rotation.x = -0.35; h.material.side = THREE.DoubleSide;
     add(new THREE.TorusGeometry(0.115, 0.014, 6, 20, Math.PI * 1.15), dk, 0, -0.02, 0.1, 0).rotation.z = -0.07; }
   if (w === 4) { add(new THREE.BoxGeometry(0.04, 0.03, 0.05), dk, 0, 0.03, -R - 0.01); const t = add(new THREE.BoxGeometry(0.03, 0.09, 0.008), dk, 0.02, -0.02, -R - 0.03); t.rotation.z = 0.3; }
 }
@@ -38544,9 +38547,7 @@ function mpRecapHtml() {
   else if (MS.bestStreak >= 2) moment = `<b>${MS.bestStreak} KILL STREAK</b><span>WITHOUT DYING</span>`;
   else if (MS.kills) moment = `<b>${MS.kills} KILL${MS.kills > 1 ? 'S' : ''}</b><span>KEEP AT IT</span>`;
   else moment = `<b>NO KILLS</b><span>NEXT ONE IS YOURS</span>`;
-  const cell = (v, l) => `<div class="rc-c"><b>${v}</b><span>${l}</span></div>`;
-  return `<div class="rc-h">MATCH RECAP</div><div class="rc-g"><div class="rc-m"><small>BEST MOMENT</small>${moment}${fresh && MP2.clip ? '<button class="rc-w" data-rc="watch">▶ WATCH IT</button>' : ''}</div>` +
-    cell(MS.longest ? Math.round(MS.longest) + ' M' : '—', 'LONGEST SHOT') + cell(acc + '%', 'ACCURACY') + cell(MS.heads, 'HEADSHOTS') + cell(MS.bestStreak, 'BEST STREAK') + '</div>';
+  return `<div class="rc-h">MATCH RECAP</div><div class="rc-m"><small>BEST MOMENT</small><div class="rc-l">${moment}</div>${fresh && MP2.clip ? '<button class="rc-w" data-rc="watch">▶ WATCH IT</button>' : ''}</div>`;
 }
 function mpRecap() {
   let box = $('resRecap'); const html = mpRecapHtml();
@@ -38594,11 +38595,11 @@ requestAnimationFrame(mpPadLoop);
 #mpCrew .mc-r{display:flex;justify-content:flex-end;align-items:baseline;gap:12px;margin:6px 0;opacity:0;transform:translateX(30px);animation:mcIn .45s forwards}#mpCrew .mc-r b{font-size:20px;letter-spacing:.08em}#mpCrew .mc-r span{font-size:10px;letter-spacing:.3em;color:#9ef07a;border:1px solid rgba(158,240,122,.4);padding:2px 6px}
 #mpCrew.out{opacity:0;transition:opacity .5s}@keyframes mcIn{to{opacity:1;transform:none}}
 #resRecap{margin-top:10px;background:rgba(8,12,9,.72);border:1px solid rgba(160,230,140,.2);padding:10px 12px;font-size:11px;letter-spacing:.08em}
-#resRecap .rc-h{font-weight:800;letter-spacing:.24em;color:#9ef07a;margin-bottom:6px}#resRecap .rc-g{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:8px}
-#resRecap .rc-m,#resRecap .rc-c{background:rgba(255,255,255,.04);padding:8px;display:flex;flex-direction:column;gap:3px}#resRecap small{font-size:9px;letter-spacing:.2em;opacity:.6}
+#resRecap .rc-h{font-weight:800;letter-spacing:.24em;color:#9ef07a;margin-bottom:6px}#resRecap .rc-l{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#resRecap .rc-m{display:flex;flex-direction:column;gap:3px}#resRecap small{font-size:9px;letter-spacing:.2em;opacity:.6}
 #resRecap .rc-m b{font-size:16px;color:#f0f6ec;letter-spacing:.1em}#resRecap .rc-c b{font-size:18px;color:#e6efe2}#resRecap span{font-size:9px;letter-spacing:.16em;opacity:.65}
 #resRecap .rc-w{margin-top:4px;align-self:flex-start;background:#2f6a2a;border:1px solid #7fd16b;color:#fff;font:inherit;font-size:10px;font-weight:700;letter-spacing:.18em;padding:5px 10px;cursor:pointer}#resRecap .rc-w:hover,#resRecap .rc-w:focus{background:#3f8a38;outline:none}
-@media (max-width:700px){#resRecap .rc-g{grid-template-columns:1fr 1fr}#resRecap .rc-m{grid-column:1/-1}}`;
+`;
   document.head.appendChild(st);
 })();
 window.MP2_GET = () => MP2; window.MP2_API = { recap: mpRecap, recapHtml: mpRecapHtml, crew: mpCrewCard };

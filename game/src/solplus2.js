@@ -8,7 +8,7 @@
       emote pose (splPose: wave / puff / dance / laugh / gg / taunt), rendered off-screen once per match (splShot).
    ================================================================== */
 const SPL2 = { cells: {}, tex: {}, shot: null };
-const SPL_HW = [['HELMET'], ['BEANIE', 0x2f4a26], ['CAP', 0x1b1d20], ['HOOD', 0x55585c], ['BANDANA', 0x3a6a2a]];
+const SPL_HW = [['HELMET'], ['BEANIE', 0x1e2c19], ['CAP', 0x1b1d20], ['HOOD', 0x2c2e31], ['BANDANA', 0x24401c]];
 const SPL_GL = [['NONE'], ['SHADES', 0x0a0a0c, 0x1a1a1c], ['SHOOTING', 0xe8c040, 0x2a2a2a], ['GREEN LENS', 0x2aa84a, 0x202020], ['ROUND', 0x5a3a8a, 0x9a9ea4]];
 const SPL_PT = ['NONE', 'LEAF', 'SKULL', '420', 'STASH', 'SMILEY BUD'];
 const SPL_UNLOCK = [   // [name, colours + seed, test, how]
@@ -70,7 +70,7 @@ function spl2Hat(grp, w, scout) {
   const R = scout ? 0.13 : 0.15;
   if (w === 1) { add(new THREE.CylinderGeometry(R + 0.012, R + 0.012, 0.045, 24, 1, true), dk, 0, 0.03, 0).material.side = THREE.DoubleSide; add(new THREE.SphereGeometry(0.03, 10, 8), dk, 0, scout ? 0.13 : 0.165, -0.005); }
   if (w === 2) { const b = add(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 20, 1, false, -Math.PI / 2, Math.PI), m, 0, 0.042, R * 0.78); b.scale.set(1, 1, 0.85); b.rotation.x = -0.12; add(new THREE.SphereGeometry(0.012, 6, 4), dk, 0, scout ? 0.125 : 0.162, 0); }
-  if (w === 3) { const h = add(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.68), m, 0, 0.0, -0.025); h.scale.set(R + 0.03, 0.2, R + 0.04); h.rotation.x = -0.35; h.material.side = THREE.DoubleSide;
+  if (w === 3) { const h = add(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.68), m, 0, 0.0, -0.025); h.scale.set(R + 0.016, 0.175, R + 0.022); h.rotation.x = -0.35; h.material.side = THREE.DoubleSide;
     add(new THREE.TorusGeometry(0.115, 0.014, 6, 20, Math.PI * 1.15), dk, 0, -0.02, 0.1, 0).rotation.z = -0.07; }
   if (w === 4) { add(new THREE.BoxGeometry(0.04, 0.03, 0.05), dk, 0, 0.03, -R - 0.01); const t = add(new THREE.BoxGeometry(0.03, 0.09, 0.008), dk, 0.02, -0.02, -R - 0.03); t.rotation.z = 0.3; }
 }

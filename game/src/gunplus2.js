@@ -169,7 +169,10 @@ function gs2DistSet(d) {
   if (s) { if (s.e) { const i = enemies.indexOf(s.e); if (i >= 0) enemies.splice(i, 1); scene.remove(s.e.group); const j = RG.dummies.indexOf(s.e); if (j >= 0) RG.dummies.splice(j, 1); }
     if (s.label) scene.remove(s.label); if (s.ring) scene.remove(s.ring); s.label = s.ring = s.e = null; }
   else { s = RG2.spot = { strafe: false, t: 0, dist: true }; RG.spots.push(s); }
-  const c = openNear(P.x - Math.sin(P.yaw) * d, P.z - Math.cos(P.yaw) * d); s.x = c.x; s.z = c.z; s.y = groundAt(c.x, c.z, (P.y || 0) + 1.5);
+  let c = null;   // straight ahead if you can see it, else the nearest clear line a little to the side
+  for (const da of [0, 0.08, -0.08, 0.16, -0.16, 0.26, -0.26, 0.4, -0.4]) { const a = P.yaw + da, q = openNear(P.x - Math.sin(a) * d, P.z - Math.cos(a) * d);
+    if (!c) c = q; let ok = false; try { ok = gridClear(P.x, P.z, q.x, q.z, (P.y || 0) + 1.5, (P.y || 0) + 1.5); } catch (e) {} if (ok) { c = q; break; } }
+  s.x = c.x; s.z = c.z; s.y = groundAt(c.x, c.z, (P.y || 0) + 1.5);
   rangeDummy(s); gs2DistHud();
 }
 function gs2DistHud() {
