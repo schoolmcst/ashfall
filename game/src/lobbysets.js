@@ -172,8 +172,8 @@ function lsLookout(g) {
   const sun = new THREE.DirectionalLight(0xff9a5a, 1.1); sun.position.set(-6, 3, -12); sun.target.position.set(0, 0, 0); g.add(sun, sun.target);
   const key = new THREE.SpotLight(0xffd2a0, 1.6, 8, 0.7, 0.9, 2); key.position.set(-0.6, 3.2, 1.8); key.target.position.set(0, 0.9, 0); g.add(key, key.target);
   const glow = new THREE.PointLight(0xffa050, 0.9, 4, 2); glow.position.set(-3.5, 1.5, 0.6); g.add(glow);
-  g.add(new THREE.HemisphereLight(0x6c4e86, 0x1c1210, 0.42));
-  return { key, fog: new THREE.FogExp2(0x2a1828, 0.02), bg: new THREE.Color(0x120c18),
+  const hemi = new THREE.HemisphereLight(0x6c4e86, 0x1c1210, 0.42); g.add(hemi);
+  return { key, sun, back, hemi, bulbM, fog: new THREE.FogExp2(0x2a1828, 0.02), bg: new THREE.Color(0x120c18),
     tick(t) { bal.position.y = 3.1 + Math.sin(t * 0.8) * 0.06; bal.rotation.z = Math.sin(t * 0.6) * 0.05; } };
 }
 
@@ -198,7 +198,7 @@ function lsBarn(g) {
   // hay bales, the plywood barricade at the door with moonlight, tools, a lantern on a barrel
   const hay = mdM(0x8a7342, 1); B(1.0, 0.45, 0.55, -2.9, 0.225, 0.6, hay, 0.2); B(1.0, 0.45, 0.55, -2.7, 0.675, 0.5, hay, -0.1); B(1.0, 0.45, 0.55, -1.9, 0.225, 1.4, hay, 1.3);
   const ply = mdM(0x9a8058, 0.85); B(1.3, 1.6, 0.05, -1.0, 0.8, -2.35, ply, 0.06); B(1.1, 1.3, 0.05, 0.25, 0.65, -2.38, ply, -0.04);
-  B(1.6, 0.6, 0.05, -0.4, 2.6, -2.42, new THREE.MeshBasicMaterial({ color: 0x5a6e98, toneMapped: false }));   // the high window, moonlit
+  const winM = new THREE.MeshBasicMaterial({ color: 0x5a6e98, toneMapped: false }); B(1.6, 0.6, 0.05, -0.4, 2.6, -2.42, winM);   // the high window, moonlit
   for (let i = 0; i < 3; i++) B(1.7, 0.1, 0.06, -0.4, 2.42 + i * 0.18, -2.38, beam);
   const moon = new THREE.SpotLight(0x8aa4e0, 1.0, 9, 0.5, 0.9, 1.5); moon.position.set(-0.4, 2.8, -3.6); moon.target.position.set(0.2, 0, 1.0); g.add(moon, moon.target);
   for (let i = 0; i < 3; i++) { const t = C(0.015, 0.015, 1.5, 3.6 + i * 0.2, 1.35, -2.4, beam, 6); t.rotation.z = 0.08 * (i - 1); B(0.22, 0.25, 0.03, 3.6 + i * 0.2, 0.55, -2.4, metal); }
@@ -208,8 +208,8 @@ function lsBarn(g) {
   const sign = new THREE.MeshStandardMaterial({ map: lsSign('THE HOMESTEAD', 'KEEP THE PLANT ALIVE', '#2a1d10', '#e2c27a'), roughness: 0.9 });
   P(1.5, 0.47, -1.6, 2.55, -2.44, sign);
   const key = new THREE.SpotLight(0xffd8a8, 1.5, 8, 0.7, 0.9, 2); key.position.set(0.4, 3.3, 1.6); key.target.position.set(0, 0.9, 0); g.add(key, key.target);
-  g.add(new THREE.HemisphereLight(0x7a6a50, 0x120c06, 0.6)); const warm = new THREE.PointLight(0xffb070, 0.9, 7, 2); warm.position.set(0, 2.8, 0.6); g.add(warm);
-  return { key, fog: new THREE.FogExp2(0x2a1e12, 0.045), bg: new THREE.Color(0x070503),
+  const hemi = new THREE.HemisphereLight(0x7a6a50, 0x120c06, 0.6); g.add(hemi); const warm = new THREE.PointLight(0xffb070, 0.9, 7, 2); warm.position.set(0, 2.8, 0.6); g.add(warm);
+  return { key, moon, winM, hemi, fog: new THREE.FogExp2(0x2a1e12, 0.045), bg: new THREE.Color(0x070503),
     tick(t) { lant.intensity = 1.1 + Math.sin(t * 9) * 0.08 + Math.sin(t * 23) * 0.05; } };
 }
 

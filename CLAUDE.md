@@ -161,6 +161,20 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.156 TEST (owner: "do it all" to 12 follow-ups). gunplus2.js: GUN LEVEL track (8 charms gl_ch_13..20 at levels 13-20, gs2Rewards,
+  grindKill wrapper -> GUN LEVEL banner; drawer L3.drawer 'track' via .gs-lv / T), BUILD OF THE WEEK (gs2Weekly seeded by wkKey + gun)
+  and FROM YOUR FRIENDS (friend card bd = top 3 guns' builds; social.js parses bd) in the BUILDS drawer, TTK chart (gs2Ttk / gs2Chart SVG
+  in ADVANCED), range ZONE pops (gbZoneMul wrapper, GS2P) + DISTANCE dummy (gs2DistSet 5-80 m, [ ]). solplus2.js: HEADWEAR w / GLASSES g /
+  PATCH p in PROG.look (presence so has 8 fields now), unlockable uniforms TOP SHELF (prestige) / SEASON STASH (pass 25) / TROPHY CASE (10
+  trophies) (splUniLocked), bots get random hats/glasses, splPose(e, emote, T, k), splShot = off-screen soldier picture, podiumHtml
+  wrapper puts posing soldiers on the podium (SPL_NOSHOT skips). roomlife2.js: the cat (hover looks, click meow/purr hearts, RL_KNOCK /
+  30%: jumps on the counter and knocks a jar off, RL2.k phases go/jump/swipe/down; tzStart wrapper: 12% (RL_TVCAT) it sits on the big TV),
+  lobby chatter (#rl2Bub, built-in voices, S.sqvox) + J emotes on your soldier (e.emo, mates answer), TIME OF DAY for THE LOOKOUT / THE
+  BARN (lsTod, LS_TOD forces; lobbysets sets return sun/back/hemi/bulbM and moon/winM/hemi). matchplus.js: ZOMBIES fly-in (zombStart
+  wrapper makes a hold of FLY_T.END, pushes Z.breakT; not in zombies co-op; data-z red style + heartbeat), THE CREW card (#mpCrew) when
+  THE BONG HIT starts in squads, MATCH RECAP #resRecap after #resGun (rpAutoClip wrapper keeps the clip; WATCH IT opens it), settings
+  MAP FLY-IN (S.flyIn) + ROOM LIFE (S.roomLife), pad: B closes #solEd (navModal wrapper), any button skips a fly-in, VIEW = BUILDS / PIN
+  in the gunsmith, Y in a lobby opens EDIT SOLDIER. Test s_plus156 (PART=guns,sol,room,fly).
 - 1.2.155 PUBLIC (owner said send it) (owner: "do it all" to 12 follow-ups of the last 3 days). gsplus.js (after solreal): SAVED BUILDS (PROG.blds[gun], 5 per
   gun, BUILDS drawer / B, DZB1- share codes), TEST FIRE (F in the gunsmith: startRange with that gun; toMenu wrapper goes back to the
   gunsmith via GS.tf), GUN LEVELS (level from grindStat k: need(L) = 5 L (L-1) / 2, max 20; gsPartLv round robin 2..12; locked parts

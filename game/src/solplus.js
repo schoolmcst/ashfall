@@ -18,7 +18,7 @@ const SPL_HAIR = [0x17120e, 0x3a2616, 0x6b4a2a, 0x8f8a82, 0x8a3e1c], SPL_HAIRN =
 const SPL_SCARN = ['NONE', 'CHEEK', 'BROW', 'BOTH'];
 const SPL_UNI = [[0x4a5a3a, 0x2e3a24, 0x6b6a48, 31], [0xb59a6a, 0x8d7448, 0xd2bd8e, 32], [0x6a6e72, 0x4a4e52, 0x8a8e92, 33], [0x23262e, 0x17191f, 0x30343e, 34], [0x3f6a2a, 0x2a4a1c, 0x6a8a3a, 35], [0x4a3a5a, 0x2e2438, 0x6a5a7a, 36]];
 const SPL_UNIN = ['WOODLAND', 'DESERT', 'URBAN', 'NIGHT', 'GREEN STASH', 'PURPLE HAZE'];
-const splLook = () => { const l = PROG.look || {}; return { b: l.b | 0, t: l.t === undefined ? 2 : l.t | 0, f: l.f === undefined ? 1 : l.f | 0, h: l.h | 0, s: l.s | 0, u: l.u === undefined ? -1 : l.u | 0 }; };
+const splLook = () => { const l = PROG.look || {}; return { b: l.b | 0, t: l.t === undefined ? 2 : l.t | 0, f: l.f === undefined ? 1 : l.f | 0, h: l.h | 0, s: l.s | 0, u: l.u === undefined ? -1 : l.u | 0, w: l.w | 0, g: l.g | 0, p: l.p | 0 }; };
 // a skinned material for a body + tone + uniform
 function splMat(key, t, u) {
   const id = key + '|' + t + '|' + u; if (SPL.mats[id]) return SPL.mats[id];
@@ -76,10 +76,10 @@ makeEnemy = function (type) {
   return e;
 };
 // online: what I send, and dressing someone else's stand-in
-function solNetLook() { const l = splLook(); return [l.t, l.f, l.h, l.s, l.u]; }
+function solNetLook() { const l = splLook(); return [l.t, l.f, l.h, l.s, l.u, l.w, l.g, l.p]; }
 function solNetApply(e, so) {
   if (!Array.isArray(so) || !e || !e.rig) return; const n = (v, hi) => clamp(v | 0, 0, hi);
-  splApply(e, { t: n(so[0], SPL_TONE.length - 1), f: n(so[1], SPL_FACEN.length - 1), h: n(so[2], SPL_HAIR.length - 1), s: n(so[3], 3), u: clamp(so[4] | 0, -1, SPL_UNI.length - 1) }, e.type || 'rifleman');
+  splApply(e, { t: n(so[0], SPL_TONE.length - 1), f: n(so[1], SPL_FACEN.length - 1), h: n(so[2], SPL_HAIR.length - 1), s: n(so[3], 3), u: clamp(so[4] | 0, -1, SPL_UNI.length - 1), w: n(so[5], 9), g: n(so[6], 9), p: n(so[7], 9) }, e.type || 'rifleman');
 }
 /* ---------- moves: speed for the sprint carry, swap dips, the wall check */
 const _splAnim = animEnemy;
