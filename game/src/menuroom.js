@@ -571,7 +571,7 @@ const _mdRender = renderFrame;
 renderFrame = function () {
   if (!(MD.on && MD.built)) return _mdRender.apply(this, arguments);
   const lay = camera.layers.mask, fog = scene.fog, bg = scene.background, env = scene.environment, ex = renderer.toneMappingExposure;
-  camera.layers.set(MD_L); scene.fog = MD.fog; scene.background = MD.bg; scene.environment = null; renderer.toneMappingExposure = 0.9;
+  camera.layers.set(MD_L); scene.fog = MD.fog; scene.background = MD.bg; scene.environment = null; renderer.toneMappingExposure = 0.9 * (MD.expK || 1);
   // the room gets its own clean picture: none of the map's colour grade, height fog, light shafts, ray-traced map shadows, depth blur or motion blur
   const keep = {}, off = { rtShadows: false, shafts: false, hfog: false, dof: false, mblur: 'off', shadowLift: 0 }; for (const k in off) { keep[k] = S[k]; S[k] = off[k]; }
   const hasGP = typeof GP !== 'undefined', gr = hasGP && GP.grade, gm = hasGP && GP.gradeMap, hasOS = typeof OS !== 'undefined', osOn = hasOS && OS.on;

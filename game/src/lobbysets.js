@@ -102,7 +102,7 @@ function lsArmory(g) {
   const tbl = new THREE.SpotLight(0x9fd8ff, 1.6, 4, 0.5, 0.6, 2); tbl.position.set(1.75, 2.9, -1.0); tbl.target.position.set(1.75, 0.9, -1.0); g.add(tbl, tbl.target);
   const fill = new THREE.HemisphereLight(0x8ea4bf, 0x1a1c1e, 0.75); g.add(fill);
   for (const x of [-1.8, 1.8]) { const pl = new THREE.PointLight(0xcfe0ff, 1.3, 7, 2); pl.position.set(x, 3.1, 0.2); g.add(pl); }
-  return { key, fog: new THREE.FogExp2(0x0b0f13, 0.07), bg: new THREE.Color(0x05070a),
+  return { key, fog: new THREE.FogExp2(0x1a222b, 0.045), bg: new THREE.Color(0x05070a),
     tick(t) { red.intensity = 0.7 + Math.sin(t * 2.2) * 0.25; } };
 }
 
@@ -137,8 +137,8 @@ function lsWard(g) {
   const tubeM = new THREE.MeshBasicMaterial({ color: 0xc9f2c6, toneMapped: false }); const tubeMesh = B(1.3, 0.05, 0.08, 0.3, 3.25, 0.4, tubeM); B(1.4, 0.06, 0.16, 0.3, 3.3, 0.4, dark);
   const tube = new THREE.PointLight(0xb8f0b0, 1.6, 7, 2); tube.position.set(0.3, 3.0, 0.6); g.add(tube);
   const key = new THREE.SpotLight(0xcfe8c8, 1.4, 7, 0.65, 0.9, 2); key.position.set(0.6, 3.1, 1.6); key.target.position.set(0, 0.9, 0); g.add(key, key.target);
-  g.add(new THREE.HemisphereLight(0x52665a, 0x0c0b09, 0.22));
-  return { key, fog: new THREE.FogExp2(0x0a0f0b, 0.09), bg: new THREE.Color(0x030504),
+  g.add(new THREE.HemisphereLight(0x6a8072, 0x1a1712, 0.6));
+  return { key, fog: new THREE.FogExp2(0x18221a, 0.05), bg: new THREE.Color(0x030504),
     tick(t) { const f = Math.sin(t * 37) > 0.93 || (t % 5.3 < 0.18 && Math.sin(t * 90) > 0) ? 0.12 : 1; tube.intensity = 1.6 * f; key.intensity = 1.4 * (0.4 + f * 0.6); tubeM.color.setRGB(0.79 * f, 0.95 * f, 0.78 * f); } };
 }
 
@@ -209,7 +209,7 @@ function lsBarn(g) {
   P(1.5, 0.47, -1.6, 2.55, -2.44, sign);
   const key = new THREE.SpotLight(0xffd8a8, 1.5, 8, 0.7, 0.9, 2); key.position.set(0.4, 3.3, 1.6); key.target.position.set(0, 0.9, 0); g.add(key, key.target);
   g.add(new THREE.HemisphereLight(0x7a6a50, 0x120c06, 0.6)); const warm = new THREE.PointLight(0xffb070, 0.9, 7, 2); warm.position.set(0, 2.8, 0.6); g.add(warm);
-  return { key, fog: new THREE.FogExp2(0x140e08, 0.08), bg: new THREE.Color(0x070503),
+  return { key, fog: new THREE.FogExp2(0x2a1e12, 0.045), bg: new THREE.Color(0x070503),
     tick(t) { lant.intensity = 1.1 + Math.sin(t * 9) * 0.08 + Math.sin(t * 23) * 0.05; } };
 }
 
@@ -259,11 +259,12 @@ mdCamera = function () {
   if (Math.abs(camera.fov - c.fov) > 0.01) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
   return r;
 };
+const LS_EXP = { mp: 1.7, z: 1.9, br: 1.45, hh: 1.6 };   // 1.2.150: brighter, about as bright as the main menu room
 const _lsRender = renderFrame;
 renderFrame = function () {
   const s = LS.cur && LS.sets[LS.cur]; if (!s) return _lsRender.apply(this, arguments);
-  const f = MD.fog, b = MD.bg; MD.fog = s.fog; MD.bg = s.bg;
-  try { return _lsRender.apply(this, arguments); } finally { MD.fog = f; MD.bg = b; }
+  const f = MD.fog, b = MD.bg, e = MD.expK; MD.fog = s.fog; MD.bg = s.bg; MD.expK = LS_EXP[LS.cur] || 1;
+  try { return _lsRender.apply(this, arguments); } finally { MD.fog = f; MD.bg = b; MD.expK = e; }
 };
 lrProject = function (x, y, z) {   // name tags follow LR.g wherever the squad stands
   LR_POS.set(x, y, z); (LR.g || MD.g).updateMatrixWorld(); (LR.g || MD.g).localToWorld(LR_POS); LR_POS.project(camera);

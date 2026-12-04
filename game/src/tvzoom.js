@@ -24,7 +24,7 @@ function tzDom() {
 #tzOv.on{display:block;pointer-events:auto}
 #tzOv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #tzOv .tz-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;pointer-events:none}
-#tzOv .tz-vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%);pointer-events:none}
+#tzOv .tz-vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.5) 100%);pointer-events:none}
 #tzOv .tz-flare{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(200,215,205,.55),rgba(120,150,135,.25) 45%,transparent 80%);opacity:0;pointer-events:none}
 #mdList button.tzpick{animation:tzPick .12s steps(2) infinite}
 @keyframes tzPick{50%{filter:brightness(2.2)}}`;
@@ -149,14 +149,14 @@ function tzTitle(x, w, h, txt, sub, col, glow, a, jit) {
 }
 const TZ_DRAW = {   // 1.2.149: darker and more serious (owner) - slow moves, muted colour, low drones
   mp(x, w, h, u, t, z) {   // a dark tactical display: faint grid, a slow sweep, contacts, brackets settle, the title types out
-    x.fillStyle = '#020604'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#0c1a13'; x.fillRect(0, 0, w, h);
     const cx = w / 2, cy = h / 2, R = Math.hypot(w, h) * 0.55;
     x.strokeStyle = 'rgba(80,170,120,.06)'; x.lineWidth = 1; const gs = h / 14;
     for (let gx = (cx % gs); gx < w; gx += gs) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, h); x.stroke(); }
     for (let gy = (cy % gs); gy < h; gy += gs) { x.beginPath(); x.moveTo(0, gy); x.lineTo(w, gy); x.stroke(); }
     x.strokeStyle = 'rgba(80,170,120,.12)'; for (let i = 1; i < 5; i++) { x.beginPath(); x.arc(cx, cy, h * 0.12 * i, 0, 7); x.stroke(); }
     const a = t * 1.9; const g = x.createConicGradient ? x.createConicGradient(a - 0.9, cx, cy) : null;
-    if (g) { g.addColorStop(0, 'rgba(80,170,120,0)'); g.addColorStop(0.14, 'rgba(80,170,120,.14)'); g.addColorStop(0.145, 'rgba(80,170,120,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill(); }
+    if (g) { g.addColorStop(0, 'rgba(80,170,120,0)'); g.addColorStop(0.14, 'rgba(90,190,135,.24)'); g.addColorStop(0.145, 'rgba(80,170,120,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill(); }
     x.strokeStyle = 'rgba(120,200,150,.45)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a + 0.36) * R, cy + Math.sin(a + 0.36) * R); x.stroke();
     const r = tzRand(Math.floor(z.seed) + 3); for (let i = 0; i < 9; i++) { const ca = r() * 6.28, cd = (0.15 + r() * 0.35) * h, since = ((a + 0.36 - ca) % 6.283 + 6.283) % 6.283, al = Math.max(0, 1 - since / 4) * 0.7;
       x.fillStyle = `rgba(200,${i % 3 ? 60 : 140},50,${al})`; x.beginPath(); x.arc(cx + Math.cos(ca) * cd, cy + Math.sin(ca) * cd, h * 0.006, 0, 7); x.fill(); }
@@ -174,14 +174,14 @@ const TZ_DRAW = {   // 1.2.149: darker and more serious (owner) - slow moves, mu
   },
   z(x, w, h, u, t, z) {   // a dead channel: almost black, a slow sick pulse, blood creeps down the glass, a heartbeat
     const gl = 0.5 + 0.5 * Math.sin(t * 1.3);
-    const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, h * 0.85); g.addColorStop(0, `rgb(${10 + gl * 6},${20 + gl * 10},${12})`); g.addColorStop(1, '#010201');
+    const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, h * 0.85); g.addColorStop(0, `rgb(${30 + gl * 8},${40 + gl * 12},${32})`); g.addColorStop(1, '#0a0d0b');
     x.fillStyle = g; x.fillRect(0, 0, w, h);
     const beats = Math.floor((t - TZ_T.ART) / 0.95); if (t > TZ_T.ART && beats !== z.fired.beat) { z.fired.beat = beats; tzSnd('beat'); }
     if (!z.fired.groan && u > 0.1) { z.fired.groan = 1; tzSnd('groan'); }
     for (const d of z.parts.drips) {   // slow drips: a dark column with a round head
       const k = Math.max(0, (u - d.d) * d.sp * 1.15), len = Math.min(1.3, k * k * 1.2) * h; if (len <= 0) continue;
       const dx = d.x * w, dw = d.w * w * 0.8;
-      const gr = x.createLinearGradient(0, 0, 0, len); gr.addColorStop(0, '#140000'); gr.addColorStop(0.7, '#2e0303'); gr.addColorStop(1, '#4a0606');
+      const gr = x.createLinearGradient(0, 0, 0, len); gr.addColorStop(0, '#240404'); gr.addColorStop(0.7, '#4a0808'); gr.addColorStop(1, '#6e0c0c');
       x.fillStyle = gr; x.fillRect(dx - dw / 2, 0, dw, len); x.beginPath(); x.arc(dx, len, dw * 0.72, 0, 7); x.fill();
       x.fillStyle = 'rgba(160,60,60,.12)'; x.fillRect(dx - dw * 0.25, 0, dw * 0.1, len);
     }
@@ -190,7 +190,7 @@ const TZ_DRAW = {   // 1.2.149: darker and more serious (owner) - slow moves, mu
     tzBack(x, w, h, 'rgba(2,4,2,.85)'); tzTitle(x, w, h, TZ_NAME.z, TZ_SUB.z, '#c9d6c4', 'rgba(110,160,100,.35)', Math.min(1, Math.max(0, u - 0.1) * 2.2), 0);
   },
   br(x, w, h, u, t, z) {   // the last hit: a small flame in the dark, bubbles, heavy grey-violet smoke rises and swallows the picture
-    x.fillStyle = '#040306'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#17131f'; x.fillRect(0, 0, w, h);
     if (!z.fired.flick) { z.fired.flick = 1; tzSnd('flick'); }
     const bt = Math.floor(t * 6); if (u < 0.5 && bt !== z.fired.bub) { z.fired.bub = bt; tzSnd('bub'); }
     if (u > 0.45 && !z.fired.ex) { z.fired.ex = 1; tzSnd('exhale'); }
@@ -207,7 +207,7 @@ const TZ_DRAW = {   // 1.2.149: darker and more serious (owner) - slow moves, mu
     tzTitle(x, w, h, TZ_NAME.br, TZ_SUB.br, '#ddd6e6', 'rgba(170,140,210,.35)', Math.max(0, (u - 0.3) / 0.4), 0);
   },
   hh(x, w, h, u, t, z) {   // night: dark vines and leaves creep in from the edges, lit only by a faint lamp
-    const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, h); g.addColorStop(0, '#0d140a'); g.addColorStop(1, '#020301'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, h); g.addColorStop(0, '#24351c'); g.addColorStop(1, '#0a0f08'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     const ck = Math.floor(u * 5); if (ck !== z.fired.cr && u < 0.9) { z.fired.cr = ck; tzSnd('creak'); }
     if (u > 0.6 && !z.fired.horn) { z.fired.horn = 1; tzSnd('horn'); }
     const M = Math.max(w, h);
@@ -226,7 +226,7 @@ const TZ_DRAW = {   // 1.2.149: darker and more serious (owner) - slow moves, mu
   },
   camp(x, w, h, u, t, z) {   // an old tape: black, PLAY, a timecode, tracking lines, the title in dim amber
     if (!z.fired.tape) { z.fired.tape = 1; tzSnd('tape'); }
-    const dark = u < 0.22; const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, dark ? '#050507' : '#0e0c09'); g.addColorStop(1, '#030302'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const dark = u < 0.22; const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, dark ? '#050507' : '#221d16'); g.addColorStop(1, dark ? '#030302' : '#0d0b08'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     x.font = `500 ${Math.round(h * 0.04)}px monospace`; x.textAlign = 'left'; x.textBaseline = 'top'; x.fillStyle = 'rgba(220,220,220,.7)'; x.shadowBlur = 0;
     if (Math.floor(t * 1.5) % 2 || !dark) x.fillText('PLAY ▶', w * 0.06, h * 0.07);
     const sec = Math.max(0, Math.floor((t - TZ_T.ART) * 30)); x.textAlign = 'right'; x.fillText(`SP  0:00:${String(Math.floor(sec / 30)).padStart(2, '0')}:${String(sec % 30).padStart(2, '0')}`, w * 0.94, h * 0.07);
