@@ -52,13 +52,18 @@ function srSeat(e) {
   const vis = e.gunVis, gp = vis && vis.userData.grips || SR_DEF, a = clamp(e.aim || 0, 0, 1);
   const def = e.gunId && typeof ARM !== 'undefined' ? ARM[e.gunId] : null, pistol = !!(def ? def.cat === 'pi' : (vis && gp.len < 0.42));
   const tw = Math.abs(r.armR.position.x) / 0.27 || 1;
+  // 1.2.155 moves: run = gun carried across the chest at a sprint, sw = a weapon swap (gun dips out of sight and back),
+  // wall = the muzzle would go into a wall (high port), kick = the shot that just went off (solplus.js sets spd / swapT / wallK)
+  const run = pistol ? 0 : clamp(((e.spd || 0) - 3.2) / 1.4, 0, 1) * (1 - a) * (e.reloadT > 0 ? 0 : 1);
+  const sw = e.swapT > 0 ? Math.sin(clamp(e.swapT / 0.6, 0, 1) * Math.PI) : 0, wall = clamp(e.wallK || 0, 0, 1) * (1 - sw), kick = clamp((e.flashT || 0) / 0.06, 0, 1) * (pistol ? 1 : 0.6);
   // blade the body into the gun (support shoulder forward), more when aiming
-  if (!e.srNoBlade) { r.torso.rotation.y += pistol ? 0.04 * a : 0.16 + 0.22 * a; r.head.rotation.y -= pistol ? 0 : 0.14 + 0.2 * a; }
+  if (!e.srNoBlade) { const bl = 1 - 0.6 * run; r.torso.rotation.y += (pistol ? 0.04 * a : 0.16 + 0.22 * a) * bl; r.head.rotation.y -= (pistol ? 0 : 0.14 + 0.2 * a) * bl; }
   // forward / up of the body (root space) in torso space
   r.root.updateMatrixWorld(true);
   _srM.copy(r.torso.matrixWorld).invert(); _srM2.multiplyMatrices(_srM, r.root.matrixWorld);
-  const pitch = pistol ? lerp(-0.85, 0.02, a) : lerp(-0.46, 0.0, a) + (e.reloadT > 0 ? 0.25 : 0);
-  const yawIn = pistol ? 0 : lerp(0.12, 0.05, a);   // muzzle a little across the body
+  let pitch = pistol ? lerp(-0.85, 0.02, a) : lerp(-0.46, 0.0, a) + (e.reloadT > 0 ? 0.25 : 0);
+  pitch = lerp(lerp(lerp(pitch, 0.3, run), 1.0, wall), -1.15, sw) + kick * 0.09;
+  const yawIn = pistol ? 0 : lerp(lerp(0.12, 0.05, a), 0.95, run);   // muzzle a little across the body (right across it at a run)
   const F = _srF.set(-Math.sin(yawIn) * Math.cos(pitch), Math.sin(pitch), Math.cos(yawIn) * Math.cos(pitch)).transformDirection(_srM2);
   const U0 = _srU.set(0, 1, 0).transformDirection(_srM2);
   const Sd = _srS.crossVectors(U0, F).normalize(), U = _srA.crossVectors(F, Sd).normalize();
@@ -68,11 +73,11 @@ function srSeat(e) {
   const vp = vis ? vis.position : _srB.set(0, 0, 0);
   // anchor: stock in the shoulder pocket, or the pistol grip out in front of the eyes
   if (pistol) {
-    const anc = _srC.set(lerp(0.1, 0.07, a) * tw, lerp(0.22, 0.6, a), lerp(0.3, 0.5, a));
+    const anc = _srC.set(lerp(0.1, 0.07, a) * tw, lerp(0.22, 0.6, a) - 0.12 * sw, lerp(lerp(0.3, 0.5, a), 0.22, wall) - 0.03 * kick);
     const gR = _srD.fromArray(gp.r).add(vp).applyQuaternion(r.gun.quaternion);
     r.gun.position.copy(anc).sub(gR);
   } else {
-    const anc = _srC.set(lerp(0.15, 0.14, a) * tw, lerp(0.44, 0.56, a), lerp(0.17, 0.15, a));
+    const anc = _srC.set(lerp(lerp(0.15, 0.14, a) * tw, 0.04 * tw, run), lerp(lerp(0.44, 0.56, a), 0.4, run) - 0.14 * sw, lerp(lerp(0.17, 0.15, a), 0.24, run) - 0.05 * wall - 0.035 * kick);
     const bt = _srD.fromArray(gp.butt).add(vp).applyQuaternion(r.gun.quaternion);
     r.gun.position.copy(anc).sub(bt);
   }

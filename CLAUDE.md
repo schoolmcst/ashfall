@@ -161,6 +161,19 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.155 TEST (owner: "do it all" to 12 follow-ups of the last 3 days). gsplus.js (after solreal): SAVED BUILDS (PROG.blds[gun], 5 per
+  gun, BUILDS drawer / B, DZB1- share codes), TEST FIRE (F in the gunsmith: startRange with that gun; toMenu wrapper goes back to the
+  gunsmith via GS.tf), GUN LEVELS (level from grindStat k: need(L) = 5 L (L-1) / 2, max 20; gsPartLv round robin 2..12; locked parts
+  preview but refuse; PROG.gsKeep keeps what old saves had on; window.GS_ALL unlocks all), PIN (P in weapon select: ADVANCED side by
+  side), range band readout #gsBand (rangeTick wrapper). window.GS_EV(src) evals inside the game scope (tests use it: the game's names
+  are not globals). solplus.js: bot faces (makeEnemy wrapper -> splApply: tone/uniform = atlas copy SPL.mats, beard/moustache/goatee/
+  scar meshes on the head bone), YOUR SOLDIER PROG.look {b,t,f,h,s,u} (lobby EDIT SOLDIER / O, #solEd; lobby soldier rebuilt with the
+  body type; charm via e.charm in botguns.js), online presence so (net.js solNetLook / solNetApply in netMakeBot), moves in srSeat
+  (e.spd sprint carry, e.swapT swap dip, e.wallK high port from a 0.3 s ray, shot kick from flashT). roomlife.js: THE CAT (RL.cat on
+  MD_L, RL_SPOTS), camera-feed channel flips (mdApplyLights wrapper), lobby idles (mag check / shoulder / shift / look). flyin.js: MAP
+  FLY-IN during the loading hold (matchHold/updateHold/renderFrame wrappers; FLY_T; skipped in BR/HH/PH/camp/range/surv/zombies;
+  run.js + mp_lib set FLY_OFF; FLY_AT(sec) for pictures). gunreport.js: GUN REPORT on results (#resGun; gbZoneMul wrapper counts
+  MS.zones / wstat(gun).z). Tests s_gsplus, s_plus155.
 - 1.2.154 PUBLIC (owner said send it; includes 1.2.152 + 1.2.153) (owner: "the gunsmith button didn't work with the mouse"): in WEAPON SELECT the 3D gun canvas (.l3-cv, later in the DOM)
   covered the info block, so a mouse click on EQUIP AND OPEN GUNSMITH hit the canvas (the G key worked). The panels (.l3-info/list/top/
   tabs/bars/left/foot) get z-index 3 and .l3-info passes pointer events through except on its buttons. test/_l3keys.js clicks every

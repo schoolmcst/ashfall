@@ -42,12 +42,13 @@ function botApplyGun(e, def, atts) {
 function botGunVisual(e, def, atts, camo) {
   const rig = e.rig; if (!rig || !rig.gun) return;
   if (e.gunVis) { rig.gun.remove(e.gunVis); e.gunVis = null; }
-  const key = def.id + '|' + JSON.stringify(atts || {}) + '|' + (camo || '');
+  const key = def.id + '|' + JSON.stringify(atts || {}) + '|' + (camo || '') + (e.charm ? '|c' + e.charm : '');
   let tpl = BOTGUN_CACHE.get(key);
   if (!tpl) {
     const g = buildGunModel(def, true);
     withAtts(def, atts, () => { const st = computeStats(def, null); attachVisuals(g, def, false, g.userData.len + st.lenAdd, null); });
     try { if (camo) applyCamo(g, camo); } catch (err) {}
+    try { if (e.charm) applyCharm(g, e.charm, 1); } catch (err) {}   // 1.2.155: your charm on your lobby soldier's gun
     g.traverse(o => { if (o.name && /^hand/.test(o.name)) o.visible = false; }); if (g.userData.flash) g.userData.flash.visible = false;
     const holder = new THREE.Group(); holder.add(g); g.updateMatrixWorld(true);
     const box = new THREE.Box3();
