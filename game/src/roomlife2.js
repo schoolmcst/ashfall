@@ -115,8 +115,8 @@ function rl2LobbyTick(dt) {
   if (RL2.bub) { const b = RL2.bub, i = +b.dataset.i, t = LR.tags[i];
     if (!inLob || !t || t.style.display !== 'block') b.style.display = 'none';
     else { RL2.bubT -= dt; b.style.left = t.style.left; b.style.top = (parseFloat(t.style.top) - 34) + 'px'; b.style.opacity = String(Math.max(0, Math.min(1, RL2.bubT))); if (RL2.bubT <= 0) b.style.display = 'none'; } }
-  if (!inLob) { RL2.chatT = 4 + Math.random() * 3; return; }
-  if ((RL2.chatT -= dt) <= 0) { RL2.chatT = 22 + Math.random() * 20; const n = LR.sq.length, i = n > 1 ? 1 + ((Math.random() * (n - 1)) | 0) : 0; rl2Say(i, RL2_LINES[(Math.random() * RL2_LINES.length) | 0]); }
+  if (!inLob || LR.sq.length < 2) { RL2.chatT = 4 + Math.random() * 3; return; }   // nobody to talk to alone
+  if ((RL2.chatT -= dt) <= 0) { RL2.chatT = 22 + Math.random() * 20; const n = LR.sq.length, i = 1 + ((Math.random() * (n - 1)) | 0); rl2Say(i, RL2_LINES[(Math.random() * RL2_LINES.length) | 0]); }
 }
 const _rl2Lr = lrTick;
 lrTick = function (dt) {
@@ -175,6 +175,8 @@ function rl2Tod() {
   } else {
     const W = { morning: [0xffc8a0, 0xffb890, 1.4, 0.75], day: [0xdfe8ff, 0xfff2dc, 1.9, 0.95], dusk: [0xff9a5a, 0xff9a5a, 1.2, 0.6], night: [B.win, B.moon[0], B.moon[1], B.hemi[2]] }[tod];
     s.winM.color.setHex(W[0]); s.moon.color.setHex(W[1]); s.moon.intensity = W[2]; s.hemi.intensity = W[3];
+    const F = { morning: [0x5a4634, 0x2a2016, 0xe8c8a0], day: [0x6a5e48, 0x352c20, 0xfff0d8], dusk: [0x4a2a18, 0x1e120a, 0xffa070], night: [B.fog, B.bg, B.hemi[0]] }[tod];
+    s.fog.color.setHex(F[0]); s.bg.setHex(F[1]); s.hemi.color.setHex(F[2]);
   }
   MD.shN = Math.max(MD.shN || 0, 2);
 }
