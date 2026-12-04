@@ -9,10 +9,10 @@
    until END. Any key / click / pad button jumps to the exit. Tests: run.js / mp_lib set window.TZ_OFF unless TZ=1;
    window.TZ_GET, TZ_AT(sec) (holds the clock for pictures). */
 const TZ = { z: null, cv: null, x: null, ov: null };
-const TZ_T = { ZOOM: 0.95, FLARE: 0.72, ART: 0.95, OPEN: 2.35, EXIT: 2.75, END: 3.35 };
+const TZ_T = { ZOOM: 1.5, FLARE: 1.2, ART: 1.5, OPEN: 4.0, EXIT: 4.45, END: 5.4 };   // 1.2.149: longer (owner)
 const TZ_MODES = { 'CAMPAIGN': 'camp', 'MULTIPLAYER': 'mp', 'ZOMBIES': 'z', 'LAST TOKE': 'br', 'HOTBOX HORDE': 'hh' };
 const TZ_NAME = { mp: 'MULTIPLAYER', z: 'ZOMBIES', br: 'LAST TOKE', hh: 'HOTBOX HORDE', camp: 'CAMPAIGN' };
-const TZ_SUB = { mp: 'FINDING YOUR ROOM', z: 'THEY ARE HUNGRY', br: 'TAKE THE HIT', hh: 'GROW · SELL · BUILD · DEFEND', camp: 'TAPE 01 · THE STORY SO FAR' };
+const TZ_SUB = { mp: 'ESTABLISHING LINK', z: 'NOBODY CAME BACK', br: 'ONE LEFT STANDING', hh: 'HOLD THE GROUND', camp: 'TAPE 01 · THE STORY SO FAR' };
 const _tzV = new THREE.Vector3(), _tzN = new THREE.Vector3(), _tzQ = new THREE.Quaternion(), _tzQ0 = new THREE.Quaternion(), _tzM = new THREE.Matrix4(), _tzUp = new THREE.Vector3(0, 1, 0);
 
 function tzDom() {
@@ -136,14 +136,13 @@ function tzMakeParts(mode) {
 }
 function tzTitle(x, w, h, txt, sub, col, glow, a, jit) {
   x.save(); x.globalAlpha = a; x.textAlign = 'center'; x.textBaseline = 'middle';
-  const fs = Math.round(h * 0.13); x.font = `700 ${fs}px "Bahnschrift Condensed","Oswald","Arial Narrow",Impact,sans-serif`;
-  const jx = (jit || 0) * (Math.random() - 0.5) * w * 0.01, jy = (jit || 0) * (Math.random() - 0.5) * h * 0.01;
-  x.shadowColor = glow; x.shadowBlur = h * 0.04;
-  x.fillStyle = 'rgba(255,40,80,.55)'; x.fillText(txt, w / 2 + jx - h * 0.004, h * 0.47 + jy);
-  x.fillStyle = 'rgba(40,220,255,.55)'; x.fillText(txt, w / 2 + jx + h * 0.004, h * 0.47 + jy);
-  x.fillStyle = col; x.fillText(txt, w / 2 + jx, h * 0.47 + jy);
+  // 1.2.149: still and serious - no shake, no colour split; thin, wide-spaced letters with a faint glow
+  const fs = Math.round(h * 0.075); x.font = `600 ${fs}px "Bahnschrift Condensed","Oswald","Arial Narrow",Impact,sans-serif`;
+  const sp = txt.split('').join(String.fromCharCode(8202, 8202));
+  x.shadowColor = glow; x.shadowBlur = h * 0.025; x.fillStyle = col; x.fillText(sp, w / 2, h * 0.47);
+  x.shadowBlur = 0; x.globalAlpha = a * 0.5; x.fillStyle = col; const lw = Math.min(w * 0.4, x.measureText(sp).width * 0.7); x.fillRect(w / 2 - lw / 2 * a, h * 0.525, lw * a, Math.max(1, h * 0.0015)); x.globalAlpha = a;
   if (sub) { x.shadowBlur = h * 0.015; x.font = `600 ${Math.round(h * 0.03)}px "Bahnschrift Condensed","Oswald","Arial Narrow",sans-serif`; x.fillStyle = col; x.globalAlpha = a * 0.8;
-    x.fillText(sub.split('').join(String.fromCharCode(8202)), w / 2, h * 0.58); }
+    x.fillText(sub.split('').join(String.fromCharCode(8202, 8202, 8202)), w / 2, h * 0.57); }
   x.restore();
 }
 const TZ_DRAW = {
