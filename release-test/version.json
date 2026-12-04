@@ -1,8 +1,10 @@
 {
- "version": "1.2.146",
+ "version": "1.2.147",
  "notes": [
-  "BETA 1.2.146: controller fix - the D-pad / stick no longer skips entries on the main menu TV; it steps through every one in order"
+  "BETA 1.2.147: NEW LOBBIES - every lobby (multiplayer, zombies, LAST TOKE, HOTBOX HORDE) now sits in THE BACK ROOM",
+  "Your squad stands under a hanging grow lamp holding your class gun; party members join you on the mat",
+  "Options on the left, squad on the right, a big green PLAY block, map rotation card and a button-hint bar (LB/RB tabs on controller)"
  ],
- "sha256": "809fedb7ad6299be8246ac3052f793d87c2e9ecfc5ca3837bcbfad1334cb4e8d",
+ "sha256": "de2a3c8a42e61aa821f91f9b67f317edb666daaf7917fe1e096d2ac0416f3058",
  "minApp": "1.0.0"
 }
