@@ -37767,7 +37767,7 @@ function flyHide() { document.body.classList.remove('flyOn'); const o = $('flyOv
 function flyEase(k) { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }
 // where the camera is at time t
 function flyPose(t) {
-  const R = clamp(ARENA * 0.85, 22, 60), H = 10 + R * 0.32, u = clamp((t - FLY_T.SHOW) / (FLY_T.SWOOP - FLY_T.SHOW), 0, 1), a = FLY.a0 + u * 1.25;
+  const R = clamp(ARENA * 0.72, 20, 48), H = 7 + R * 0.24, u = clamp((t - FLY_T.SHOW) / (FLY_T.SWOOP - FLY_T.SHOW), 0, 1), a = FLY.a0 + u * 1.25;
   FLY.c.set(Math.sin(a) * R, H - u * 3, Math.cos(a) * R); FLY.l.set(0, 1.5, 0);
   const s = flyEase((t - FLY_T.SWOOP) / (FLY_T.END - FLY_T.SWOOP));
   if (s > 0) { const ey = (P.y || 0) + (P.eye || 1.7);
@@ -37851,6 +37851,7 @@ function grHtml() {
 const _grRes = showResults;
 showResults = function () {
   const r = _grRes.apply(this, arguments);
+  try { const ls = $('loadscr'); if (ls) ls.classList.add('hide'); } catch (e) {}
   try {
     let box = $('resGun'); const html = grHtml();
     if (!box) { box = document.createElement('div'); box.id = 'resGun'; const m = $('resMine'); if (m && m.parentNode) m.parentNode.insertBefore(box, m.nextSibling); else return r; }
@@ -37865,8 +37866,8 @@ showResults = function () {
 #resGun .gr-g{display:grid;grid-template-columns:1.3fr repeat(4,1fr);align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 #resGun .gr-g b{font-size:12px;letter-spacing:.06em}#resGun .gr-g span{font-size:8.5px;letter-spacing:.12em;color:rgba(255,255,255,.55);text-align:center}#resGun .gr-g i{display:block;font-style:normal;font-size:13px;color:#fff;letter-spacing:.04em}
 #resGun .gr-body{display:flex;gap:14px;align-items:center;margin-top:8px}#resGun .gr-fig{width:46px;height:92px;flex:none}
-#resGun .gr-zs{flex:1}#resGun .gr-zs small{display:block;font-size:9px;letter-spacing:.16em;opacity:.6;margin-bottom:3px}
-#resGun .gr-z{display:grid;grid-template-columns:84px 1fr 36px;align-items:center;gap:6px;margin:2px 0}#resGun .gr-z span{font-size:9px;letter-spacing:.14em;opacity:.75}
+#resGun .gr-zs{flex:1 1 auto;min-width:0;width:100%}#resGun .gr-body{width:100%}#resGun .gr-zs small{display:block;font-size:9px;letter-spacing:.16em;opacity:.6;margin-bottom:3px}
+#resGun .gr-z{display:grid;grid-template-columns:84px minmax(80px,1fr) 36px;align-items:center;gap:6px;margin:2px 0}#resGun .gr-z span{font-size:9px;letter-spacing:.14em;opacity:.75}
 #resGun .gr-z div{height:6px;background:rgba(255,255,255,.08)}#resGun .gr-z div i{display:block;height:100%;background:linear-gradient(90deg,#4fa83c,#c5f59a)}#resGun .gr-z b{text-align:right;font-size:11px}`;
   document.head.appendChild(st);
 })();
