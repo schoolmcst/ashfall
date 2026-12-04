@@ -1,9 +1,8 @@
 {
- "version": "1.2.149",
+ "version": "1.2.150",
  "notes": [
-  "BETA 1.2.149: the mode load-ins last longer and are darker and more serious; the mode names no longer shake",
-  "Every lobby is its own room now: THE ARMORY (multiplayer), THE WARD (zombies), THE LOOKOUT (LAST TOKE), THE BARN (HOTBOX HORDE)"
+  "BETA 1.2.150: the lobby rooms and the mode load-ins are brighter (same moody colours, about as bright as the main menu)"
  ],
- "sha256": "53d2c45a7bb32f99636987aac97c2f8521180951e21687cffbded1114ffef31a",
+ "sha256": "a8c5dc8d9e18a05013099cbcadd9eade3501878940a691630deeaeccf2c4690b",
  "minApp": "1.0.0"
 }

@@ -161,6 +161,9 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.150 TEST (owner: "a little dark; I meant the tone; about as bright as the main menu"): lobbysets.js LS_EXP per set multiplies the
+  room exposure (menuroom.js renderFrame wrapper uses 0.9 * MD.expK), lighter/thinner fog, more ward fill light; tvzoom.js
+  backgrounds lifted and a lighter vignette.
 - 1.2.149 TEST (owner: "make them last longer, darker and more serious, the names not shaking; the lobbies like the main screen but a
   different location per mode"). tvzoom.js: TZ_T longer (OPEN 4.0, END 5.4), darker palettes, steady titles (tzTitle: no RGB split or
   jitter) drawn last over a dark band tzBack, lower drones/sounds. lobbysets.js (after tvzoom): each lobby is its own room in MD.g

@@ -259,7 +259,7 @@ mdCamera = function () {
   if (Math.abs(camera.fov - c.fov) > 0.01) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
   return r;
 };
-const LS_EXP = { mp: 1.7, z: 1.9, br: 1.45, hh: 1.6 };   // 1.2.150: brighter, about as bright as the main menu room
+const LS_EXP = { mp: 2.1, z: 1.5, br: 1.45, hh: 1.6 };   // 1.2.150: brighter, about as bright as the main menu room
 const _lsRender = renderFrame;
 renderFrame = function () {
   const s = LS.cur && LS.sets[LS.cur]; if (!s) return _lsRender.apply(this, arguments);
