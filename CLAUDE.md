@@ -161,6 +161,15 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.148 TEST (owner: "when you select a mode on the main menu the camera zooms into the TV and transitions into the lobby, each mode its
+  own load-in animation"). tvzoom.js (after lobbyroom): an mdPick wrapper starts TZ.z for CAMPAIGN / MULTIPLAYER / ZOMBIES / LAST TOKE /
+  HOTBOX HORDE (SETTINGS / QUIT unchanged); an mdCamera wrapper pushes the camera to 0.3 m in front of MD.scr.screen (fov 38) over
+  TZ_T.ZOOM; at FLARE the full-screen #tzOv (canvas + scanlines + vignette + flare, z-index 250) fades in and TZ_DRAW[mode] draws
+  (mp radar/brackets/typed title, z blood drips + heartbeat, br bong smoke puffs, hh vines + fan leaves, camp VHS); at OPEN the hidden
+  tile is clicked (MD.vk snapped to 1 so the lobby camera is already there), then tzExitStyle per mode (wipe / slide down / smoke
+  clears / leaves part (mask) / tape collapse) until END 3.35 s. Real time; any key / click / pad A-Y edge skips to the exit.
+  run.js / mp_lib set window.TZ_OFF (tests click through instantly); window.TZ_GET / TZ_AT(sec) holds the clock / TZ_FREE.
+  Pictures: test/_tvzoom.js SHOTS=dir WHAT=mp,z,br,hh,camp TIMES=.. (also checks each lands on its screen).
 - 1.2.147 PUBLIC (owner said send it; includes 1.2.146) (owner sent two lobby pictures, a classic shooter lobby + a battle-royale lobby: "re do the lobby screens to match the theme";
   our own layout/art). The lobby now sits in THE BACK ROOM too: menuroom.js mdWant allows curScreen 'lobby', MD.lob / body.mdLob,
   MD.vk blends the camera from the TV view to the lobby view (mdCamera), the TV DOM is hidden. lobbyroom.js (after menuroom): a

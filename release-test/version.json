@@ -1,10 +1,10 @@
 {
- "version": "1.2.147",
+ "version": "1.2.148",
  "notes": [
-  "BETA 1.2.147: NEW LOBBIES - every lobby (multiplayer, zombies, LAST TOKE, HOTBOX HORDE) now sits in THE BACK ROOM",
-  "Your squad stands under a hanging grow lamp holding your class gun; party members join you on the mat",
-  "Options on the left, squad on the right, a big green PLAY block, map rotation card and a button-hint bar (LB/RB tabs on controller)"
+  "BETA 1.2.148: PICK A MODE ON THE TV - the camera zooms into the screen and each mode has its own load-in",
+  "MULTIPLAYER radar lock-on, ZOMBIES blood on the glass, LAST TOKE a bong cloud, HOTBOX HORDE vines grow over the screen, CAMPAIGN a VHS tape",
+  "Press any button to skip it"
  ],
- "sha256": "de2a3c8a42e61aa821f91f9b67f317edb666daaf7917fe1e096d2ac0416f3058",
+ "sha256": "377ecaacc54ae56eb9232113c45a724ebe26bd3f8c34df3fc5333a2611a87cba",
  "minApp": "1.0.0"
 }
