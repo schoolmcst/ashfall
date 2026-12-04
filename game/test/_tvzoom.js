@@ -15,11 +15,12 @@ module.exports = async p => {
       await p.evaluate(t => window.TZ_AT(t), t); await p.waitForTimeout(900);
       await p.screenshot({ path: path.join(out, `tz_${w}_${String(t).replace('.', '_')}.png`) });
     }
-    await p.evaluate(() => window.TZ_AT(3.4)); await p.evaluate(() => window.TZ_FREE()); await p.waitForTimeout(1500);
+    await p.evaluate(() => window.TZ_AT(5.3)); await p.evaluate(() => window.TZ_FREE()); await p.waitForTimeout(2500);
     const st = await p.evaluate(() => ({ z: !!window.TZ_GET().z, ov: getComputedStyle(document.getElementById('tzOv')).display, scr: window.__A.curScreen }));
     console.log(w, JSON.stringify(st)); if (st.z || st.ov !== 'none') bad.push(w + ' did not finish ' + JSON.stringify(st));
     if (w !== 'camp' && st.scr !== 'lobby' && !(w === 'br')) bad.push(w + ' landed on ' + st.scr);
     await skip(); await p.waitForTimeout(500);
+    if (w !== 'camp') { await p.waitForTimeout(2500); await skip(); await p.waitForTimeout(1500); await p.screenshot({ path: path.join(out, `lob_${w}.png`) }); console.log(w, 'set', await p.evaluate(() => window.LS_GET && window.LS_GET().cur)); }
     const cards = await p.evaluate(() => { const b = document.querySelector('.sq-pick button, #sqPick button'); if (b) b.click(); return !!b; });
     if (cards) await p.waitForTimeout(1000);
   }
