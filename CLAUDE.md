@@ -161,7 +161,17 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
-- 1.2.143 TEST (owner: "take away the bar at the top, patch notes on their own TV, no next event, plain main menu, darker, the
+- 1.2.144 PUBLIC (owner said send it; includes 1.2.142 + 1.2.143) (owner: "before the lights turn on there's a weird glare on the TV, it's not completely dark;
+  make the animation as realistic as possible with lighting, shaders and materials"). The glare was post.js SHADOW BRIGHTNESS (lift) plus
+  the map's grade/fog: the menuroom renderFrame wrapper now sets S.shadowLift 0, rtShadows/shafts/hfog/dof off, mblur 'off', a neutral
+  GP.grade and OS.on false for the room draw (restored after); MD.fog/MD.bg colours scale with what is lit. mdSurf(kind) canvases
+  (map + bump + roughness on one layout: wall/floor/plastic/metal) via mdSurfMat. The tube PointLight casts shadows (camera layers
+  enable MD_L); renderer.shadowMap.autoUpdate is off in the room and the cube is drawn only the first 3 frames (MD.shN). Start-up
+  MD_SEQ tube 0.6 (starter: orange MD.elec ends, 3 misfires, strike at +1.0, warm-up) ... END 5.6; TVs dot -> line -> open -> phosphor
+  warm (c.warm over 1.4 s), DOM .pwr 1.6 s blur/dim, cam feeds show static (cm.snow) for 1.2 s. Pictures: INTRO=1 _menuroom.js
+  (TIMES=..), _mrdiag.js (dark-frame brightness per effect). run.js now polls for boot itself: after a container restart
+  page.waitForFunction hung (even waitForFunction(() => 1)) with Playwright 1.63 + chromium-1243.
+- 1.2.143 PUBLIC (owner: "take away the bar at the top, patch notes on their own TV, no next event, plain main menu, darker, the
   lights flicker and the TVs turn on when you first load in, a lot of details"). menuroom.js: in body.mdOn #menu's .cod-top,
   #evStrip, .cod-foot and .cod-main are display:none (tiles and tabs are still clicked programmatically). TV list page 0 =
   MD_ITEMS (+ THE STASH ▸), page 1 = every #menu .cod-nav .cod-tab except PLAY/ZOMBIES/SETTINGS + BACK (mdPage, Escape / pad B);
@@ -170,7 +180,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   on with screen.scale.y + a CSS .pwr animation, sounds via tone/burst); any pointerdown/keydown skips. run.js and mp_lib set
   window.MD_NOINTRO unless INTRO=1. The list/news refresh runs on real time (the container renders ~1 fps). Pictures
   _menuroom.js (INTRO=1 for the sequence).
-- 1.2.142 TEST (owner sent a picture of a dark room with the menu text on an old CRT: "make the main menu look something like this
+- 1.2.142 PUBLIC (owner sent a picture of a dark room with the menu text on an old CRT: "make the main menu look something like this
   but in a dispensary"; our own room). menuroom.js (loaded last): THE BACK ROOM - a group on layer MD_L (7) at y 600; while shown,
   renderFrame wrapper sets camera.layers to MD_L and swaps scene fog/background/environment/exposure for the draw only (the map is
   untouched); MD.g.visible = false outside the menu (its 8 lights cost nothing in a match). menuCamera wrapper = mdCamera (sway +

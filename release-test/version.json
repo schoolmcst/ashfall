@@ -1,11 +1,11 @@
 {
- "version": "1.2.143",
+ "version": "1.2.144",
  "notes": [
-  "BETA 1.2.143: THE BACK ROOM menu is plain now - no top bar, event strip or footer, just the room and the TVs",
-  "The patch notes scroll on their own TV; THE STASH on the menu TV has weapons, locker, shop, battle pass, weekly, grow op, career, trophies and replay",
-  "Darker room with a lot more in it: stock shelves, a safe, a strain chart, posters, smoke from the ashtray, dust in the light",
-  "First time the menu opens: it is dark, the light flickers on, the lamps and neon come on and the TVs switch on one by one (click to skip)"
+  "BETA 1.2.144: THE BACK ROOM main menu - a dark dispensary back room with the menu on an old CRT, patch notes on their own TV and camera feeds (MENU STYLE in settings switches back to CLASSIC)",
+  "Start-up: the room is pitch black, the ceiling tube's starter glows and misfires before it strikes, then the red lamp, the OPEN LATE neon and the grow room light up and the TVs warm on one by one",
+  "Real shadows from the ceiling light, block walls, damp tiles, scuffed TV plastic and brushed metal; camera feeds sync in from static",
+  "The menu is plain now: no top bar, event strip or footer"
  ],
- "sha256": "292b0da5ee0b5caece7cdf8ceed10d4946f7dadbb35f6bfe1f8ea0e4be034e7e",
+ "sha256": "1898205f3e97d733667c4cf1d7e58ffe4f7672233143760afa65189179de6917",
  "minApp": "1.0.0"
 }
