@@ -1,8 +1,10 @@
 {
- "version": "1.2.145",
+ "version": "1.2.147",
  "notes": [
-  "BETA 1.2.145: the main menu TV lists only CAMPAIGN, MULTIPLAYER, ZOMBIES, LAST TOKE, HOTBOX HORDE, SETTINGS and QUIT"
+  "BETA 1.2.147: NEW LOBBIES - every lobby (multiplayer, zombies, LAST TOKE, HOTBOX HORDE) now sits in THE BACK ROOM",
+  "Your squad stands under a hanging grow lamp holding your class gun; party members join you on the mat",
+  "Options on the left, squad on the right, a big green PLAY block, map rotation card and a button-hint bar (LB/RB tabs on controller)"
  ],
- "sha256": "40fe9febfe0f18fe5bf4c2c67b2befc69f09314068e8b1916bbee7f40e679434",
+ "sha256": "de2a3c8a42e61aa821f91f9b67f317edb666daaf7917fe1e096d2ac0416f3058",
  "minApp": "1.0.0"
 }

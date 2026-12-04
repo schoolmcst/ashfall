@@ -161,7 +161,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
-- 1.2.147 TEST (owner sent two lobby pictures, a classic shooter lobby + a battle-royale lobby: "re do the lobby screens to match the theme";
+- 1.2.147 PUBLIC (owner said send it; includes 1.2.146) (owner sent two lobby pictures, a classic shooter lobby + a battle-royale lobby: "re do the lobby screens to match the theme";
   our own layout/art). The lobby now sits in THE BACK ROOM too: menuroom.js mdWant allows curScreen 'lobby', MD.lob / body.mdLob,
   MD.vk blends the camera from the TV view to the lobby view (mdCamera), the TV DOM is hidden. lobbyroom.js (after menuroom): a
   hanging grow lamp (SpotLight with shadows) over a mat with a green ring; your squad (me, or partyMembers() in the app, up to 4,
@@ -171,7 +171,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   body.mdLob #lobby: tab strip with LB/RB pills (padnav), left option panel with light-green focus bars, roster on the right, a big
   green PLAY block bottom-right (.cod-go, disabled = dark grey). spatialFocus wrapper only steps the TV list when !MD.lob.
   window.LR_GET. Pictures: test/_lobshots.js SHOTS=dir WHAT=mp,z,br,hh.
-- 1.2.146 TEST (owner: "on controller some of the tabs are being skipped"). ui.js spatialFocus picks by on-screen boxes; the TV rows
+- 1.2.146 PUBLIC (owner: "on controller some of the tabs are being skipped"). ui.js spatialFocus picks by on-screen boxes; the TV rows
   are drawn with a perspective matrix3d, their bounding boxes overlap the next row, so it was ruled out (along < -2) and the one
   after got focus. menuroom.js wraps spatialFocus: up/down while #mdList has buttons steps by list order (wraps); window.MD_STEP(d)
   for tests. s_menuroom checks every entry in order + wrap.
