@@ -1,11 +1,8 @@
 {
- "version": "1.2.144",
+ "version": "1.2.145",
  "notes": [
-  "BETA 1.2.144: THE BACK ROOM main menu - a dark dispensary back room with the menu on an old CRT, patch notes on their own TV and camera feeds (MENU STYLE in settings switches back to CLASSIC)",
-  "Start-up: the room is pitch black, the ceiling tube's starter glows and misfires before it strikes, then the red lamp, the OPEN LATE neon and the grow room light up and the TVs warm on one by one",
-  "Real shadows from the ceiling light, block walls, damp tiles, scuffed TV plastic and brushed metal; camera feeds sync in from static",
-  "The menu is plain now: no top bar, event strip or footer"
+  "BETA 1.2.145: the main menu TV lists only CAMPAIGN, MULTIPLAYER, ZOMBIES, LAST TOKE, HOTBOX HORDE, SETTINGS and QUIT"
  ],
- "sha256": "1898205f3e97d733667c4cf1d7e58ffe4f7672233143760afa65189179de6917",
+ "sha256": "40fe9febfe0f18fe5bf4c2c67b2befc69f09314068e8b1916bbee7f40e679434",
  "minApp": "1.0.0"
 }

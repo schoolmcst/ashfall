@@ -38,7 +38,7 @@ const run = async (p, r) => {
   if (r.room.tiles !== 'none' || r.room.top !== 'none') bad.push('top bar / tiles shown');
   if (!(r.room.news > 50) || r.room.newsShown === 'none') bad.push('news tv');
   if (!r.page2.includes('WEAPONS') || !r.page2.includes('SHOP') || r.back !== 0 || r.opened !== 'locker') bad.push('page 2 ' + JSON.stringify([r.page2, r.back, r.opened]));
-  if (r.room.list.length !== r.tileCount) bad.push('list ' + r.room.list.length + ' vs tiles ' + r.tileCount);
+  if (r.room.list.filter(l => l !== 'QUIT').join() !== 'CAMPAIGN,MULTIPLAYER,ZOMBIES,LAST TOKE,HOTBOX HORDE,SETTINGS') bad.push('list ' + r.room.list.join('/'));
   if (r.room.list[0] !== 'CAMPAIGN' || r.room.list[1] !== 'MULTIPLAYER') bad.push('order');
   if (!r.padFocus.f || r.padFocus.f === r.room.list[0] || r.padFocus.on !== r.padFocus.f || !r.room.list.includes(r.padFocus.f)) bad.push('pad focus ' + JSON.stringify(r.padFocus));
   if (r.padA !== 'lobby') bad.push('pad A');

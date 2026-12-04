@@ -161,6 +161,9 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.145 TEST (owner: "take out featured, stash yard, the stash tab; only campaign, multiplayer, zombies, last toke, hotbox horde,
+  settings and quit"). menuroom.js MD_ITEMS has only those (REJOIN MATCH went too). Page 1 (the old STASH list: weapons, locker,
+  shop, pass...) is still in the code (MD_PAGE(1)) but nothing on the TV opens it; CREATE A CLASS stays reachable from the lobbies.
 - 1.2.144 PUBLIC (owner said send it; includes 1.2.142 + 1.2.143) (owner: "before the lights turn on there's a weird glare on the TV, it's not completely dark;
   make the animation as realistic as possible with lighting, shaders and materials"). The glare was post.js SHADOW BRIGHTNESS (lift) plus
   the map's grade/fog: the menuroom renderFrame wrapper now sets S.shadowLift 0, rtShadows/shafts/hfog/dof off, mblur 'off', a neutral

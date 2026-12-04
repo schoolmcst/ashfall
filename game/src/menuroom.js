@@ -17,8 +17,8 @@
 const MD_L = 7;
 const MD = { g: null, built: false, on: false, t: 0, mx: 0, my: 0, cams: [], tvs: [], page: 0, rows: [], sig: '', hover: null, scr: null, desc: null, led: null, scope: null, lights: {}, fog: null, bg: null };
 const MD_ITEMS = [   // [selector, label] in the order they are listed
-  ['.cp-tile', 'CAMPAIGN'], ['.cod-tile.primary', 'MULTIPLAYER'], ['.z-tile', 'ZOMBIES'], ['.rj-tile', 'REJOIN MATCH'], ['.br-tile', 'LAST TOKE'],
-  ['.hh-tile', 'HOTBOX HORDE'], ['.feat-tile', 'FEATURED'], ['.rg-tile', 'STASH YARD'], ['__stash', 'THE STASH ▸'],
+  ['.cp-tile', 'CAMPAIGN'], ['.cod-tile.primary', 'MULTIPLAYER'], ['.z-tile', 'ZOMBIES'], ['.br-tile', 'LAST TOKE'],
+  ['.hh-tile', 'HOTBOX HORDE'],   // 1.2.145: owner - only these, SETTINGS and QUIT (no REJOIN / FEATURED / STASH YARD / THE STASH)
   ['.cod-tile[data-act="settings"]', 'SETTINGS'], ['.cod-tile.exit', 'QUIT']];
 const mdWant = () => typeof S !== 'undefined' && S.menuStyle !== 'classic' && typeof G !== 'undefined' && G.state === 'menu' && curScreen === 'menu' && !G.bench && !G.noRender;
 
