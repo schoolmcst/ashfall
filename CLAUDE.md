@@ -161,7 +161,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
-- 1.2.155 TEST (owner: "do it all" to 12 follow-ups of the last 3 days). gsplus.js (after solreal): SAVED BUILDS (PROG.blds[gun], 5 per
+- 1.2.155 PUBLIC (owner said send it) (owner: "do it all" to 12 follow-ups of the last 3 days). gsplus.js (after solreal): SAVED BUILDS (PROG.blds[gun], 5 per
   gun, BUILDS drawer / B, DZB1- share codes), TEST FIRE (F in the gunsmith: startRange with that gun; toMenu wrapper goes back to the
   gunsmith via GS.tf), GUN LEVELS (level from grindStat k: need(L) = 5 L (L-1) / 2, max 20; gsPartLv round robin 2..12; locked parts
   preview but refuse; PROG.gsKeep keeps what old saves had on; window.GS_ALL unlocks all), PIN (P in weapon select: ADVANCED side by
