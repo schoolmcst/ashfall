@@ -72,12 +72,13 @@ module.exports = async p => {
     await X(p, () => { RL2.k = null; RL.cat.st = 'sit'; RL.cat.y = 0; rl2Meow(true); }); await p.waitForTimeout(600);
     info.hearts = await X(p, () => RL2.hearts.length);
     // cat on the TV during the zoom
-    await X(p, () => { window.RL_TVCAT = 1; window.TZ_OFF = 0; const i = MD.rows.findIndex(r => /MULTIPLAYER/.test(r.lab)); tzStart(i); window.TZ_AT && window.TZ_AT(0.9); }); await p.waitForTimeout(2500);
+    await X(p, () => { window.RL_TVCAT = 1; window.TZ_OFF = 0; const i = MD.rows.findIndex(r => /MULTIPLAYER/.test(r.lab)); tzStart(i); window.TZ_AT && window.TZ_AT(0.25); }); await p.waitForTimeout(2500);
     info.tvcat = await X(p, () => RL.cat.st);
     if (info.tvcat !== 'tv') bad.push('cat not on the TV ' + info.tvcat);
     await shot('cat_tv');
-    await X(p, () => { window.TZ_FREE && window.TZ_FREE(); window.RL_TVCAT = 0; }); await p.waitForTimeout(6000); await skip();
-    await X(p, () => { window.TZ_OFF = 1; window.TZ_GET && (window.TZ_GET().z = null); });
+    await X(p, () => { window.TZ_FREE && window.TZ_FREE(); window.RL_TVCAT = 0; });
+    for (let i = 0; i < 40 && await X(p, () => !!(window.TZ_GET && window.TZ_GET().z)); i++) { await p.waitForTimeout(1000); if (i === 3) await p.keyboard.press('Space'); }
+    await skip(); await X(p, () => { window.TZ_OFF = 1; });
     // lobby chatter + J emote (mp lobby)
     info.scr = await p.evaluate(() => window.__A.curScreen);
     if (info.scr !== 'lobby') { await p.evaluate(() => { const t = document.querySelector('.cod-tile.primary'); t && t.click(); }); await p.waitForTimeout(3500); await skip(); }
