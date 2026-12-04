@@ -1,8 +1,14 @@
 {
- "version": "1.2.150",
+ "version": "1.2.151",
  "notes": [
-  "BETA 1.2.150: the lobby rooms and the mode load-ins are brighter (same moody colours, about as bright as the main menu)"
+  "BETA 1.2.151: GUN BALANCE 2.0 - every gun's damage is worked out from a target kill time and its fire rate",
+  "Damage drops in steps: each range band adds exactly one bullet to kill",
+  "Body zones: head, neck, upper torso, lower torso and limbs, each with its own multiplier per class",
+  "Past close range bullets travel and drop: lead moving targets far away",
+  "Every gun spends the same LETHALITY / HANDLING / CONTROL budget (see the BALANCE panel in CREATE A CLASS)",
+  "5 attachments per gun; every part has a plus and a minus; stacked parts are capped",
+  "Fixed recoil pattern per gun, aim sway (hold SPRINT while aiming a DMR or sniper to hold your breath), flinch and visual kick by class"
  ],
- "sha256": "a8c5dc8d9e18a05013099cbcadd9eade3501878940a691630deeaeccf2c4690b",
+ "sha256": "f39fcf9851095171bfadfb31ce160a5d22b9998175a5d820352dfc0af5ea4d98",
  "minApp": "1.0.0"
 }

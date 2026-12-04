@@ -161,7 +161,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
-- 1.2.151 (owner's balance list: TTK curves, stepped drop-off, body zones, bullet velocity/drop, class stat budgets, attachment
+- 1.2.151 PUBLIC (owner said: send everything waiting when done; includes 1.2.148-1.2.150) (owner's balance list: TTK curves, stepped drop-off, body zones, bullet velocity/drop, class stat budgets, attachment
   limit (no wildcards: owner said leave them out), counterbalanced parts, stacking caps, recoil patterns, flinch/visual recoil).
   gunbal.js (before armory.js; gbDerive(d) runs in the ARMORY map before freeze, after BALANCE/RANGES): GB_TTK per class target
   close kill time (ms, upper torso) x (1 - 0.08 L) -> bullets-to-kill nearest that (gbShotTime handles bursts) -> gbDmgFor(n)
@@ -176,10 +176,10 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   (no wallbang); gbSwayTick aim sway (hold SPRINT while aimed with mr/sr = hold breath 4 s, then 2 s shaky); flinch by
   class (game1 hurt knock x w.flinch when aimed); G.kick x w.vkick; ui.js sprint-to-fire uses w.stf. BALANCE panel in the
   class editor (renderLoStats wrapper, .gb-box). window.GB_API / GB_GET. Test s_gunbal.
-- 1.2.150 TEST (owner: "a little dark; I meant the tone; about as bright as the main menu"): lobbysets.js LS_EXP per set multiplies the
+- 1.2.150 PUBLIC (owner: "a little dark; I meant the tone; about as bright as the main menu"): lobbysets.js LS_EXP per set multiplies the
   room exposure (menuroom.js renderFrame wrapper uses 0.9 * MD.expK), lighter/thinner fog, more ward fill light; tvzoom.js
   backgrounds lifted and a lighter vignette.
-- 1.2.149 TEST (owner: "make them last longer, darker and more serious, the names not shaking; the lobbies like the main screen but a
+- 1.2.149 PUBLIC (owner: "make them last longer, darker and more serious, the names not shaking; the lobbies like the main screen but a
   different location per mode"). tvzoom.js: TZ_T longer (OPEN 4.0, END 5.4), darker palettes, steady titles (tzTitle: no RGB split or
   jitter) drawn last over a dark band tzBack, lower drones/sounds. lobbysets.js (after tvzoom): each lobby is its own room in MD.g
   (LS_OFF x 40/70/100/130): MP THE ARMORY (concrete, gun pegboard, map table, lockers), ZOMBIES THE WARD (tiles, rusty beds,
@@ -187,7 +187,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   (grow table, lamps, hay, barricade, lantern). lsTick moves LR.g (the squad) into the set and hides LR's lamp/mat/ring; the other
   MD.g children are hidden while a set shows; mdCamera / renderFrame (fog/bg) / lrProject wrapped. The main menu room is unchanged.
   window.LS_GET / LS_FORCE(k). Pictures: test/_tvzoom.js (also shoots lob_<mode>.png).
-- 1.2.148 TEST (owner: "when you select a mode on the main menu the camera zooms into the TV and transitions into the lobby, each mode its
+- 1.2.148 PUBLIC (owner: "when you select a mode on the main menu the camera zooms into the TV and transitions into the lobby, each mode its
   own load-in animation"). tvzoom.js (after lobbyroom): an mdPick wrapper starts TZ.z for CAMPAIGN / MULTIPLAYER / ZOMBIES / LAST TOKE /
   HOTBOX HORDE (SETTINGS / QUIT unchanged); an mdCamera wrapper pushes the camera to 0.3 m in front of MD.scr.screen (fov 38) over
   TZ_T.ZOOM; at FLARE the full-screen #tzOv (canvas + scanlines + vignette + flare, z-index 250) fades in and TZ_DRAW[mode] draws

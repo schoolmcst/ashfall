@@ -2674,6 +2674,7 @@ function buildSoldierTemplates() {
     // hit zones: head (gun's headshot multiplier) > chest 1.1 > stomach 1.0 > hips 0.9 > upper arm / thigh 0.8 > forearm / shin 0.7
     torso.add(hit(Bx(0.5 * tw, 0.3, 0.34), 0, 0.48, 0, { mult: 1.1, zone: 'chest' }));
     torso.add(hit(Bx(0.5 * tw, 0.36, 0.34), 0, 0.15, 0, { mult: 1, zone: 'stomach' }));
+    torso.add(hit(Bx(0.16, 0.08, 0.36), 0, 0.65, 0, { mult: 1.15, zone: 'neck' }));   // 1.2.151 neck zone
     const head = new THREE.Bone(); head.name = 'head'; head.position.set(0, 0.7, 0); torso.add(head);
     const hparts = [Pt(Sp(1, 12, 10), v.skin, 0, 0, 0, 0, 0, 0, 0.105, 0.13, 0.12), Pt(Bx(0.17, 0.045, 0.05), v.goggle, 0, 0.025, 0.105)];
     if (!scout) hparts.push(Pt(Sp(1, 14, 8, 0, TAU, 0, HALF), v.helm, 0, 0.035, 0, 0, 0, 0, 0.14, 0.125, 0.16), Pt(Cy(0.145, 0.15, 0.025, 14), v.helm, 0, 0.04, 0.0));
@@ -8001,6 +8002,127 @@ function moversZip(dt) {
 const moversRiding = () => !!MV2.zip;
 // in updatePlayer, after the walking velocity: a pad's arc keeps its line until you land
 function moversFly(dt) { const F = MV2.fly; if (!F) return; F.t -= dt; P.vx = F.vx; P.vz = F.vz; if ((F.t <= 0.3 && P.onGround) || F.t < -1.5) MV2.fly = null; }
+/* ================================================================== GUN BALANCE 2.0 (1.2.151): the numbers behind every gun
+   Loaded before armory.js: gbDerive(d) runs on each gun before it is frozen.
+   1 TARGET TTK: each class has a target close-range kill time (ms, upper torso). A gun's own target moves with its
+     LETHALITY lean. From the gun's fire rate (and burst timing) we pick the bullets-to-kill (BTK) that lands nearest
+     that target, then the damage that kills in exactly that many (with headroom so +damage parts never drop one).
+   2 STEPPED RANGE BANDS: crossing each band edge adds exactly one bullet (no smooth falloff). w.bands = [[metres, k]],
+     k = band damage / close damage. Range parts stretch the edges.
+   3 BODY ZONES per class: head, neck, upper torso, lower torso, limbs (hitboxes: head, neck, chest, stomach/hips, arms/legs).
+   4 BALLISTICS: hitscan out to w.hs metres; past that the round is a real projectile (w.vel m/s, gravity) you have to lead.
+   5 STAT BUDGET: every gun has a lean [L, H, C] (LETHALITY / HANDLING / CONTROL) that sums to 0, so nothing is best at
+     everything. H moves ADS time, sprint-to-fire, move and aimed strafe speed; C moves recoil, aim sway and bullet speed.
+   6 5 ATTACHMENTS per gun (attach.js), every part has a plus and a minus, stacking caps GB_CAP.
+   7 RECOIL PATTERNS: a fixed kick pattern per gun (same every spray) + a little random wobble; aim sway when aiming
+     (hold SPRINT while aimed to steady a DMR / sniper); flinch and visual kick by class. */
+const GB_HP = 100;
+// close-range target kill time in ms (upper torso) and band edges in metres per class
+const GB_TTK = { ar: 270, smg: 245, lmg: 290, mr: 330, pi: 450 };
+const GB_BANDS = { ar: [28, 48], smg: [12, 26], lmg: [32, 55], mr: [60], pi: [12, 25], sr: [], sg: [8, 16], la: [] };
+// damage multipliers by zone: head, neck, upper torso, lower torso, limbs
+const GB_ZONE = {
+  ar: { head: 1.5, neck: 1.2, upper: 1, lower: 0.95, limb: 0.85 },
+  smg: { head: 1.3, neck: 1.1, upper: 1, lower: 1, limb: 0.9 },
+  lmg: { head: 1.4, neck: 1.15, upper: 1, lower: 0.95, limb: 0.85 },
+  mr: { head: 1.8, neck: 1.4, upper: 1, lower: 0.9, limb: 0.8 },
+  sr: { head: 2.0, neck: 1.5, upper: 1, lower: 0.9, limb: 0.75 },
+  sg: { head: 1.25, neck: 1.1, upper: 1, lower: 1, limb: 0.85 },
+  pi: { head: 1.5, neck: 1.2, upper: 1, lower: 0.95, limb: 0.85 },
+  la: { head: 1, neck: 1, upper: 1, lower: 1, limb: 1 },
+};
+const GB_SRZ = { hawkeye: { lower: 1 }, warden: { lower: 1, limb: 0.85 } };   // which sniper one-shots the lower torso too
+// hitbox zone name -> balance zone
+const GB_ZMAP = { head: 'head', neck: 'neck', chest: 'upper', torso: 'upper', stomach: 'lower', hips: 'lower', arm: 'limb', leg: 'limb' };
+// ballistics: hitscan distance (m) and muzzle velocity (m/s) per class
+const GB_HS = { ar: 45, smg: 25, lmg: 50, mr: 60, sr: 80, sg: 30, pi: 25, la: 0 };
+const GB_VEL = { ar: 520, smg: 330, lmg: 560, mr: 700, sr: 860, sg: 300, pi: 300, la: 0 };
+const GB_G = 9.8;
+// handling bases: sprint-to-fire (s), aimed strafe speed (x the normal aimed walk), aim sway (radians), flinch and visual kick
+const GB_STF = { ar: 0.17, smg: 0.11, lmg: 0.3, mr: 0.22, sr: 0.3, sg: 0.14, pi: 0.08, la: 0.3 };
+const GB_STRAFE = { ar: 1, smg: 1.15, lmg: 0.8, mr: 0.85, sr: 0.75, sg: 1.05, pi: 1.15, la: 0.8 };
+const GB_SWAY = { ar: 0.0008, smg: 0.0006, lmg: 0.0012, mr: 0.003, sr: 0.0045, sg: 0, pi: 0.0007, la: 0.001 };
+const GB_FLINCH = { ar: 1, smg: 0.8, lmg: 1, mr: 1.6, sr: 2.2, sg: 0.8, pi: 0.9, la: 1 };
+const GB_VKICK = { ar: 1, smg: 0.85, lmg: 1.1, mr: 1.4, sr: 1.8, sg: 1.3, pi: 1.1, la: 1.2 };
+// LETHALITY / HANDLING / CONTROL lean per gun (each row sums to 0)
+const GB_LEAN = {
+  marc: [0, 0, 0], kv47: [0.7, -0.2, -0.5], vanguard: [0.9, -0.6, -0.3], talon: [-0.4, 0, 0.4], gale: [0.4, -0.3, -0.1], striker: [-0.5, 0.8, -0.3], spectre: [-0.3, 0.3, 0],
+  viper: [0, -0.2, 0.2], wasp: [0.6, 0.4, -1], kestrel: [-0.4, -0.1, 0.5], bulwark: [0.5, -0.4, -0.1], hornet: [-0.4, 0.8, -0.4], whisper: [-0.3, 0.1, 0.2],
+  anvil: [0, 0, 0], titan: [0.6, -0.6, 0], hailstorm: [0.1, 0.3, -0.4],
+  sentinel: [0, 0, 0], longhorn: [0.8, -0.2, -0.6], arbiter: [-0.3, 0, 0.3], crossbow: [0, 0, 0],
+  hawkeye: [0.3, -0.3, 0], warden: [0.5, -0.7, 0.2], wraith: [-0.5, 0.8, -0.3],
+  breacher: [0, 0, 0], rampart: [-0.3, 0.1, 0.2], coach: [0.6, 0, -0.6], mauler: [0, -0.5, 0.5],
+  sidearm: [0, 0, 0], magnum: [0.6, -0.1, -0.5], stinger: [-0.3, 0.6, -0.3], deadeye: [0.4, -0.2, -0.2],
+};
+// shotguns: shots to kill up close, and the share of pellets that has to land for it
+const GB_SG = { breacher: [1, 0.7], rampart: [1, 0.85], coach: [1, 0.65], mauler: [2, 0.7] };
+// stacking caps on the summed attachment mods (after amplification); conversion ammo (slugs, flechettes) is exempt
+const GB_CAP = { dmg: [-0.3, 0.08], range: [-0.5, 0.3], recoil: [-0.35, 2], ads: [-0.3, 2], move: [-0.3, 0.1], spread: [-0.45, 3], adsSpread: [-0.45, 3], reload: [-0.35, 2] };
+const GB_PICKS = 5;
+// time of the i-th shot (0-based) of a held trigger, with burst timing
+function gbShotTime(d, i) {
+  if (d.burst > 1) { const b = d.burst, gap = d.burstGap || 0.06; return Math.floor(i / b) * ((b - 1) * gap + d.interval) + (i % b) * gap; }
+  return i * d.interval;
+}
+const gbTTK = (d, n) => gbShotTime(d, Math.max(0, n - 1)) * 1000;
+// damage that kills in exactly n with room for the largest damage bonus (GB_CAP.dmg[1])
+function gbDmgFor(n) { const lo = GB_HP / n; return n <= 1 ? lo * 1.01 : Math.min(lo * 1.03, GB_HP / (n - 1) / (1 + GB_CAP.dmg[1] + 0.02)); }
+function gbDerive(d) {
+  const cat = d.cat, ln = GB_LEAN[d.id] || [0, 0, 0], [L, H, C] = ln;
+  d.lean = ln.slice(); d.zm = Object.assign({}, GB_ZONE[cat] || GB_ZONE.ar, cat === 'sr' ? GB_SRZ[d.id] || {} : {});
+  d.zm.head *= 1 + 0.15 * L; d.head = d.zm.head;   // LETHALITY also means better headshots and longer bands
+  // handling and control from the class base and the lean
+  const base = CAT_BASE[cat] || CAT_BASE.ar;
+  d.ads = base.ads * (1 - 0.15 * H); d.move = base.move * (1 + 0.035 * H);
+  d.stf = GB_STF[cat] * (1 - 0.25 * H); d.strafe = GB_STRAFE[cat] * (1 + 0.12 * H);
+  if (cat !== 'la') d.recoil = base.recoil * (1 - 0.22 * C) * (d.burst ? 0.8 : 1);
+  d.sway = GB_SWAY[cat] * (1 - 0.35 * C); d.flinch = GB_FLINCH[cat]; d.vkick = GB_VKICK[cat];
+  d.hs = GB_HS[cat]; d.vel = GB_VEL[cat] * (1 + 0.15 * C);
+  if (d.proj || cat === 'la') { d.bandsAbs = null; return d; }
+  // bands: class edges scaled by the gun's own reach (its RANGES entry against the class's)
+  const reach = (d.eff && base.eff ? clamp(d.eff / base.eff, 0.6, 1.6) : 1) * (1 + 0.12 * L), edges = (GB_BANDS[cat] || []).map(m => Math.round(m * reach * 10) / 10);
+  let ns;
+  if (cat === 'sr') ns = [1];
+  else if (cat === 'sg') { const [n0, f] = GB_SG[d.id] || [1, 0.7], pel = d.pellets || 9; d.dmg = GB_HP / (n0 * f * pel); d.sgN = n0; d.sgF = f;
+    ns = edges.map((e, j) => n0 + j + 1); ns.unshift(n0);
+    d.bandsAbs = [[edges[0] || 1e9, d.dmg]].concat(edges.map((e, j) => [edges[j + 1] || 1e9, d.dmg * n0 / (n0 + j + 1)])); d.btk = ns; d.edges = edges;
+    d.eff = edges[0] || 999; d.fallMin = d.bandsAbs[d.bandsAbs.length - 1][1] / d.dmg; return d; }
+  else {
+    const target = (GB_TTK[cat] || 300) * (1 - 0.08 * L); let best = 1, bd = 1e9;
+    for (let n = 1; n <= 12; n++) { const t = gbTTK(d, n), df = Math.abs(t - target); if (df < bd) { bd = df; best = n; } }
+    if (cat === 'mr' && best < 2) best = 2;
+    ns = [best]; for (let j = 0; j < edges.length; j++) ns.push(best + j + 1);
+  }
+  d.btk = ns; d.edges = edges;
+  d.bandsAbs = ns.map((n, j) => [j < edges.length ? edges[j] : 1e9, cat === 'sr' ? 101 : gbDmgFor(n)]);
+  d.dmg = d.bandsAbs[0][1];
+  d.eff = edges.length ? edges[0] : 999; d.fallMin = d.bandsAbs[d.bandsAbs.length - 1][1] / d.dmg;
+  return d;
+}
+// relative band table for live stats: [[edge metres, k]], edges stretched by range parts
+const gbBands = (def, rangeK) => def.bandsAbs ? def.bandsAbs.map(([m, dm]) => [m >= 1e8 ? 1e9 : m * rangeK, dm / def.dmg]) : null;
+function gbFallAt(w, dist) { const b = w.bands; if (!b) return null; for (const [m, k] of b) if (dist <= m) return k; return b[b.length - 1][1]; }
+const gbZoneOf = ud => ud.head ? 'head' : GB_ZMAP[ud.zone] || null;
+function gbZoneMul(w, ud) {
+  if (ud.head) return w.head;
+  const z = GB_ZMAP[ud.zone]; if (z && w.zm && w.zm[z] !== undefined) return w.zm[z];
+  return ud.mult || 1;
+}
+// a gun's fixed recoil pattern: 40 shots of [up, sideways] multipliers (seeded by its id, the same every spray)
+const GB_PAT = {};
+function gbPattern(def) {
+  if (GB_PAT[def.id]) return GB_PAT[def.id];
+  let s = 0; for (const ch of def.id) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd1 = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  const side = rnd1() < 0.5 ? -1 : 1, ph = rnd1() * 6.28, f = 0.35 + rnd1() * 0.3, A = def.cat === 'smg' ? 0.9 : def.cat === 'lmg' ? 0.7 : 0.6;
+  const p = [], y = [];
+  for (let i = 0; i < 40; i++) {
+    p.push(i < 3 ? 1.15 - i * 0.05 : 0.9 + 0.25 * Math.sin(i * 0.7 + ph) * 0.5 + (rnd1() - 0.5) * 0.12);
+    // first shots go nearly straight up, then the gun walks to one side and snakes back
+    y.push(i < 3 ? (rnd1() - 0.5) * 0.15 : side * (A * Math.sin(i * f + ph) * 0.6 + Math.min(1, (i - 3) / 10) * 0.45) + (rnd1() - 0.5) * 0.18);
+  }
+  return (GB_PAT[def.id] = { p, y });
+}
 /* ================================================================== armory: 32 weapons, their stats, sounds and parametric first-person models */
 // Categories: ar assault rifle, smg, lmg, mr marksman, sr sniper, sg shotgun, pi pistol, la launcher.
 const CATS = {
@@ -8148,6 +8270,7 @@ ARMORY_SRC.push(
 );
 const ARMORY = ARMORY_SRC.map(src => {
   const rg = RANGES[src.id], d = Object.assign({ move: 1, ads: 1 }, CAT_BASE[src.cat], src, BALANCE[src.id] || {}, rg ? { eff: rg[0], fallMin: rg[1] } : {});
+  gbDerive(d);   // 1.2.151 GUN BALANCE 2.0 (gunbal.js): TTK-derived damage, bands, zones, lean
   d.recoil *= RECOIL_MUL[d.cat] || 1;
   d.sfxP = SND[d.snd] || SND.rifle; d.base = d; d.magSize = d.mag;
   return Object.freeze(d);
@@ -8725,7 +8848,7 @@ function updateFires(dt, t) {
     }
   }
 }
-const dmgFall = (w, d) => { const e = w.eff || 1e9, m = w.fallMin === undefined ? 0.6 : w.fallMin; return d <= e ? 1 : Math.max(m, 1 - (d - e) / e * (1 - m)); };
+const dmgFall = (w, d) => { if (w.bands) { const g = gbFallAt(w, d); if (g !== null) return g; } const e = w.eff || 1e9, m = w.fallMin === undefined ? 0.6 : w.fallMin; return d <= e ? 1 : Math.max(m, 1 - (d - e) / e * (1 - m)); };
 /* ================================================================== gameplay: state, player, weapons */
 const P = { x: 0, y: 0, z: 10, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: 0, eye: 1.7, onGround: true, bob: 0, recoilAcc: 0, stepK: 0 };
 const G = {
@@ -8781,7 +8904,7 @@ function hurtPlayer(dmg, fx, fz, boom) {
   if (M && M.hso && inMatch()) { if (boom) return; dmg = 999; }   // HEADSHOTS ONLY: what reaches me was a head hit
   if (M && M.br) dmg = ltArmorTake(dmg);   // LAST TOKE armour plates take it first
   if (boom && perk('flak')) dmg *= 0.65;
-  if (!boom && G.state === 'playing') { const kn = perk('iron') ? 0.3 : 1; P.pitch += rnd(0.004, 0.012) * kn; P.yaw += rnd(-0.008, 0.008) * kn; }   // getting shot knocks your aim
+  if (!boom && G.state === 'playing') { const w0 = WEAPONS[G.cur], kn = (perk('iron') ? 0.3 : 1) * (w0 && w0.flinch ? 1 + (G.ads || 0) * (w0.flinch - 1) : 1); P.pitch += rnd(0.004, 0.012) * kn; P.yaw += rnd(-0.008, 0.008) * kn; }   // getting shot knocks your aim
   if (typeof mcRock === 'function' && M && M.mode === 'zomb' && mcRock()) dmg *= 0.5;
   G.health -= dmg; G.lastHit = G.time; G.shake = Math.max(G.shake, 0.012);
   vig.style.opacity = clamp(0.45 + ((G.maxHp || 100) - G.health) / 120 * (100 / (G.maxHp || 100)), 0, 1);
@@ -8812,7 +8935,7 @@ function updatePlayer(dt) {
   const prone = mvProne(dt, crouch);   // PRONE / DIVE (movement.js)
   const sprint = !G.downed && !prone && !!(kb('sprint') || pad.sprint) && fwd > 0 && !G.adsOn && !crouch && !(isFiring() && !G.reloading) && !(typeof CAMP !== 'undefined' && CAMP.carry && M.mode === 'camp');
   if (sprint) G.sprintEnd = G.time;   // a short moment to bring the gun up after a sprint (Endurance: shorter)
-  let speed = (typeof campCarrySlow === 'function' ? campCarrySlow() : 1) * (typeof brsqSlow === 'function' ? brsqSlow() : 1) * (typeof briSwim === 'function' ? briSwim() : 1) * (sprint ? 8 * (perk('endure') ? 1.06 : 1) : crouch ? 2.6 : G.adsOn ? 3.2 * (perk('prowl') ? 1.35 : 1) : 5.2) * (w.move || 1) * (perk('light') ? 1.07 : 1) * (M && M.infMe ? 1.2 : 1) * (G.finT > 0 ? 0 : 1) * (typeof mcFizz === 'function' && M && M.mode === 'zomb' && mcFizz() ? 1.25 : 1) * (typeof zpHas === 'function' && zpHas('zoom') ? 1.15 : 1);
+  let speed = (typeof campCarrySlow === 'function' ? campCarrySlow() : 1) * (typeof brsqSlow === 'function' ? brsqSlow() : 1) * (typeof briSwim === 'function' ? briSwim() : 1) * (sprint ? 8 * (perk('endure') ? 1.06 : 1) : crouch ? 2.6 : G.adsOn ? 3.2 * (perk('prowl') ? 1.35 : 1) * (w.strafe || 1) : 5.2) * (w.move || 1) * (perk('light') ? 1.07 : 1) * (M && M.infMe ? 1.2 : 1) * (G.finT > 0 ? 0 : 1) * (typeof mcFizz === 'function' && M && M.mode === 'zomb' && mcFizz() ? 1.25 : 1) * (typeof zpHas === 'function' && zpHas('zoom') ? 1.15 : 1);
   if (G.reloading) speed *= 0.85;
   if (G.downed) speed *= 0.22;   // LAST TOKE squads: crawling
   if (prone) speed *= 0.25;
@@ -8965,9 +9088,11 @@ function shoot(moving) {
   let anyHit = false, anyKill = false, anyHead = false;
   for (let p = 0; p < w.pellets; p++) {
     _sdir.set(rnd(-1, 1) * spread, rnd(-1, 1) * spread, -1).normalize().applyQuaternion(camera.quaternion);
-    raycaster.set(_org, _sdir); raycaster.far = w.range;
+    const hsR = w.pellets === 1 && w.hs > 0 && w.vel > 0 && w.range > w.hs ? w.hs : 0;   // 1.2.151 BALLISTICS: instant out to w.hs, a real round past it
+    raycaster.set(_org, _sdir); raycaster.far = hsR || w.range;
     const hits = raycaster.intersectObjects(targets, false);
     const h = hits[0];
+    if (!h && hsR) { gbFire(w, _org, _sdir, hsR, _muz); G.gbFly = (G.gbFly || 0) + 1; continue; }
     if (!h) { if (!w.stealth && p === 0 && w.pellets === 1 && (G.shots & 1)) { addTracer(_muz, _v.copy(_org).addScaledVector(_sdir, 70), 0.05, 0.012); try { trcPaint(); } catch (e) {} } continue; }
     const ud = h.object.userData;
     // full damage up to the gun's MAX DAMAGE RANGE, then down to its floor (fallMin) at twice that distance
@@ -8975,17 +9100,17 @@ function shoot(moving) {
     if (ud.barrel) damageBarrel(ud.barrel, w.dmg * fall);
     if (ud.brk !== undefined) brkHit(ud.brk, w.dmg * fall);
     if (ud.enemy) {
-      const head = !!ud.head, armour = ud.enemy.type === 'heavy' && !ud.enemy.pvp ? (w.vsHeavy || 1) : 1, killed = damageEnemy(ud.enemy, w.dmg * fall * armour * (head ? w.head : (ud.mult || 1)), head, _sdir);
+      const head = !!ud.head, armour = ud.enemy.type === 'heavy' && !ud.enemy.pvp ? (w.vsHeavy || 1) : 1, killed = damageEnemy(ud.enemy, w.dmg * fall * armour * gbZoneMul(w, ud), head, _sdir);
       anyHit = true; anyKill = anyKill || killed; anyHead = anyHead || head; hitEffects(h, true); if (p === 0) try { sfx.flesh(); } catch (err) {}
     } else {
       hitEffects(h, false); if (p === 0 || p === 3) try { sfx.impact(at(h.point.x, h.point.z, 9, h.point.y - 1.1), Math.random() < 0.14); } catch (err) {}
       const wb = typeof wbPierce === 'function' ? wbPierce(w, _org, _sdir, h, hits) : null;   // WALLBANG: through thin cover (wallbang.js)
-      if (wb) { const u2 = wb.hit.object.userData, head = !!u2.head, killed = (G.killSrc = 'wall', damageEnemy(u2.enemy, w.dmg * dmgFall(w, wb.hit.distance) * wb.k * (head ? w.head : (u2.mult || 1)), head, _sdir)); G.killSrc = ''; anyHit = true; anyKill = anyKill || killed; anyHead = anyHead || head; G.wbT = G.time; try { hitEffects(wb.hit, true); puff(wb.exit.x, wb.exit.y, wb.exit.z, { color: 0xbbb4a8, size: 0.35, grow: 0.8, life: 0.6, vy: 0.3, op: 0.5, minor: 1 }); } catch (err) {} }
+      if (wb) { const u2 = wb.hit.object.userData, head = !!u2.head, killed = (G.killSrc = 'wall', damageEnemy(u2.enemy, w.dmg * dmgFall(w, wb.hit.distance) * wb.k * gbZoneMul(w, u2), head, _sdir)); G.killSrc = ''; anyHit = true; anyKill = anyKill || killed; anyHead = anyHead || head; G.wbT = G.time; try { hitEffects(wb.hit, true); puff(wb.exit.x, wb.exit.y, wb.exit.z, { color: 0xbbb4a8, size: 0.35, grow: 0.8, life: 0.6, vy: 0.3, op: 0.5, minor: 1 }); } catch (err) {} }
     }
     if (!w.stealth && (w.pellets === 1 ? (!w.auto || (G.shots & 1)) : p < 3)) { addTracer(_muz, h.point, 0.045, w.pellets > 1 ? 0.01 : 0.014); try { trcPaint(); } catch (e) {} }
   }
-  statShot(anyHit);
-  if (M && M.ph && !anyHit) phMissed();
+  if (!G.gbFly || anyHit) statShot(anyHit);
+  if (M && M.ph && !anyHit && !G.gbFly) phMissed(); G.gbFly = 0;
   if (anyHit && S.hitMarkers) {
     fbMarker(true, anyKill, anyHead);
     sfx.hit(anyHead);
@@ -8993,9 +9118,11 @@ function shoot(moving) {
   // holding the trigger climbs: each shot of a spray kicks a bit more (LMGs most), with a steady sideways pull per gun
   const cat = w.def.cat, sprayN = G.sprayN = G.time - (G.lastKickT || -9) < Math.max(0.25, w.interval * 2.2) ? Math.min(14, (G.sprayN || 0) + 1) : 0; G.lastKickT = G.time;
   const climb = 1 + sprayN * (cat === 'lmg' ? 0.07 : cat === 'smg' ? 0.05 : cat === 'ar' ? 0.06 : 0);
-  const kick = w.recoil * rnd(0.9, 1.1) * (G.adsOn ? 0.72 : 1) * climb * (P.prone ? 0.7 : 1), pull = (w.def.id.charCodeAt(0) % 3 - 1) * 0.45;
-  P.pitch = clamp(P.pitch + kick, -1.5, 1.5); P.recoilAcc += kick * (cat === 'lmg' ? 0.35 : 0.42); P.yaw += (rnd(-1, 1) + pull * Math.min(1, sprayN / 4)) * w.recoil * (G.adsOn ? 0.42 : 0.6) * (cat === 'lmg' ? 1.3 : 1);   // less snaps back on its own: you pull down
-  G.kick = clamp(w.recoil / ((w.def.recoil || w.recoil || 0.011) * recoilK(w.def)), 0.5, 2.2); G.shake = Math.max(G.shake, w.pellets > 1 ? 0.01 : 0.003);   // the gun visibly kicks harder or softer with recoil attachments
+  // 1.2.151 RECOIL PATTERNS: every spray of a gun kicks the same way (learn it, pull against it) + a small random wobble
+  const pat = gbPattern(w.def), pi = Math.min(39, sprayN), wob = 0.1 * (1 - 0.4 * ((w.def.lean || [0, 0, 0])[2]));
+  const kick = w.recoil * (pat.p[pi] + rnd(-wob, wob)) * (G.adsOn ? 0.72 : 1) * climb * (P.prone ? 0.7 : 1);
+  P.pitch = clamp(P.pitch + kick, -1.5, 1.5); P.recoilAcc += kick * (cat === 'lmg' ? 0.35 : 0.42); P.yaw += (pat.y[pi] + rnd(-wob, wob)) * w.recoil * (G.adsOn ? 0.42 : 0.6) * (cat === 'lmg' ? 1.3 : 1);   // less snaps back on its own: you pull down
+  G.kick = clamp(w.recoil / ((w.def.recoil || w.recoil || 0.011) * recoilK(w.def)), 0.5, 2.2) * (w.vkick || 1); G.shake = Math.max(G.shake, w.pellets > 1 ? 0.01 : 0.003);   // the gun visibly kicks harder or softer with recoil attachments
   // muzzle flash on the weapon, light on the world, smoke and a brass casing
   u.flash.visible = !w.stealth; const fs = rnd(0.22, 0.38) * (w.pellets > 1 ? 1.6 : 1) * (G.ads > 0.5 ? 0.38 : 1); u.flash.scale.set(fs, fs, 1); u.flash.material.rotation = rnd(0, 6.28); G.flashT = 0.045;
   vmFlashLight.position.set(viewmodel.position.x, viewmodel.position.y + 0.03, viewmodel.position.z - w.len - 0.1); vmFlashLight.intensity = w.stealth ? 0 : 2.2;
@@ -9887,10 +10014,16 @@ function statsTab(d) { const t = ['OVERVIEW', 'WEAPONS', 'MODES']; statTab = t[(
 /* generated by tools/mknews.py: patch history for the NEWS panel (newest first) */
 const NEWS = [
 {
-"v": "1.2.150",
+"v": "1.2.151",
 "d": "2026-12-04",
 "n": [
-"BETA 1.2.150: the lobby rooms and the mode load-ins are brighter (same moody colours, about as bright as the main menu)"
+"BETA 1.2.151: GUN BALANCE 2.0 - every gun's damage is worked out from a target kill time and its fire rate",
+"Damage drops in steps: each range band adds exactly one bullet to kill",
+"Body zones: head, neck, upper torso, lower torso and limbs, each with its own multiplier per class",
+"Past close range bullets travel and drop: lead moving targets far away",
+"Every gun spends the same LETHALITY / HANDLING / CONTROL budget (see the BALANCE panel in CREATE A CLASS)",
+"5 attachments per gun; every part has a plus and a minus; stacked parts are capped",
+"Fixed recoil pattern per gun, aim sway (hold SPRINT while aiming a DMR or sniper to hold your breath), flinch and visual kick by class"
 ]
 },
 {
@@ -15225,7 +15358,7 @@ function botApplyGun(e, def, atts) {
   e.dmg = sk.dmg * (M.cfg.hardcore ? 1.4 : 1) * clamp(per / 34, 0.55, 3.2);
   e.gap = clamp(st.interval, 0.06, 1.3); e.burstMin = semi ? 1 : 3; e.burstMax = semi ? 3 : 7;
   e.magSize = Math.max(1, st.magSize); e.mag = Math.min(e.mag || e.magSize, e.magSize) || e.magSize;
-  e.eff = st.eff; e.fallMin = st.fallMin; e.rangeK = clamp(28 / Math.max(6, st.eff), 0.35, 2.2); e.stealth = !!st.stealth;
+  e.eff = st.eff; e.fallMin = st.fallMin; e.bands = st.bands; e.rangeK = clamp(28 / Math.max(6, st.eff), 0.35, 2.2); e.stealth = !!st.stealth;
 }
 // the gun in the bot's hands
 function botGunVisual(e, def, atts, camo) {
@@ -15281,7 +15414,7 @@ function botLoadout(e) {
   try { botGunVisual(e, def, L.atts, L.camo); } catch (err) { reportError(err); }
 }
 // damage drop-off past the gun's effective range (bot shots)
-const botFall = (e, dist) => !e.eff || dist <= e.eff ? 1 : Math.max(e.fallMin || 0.5, e.eff / dist);
+const botFall = (e, dist) => { if (e.bands) { const g = gbFallAt(e, dist); if (g !== null) return g; } return !e.eff || dist <= e.eff ? 1 : Math.max(e.fallMin || 0.5, e.eff / dist); };
 const botGunName = e => (e && e.gunId && ARM[e.gunId] ? ARM[e.gunId].name : 'RIFLE');
 /* ================================================================== lobby: pick a mode, check your class, custom games, stats */
 function modeRules(k, cfg) {
@@ -16894,7 +17027,7 @@ const ATT = [
   { id: 'brake', slot: 'muzzle', c: ['ar', 'lmg', 'mr', 'sr'], name: 'Muzzle Brake', desc: 'Big recoil reduction, but the blast and flash give your position away.', mods: { recoil: -0.2, spread: 0.08, ads: 0.05, spot: 0.25, len: 0.06 } },
   { id: 'choke', slot: 'muzzle', c: ['sg'], name: 'Full Choke', desc: 'Tightens the pellet pattern so it carries further. Less forgiving up close.', mods: { spread: -0.18, adsSpread: -0.18, range: 0.15, ads: 0.06, move: -0.03, len: 0.05 } },
   { id: 'spreader', slot: 'muzzle', c: ['sg'], name: 'Spreader Choke', desc: 'Throws a wide pattern for room clearing. Falls apart at range.', mods: { spread: 0.35, adsSpread: 0.35, pellets: 2, range: -0.2, len: 0.04 } },
-  { id: 'flashhider', slot: 'muzzle', c: ['ar', 'smg', 'lmg', 'mr', 'sr'], name: 'Flash Hider', desc: 'Pronged cage that hides most of the flash. Harder to spot, a touch more kick than a brake would give.', mods: { spot: -0.2, recoil: -0.04, len: 0.04 } },
+  { id: 'flashhider', slot: 'muzzle', c: ['ar', 'smg', 'lmg', 'mr', 'sr'], name: 'Flash Hider', desc: 'Pronged cage that hides most of the flash. Harder to spot, a touch more kick than a brake would give.', mods: { spot: -0.2, recoil: -0.04, ads: 0.03, len: 0.04 } },
   // ---------- barrels
   { id: 'stdbarrel', slot: 'barrel', c: ALLC, name: 'Standard Barrel', desc: 'Factory length.', mods: {} },
   { id: 'long', slot: 'barrel', c: GUNC, not: ['coach'], name: 'Long Barrel', desc: 'More velocity and reach. Heavier and slower to swing.', mods: { dmg: 0.04, range: 0.3, adsSpread: -0.1, ads: 0.12, move: -0.05, spread: 0.1, len: 0.12 } },
@@ -16933,8 +17066,8 @@ const ATT = [
   { id: 'subsonic', slot: 'ammo', c: ['ar', 'smg', 'lmg', 'mr', 'sr', 'pi'], name: 'Subsonic', desc: 'No supersonic crack, softer kick. Slow and weak at range.', mods: { spot: -0.2, recoil: -0.12, dmg: -0.05, range: -0.15 } },
   { id: 'match', slot: 'ammo', c: ['ar', 'smg', 'lmg', 'mr', 'sr', 'pi'], name: 'Match Grade', desc: 'Hand-loaded for consistency: tighter groups from the hip and aimed. A little lighter per hit.', mods: { spread: -0.1, adsSpread: -0.14, dmg: -0.04 } },
   { id: 'buck', slot: 'ammo', c: ['sg'], name: '00 Buckshot', desc: 'The standard shell.', mods: {} },
-  { id: 'slug', slot: 'ammo', c: ['sg'], name: 'Slugs', desc: 'One heavy projectile: rifle-like reach, but you have to actually hit.', mods: { pellets: -8, dmgX: 5.5, spread: -0.85, adsSpread: -0.88, range: 2.0, head: -0.3, recoil: 0.25 } },
-  { id: 'flechette', slot: 'ammo', c: ['sg'], name: 'Flechette', desc: 'Darts that fly flatter and further. Each hits softer.', mods: { pellets: 3, dmg: -0.3, range: 0.4, spread: -0.1 } },
+  { id: 'slug', conv: 1, slot: 'ammo', c: ['sg'], name: 'Slugs', desc: 'One heavy projectile: rifle-like reach, but you have to actually hit.', mods: { pellets: -8, dmgX: 5.5, spread: -0.85, adsSpread: -0.88, range: 2.0, head: -0.3, recoil: 0.25 } },
+  { id: 'flechette', conv: 1, slot: 'ammo', c: ['sg'], name: 'Flechette', desc: 'Darts that fly flatter and further. Each hits softer.', mods: { pellets: 3, dmg: -0.3, range: 0.4, spread: -0.1 } },
   { id: 'he', slot: 'ammo', c: ['la'], name: 'High Explosive', desc: 'The standard warhead.', mods: {} },
   { id: 'thermo', slot: 'ammo', c: ['la'], name: 'Thermobaric', desc: 'A much wider blast that is a little weaker at the centre. Bulky rounds load slowly.', mods: { blast: 0.35, dmg: -0.1, reload: 0.15 } },
   { id: 'shaped', slot: 'ammo', c: ['la'], name: 'Shaped Charge', desc: 'Focused jet: big damage and wrecks Heavies, but a tight blast you have to land.', mods: { dmg: 0.4, blast: -0.35, vsHeavy: 0.5 } },
@@ -16949,7 +17082,14 @@ function stockId(def, slot) {
 const attOK = (a, def) => a.c.includes(def.cat) && (!a.only || a.only.includes(def.id)) && !(a.not && a.not.includes(def.id)) && slotsFor(def).includes(a.slot);
 function attFor(def, slot) { const st = ATT_BY_ID[stockId(def, slot)]; return [st].concat(ATT.filter(a => a.slot === slot && a !== st && attOK(a, def))); }
 const stockFor = (def, slot) => ATT_BY_ID[stockId(def, slot)];
-function equipped(def, slot) { const sel = ATTS[def.id] && ATTS[def.id][slot], a = sel && ATT_BY_ID[sel]; return a && a.slot === slot && (attOK(a, def) || a.id === stockId(def, slot)) ? a : stockFor(def, slot); }
+function equipped0(def, slot) { const sel = ATTS[def.id] && ATTS[def.id][slot], a = sel && ATT_BY_ID[sel]; return a && a.slot === slot && (attOK(a, def) || a.id === stockId(def, slot)) ? a : stockFor(def, slot); }
+// 1.2.151: at most GB_PICKS (5) parts that are not the factory part; old saves with more keep the first five in slot order
+function equipped(def, slot) {
+  const a = equipped0(def, slot); if (a === stockFor(def, slot)) return a;
+  let n = 0; for (const s2 of slotsFor(def)) { if (s2 === slot) break; if (equipped0(def, s2) !== stockFor(def, s2)) n++; }
+  return n < GB_PICKS ? a : stockFor(def, slot);
+}
+const attPicks = def => slotsFor(def).filter(s2 => equipped(def, s2) !== stockFor(def, s2)).length;
 // an attachment's effect measured against the factory part
 function relMods(a, def) {
   const st = stockFor(def, a.slot), out = {};
@@ -16967,14 +17107,18 @@ const recoilK = def => RECOIL_K[def && def.cat] || 1;
 const ATT_AMP = { recoil: 1.7, spread: 1.6, adsSpread: 1.6, ads: 1.5, move: 1.4, reload: 1.2, range: 1.3, spot: 1.3 };
 function computeStats(def, override, factory) {
   const b = def, m = { dmg: 0, rate: 0, spread: 0, adsSpread: 0, recoil: 0, reload: 0, mag: 0, magAdd: 0, range: 0, ads: 0, move: 0, spot: 0, pellets: 0, head: 0, vsHeavy: 0, len: 0, blast: 0, dmgX: 1 };
-  let zoom = null, stealth = !!b.stealth, laser = false, overlay = 0, optic = null;
+  let zoom = null, stealth = !!b.stealth, laser = false, overlay = 0, optic = null; const conv = { range: 0, dmg: 0, spread: 0, adsSpread: 0, recoil: 0 };
   for (const slot of slotsFor(def)) {
     const a = override && override.slot === slot ? override : factory ? stockFor(def, slot) : equipped(def, slot); if (!a) continue;
     const r = relMods(a, def);
     if (slot === 'optic') { optic = a.id; zoom = a.mods.zoom || null; overlay = a.mods.overlay || 0; }
-    for (const k in r) { const v = r[k]; if (k === 'stealth') stealth = true; else if (k === 'laser') laser = true; else if (k === 'zoom' || k === 'overlay') {} else if (k === 'dmgX') m.dmgX *= v; else m[k] += v * (ATT_AMP[k] || 1); }
+    for (const k in r) { const v = r[k]; if (k === 'stealth') stealth = true; else if (k === 'laser') laser = true; else if (k === 'zoom' || k === 'overlay') {} else if (k === 'dmgX') m.dmgX *= v; else if (a.conv && conv[k] !== undefined) conv[k] += v * (ATT_AMP[k] || 1); else m[k] += v * (ATT_AMP[k] || 1); }
   }
-  const eff = b.eff * Math.max(0.2, 1 + m.range);
+  // 1.2.151 STACKING CAPS: the summed mods stay inside GB_CAP, so parts can never erase a class's weakness
+  const capped = [];
+  for (const k in GB_CAP) { const [lo, hi] = GB_CAP[k], v = m[k]; if (v < lo - 1e-9 || v > hi + 1e-9) { capped.push(k); m[k] = clamp(v, lo, hi); } }
+  for (const k in conv) m[k] += conv[k];
+  const eff = b.eff * Math.max(0.2, 1 + m.range), rk = Math.max(0.2, 1 + m.range);
   return {
     dmg: b.dmg * Math.max(0.2, 1 + m.dmg) * m.dmgX, pellets: Math.max(1, b.pellets + m.pellets), head: b.head * (1 + m.head),
     interval: b.interval / Math.max(0.2, 1 + m.rate), spread: b.spread * Math.max(0.05, 1 + m.spread), adsSpread: b.adsSpread * Math.max(0.05, 1 + m.adsSpread),
@@ -16982,6 +17126,8 @@ function computeStats(def, override, factory) {
     magSize: Math.max(1, Math.round(b.mag * (1 + m.mag)) + m.magAdd), eff, fallMin: b.fallMin === undefined ? 0.6 : b.fallMin, range: Math.max(b.range, eff * 3.2),
     adsTime: b.ads * Math.max(0.4, 1 + m.ads), move: b.move * Math.max(0.7, 1 + m.move), spot: (b.spot || 1) * Math.max(0.3, 1 + m.spot), vsHeavy: (b.vsHeavy || 1) * Math.max(0.3, 1 + m.vsHeavy),
     blast: (b.blast || 0) * Math.max(0.3, 1 + m.blast), adsFov: zoom || b.adsFov, stealth, laser, overlay, optic, lenAdd: m.len, burst: b.burst || 0, burstGap: b.burstGap || 0,
+    bands: gbBands(b, rk), zm: b.zm, stf: b.stf || 0.15, strafe: b.strafe || 1, sway: (b.sway || 0) * clamp(1 + m.recoil * 0.6 + m.adsSpread * 0.4, 0.5, 1.6), flinch: b.flinch || 1, vkick: b.vkick || 1,
+    hs: (b.hs || 0) * clamp(1 + m.range * 0.5, 0.6, 1.4), vel: (b.vel || 0) * clamp(1 + m.range * 0.5, 0.7, 1.3), btk: b.btk, capped,
   };
 }
 // eye height of each optic above the rail it sits on
@@ -17043,7 +17189,7 @@ function applyLoadout(wi) {
   const w = WEAPONS[wi]; if (!w) return;
   const def = w.def, u = gunObjs[wi] ? gunObjs[wi].userData : null, s = computeStats(def, null, w.factory), oldMag = w.magSize;
   Object.assign(w, { dmg: s.dmg, pellets: s.pellets, head: s.head, interval: s.interval, spread: s.spread, adsSpread: s.adsSpread, recoil: s.recoil, reload: s.reload, blast: s.blast,
-    magSize: s.magSize, eff: s.eff, fallMin: s.fallMin, range: s.range, adsTime: s.adsTime, move: s.move, spot: s.spot, vsHeavy: s.vsHeavy, adsFov: s.adsFov, stealth: s.stealth, laser: s.laser, overlay: s.overlay, optic: s.optic });
+    magSize: s.magSize, eff: s.eff, fallMin: s.fallMin, range: s.range, bands: s.bands, zm: s.zm, stf: s.stf, strafe: s.strafe, sway: s.sway, flinch: s.flinch, vkick: s.vkick, hs: s.hs, vel: s.vel, adsTime: s.adsTime, move: s.move, spot: s.spot, vsHeavy: s.vsHeavy, adsFov: s.adsFov, stealth: s.stealth, laser: s.laser, overlay: s.overlay, optic: s.optic });
   if (u) { sightInfo(gunObjs[wi]); w.sightY = sightFor(def, u, s.optic); w.adsZ = u.adsZ; w.len = u.len + s.lenAdd; buildAttachmentVisuals(wi); try { applyCamo(gunObjs[wi], camoFor(def.id)); applySticker(gunObjs[wi], stickerFor(def.id)); applyCharm(gunObjs[wi], charmFor(def.id)); } catch (e) {} }
   if (w.magSize !== oldMag) { const extra = Math.max(0, w.ammo - w.magSize); w.ammo = Math.min(w.ammo, w.magSize); w.reserve = Math.min(w.reserveMax, w.reserve + extra); }
 }
@@ -17343,9 +17489,9 @@ const ADV = [
 // DAMAGE RANGE graph: body damage from 0 to 120 m (full damage up to the gun's range, then down to its floor at 2x)
 function dmgRangeHtml(cur, pv) {
   const W = 300, H = 92, X = m => 26 + m / 120 * (W - 34), Y = f => 10 + (1 - f) * (H - 30);
-  const fall = (s, m) => { const e = s.eff, mn = s.fallMin === undefined ? 0.6 : s.fallMin; return m <= e ? 1 : Math.max(mn, 1 - (m - e) / e * (1 - mn)); };
+  const fall = (s, m) => { const g = s.bands ? gbFallAt(s, m) : null; if (g !== null) return g; const e = s.eff, mn = s.fallMin === undefined ? 0.6 : s.fallMin; return m <= e ? 1 : Math.max(mn, 1 - (m - e) / e * (1 - mn)); };
   const line = s => { let d = ''; for (let m = 0; m <= 120; m += 2) d += (m ? 'L' : 'M') + X(m).toFixed(1) + ' ' + Y(fall(s, m)).toFixed(1); return d; };
-  const stk = (s, m) => Math.ceil(100 / (s.dmg * 1.1 * fall(s, m) * (s.pellets > 1 ? s.pellets * 0.6 : 1)) - 1e-9);
+  const stk = (s, m) => Math.ceil(100 / (s.dmg * fall(s, m) * (s.pellets > 1 ? s.pellets * 0.6 : 1)) - 1e-9);
   const sh = pv || cur, mn = sh.fallMin === undefined ? 0.6 : sh.fallMin, better = pv && pv.eff > cur.eff + 0.5, worse = pv && pv.eff < cur.eff - 0.5;
   const grid = [0, 30, 60, 90, 120].map(m => `<line x1="${X(m)}" y1="${Y(1)}" x2="${X(m)}" y2="${Y(0)}" class="g"/><text x="${X(m)}" y="${H - 4}" text-anchor="middle">${m}</text>`).join('') +
     [1, 0.5].map(f => `<line x1="${X(0)}" y1="${Y(f)}" x2="${X(120)}" y2="${Y(f)}" class="g"/><text x="${X(0) - 4}" y="${Y(f) + 3}" text-anchor="end">${f * 100}%</text>`).join('');
@@ -17403,6 +17549,7 @@ function renderLoadout(focusSel) {
     html += '</div>';
   } else if (loRow === 'pa' || loRow === 'sa') {
     const d = loDef(loRow), slots = slotsFor(d); if (!slots.includes(loSlot)) loSlot = slots[0];
+    html += `<div class="lo-picks${attPicks(d) >= GB_PICKS ? ' full' : ''}">ATTACHMENTS <b>${attPicks(d)} / ${GB_PICKS}</b><span>${attPicks(d) >= GB_PICKS ? 'FULL: swap a part, or put a slot back to FACTORY' : 'every part has a plus and a minus'}</span></div>`;
     html += `<div class="lo-chips">${slots.map(s => `<button class="lo-chip${s === loSlot ? ' on' : ''}" data-lo-s="${s}"><span>${SLOT_NAME[s]}</span><b>${equipped(d, s).name}</b></button>`).join('')}</div>`;
     html += attFor(d, loSlot).map(a => {
       const on = equipped(d, loSlot) === a, pc = prosCons(a, d);
@@ -17428,7 +17575,9 @@ function renderLoadout(focusSel) {
   for (const b of q('[data-lo-s]')) { b.onclick = () => { loSlot = b.dataset.loS; sfx.ui(); renderLoadout(`#loOpts [data-lo-s="${loSlot}"]`); }; }
   for (const b of q('[data-lo-a]')) {
     b.onclick = () => {
-      const d = loDef(loRow); (ATTS[d.id] || (ATTS[d.id] = {}))[loSlot] = b.dataset.loA; saveClasses();
+      const d = loDef(loRow), na = ATT_BY_ID[b.dataset.loA];
+      if (na && na !== stockFor(d, loSlot) && equipped(d, loSlot) === stockFor(d, loSlot) && attPicks(d) >= GB_PICKS) { sfx.click(); try { showBanner('5 ATTACHMENTS MAX', 'take one off first (pick the FACTORY part in that slot)'); } catch (e) {} renderLoadout(); return; }
+      (ATTS[d.id] || (ATTS[d.id] = {}))[loSlot] = b.dataset.loA; saveClasses();
       WEAPONS.forEach((w, i) => { if (w.def === d && !w.factory) applyLoadout(i); }); sfx.ui(); renderLoadout(`#loOpts [data-lo-a="${b.dataset.loA}"]`);
     };
     b.onfocus = b.onmouseenter = () => { loPreview = ATT_BY_ID[b.dataset.loA]; renderLoStats(); };
@@ -32497,11 +32646,12 @@ function tick(dt) {
     const lkx = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0), lky = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0);
     if (lkx || lky) { const k = lerp(1, adsSensMul(), G.ads) * S.sens / 100; P.yaw += lkx * 2.4 * k * dt; P.pitch = clamp(P.pitch + lky * 1.7 * k * dt, -1.5, 1.5); }
     const { moving, sprint } = updatePlayer(dt);
+    try { gbSwayTick(dt); } catch (e) {}
     G.fireT -= dt; if (G.swapT > 0) G.swapT -= dt;
     const w = WEAPONS[G.cur];
     if (G.reloading) { G.reloadT -= dt; if (G.reloadT <= 0) finishReload(); }
     const want = (w.auto ? isFiring() : clickQueued) && !(G.holdT > 0);
-    if (want && !sprint && !G.reloading && G.swapT <= 0 && G.fireT <= 0 && G.state === 'playing' && G.time - (G.sprintEnd || -9) > (perk('endure') ? 0.09 : 0.15)) {
+    if (want && !sprint && !G.reloading && G.swapT <= 0 && G.fireT <= 0 && G.state === 'playing' && G.time - (G.sprintEnd || -9) > (w.stf || 0.15) * (perk('endure') ? 0.6 : 1)) {
       if (w.ammo > 0) shoot(moving); else { sfx.click(); G.fireT = 0.25; startReload(); }
     }
     else if (G.burstLeft > 0 && G.fireT <= 0 && !G.reloading && G.swapT <= 0 && w.ammo > 0 && G.state === 'playing') shoot(moving);
@@ -32510,7 +32660,7 @@ function tick(dt) {
     try { finTick(dt); } catch (e) {}
     const used = inMatch() ? playerInteract(dt, kb('use') || pad.use) : false; if (M && M.feat) try { featTick(); } catch (e) {}
     if (inMatch()) { updateBots(dt); updateMatch(dt); } else if (M.mode === 'zomb') { zombNav(); updateZombies(dt); } else { updateNav(P.x, P.z); updateWaves(dt); updateEnemies(dt); }
-    updateGrenades(dt); updatePickups(dt); updateHud();
+    updateGrenades(dt); try { gbTick(dt); } catch (e) { reportError(e); } updatePickups(dt); updateHud();
   } else if (G.state === 'menu') { menuCamera(); updateMenuSoldiers(dt); }
   else if (M.mode === 'zomb' && typeof ZC !== 'undefined' && ZC.on && ZC.inGame && (G.state === 'paused' || G.state === 'zdown' || G.state === 'zspec')) { try { zcBackTick(dt); } catch (err) { reportError(err); } }
   else if (G.state === 'paused' && M.online) {   // online the match carries on behind the pause menu (bots, rounds, gravity)
@@ -36434,6 +36584,116 @@ lrProject = function (x, y, z) {   // name tags follow LR.g wherever the squad s
 };
 window.LS_GET = () => LS;
 window.LS_FORCE = k => { LS.force = k || null; };
+/* ================================================================== GUN BALANCE 2.0, in play (1.2.151; the numbers are in gunbal.js)
+   gbFire / gbTick: rounds past a gun's hitscan distance fly as real projectiles (muzzle velocity + gravity), checked
+   segment by segment against walls and bodies, so you lead moving targets far away. gbSwayTick: aim sway while aiming
+   (a slow figure-eight; DMRs and snipers most); hold SPRINT while aimed with a DMR / sniper to hold your breath (4 s,
+   then shaky for 2 s). renderLoStats wrapper: the BALANCE panel in CREATE A CLASS (lean triangle, bullets to kill per
+   band and zone, kill time, bullet speed, caps). */
+const GB = { list: [], sx: 0, sy: 0, breath: 4, tired: 0, held: false };
+const _gbP = new THREE.Vector3(), _gbD = new THREE.Vector3(), _gbRay = new THREE.Raycaster();
+function gbFire(w, org, dir, start, muz) {
+  const t0 = start / w.vel, drop = 0.5 * GB_G * t0 * t0;
+  const p = org.clone().addScaledVector(dir, start); p.y -= drop;
+  const v = dir.clone().multiplyScalar(w.vel); v.y -= GB_G * t0;
+  if (!w.stealth && muz) { try { addTracer(muz, p, 0.05, 0.012); } catch (e) {} }
+  GB.list.push({ p, v, dist: start, max: w.range, t: 0, w: { dmg: w.dmg, bands: w.bands, zm: w.zm, head: w.head, eff: w.eff, fallMin: w.fallMin, stealth: w.stealth, def: w.def }, wi: G.cur });
+}
+function gbTargets() {
+  const t = wallMeshes.slice();
+  for (const e of enemies) if (!isFriend(e) && e.rig && e.rig.hits) for (const m of e.rig.hits) t.push(m);
+  return t;
+}
+function gbTick(dt) {
+  if (!GB.list.length) return;
+  const targets = gbTargets();
+  for (let i = GB.list.length - 1; i >= 0; i--) {
+    const b = GB.list[i]; b.t += dt;
+    const a = b.p.clone(); b.v.y -= GB_G * dt; b.p.addScaledVector(b.v, dt);
+    _gbD.copy(b.p).sub(a); const seg = _gbD.length(); if (seg < 1e-6) continue; _gbD.multiplyScalar(1 / seg);
+    _gbRay.set(a, _gbD); _gbRay.far = seg;
+    const h = _gbRay.intersectObjects(targets, false)[0];
+    if (!b.w.stealth && (i & 1) === 0) { try { addTracer(a, h ? h.point : b.p, 0.04, 0.01); } catch (e) {} }
+    if (h) { gbHit(b, h, b.dist + h.distance); GB.list.splice(i, 1); continue; }
+    b.dist += seg;
+    let gy = -1e9; try { gy = groundAt(b.p.x, b.p.z, b.p.y + 0.5); } catch (e) {}
+    if (b.dist > b.max || b.t > 2 || b.p.y < gy - 0.05 || b.p.y < -60) {
+      if (b.p.y < gy) try { puff(b.p.x, gy + 0.05, b.p.z, { color: 0x8a7a66, size: 0.1, grow: 0.5, life: 0.5, vy: 0.4, op: 0.4, minor: 1 }); } catch (e) {}
+      GB.list.splice(i, 1); try { statShot(false); } catch (e) {} if (M && M.ph) try { phMissed(); } catch (e) {}
+    }
+  }
+}
+function gbHit(b, h, dist) {
+  const w = b.w, ud = h.object.userData || {}, fall = dmgFall(w, dist);
+  if (ud.barrel) try { damageBarrel(ud.barrel, w.dmg * fall); } catch (e) {}
+  if (ud.brk !== undefined) try { brkHit(ud.brk, w.dmg * fall); } catch (e) {}
+  if (ud.enemy) {
+    const head = !!ud.head, armour = ud.enemy.type === 'heavy' && !ud.enemy.pvp ? (WEAPONS[b.wi] && WEAPONS[b.wi].vsHeavy || 1) : 1;
+    let killed = false; try { killed = damageEnemy(ud.enemy, w.dmg * fall * armour * gbZoneMul(w, ud), head, _gbD.clone()); } catch (e) { reportError(e); }
+    try { hitEffects(h, true); sfx.flesh(); } catch (e) {}
+    try { statShot(true); } catch (e) {}
+    if (S.hitMarkers) try { fbMarker(true, killed, head); sfx.hit(head); } catch (e) {}
+  } else { try { hitEffects(h, false); } catch (e) {} try { statShot(false); } catch (e) {} if (M && M.ph) try { phMissed(); } catch (e) {} }
+}
+function gbClear() { GB.list.length = 0; }
+// aim sway (applied as a change of aim each frame, so it never fights your own mouse)
+function gbSwayTick(dt) {
+  const w = WEAPONS[G.cur]; if (!w) return;
+  const longGun = w.def && (w.def.cat === 'sr' || w.def.cat === 'mr');
+  const hold = longGun && G.adsOn && !!(kb('sprint') || (typeof pad !== 'undefined' && pad.sprint)) && GB.tired <= 0 && GB.breath > 0;
+  if (hold) { GB.breath -= dt; if (GB.breath <= 0) { GB.tired = 2; try { sfx.click(); } catch (e) {} } }
+  else { GB.tired = Math.max(0, GB.tired - dt); if (GB.tired <= 0) GB.breath = Math.min(4, GB.breath + dt * 1.2); }
+  GB.held = hold;
+  const post = P.prone ? 0.45 : P.eye < 1.4 ? 0.7 : 1, k = hold ? 0.12 : GB.tired > 0 ? 1.8 : 1;
+  GB.amp = lerp(GB.amp || 0, (w.sway || 0) * (G.ads || 0) * post * k, clamp(dt * 6, 0, 1));
+  const t = G.time, sx = GB.amp * Math.sin(t * 0.83), sy = GB.amp * 0.6 * Math.sin(t * 1.66 + 0.4);
+  P.yaw += sx - GB.sx; P.pitch = clamp(P.pitch + sy - GB.sy, -1.5, 1.5); GB.sx = sx; GB.sy = sy;
+}
+/* ---------- CREATE A CLASS: the BALANCE panel */
+const GB_ZCOL = [['head', 'HEAD'], ['neck', 'NECK'], ['upper', 'UPPER'], ['lower', 'LOWER'], ['limb', 'LIMBS']];
+function gbStatsHtml(s, def) {
+  if (!def || def.cat === 'la' || def.proj || !s.bands) return '';
+  const ln = def.lean || [0, 0, 0], sc = ln.map(v => Math.round(50 + 30 * v));
+  const bars = ['LETHALITY', 'HANDLING', 'CONTROL'].map((n, i) => `<div class="gb-l"><span>${n}</span><div><i style="width:${sc[i]}%"></i></div><b>${sc[i]}</b></div>`).join('');
+  const sg = def.cat === 'sg', f = def.sgF || 0.7, per = sg ? s.pellets * f : 1;
+  const st = { interval: s.interval, burst: s.burst, burstGap: s.burstGap };
+  let prev = 0;
+  const rows = s.bands.map(([m, k]) => {
+    const lab = m >= 1e8 ? `${Math.round(prev)} M +` : `${Math.round(prev)}-${Math.round(m)} M`; prev = m;
+    const n = z => Math.max(1, Math.ceil(GB_HP / (s.dmg * k * (z === 'head' ? s.head : s.zm[z]) * per) - 1e-9));
+    const up = n('upper');
+    return `<tr><td>${lab}</td>${GB_ZCOL.map(([z]) => `<td class="${z === 'upper' ? 'u' : ''}">${n(z)}</td>`).join('')}<td>${Math.round(gbTTK(st, up))} MS</td></tr>`;
+  }).join('');
+  const bal = s.hs > 0 && s.vel > 0 && s.pellets === 1 ? `INSTANT TO ${Math.round(s.hs)} M, THEN ${Math.round(s.vel)} M/S WITH DROP: LEAD MOVING TARGETS` : 'INSTANT';
+  return `<div class="gb-box"><div class="lo-adv-h">BALANCE <span>EVERY GUN SPENDS THE SAME 150 POINTS</span></div>${bars}` +
+    `<div class="lo-adv-h">${sg ? 'SHOTS' : 'BULLETS'} TO KILL <span>${sg ? `${Math.round(f * 100)}% OF PELLETS ON TARGET` : 'BY RANGE AND WHERE YOU HIT'}</span></div>` +
+    `<table class="gb-t"><tr><th></th>${GB_ZCOL.map(([, n]) => `<th>${n}</th>`).join('')}<th>KILL TIME</th></tr>${rows}</table>` +
+    `<div class="gb-n">BULLET · ${bal}</div><div class="gb-n">SPRINT TO FIRE ${Math.round(s.stf * 1000)} MS · AIMED STRAFE ${Math.round(s.strafe * 100)}%${s.sway > 0.002 ? ' · HOLD SPRINT WHILE AIMING TO HOLD YOUR BREATH' : ''}</div>` +
+    `<div class="gb-n">ATTACHMENTS ${attPicks(def)} / ${GB_PICKS}${s.capped && s.capped.length ? ` · <em>CAPPED: ${s.capped.map(k => (STAT_TXT[k] ? STAT_TXT[k][0] : k).toUpperCase()).join(', ')}</em>` : ''}</div></div>`;
+}
+const _gbLoStats = renderLoStats;
+renderLoStats = function () {
+  _gbLoStats.apply(this, arguments);
+  try {
+    const { base, shown } = loShown(), row = loRow;
+    const s = loPrevW ? computeStats(loPrevW) : loPreview && (row === 'pa' || row === 'sa') ? computeStats(base, loPreview) : computeStats(base);
+    const el = $('loStats'); if (el) el.insertAdjacentHTML('beforeend', gbStatsHtml(s, shown));
+  } catch (e) { reportError(e); }
+};
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.gb-box{margin-top:10px}.gb-l{display:grid;grid-template-columns:92px 1fr 30px;gap:8px;align-items:center;font-size:11px;letter-spacing:.1em;margin:3px 0}
+.gb-l div{height:6px;background:rgba(255,255,255,.08)}.gb-l i{display:block;height:100%;background:#9fd88a}.gb-l b{text-align:right}
+.gb-t{width:100%;border-collapse:collapse;font-size:11px;margin:4px 0 6px}.gb-t th{font-weight:600;opacity:.6;letter-spacing:.08em;font-size:10px;padding:2px}
+.gb-t td{text-align:center;padding:3px 2px;border-top:1px solid rgba(255,255,255,.07)}.gb-t td:first-child{text-align:left;opacity:.75}.gb-t td.u{color:#b6f08f;font-weight:700}
+.gb-n{font-size:10.5px;letter-spacing:.06em;opacity:.8;margin:2px 0}.gb-n em{color:#ffb35c;font-style:normal}
+.lo-picks{display:flex;gap:10px;align-items:baseline;font-size:11px;letter-spacing:.12em;margin:0 0 6px}.lo-picks b{color:#b6f08f}.lo-picks.full b{color:#ffb35c}.lo-picks span{opacity:.6;font-size:10px}`;
+  document.head.appendChild(st);
+})();
+window.GB_GET = () => GB;
+window.GB_API = { ARM: () => ARM, ARMORY: () => ARMORY, stats: (id, ovr) => computeStats(ARM[id], ovr ? ATT_BY_ID[ovr] : null), fall: gbFallAt, zone: gbZoneMul, pattern: id => gbPattern(ARM[id]),
+  picks: id => attPicks(ARM[id]), setAtts: (id, o) => { ATTS[id] = o; }, att: id => ATT_BY_ID[id], atts: () => ATT, relMods, stockFor, attOK, ttk: gbTTK, html: id => gbStatsHtml(computeStats(ARM[id]), ARM[id]),
+  weapons: () => WEAPONS, openLo: row => { if (row) loRow = row; openLoadout('menu'); }, cur: () => G.cur, fire: gbFire, tick: gbTick, enemies: () => enemies, P: () => P, G: () => G, cap: GB_CAP };
 };
 </script>
 <script>
