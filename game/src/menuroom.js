@@ -572,10 +572,12 @@ renderFrame = function () {
   const keep = {}, off = { rtShadows: false, shafts: false, hfog: false, dof: false, mblur: 'off', shadowLift: 0 }; for (const k in off) { keep[k] = S[k]; S[k] = off[k]; }
   const hasGP = typeof GP !== 'undefined', gr = hasGP && GP.grade, gm = hasGP && GP.gradeMap, hasOS = typeof OS !== 'undefined', osOn = hasOS && OS.on;
   if (hasGP) { GP.grade = MD.grade || (MD.grade = { tint: [1, 1, 1], sh: [0, 0, 0], sat: 1 }); GP.gradeMap = curMap; }
-  if (hasOS) OS.on = false;   // the shadow cache only knows the map: redraw every frame here
+  if (hasOS) OS.on = false;   // the shadow cache only knows the map
+  // the room never moves: draw the tube's shadow cube a few times after it is built, then keep it (six views a frame were too heavy)
+  const sm = renderer.shadowMap, au = sm.autoUpdate, nu = sm.needsUpdate; sm.autoUpdate = false; if ((MD.shN = MD.shN == null ? 3 : MD.shN) > 0) { MD.shN--; sm.needsUpdate = true; }
   try { return _mdRender.apply(this, arguments); }
   finally { camera.layers.mask = lay; scene.fog = fog; scene.background = bg; scene.environment = env; renderer.toneMappingExposure = ex; for (const k in keep) S[k] = keep[k];
-    if (hasGP) { GP.grade = gr; GP.gradeMap = gm; } if (hasOS) OS.on = osOn;
+    if (hasGP) { GP.grade = gr; GP.gradeMap = gm; } if (hasOS) OS.on = osOn; sm.autoUpdate = au; sm.needsUpdate = nu;
     try { mdPlace(document.getElementById('mdTv'), MD.scr, 0.9); mdPlace(document.getElementById('mdDesc'), MD.desc, 0.92); mdPlace(document.getElementById('mdNews'), MD.news, 0.9); } catch (e) {} }
 };
 window.MD_GET = () => MD;

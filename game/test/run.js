@@ -24,7 +24,9 @@ const fs = require('fs'), path = require('path');
     return r.abort();
   });
   await p.goto('http://game.test/index.html' + hash);
-  await p.waitForFunction(() => window.__A && window.__A.G.state === 'menu', null, { timeout: 120000 }).catch(e => errs.push('BOOT TIMEOUT'));
+  { const t0 = Date.now(), lim = +(process.env.BOOTT || 120000); let ok = false;   // a plain poll: page.waitForFunction hangs with some Playwright/Chromium pairs
+    while (Date.now() - t0 < lim) { ok = await p.evaluate(() => !!(window.__A && window.__A.G.state === 'menu')).catch(() => false); if (ok) break; await new Promise(r => setTimeout(r, 500)); }
+    if (!ok) errs.push('BOOT TIMEOUT'); }
   let res = null;
   try { res = await require(path.resolve(scen))(p); } catch (e) { errs.push('SCEN ' + e.message); }
   const errText = await p.evaluate(() => document.getElementById('err') && document.getElementById('err').textContent);
