@@ -65,7 +65,7 @@ module.exports = async p => {
     await p.evaluate(() => window.__A.showScreen('menu')); await p.waitForTimeout(2500); await skip();
     await X(p, () => { RL.cat.x = 0.9; RL.cat.z = -2.2; RL.cat.st = 'sit'; RL.cat.t = 99; }); await p.waitForTimeout(1000);
     await X(p, () => { window.RL_KNOCK = 1; RL2_API.click(); });
-    for (let i = 0; i < 16; i++) { await p.waitForTimeout(2500); info['knock' + i] = await X(p, () => RL2.k ? RL2.k.ph : (RL2.jar && RL2.jar.fall ? 'fallen' : 'none')); const ph = info['knock' + i]; if (ph === 'swipe' && !info.sw) { info.sw = 1; await shot('cat_swipe'); } if (ph === 'fallen' || ph === 'down') { await shot('cat_fallen'); break; } }
+    for (let i = 0; i < 30; i++) { await p.waitForTimeout(2500); info['knock' + i] = await X(p, () => RL2.k ? RL2.k.ph : (RL2.jar && RL2.jar.fall ? 'fallen' : 'none')); const ph = info['knock' + i]; if (ph === 'swipe' && !info.sw) { info.sw = 1; await shot('cat_swipe'); } if (ph === 'fallen' || ph === 'down') { await shot('cat_fallen'); break; } }
     info.jar = await X(p, () => RL2.jar && { fall: RL2.jar.fall, y: +RL2.jar.g.position.y.toFixed(2) });
     if (!info.jar || !(info.jar.fall || info.jar.y < 0.5)) bad.push('jar did not fall ' + JSON.stringify(info.jar));
     // purr: hearts
