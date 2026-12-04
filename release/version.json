@@ -1,14 +1,8 @@
 {
- "version": "1.2.151",
+ "version": "1.2.154",
  "notes": [
-  "BETA 1.2.151: GUN BALANCE 2.0 - every gun's damage is worked out from a target kill time and its fire rate",
-  "Damage drops in steps: each range band adds exactly one bullet to kill",
-  "Body zones: head, neck, upper torso, lower torso and limbs, each with its own multiplier per class",
-  "Past close range bullets travel and drop: lead moving targets far away",
-  "Every gun spends the same LETHALITY / HANDLING / CONTROL budget (see the BALANCE panel in CREATE A CLASS)",
-  "5 attachments per gun; every part has a plus and a minus; stacked parts are capped",
-  "Fixed recoil pattern per gun, aim sway (hold SPRINT while aiming a DMR or sniper to hold your breath), flinch and visual kick by class"
+  "BETA 1.2.154: fixed - clicking EQUIP AND OPEN GUNSMITH with the mouse did nothing (the 3D gun was covering the button)"
  ],
- "sha256": "f39fcf9851095171bfadfb31ce160a5d22b9998175a5d820352dfc0af5ea4d98",
+ "sha256": "f16f60a427e4876e6cca79fc33c35388d9e8b6195378600fe9da78ccd62abd15",
  "minApp": "1.0.0"
 }
