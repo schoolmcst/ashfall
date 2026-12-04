@@ -161,6 +161,10 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.154 TEST (owner: "the gunsmith button didn't work with the mouse"): in WEAPON SELECT the 3D gun canvas (.l3-cv, later in the DOM)
+  covered the info block, so a mouse click on EQUIP AND OPEN GUNSMITH hit the canvas (the G key worked). The panels (.l3-info/list/top/
+  tabs/bars/left/foot) get z-index 3 and .l3-info passes pointer events through except on its buttons. test/_l3keys.js clicks every
+  weapon select / gunsmith button with a real mouse click (no force).
 - 1.2.153 TEST (owner: "add an advanced tab to see the advanced stats; fix all of the player models and bot models, as realistic as possible
   and actually hold the gun right"; also "the weapons tab didn't change in the test game"). loadout3.js: the WEAPONS tab (openLoadout wrapper)
   now lands on WEAPON SELECT (primary); PRIMARY / SECONDARY / CLASS · PERKS · EQUIPMENT buttons in its header (actions row:p/s, cls = back to

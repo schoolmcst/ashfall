@@ -284,6 +284,7 @@ thumbTick = function () {
 #l3.adv.l3-ws .l3-cv{right:calc(min(410px,30vw) + 3vw);width:min(44vw,720px);top:36vh}#l3.adv.l3-ws .l3-bars{left:30vw}#l3.adv .l3-stage{right:calc(min(410px,30vw) + 3vw)}
 #l3.adv.l3-ws .l3-info{width:min(30vw,440px)}
 #l3.dr.adv .l3-adv{right:calc(min(380px,32vw) + 8px);width:300px;min-width:280px;font-size:11px}#l3.dr.adv .l3-stage{right:calc(min(380px,32vw) + 318px)}
+#l3 .l3-info,#l3 .l3-list,#l3 .l3-top,#l3 .l3-tabs,#l3.l3-ws .l3-bars,#l3 .l3-left,#l3 .l3-foot{z-index:3}#l3 .l3-info{pointer-events:none}#l3 .l3-info button,#l3 .l3-info a{pointer-events:auto}
 #l3 .l3-foot{position:absolute;left:0;right:0;bottom:0;height:5.5vh;min-height:34px;display:flex;gap:20px;align-items:center;padding:0 3vw;background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:11px;letter-spacing:.12em}
 #l3 .l3-foot em{font-style:normal;font-weight:700;background:rgba(255,255,255,.16);padding:2px 6px;border-radius:3px;margin-right:6px;font-size:10px}
 #l3 .l3-beta{margin-left:auto;opacity:.5}

@@ -1,11 +1,8 @@
 {
- "version": "1.2.153",
+ "version": "1.2.154",
  "notes": [
-  "BETA 1.2.153: the WEAPONS tab opens the new weapon select (PRIMARY / SECONDARY / CLASS buttons at the top)",
-  "ADVANCED button (V) in weapon select and the gunsmith: damage range, every advanced stat and the balance table, comparing the gun or part you hover",
-  "Soldiers hold their guns for real: stock in the shoulder, right hand on the grip, left hand on the handguard, low ready when relaxed, two-handed pistols, support hand to the mag on reloads",
-  "New soldier bodies: rounded arms and legs, gloved fists, faces (eyes, brows, nose, lips, stubble, ears), knee and elbow pads, boots, holsters, radios, helmet rails"
+  "BETA 1.2.154: fixed - clicking EQUIP AND OPEN GUNSMITH with the mouse did nothing (the 3D gun was covering the button)"
  ],
- "sha256": "bae35b7b7cbc123d59f9eed223ba497603c6fc7b5a04777c3eed77b0946d896d",
+ "sha256": "f16f60a427e4876e6cca79fc33c35388d9e8b6195378600fe9da78ccd62abd15",
  "minApp": "1.0.0"
 }
