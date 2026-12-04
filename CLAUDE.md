@@ -161,6 +161,14 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.149 TEST (owner: "make them last longer, darker and more serious, the names not shaking; the lobbies like the main screen but a
+  different location per mode"). tvzoom.js: TZ_T longer (OPEN 4.0, END 5.4), darker palettes, steady titles (tzTitle: no RGB split or
+  jitter) drawn last over a dark band tzBack, lower drones/sounds. lobbysets.js (after tvzoom): each lobby is its own room in MD.g
+  (LS_OFF x 40/70/100/130): MP THE ARMORY (concrete, gun pegboard, map table, lockers), ZOMBIES THE WARD (tiles, rusty beds,
+  boarded window, flickering tube), LAST TOKE THE LOOKOUT (deck over the island at dusk, string lights, balloon), HORDE THE BARN
+  (grow table, lamps, hay, barricade, lantern). lsTick moves LR.g (the squad) into the set and hides LR's lamp/mat/ring; the other
+  MD.g children are hidden while a set shows; mdCamera / renderFrame (fog/bg) / lrProject wrapped. The main menu room is unchanged.
+  window.LS_GET / LS_FORCE(k). Pictures: test/_tvzoom.js (also shoots lob_<mode>.png).
 - 1.2.148 TEST (owner: "when you select a mode on the main menu the camera zooms into the TV and transitions into the lobby, each mode its
   own load-in animation"). tvzoom.js (after lobbyroom): an mdPick wrapper starts TZ.z for CAMPAIGN / MULTIPLAYER / ZOMBIES / LAST TOKE /
   HOTBOX HORDE (SETTINGS / QUIT unchanged); an mdCamera wrapper pushes the camera to 0.3 m in front of MD.scr.screen (fov 38) over
