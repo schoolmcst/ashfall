@@ -161,7 +161,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
-- 1.2.156 TEST (owner: "do it all" to 12 follow-ups). gunplus2.js: GUN LEVEL track (8 charms gl_ch_13..20 at levels 13-20, gs2Rewards,
+- 1.2.156 PUBLIC (owner said send it) (owner: "do it all" to 12 follow-ups). gunplus2.js: GUN LEVEL track (8 charms gl_ch_13..20 at levels 13-20, gs2Rewards,
   grindKill wrapper -> GUN LEVEL banner; drawer L3.drawer 'track' via .gs-lv / T), BUILD OF THE WEEK (gs2Weekly seeded by wkKey + gun)
   and FROM YOUR FRIENDS (friend card bd = top 3 guns' builds; social.js parses bd) in the BUILDS drawer, TTK chart (gs2Ttk / gs2Chart SVG
   in ADVANCED), range ZONE pops (gbZoneMul wrapper, GS2P) + DISTANCE dummy (gs2DistSet 5-80 m, [ ]). solplus2.js: HEADWEAR w / GLASSES g /

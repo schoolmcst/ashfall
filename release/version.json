@@ -1,17 +1,19 @@
 {
- "version": "1.2.155",
+ "version": "1.2.156",
  "notes": [
-  "SAVED BUILDS: 5 builds per gun with share codes (B in the gunsmith)",
-  "TEST FIRE: F in the gunsmith takes the gun to the range, then back",
-  "GUN LEVELS: parts unlock as you level a gun (max 20); parts you already had stay",
-  "PIN: compare two guns side by side in ADVANCED (P)",
-  "YOUR SOLDIER: body, skin, face, hair, scars, uniform (EDIT SOLDIER / O in the lobby); others see it online",
-  "Bots have varied faces, carry their gun when sprinting, dip on weapon swap, pull it in at walls",
-  "THE BACK ROOM: a cat, camera feeds flip channels, your squad fidgets in the lobby",
-  "MAP FLY-IN: a sweep over the map with the map name, mode and teams before the round (any key skips)",
-  "GUN REPORT on the results: kills, accuracy, headshots and where your hits landed",
-  "RANGE: shows the damage band and hits to kill at your distance"
+  "GUN LEVEL TRACK: see every unlock up to level 20 (click GUN LEVEL or press T in the gunsmith); levels 13-20 give 8 new weed charms; a GUN LEVEL banner pops mid-match",
+  "BUILD OF THE WEEK for every gun + FROM YOUR FRIENDS builds in the BUILDS drawer",
+  "TIME TO KILL chart in ADVANCED (and side by side when a gun is pinned)",
+  "FIRING RANGE: hits show the zone and damage; DISTANCE DUMMY (press [ and ] to move it 5-80 m)",
+  "YOUR SOLDIER: headwear (beanie, cap, hood, bandana), glasses, chest patches; unlockable uniforms TOP SHELF (prestige), SEASON STASH (pass 25), TROPHY CASE (10 trophies)",
+  "The top 3 strike a pose on the results podium",
+  "THE CAT reacts: point at it, click for a meow or purr, and sometimes it knocks a jar off the counter... or sits on the TV",
+  "LOBBY: your squad chats now and then (built-in voices); press J to do your emote",
+  "THE LOOKOUT and THE BARN follow your clock: morning, day, dusk, night",
+  "ZOMBIES gets its own creepy map fly-in; LAST TOKE squads see THE CREW named before THE BONG HIT",
+  "MATCH RECAP on the results with WATCH IT for your best multi-kill clip",
+  "Settings: MAP FLY-IN and ROOM LIFE on/off; controller: B closes the soldier editor, Y opens it in a lobby, any button skips a fly-in, VIEW opens BUILDS / PIN"
  ],
- "sha256": "1814f07f0b3a16541478031229b5e89a3194aa3529ca7046f3547b660757f196",
+ "sha256": "42407a583404f9501f918bc2c1710f8fd73c663a94e601cf05c8ff9070455425",
  "minApp": "1.0.0"
 }
