@@ -161,7 +161,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
-- 1.2.152 (owner sent two pictures of a shooter's weapon select + gunsmith: "make the loadout tab look like this ... add your own
+- 1.2.152 TEST (owner sent two pictures of a shooter's weapon select + gunsmith: "make the loadout tab look like this ... add your own
   small things"; our own layout/art). loadout3.js (last): #l3 full-screen layer inside #loadout (#loadout.l3on hides the class
   panel). Clicking PRIMARY / SECONDARY WEAPON opens WEAPON SELECT (L3.mode 'ws': category tabs LB/RB, gun cards with silhouettes
   from gunThumb (thumbTick wrapper runs here), info + chips + bullets-to-kill + EQUIP AND OPEN GUNSMITH (G), the gun on a drawn
