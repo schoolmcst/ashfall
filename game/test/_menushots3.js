@@ -1,0 +1,16 @@
+// pause + results in the 1.2.158 menu theme, then the lobby room screens again. SHOTS=dir TAG=..
+const path = require('path');
+const X = (p, f, a) => p.evaluate(([src, a]) => window.GS_EV('(' + src + ')')(a), [f.toString(), a]);
+module.exports = async p => {
+  const out = process.env.SHOTS || '/tmp', tag = process.env.TAG || 'x', bad = [];
+  await p.setViewportSize({ width: 1600, height: 900 });
+  await p.evaluate(() => document.querySelectorAll('.onb-ov').forEach(o => o.remove()));
+  await X(p, () => startMatch('tdm', { map: 'killhouse' })); await p.waitForTimeout(6000);
+  await X(p, () => { if (G.state !== 'playing') G.state = 'playing'; pauseGame(); }); await p.waitForTimeout(1500);
+  await p.screenshot({ path: path.join(out, tag + '_pause.png') });
+  await X(p, () => { G.state = 'playing'; showScreen(null); endMatch(); }); await p.waitForTimeout(5000);
+  await p.evaluate(() => document.querySelectorAll('.onb-ov').forEach(o => o.remove()));
+  await p.screenshot({ path: path.join(out, tag + '_results.png') });
+  const st = await X(p, () => curScreen + '|' + document.body.className); console.log('results', st);
+  return bad;
+};
