@@ -1,10 +1,9 @@
 {
- "version": "1.2.158",
+ "version": "1.2.159",
  "notes": [
-  "BETA: every old menu redone in the lobby style - settings, locker, shop, battle pass, career, leaderboard, modes, custom games, campaign, trophies and more now sit in THE BACK ROOM with the lobbies' green panels, focus bars, tab strip and controller hint bar",
-  "Pause, game over and results screens get the same green look",
-  "MENU STYLE: CLASSIC in settings turns it off"
+  "BETA: new SCOREBOARD (hold TAB): a score header with both teams, the mode, map and clock, team rows with MVP and YOU tags, your row lit up",
+  "BETA: new AFTER-GAME SCREEN: a big VICTORY / DEFEAT banner with both team scores (FFA: your place), and tabs SCOREBOARD / PODIUM / YOUR MATCH / PROGRESS (Q/E, 1-4, click or LB/RB)"
  ],
- "sha256": "efe6ff0f8af5827b47da92e88e2fddb4722604993db7e267a1eed5795b12fd11",
+ "sha256": "774daa8e7db30742c1119288072f2fa747cb1d3bda0ab64e5f5242853464b935",
  "minApp": "1.0.0"
 }
