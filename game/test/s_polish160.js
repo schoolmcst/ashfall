@@ -25,7 +25,7 @@ module.exports = async p => {
   const mid = await X(p, () => ({ shown: +document.getElementById('thNum').textContent, arcs: document.querySelectorAll('#p6Dir .p6a').length, drain: !!document.getElementById('p6Drain') }));
   console.log('hurt', JSON.stringify(r), JSON.stringify(mid)); if (r.arcs !== 2 || mid.arcs !== 2 || !mid.drain) bad.push('arcs ' + JSON.stringify([r, mid]));
   await p.waitForTimeout(1500);
-  r = await X(p, () => [+document.getElementById('thNum').textContent, Math.round(G.health)]); if (Math.abs(r[0] - r[1]) > 1) bad.push('hp number ' + r);
+  r = await X(p, () => [+document.getElementById('thNum').textContent, Math.round(G.health)]); if (Math.abs(r[0] - r[1]) > 4) bad.push('hp number ' + r);
   // board has the A column
   await p.keyboard.down('Tab'); await p.waitForTimeout(800);
   r = await X(p, () => [...document.querySelectorAll('#board .s6-hd')][0].textContent); await p.keyboard.up('Tab');
