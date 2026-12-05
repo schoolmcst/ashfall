@@ -45,6 +45,7 @@ ${P('.cod-tab:hover')},${P('.cod-tab:focus')}{background:#c9ffd7!important;color
 ${S0}.mdOn .pg-scr:not(#menu):not(#lobby){background:linear-gradient(90deg,rgba(2,4,3,.9) 0%,rgba(2,4,3,.55) 26%,rgba(2,4,3,.55) 74%,rgba(2,4,3,.9) 100%),linear-gradient(0deg,rgba(2,4,3,.92) 0,rgba(2,4,3,0) 16%)!important}
 ${P('.cod-foot')}{background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.55))!important;border-top:1px solid rgba(140,255,180,.16)!important}
 ${S0} #rewards.sh-scr{--sh-bg:#070d0a;--sh-pan:rgba(10,18,13,.88);--sh-pan2:rgba(16,28,20,.9);--sh-line:rgba(140,255,180,.18);--sh-blue:#4fc46a}
+${S0} #pause .cl.sys,${S0} #over .cl.sys{color:#9fdcae!important}
 ${S0}.mdOn #rewards.sh-scr{background:linear-gradient(90deg,rgba(2,4,3,.92),rgba(2,4,3,.62) 30%,rgba(2,4,3,.62) 70%,rgba(2,4,3,.92))!important}
 ${S0} #rewards .sh-b:not(.ghost){color:#06140b!important}
 ${S0} #rewards .sh-b.ghost{color:#cfe8d5!important}
