@@ -152,6 +152,22 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.162 TEST (owner: "think of 20 more things to polish the game" -> "do all"). polish163.js (match): hit sounds by zone (gbZoneMul
+  wrapper keeps the best zone + armour in P9; sfx.hit wrapper: head tink / body / limb knock / armour crunch), low ammo (body.p9low pulse
+  at 25% of the mag, clicks on the last 3), reload bar #p9Rl + RELOAD CANCELLED #p9Rc (finishReload wrapper sets P9.rlDone), smart
+  crosshair (#cross.p9en red / .p9fr blue: ray-height test + one wall ray every 2nd frame; tightens when still), FOOTSTEP MARKERS
+  S.stepMarks (off by default; #p9Steps arcs), killcam slow motion (updateDeathCam wrapper, dt x0.38 between 50-85%) + red frame
+  #p9Kf round the killer (hidden when too close), respawn screen #p9Rs (ring countdown, class, 1-5 / D-pad switch ACTIVE_CLASS while
+  dead). polish164.js (HUD): drawRadar wrapper (view cone, N on the rim, objective letters), updateMarkers wrapper (arrow .p10a on
+  edge-pinned markers), esBoardTop wrapper (.p10x: team bars to the limit, time left, YOUR RANK with change over 30 s), MATCH POINT
+  banner (P10.mp per team) + #ttClock.p10low and ticks under 30 s. polish165.js (menus): LEVEL UP card #p11Lv on results
+  (p11LevelUp), NEW dots on TV entries never opened + NEW tags on this patch's settings (ashfall.seen.v1), lobby ready ticks
+  .p11rd + join chime, ESTIMATED FPS #p11Fps on the VIDEO tab (measured per preset in matches, ashfall.fpsm.v1), "?" tips for
+  detail rows without a hint (P11_EXPL), RUMBLE ON HITS S.rumbleHits (fbMarker / explode wrappers). polish166.js: WEAPON SWAP FEEL
+  S.swapFeel (switchWeapon wrapper; P12_SWAP by cat pi/smg/ar/sg/mr/sr/lmg/la + handling sounds), bots duck while reloading, dodge
+  when hit, corner peek after losing sight (updateBots wrapper), lobby pre-warm (gun pictures via thumbOne, map picture decode),
+  CRASH GUARD (P_GUARD names re-bound with eval to cgWrap: 3 failures turn that piece off with a toast; CG.log goes into lnReport).
+  window.P9_GET / P10_GET / P11_GET / P12_GET / CG_GET. Test s_polish163 (SHOTS=dir pictures p162_*).
 - 1.2.135 PUBLIC (owner sent a picture of an emerald AK with chrome parts: "make an emerald skin that looks just like this ... a new type of
   skin called green sprout ... you have to get green sprout on every gun. It's not a universal camo and make it pretty rare"). sprout.js
   (after mastery): gs_sprout (kind camo, r 3, sprout:1, pattern 'memerald' = two Voronoi layers of crystal facets, dark seams, lit rims,
