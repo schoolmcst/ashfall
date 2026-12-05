@@ -1,14 +1,8 @@
 {
- "version": "1.2.161",
+ "version": "1.2.162",
  "notes": [
-  "BETA: LOADING ANIMATIONS - every match now loads in with its own animated scene drawn from the real map",
-  "BETA: MULTIPLAYER - a tactical briefing: the map scans in, radar sweep, your spot and squad, the enemy spawn, objectives, typed intel",
-  "BETA: ZOMBIES - OUTBREAK: a flickering red map, infection creeping in, blood drips and a heartbeat, ROUND 1",
-  "BETA: LAST TOKE - the island from above, THE HOTBOX CLOUD's flight path, the smoke ring closing, 16 IN - 1 OUT",
-  "BETA: HOTBOX HORDE - vines grow round the map, THE MOTHER PLANT glows, the rifts crawl toward her",
-  "BETA: CAMPAIGN - a case file on tape: the mission brief typed out, YOU ARE HERE, CONFIDENTIAL",
-  "BETA: the map fly-in now plays after the loading screen; zombies and the campaign get a loading screen too; any key skips"
+  "BETA: 20 polish items - hit sounds by body part, low ammo warning, reload bar, smart crosshair, footstep markers (option), killcam slow-mo + killer frame, respawn screen with class switch, minimap view cone + N + objectives, off-screen objective arrows, TAB rank/time/score bars, MATCH POINT + red clock, LEVEL UP card, NEW dots, lobby ready ticks, estimated FPS in settings, rumble on hits, weapon swap feel, smarter bots, lobby pre-warm, crash guard"
  ],
- "sha256": "e2cea4736ec743a46aecade65e08c46f67202073e6b7d122ff2588056a94ae0c",
+ "sha256": "306e540fb03ac1de0eaed0ed6ba458923cb85e21bbfdff6e39fc9024b404151b",
  "minApp": "1.0.0"
 }
