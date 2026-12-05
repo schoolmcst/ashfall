@@ -7,8 +7,8 @@
       a little side sway while sprinting and a camera dip on hard landings (G.landT, set by game1.js).
    19 FIRST FIGHT WARM-UP: a warmShaders wrapper also draws the kill-feed gun pictures (gunThumb) for your guns and the
       bots' guns while the loading screen is up and compiles the scene again once the bots are in.
-   20 CLEANUP BETWEEN MATCHES: a leaveGame wrapper frees geometry/materials/textures of things that left the scene
-      (p8Sweep: corpses, decals, effects held in the pools are kept) and clears the cached kill-feed lookups.
+   20 CLEANUP BETWEEN MATCHES: every geometry/texture three uploads is recorded (P8_UP); 1.5 s after leaveGame, everything
+      uploaded that the scene / gun scene no longer uses is disposed (p8Free). Measured: +230 geometries, +30 textures a match before.
    window.P8_GET for tests. */
 const P8 = { bub: null, mat: null, lean: 0, sway: 0, dip: 0, shEl: null, warmQ: [], swept: 0, freed: 0 };
 if (S.camFeel === undefined) S.camFeel = true;
@@ -77,28 +77,45 @@ function p8WarmTick() {
   try { if (!THUMB.q.includes(id)) THUMB.q.unshift(id); thumbOne(); } catch (e) {}
 }
 
-/* ---------- 20 cleanup between matches */
-function p8Dispose(o) {
-  let n = 0;
-  o.traverse(x => {
-    if (x.isSkinnedMesh || x.userData && (x.userData.keep || x.userData.shared)) return;
-    if (x.geometry && !x.geometry.p8keep && x.geometry !== P8_GEO) { try { x.geometry.dispose(); n++; } catch (e) {} }
-    const ms = Array.isArray(x.material) ? x.material : x.material ? [x.material] : [];
-    for (const m of ms) if (m && m.p8own) { try { m.dispose(); n++; } catch (e) {} }
-  });
-  return n;
+/* ---------- 20 cleanup between matches: three.js adds a 'dispose' listener to every geometry / texture it uploads, so that
+   tells us what is on the GPU (weakly held). After leaving a match (and once in the menu) everything uploaded that no
+   live scene uses is disposed. Disposing is safe even if something cached is drawn again later: three uploads it again.
+   Render-target textures (no picture / data) are never touched. */
+const P8_UP = { g: new Set(), t: new Set() };
+(function p8Hook() {
+  const gAdd = THREE.BufferGeometry.prototype.addEventListener;
+  THREE.BufferGeometry.prototype.addEventListener = function (type, fn) { if (type === 'dispose') P8_UP.g.add(this); return gAdd.call(this, type, fn); };
+  const tAdd = THREE.Texture.prototype.addEventListener;
+  THREE.Texture.prototype.addEventListener = function (type, fn) { if (type === 'dispose') P8_UP.t.add(this); return tAdd.call(this, type, fn); };
+  const gD = THREE.BufferGeometry.prototype.dispose; THREE.BufferGeometry.prototype.dispose = function () { P8_UP.g.delete(this); return gD.call(this); };
+  const tD = THREE.Texture.prototype.dispose; THREE.Texture.prototype.dispose = function () { P8_UP.t.delete(this); return tD.call(this); };
+})();
+function p8TexOk(t) { const im = t.image; if (!im) return false; if (t.isCubeTexture || t.isDataTexture3D || t.isDataTexture2DArray) return false;
+  return (typeof HTMLCanvasElement !== 'undefined' && im instanceof HTMLCanvasElement) || (typeof HTMLImageElement !== 'undefined' && im instanceof HTMLImageElement) || (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) || !!im.data; }
+function p8Used() {
+  const g = new Set(), t = new Set();
+  const mat = m => { if (!m) return; for (const k in m) { const v = m[k]; if (v && v.isTexture) t.add(v); }
+    if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture) t.add(v); else if (Array.isArray(v)) for (const x of v) if (x && x.isTexture) t.add(x); } };
+  const walk = root => { if (!root || !root.traverse) return; root.traverse(o => { if (o.geometry) g.add(o.geometry); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mat); if (o.skeleton && o.skeleton.boneTexture) t.add(o.skeleton.boneTexture); });
+    if (root.background && root.background.isTexture) t.add(root.background); if (root.environment) t.add(root.environment); if (root.overrideMaterial) mat(root.overrideMaterial); };
+  walk(scene); try { walk(vmScene); } catch (e) {}
+  return { g, t };
+}
+function p8Free() {
+  if (G.state !== 'menu' || inMatch()) return 0;
+  const u = p8Used(); let n = 0;
+  for (const x of [...P8_UP.g]) if (!u.g.has(x)) { try { x.dispose(); n++; } catch (e) {} }
+  for (const x of [...P8_UP.t]) if (!u.t.has(x) && p8TexOk(x)) { try { x.dispose(); n++; } catch (e) {} }
+  P8.freed += n; return n;
 }
 function p8Sweep() {
-  let n = 0;
-  // corpses left over from the match (the dying list is emptied by clearWorldState, the bodies are already out of the scene)
-  for (const e of enemies) if (e.p8b) { try { e.p8b.material.dispose(); } catch (er) {} if (e.p8b.parent) e.p8b.parent.remove(e.p8b); e.p8b = null; n++; }
-  P6 && (P6.arcs.forEach(a => a.el.remove()), P6.arcs.length = 0);
+  for (const e of enemies) if (e.p8b) { try { e.p8b.material.dispose(); } catch (er) {} if (e.p8b.parent) e.p8b.parent.remove(e.p8b); e.p8b = null; }
+  try { P6.arcs.forEach(a => a.el.remove()); P6.arcs.length = 0; } catch (e) {}
   try { P6_GUNBY = null; } catch (e) {}
   document.body.classList.remove('p8sh', 'p6low');
-  P8.swept++; P8.freed += n; return n;
+  P8.swept++;
+  clearTimeout(P8.ft); P8.ft = setTimeout(() => { try { P8.lastFree = p8Free(); } catch (e) { reportError(e); } }, 1500);   // once the menu has drawn
 }
-const _p8De = damageEnemy;
-damageEnemy = function (e) { const r = _p8De.apply(this, arguments); if (r === true && e && e.p8b) { e.p8b.visible = false; if (e.p8b.parent) e.p8b.parent.remove(e.p8b); try { e.p8b.material.dispose(); } catch (er) {} e.p8b = null; } return r; };
 const _p8Leave = leaveGame;
 leaveGame = function () { const r = _p8Leave.apply(this, arguments); try { p8Sweep(); } catch (e) {} return r; };
 
