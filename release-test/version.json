@@ -1,9 +1,13 @@
 {
- "version": "1.2.159",
+ "version": "1.2.160",
  "notes": [
-  "BETA: new SCOREBOARD (hold TAB): a score header with both teams, the mode, map and clock, team rows with MVP and YOU tags, your row lit up",
-  "BETA: new AFTER-GAME SCREEN: a big VICTORY / DEFEAT banner with both team scores (FFA: your place), and tabs SCOREBOARD / PODIUM / YOUR MATCH / PROGRESS (Q/E, 1-4, click or LB/RB)"
+  "BETA: ASSISTS - hurt an enemy a teammate finishes for +50; A column on the scoreboard and results",
+  "BETA: online scoreboard rows show connection bars and BOT tags; MATCH MVP strip with your soldier on the results; PROGRESS tab counts up",
+  "BETA: new kill feed (boxes, headshot icon, gun outlines), ELIMINATED kill popups, damage arcs that follow the shooter, red pulse under 25% health, smooth health number with a drain bar",
+  "BETA: new LOADING SCREEN (objective, your class, progress bar, tips), SETTINGS SEARCH, stacked toasts (refusals in red), perk/equipment tooltips, screen fades, MENU SOUNDS setting",
+  "BETA: SPAWN SHIELD you can see (green bubble on bots, edge + bar for you), CAMERA FEEL setting (strafe lean, sprint sway, landing dip), smoother bot walking and turning",
+  "BETA: performance - the first fight's pictures load during the loading screen, and graphics memory left by a match is freed when you leave (it used to grow every match)"
  ],
- "sha256": "774daa8e7db30742c1119288072f2fa747cb1d3bda0ab64e5f5242853464b935",
+ "sha256": "fd1ba98493f8bb5caa08f1bfef44e2c72dbcb693c50fa7022756cbc533b96aa9",
  "minApp": "1.0.0"
 }
