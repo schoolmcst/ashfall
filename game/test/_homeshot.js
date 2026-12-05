@@ -10,8 +10,6 @@ module.exports = async p => {
   if (!r.on || r.style !== 'home' || !r.lob || r.set !== 'mp') bad.push('home ' + JSON.stringify(r));
   await p.screenshot({ path: path.join(out, tag + '_home.png') });
   await p.mouse.move(300, 330); await p.waitForTimeout(1200); await p.screenshot({ path: path.join(out, tag + '_hover.png') });
-  await p.evaluate(() => { document.body.classList.add('padnav'); document.querySelector('#mhModes .mh-c').focus(); }); await p.waitForTimeout(1500);
-  await p.screenshot({ path: path.join(out, tag + '_pad.png') }); await p.evaluate(() => document.body.classList.remove('padnav'));
   // the cards land on their screens
   for (const [a, want] of [['tile:.cod-tile.primary', 'lobby'], ['tile:.z-tile', 'lobby'], ['tab:locker', 'locker'], ['tab:rewards', 'rewards'], ['tab:stats', 'career'], ['settings', 'settings']]) {
     await p.evaluate(() => window.__A.showScreen('menu')); await p.waitForTimeout(600);

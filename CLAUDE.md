@@ -161,15 +161,6 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
-- 1.2.159 TEST (owner: "make the menu diffrent take r6 as reference"; our own layout/names/art). menuhome.js (last): MENU STYLE
-  'home' (new default; old saves on 'room' move once via S.fix159; settings opts HOME / BACK ROOM TV / CLASSIC). menuroom.js treats
-  curScreen 'menu' like a lobby screen when S.menuStyle === 'home' (MD.lob, no intro), lsKind gives LS.last || 'mp', so the camera
-  shows your soldier in the last lobby's room. #mhH inside #menu (body.mhOn): top bar #mhTop (logo + BETA, tabs PLAY/SOLDIER/
-  WEAPONS/LOCKER/SHOP/BATTLE PASS/CAREER/TROPHIES clicking the hidden .cod-nav tabs, DZ, level diamond, nick, settings, quit in
-  the app), #mhPlay (MULTIPLAYER hero card cycling lrShots(), 2x2 CAMPAIGN/ZOMBIES/LAST TOKE/HOTBOX HORDE cards clicking the
-  same tiles as the TV), #mhPlate (name, level, EDIT SOLDIER = splEdit), #mhNews cards (patch notes -> #mhNewsOv, featured,
-  shop, weekly), #mhFoot hints. Pad: LB/RB walk the tabs, Y soldier, VIEW news; keys O / N. window.MH_GET / MH_DO(a).
-  Tests that need the TV (s_menuroom, s_hhpad, _menuroom, _tvzoom) set S.menuStyle 'room' first. Pictures + checks _homeshot.js.
 - 1.2.158 TEST (owner: "i want all of the old menus to be re done to the theme of the lobbys"). menuthm.js (loaded last): every old
   menu screen in MT_SCR (menuroom.js: settings, howto, credits, custom, career, plobby, streaks, modes, playlist, classpick,
   leaderboard, replay, locker, rewards, bpass, weekly, growop, trophies, campaign, loadout) now shows THE BACK ROOM in lobby view

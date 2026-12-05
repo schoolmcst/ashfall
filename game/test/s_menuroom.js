@@ -1,6 +1,6 @@
 // THE BACK ROOM main menu: the list on the TV matches the menu tiles, mouse + controller work, CLASSIC brings the tiles back,
 // the room is hidden in a match.
-module.exports = async p => { const r = {}; await p.evaluate(() => { window.__A.S.menuStyle = 'room'; }); await p.waitForTimeout(1500); try { await run(p, r); } catch (e) { r.FAIL = String(e).slice(0, 300); } return r; };
+module.exports = async p => { const r = {}; try { await run(p, r); } catch (e) { r.FAIL = String(e).slice(0, 300); } return r; };
 const run = async (p, r) => {
   await p.evaluate(() => {
     window.__pad = { buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] };

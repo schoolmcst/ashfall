@@ -74,7 +74,7 @@ body.padnav #mhNav .pad{display:block}
 #mhModes .mh-c .tint{position:absolute;inset:0;background:linear-gradient(135deg,rgba(var(--tc),.28),rgba(var(--tc),0) 60%)}
 #mhModes .mh-c.off{opacity:.45}
 #mhSet{display:flex;gap:8px;margin-top:8px}
-#mhH #mhSet button{flex:1;padding:11px 0;border:1px solid rgba(255,255,255,.14);background:rgba(6,10,8,.7);font-size:13px;letter-spacing:.2em;color:#cfdcd3}
+#mhSet button{flex:1;padding:11px 0;border:1px solid rgba(255,255,255,.14);background:rgba(6,10,8,.7);font-size:13px;letter-spacing:.2em;color:#cfdcd3}
 #mhSet button:hover,#mhSet button:focus{background:#eef4f0;color:#07110b}
 #mhSet button.q:hover,#mhSet button.q:focus{background:#ff5c5c;color:#fff}
 #mhPlate{position:absolute;left:50%;bottom:62px;transform:translateX(-30%);text-align:center;white-space:nowrap}
@@ -84,11 +84,11 @@ body.padnav #mhNav .pad{display:block}
 #mhPlate button:hover,#mhPlate button:focus{background:#eef4f0;color:#07110b}
 #mhNews{position:absolute;right:2.4vw;top:82px;width:min(21vw,330px);display:flex;flex-direction:column;gap:8px}
 #mhNews h3{margin:0 0 2px;font-size:13px;font-weight:600;letter-spacing:.34em;color:#7dff9a;text-align:right}
-.mh-n{text-align:left;border:1px solid rgba(255,255,255,.14)!important;background:rgba(6,10,8,.78)!important;padding:12px 14px;position:relative;overflow:hidden}
+.mh-n{text-align:left;border:1px solid rgba(255,255,255,.14);background:rgba(6,10,8,.78);padding:12px 14px;position:relative;overflow:hidden}
 .mh-n em{font-style:normal;font-size:10px;letter-spacing:.26em;color:#7dff9a}
 .mh-n b{display:block;font-size:17px;letter-spacing:.08em;color:#fff;margin:3px 0 4px}
 .mh-n p{margin:0;font-size:12px;line-height:1.35;letter-spacing:.04em;color:rgba(230,240,233,.7);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.mh-n:hover,.mh-n:focus{border-color:#fff!important;background:rgba(14,22,17,.92)!important}
+.mh-n:hover,.mh-n:focus{border-color:#fff;background:rgba(14,22,17,.9)}
 .mh-n .pic{height:84px;margin:-12px -14px 10px;background:center/cover no-repeat;filter:brightness(.75)}
 #mhFoot{position:absolute;left:0;right:0;bottom:0;height:42px;display:flex;align-items:center;gap:22px;padding:0 2.4vw;font-size:12px;letter-spacing:.18em;color:rgba(230,240,233,.72);border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.45)}
 #mhFoot span{display:flex;align-items:center;gap:7px}
@@ -173,7 +173,7 @@ function mhNewsHtml() {
 function mhFoot() {
   const pad = document.body.classList.contains('padnav');
   return (pad ? `<span><kbd>A</kbd>SELECT</span><span><kbd>LB</kbd><kbd>RB</kbd>TABS</span><span><kbd>Y</kbd>SOLDIER</span><span><kbd>VIEW</kbd>NEWS</span>`
-    : `<span><kbd>CLICK</kbd>SELECT</span><span><kbd>O</kbd>SOLDIER</span><span><kbd>N</kbd>NEWS</span>`) +
+    : `<span><kbd>CLICK</kbd>SELECT</span><span><kbd>O</kbd>SOLDIER</span><span><kbd>N</kbd>NEWS</span><span><kbd>ESC</kbd>BACK</span>`) +
     `<span class="ver">ASHFALL ${typeof NEWS !== 'undefined' && NEWS[0] ? NEWS[0].v : ''} BETA</span>`;
 }
 function mhFill() {

@@ -1,6 +1,6 @@
 // pictures of the BACK ROOM main menu (SHOTS=dir): the start-up sequence (INTRO=1), the menu, page 2, CLASSIC.
 const path = require('path');
-module.exports = async p => { await p.evaluate(() => { window.__A.S.menuStyle = 'room'; });   // 1.2.159: HOME is the default; these test the TV
+module.exports = async p => {
   const out = process.env.SHOTS || '/tmp', W = +(process.env.W || 1600), H = +(process.env.H || 900);
   await p.setViewportSize({ width: W, height: H });
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
