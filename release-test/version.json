@@ -1,20 +1,10 @@
 {
- "version": "1.2.157",
+ "version": "1.2.158",
  "notes": [
-  "GUN PRESTIGE: at gun level 20 press PRESTIGE in the GUN LEVEL track - the gun starts over with a star (up to 10) and keeps every part you unlocked",
-  "LEAF COUNTER charms (I-V): a weed-leaf charm with a little screen showing that gun's kill count, one for each prestige",
-  "BUILD LIKES: like your friends' builds in the BUILDS drawer; your most liked build gets a MOST LIKED tag in weapon select",
-  "PART COMPARE: hold C (pad LT) on an attachment in the gunsmith to see how it changes the time to kill at 10, 25 and 50 m",
-  "GUN DRILLS in the FIRING RANGE pause menu: HEADSHOTS at 40 m, STRAFE TARGET and FAST RELOADS, with your best time per gun",
-  "YOUR SOLDIER: face paint, masks, backpacks (ASSAULT, RADIO, HYDRATION, GROW PACK) and glove colours; some unlock in ZOMBIES and HOTBOX HORDE",
-  "Others see your whole look online, and the killcam shows a picture of who got you",
-  "THE CAT is in every lobby: asleep on the ARMORY table, on a WARD bed, walking THE LOOKOUT rail, curled up on THE BARN grow table. Press N to name it",
-  "LOBBY WEATHER: rain, morning fog or snow over THE LOOKOUT (snow in December and during FROSTY NUGS)",
-  "JUKEBOX: click the radio on the ARMORY table (or press R) to change the station",
-  "HOTBOX HORDE and PROP HUNT get their own map fly-ins",
-  "End-of-match AWARDS in team modes: MVP, SHARPSHOOTER, LONG SHOT, ON A ROLL, OBJECTIVE PLAYER",
-  "YOUR WEEK: a weekly recap of your kills, wins, best gun and best clip on the patch-notes TV"
+  "BETA: every old menu redone in the lobby style - settings, locker, shop, battle pass, career, leaderboard, modes, custom games, campaign, trophies and more now sit in THE BACK ROOM with the lobbies' green panels, focus bars, tab strip and controller hint bar",
+  "Pause, game over and results screens get the same green look",
+  "MENU STYLE: CLASSIC in settings turns it off"
  ],
- "sha256": "51dbd44304bbc639804bda7d2aeb844764c3b6086fb0c36ae2c42e3a52d7c6d0",
+ "sha256": "efe6ff0f8af5827b47da92e88e2fddb4722604993db7e267a1eed5795b12fd11",
  "minApp": "1.0.0"
 }
