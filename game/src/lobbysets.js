@@ -16,7 +16,7 @@ const LS_CAM = { p: [-0.12, 1.38, 4.15], l: [-0.02, 1.02, 0], fov: 46 };   // sa
 function lsKind() {
   if (LS.force) return LS.force;
   if (typeof curScreen === 'undefined' || !MD.lob) return null;
-  if (curScreen !== 'lobby') return MT_SCR.includes(curScreen) || curScreen === 'menu' ? (LS.last || 'mp') : null;   // 1.2.158: menus use the last lobby's room
+  if (curScreen !== 'lobby') return MT_SCR.includes(curScreen) ? (LS.last || 'mp') : null;   // 1.2.158: menus use the last lobby's room
   if (typeof ZL !== 'undefined' && ZL.on) return LS.last = 'z';
   if (typeof BRLOB !== 'undefined' && BRLOB.on) return LS.last = 'br';
   if (typeof HHL !== 'undefined' && HHL.on) return LS.last = 'hh';
