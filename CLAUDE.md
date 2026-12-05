@@ -161,7 +161,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
-- 1.2.160 TEST (owner: "think of 20 more things to polish the game" -> "do it all"). polish160.js (scoreboard + HUD): ASSISTS (damageEnemy
+- 1.2.160 PUBLIC (owner said send it) (owner: "think of 20 more things to polish the game" -> "do it all"). polish160.js (scoreboard + HUD): ASSISTS (damageEnemy
   wrapper keeps e._p6as entry -> time; on death everyone else who hurt it in 10 s, not its team, gets en.assists + 50; column A in
   endscreen.js esRows/esHead), connection bars (netPeers wrapper times presence updates, P6.pg) + BOT tags online (p6RowTags), PROGRESS
   tab count-up (esTab wrapper -> p6Count), MVP strip #p6Mvp before #esTabs (mp3Pic), kill feed boxes + headshot icon + gun outlines from
