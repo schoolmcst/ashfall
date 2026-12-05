@@ -161,6 +161,23 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.160 TEST (owner: "think of 20 more things to polish the game" -> "do it all"). polish160.js (scoreboard + HUD): ASSISTS (damageEnemy
+  wrapper keeps e._p6as entry -> time; on death everyone else who hurt it in 10 s, not its team, gets en.assists + 50; column A in
+  endscreen.js esRows/esHead), connection bars (netPeers wrapper times presence updates, P6.pg) + BOT tags online (p6RowTags), PROGRESS
+  tab count-up (esTab wrapper -> p6Count), MVP strip #p6Mvp before #esTabs (mp3Pic), kill feed boxes + headshot icon + gun outlines from
+  cached gunThumb (feedLine wrapper), damage arcs #p6Dir (hurtPlayer wrapper; follow the shooter's spot; old #dmgdir hidden), red edge
+  below 25% (body.p6low), ELIMINATED popups (popScore wrapper while onKill runs), smooth health number + #p6Drain bar, ammo pop.
+  polish161.js (menus + sound): loading screen #p7Ls (objective, YOUR CLASS, 20-segment bar + %, TIP; showLoadScreen wrapper),
+  settings search #p7Find (renderSettings wrapper uses a temporary SCHEMA.__S), toast2 replaced (#p7Toasts stack, red .err + buzz on
+  refusals), tooltips #p7Tip for [data-lo-k]/[data-lo-e]/[data-tip] (class rows, class pick, streak cards), showScreen fade (.p7in,
+  opacity only), MENU SOUNDS S.uiSfx (hover/back via goBack wrapper/error), music dips during the TV zoom (musWanted wrapper),
+  pad hint fix-ups (p7KeyToPad via actName). polish162.js (gameplay + perf): spawn shield bubble on bots (e.p8b, fresnel material) +
+  body.p8sh edge and bar for you (not during G.finT), CAMERA FEEL S.camFeel (updatePlayer wrapper: strafe lean, sprint sway, landing dip
+  from G.landT), warm-up of feed gun pictures during the load (warmShaders wrapper, P8.warmQ), GPU CLEANUP: geometry/texture
+  addEventListener('dispose') is hooked to know what three uploaded (P8_UP); 1.5 s after leaveGame p8Free disposes what scene/vmScene no
+  longer use (not render-target textures). Measured before: +230 geometries / +30 textures per match (test/_leak.js). match.js
+  updateBots: smoothed walk direction (e.smx/smz), calmer idle turning (dt*5, fights dt*9), stuck side-step picks the open side.
+  Tests s_polish160, s_polish161; pictures _p160shot.js.
 - 1.2.159 PUBLIC (owner said send it; includes 1.2.158) (owner: "make the menu diffrent take r6 as reference" -> "im taking about the score board and the after game screen";
   a HOME main menu was built first and taken back out). endscreen.js (last): scoreboardHtml replaced (.s6 rows: status, rank, name +
   MVP / YOU tags, SCORE/LEVEL, K, D, K/D, objective column; team rows tinted TEAM_COL, your row white; FFA .s6.ffa with the top 3
