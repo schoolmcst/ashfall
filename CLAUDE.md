@@ -161,6 +161,19 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.157 TEST (owner: "do it all" to 12 follow-ups). gunplus3.js: GUN PRESTIGE at level 20 (PROG.gpres[gun] {n, b}: gsKills wrapper
+  subtracts b, gsLocked false once prestiged, max 10, stars .gp3-st on weapon select), LEAF COUNTER charms gp_ch_1..5 (kill count
+  drawn live on GP3.kcTex), BUILD LIKES (gp3:like:i in the BUILDS drawer; PROG.blk 'code|gun'; friend card bk; MOST LIKED .gp3-ml),
+  PART COMPARE (hold C / pad LT on a part: #gp3Cmp TTK at 10/25/50 m), RANGE DRILLS GP3_DR heads/strafe/reload in the range pause
+  menu (bests PROG.rch). solplus3.js: PROG.look2 {a face paint, m mask, k backpack, v gloves} (splLook is const, so a second store);
+  SPL3_LOCK unlocks from zombies rounds 15/30, 5 HORDE wins, LONG NIGHT wave 10 (window.SPL3_ALL); packs hang off the back plate
+  (models.js pack box at z -0.21, so g.position.z -0.15); colours via convertSRGBToLinear; presence so has 13 fields; killcam
+  picture of the killer (spl3KillerPic -> img.kc-sol). roomlife3.js: the cat in every lobby set (RL3_PERCH, all inside the gap
+  between the lobby panels ~x 560-1280 px of 1600), its name PROG.catName (N to rename, '{cat}' in chatter), LOBBY WEATHER lsWx
+  (LS_WX forces; Dec / FROSTY NUGS = snow, else rain 30% / fog), JUKEBOX radio on the ARMORY table (click or R). matchplus2.js:
+  HORDE + PROP HUNT fly-ins (FLY.hh / FLY.ph), team-mode AWARDS row .mp3-aw on results (MVP, SHARPSHOOTER, LONG SHOT, ON A ROLL,
+  OBJECTIVE), WEEKLY RECAP (PROG.wr snapshot per wkKey, PROG.wrLast) on the patch-notes TV as YOUR WEEK (WR_FORCE for tests).
+  Test s_plus157 (PART=guns,sol,room,match); pictures _sol3shot.js.
 - 1.2.156 PUBLIC (owner said send it) (owner: "do it all" to 12 follow-ups). gunplus2.js: GUN LEVEL track (8 charms gl_ch_13..20 at levels 13-20, gs2Rewards,
   grindKill wrapper -> GUN LEVEL banner; drawer L3.drawer 'track' via .gs-lv / T), BUILD OF THE WEEK (gs2Weekly seeded by wkKey + gun)
   and FROM YOUR FRIENDS (friend card bd = top 3 guns' builds; social.js parses bd) in the BUILDS drawer, TTK chart (gs2Ttk / gs2Chart SVG
