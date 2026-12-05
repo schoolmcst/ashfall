@@ -161,6 +161,15 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.159 TEST (owner: "make the menu diffrent take r6 as reference" -> "im taking about the score board and the after game screen";
+  a HOME main menu was built first and taken back out). endscreen.js (last): scoreboardHtml replaced (.s6 rows: status, rank, name +
+  MVP / YOU tags, SCORE/LEVEL, K, D, K/D, objective column; team rows tinted TEAM_COL, your row white; FFA .s6.ffa with the top 3
+  marked; s6p1-3, NOT p1-3: progress2.js owns .p2), setScoreboard replaced (#board.s6b with .s6-top: team blocks + mode/map/clock;
+  FFA: your place / leader). showResults wrapped: #esBan banner (team scores | VICTORY/DEFEAT/DRAW + mode, map, next-match timer
+  mirrored from #resNext by an updateResNext wrapper | enemy; FFA your place / score) + #esTabs SCOREBOARD / PODIUM / YOUR MATCH /
+  PROGRESS (.res-body data-es; CSS shows/hides: podium + .mp3-aw on PODIUM (tab hidden when none), #resMine/#resGun/#resRecap on
+  YOUR MATCH, #resXP/#pkRes on PROGRESS); Q/E, 1-4, click, pad LB/RB. The old title/sub/next are hidden. window.ES_GET / ES_TAB.
+  Test s_endscreen; pictures _sbshot.js (MODES=tdm,ffa TABS=1).
 - 1.2.158 TEST (owner: "i want all of the old menus to be re done to the theme of the lobbys"). menuthm.js (loaded last): every old
   menu screen in MT_SCR (menuroom.js: settings, howto, credits, custom, career, plobby, streaks, modes, playlist, classpick,
   leaderboard, replay, locker, rewards, bpass, weekly, growop, trophies, campaign, loadout) now shows THE BACK ROOM in lobby view

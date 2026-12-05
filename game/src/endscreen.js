@@ -53,7 +53,7 @@ function esBanner(won) {
   if (M.def.teams && M.teamScore) return `<div class="es-blk" style="--tc:${TEAM_COL[0]}"><small>YOUR TEAM</small><b>${M.teamScore[M.myTeam]}</b></div>${mid}<div class="es-blk r" style="--tc:${TEAM_COL[1]}"><small>ENEMY TEAM</small><b>${M.teamScore[1 - M.myTeam]}</b></div>`;
   const all = (M.entries || []).slice().sort(esSort()), i = all.findIndex(e => e.isPlayer), me = all[i];
   const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? 'TH' : ['TH', 'ST', 'ND', 'RD'][n % 10] || 'TH');
-  return `<div class="es-blk" style="--tc:#eef4f0"><small>YOUR PLACE</small><b>${i < 0 ? '-' : ord(i + 1)}<i>/${all.length}</i></b></div>${mid}<div class="es-blk r" style="--tc:${TEAM_COL[1]}"><small>${M.mode === 'gun' ? 'YOUR LEVEL' : 'YOUR SCORE'}</small><b>${me ? (M.mode === 'gun' ? me.level + 1 : me.score) : 0}</b></div>`;
+  return `<div class="es-blk" style="--tc:#eef4f0"><small>YOUR PLACE</small><b>${i < 0 ? '-' : ord(i + 1)}<i>/${all.length}</i></b></div>${mid}<div class="es-blk r" style="--tc:#7dff9a"><small>${M.mode === 'gun' ? 'YOUR LEVEL' : 'YOUR SCORE'}</small><b>${me ? (M.mode === 'gun' ? me.level + 1 : me.score) : 0}</b></div>`;
 }
 function esTab(k) {
   if (!ES_TABS.some(t => t[0] === k)) return; ES.tab = k;
