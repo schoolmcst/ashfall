@@ -55,7 +55,7 @@ module.exports = async p => {
   await shot('steps');
   await X(() => { S.stepMarks = false; });
   // 8 + 9 radar + marker arrows
-  const mk = await X(() => { drawRadar(); updateMarkers(); return { a: document.querySelectorAll('#marks .p10a').length, e: document.querySelectorAll('#marks .mk.p10e').length }; });
+  const mk = await X(() => { if (M.hp) M.hp.wait = 0; drawRadar(); updateMarkers(); return { a: document.querySelectorAll('#marks .p10a').length, e: document.querySelectorAll('#marks .mk.p10e').length }; });
   console.log('markers', JSON.stringify(mk)); if (!(mk.a >= 1)) bad.push('no marker arrows');
   // 10 TAB
   const tb = await X(() => { setScoreboard(true); const b = document.querySelector('#board .p10x'); return b ? b.textContent : ''; });

@@ -13,7 +13,7 @@ async function mpPages(n, port = 39555) {
     const W = window.WebSocket; window.WebSocket = function (u, p) { return new W(String(u).replace('wss://0.peerjs.com:443', 'ws://127.0.0.1:' + port), p); }; window.WebSocket.prototype = W.prototype; Object.assign(window.WebSocket, W);
     const lan = []; window.ASHFALL_APP = { version: '1.0.0', lan: { announce: g => { window.__ann = g; }, games: () => lan } };
     try { localStorage.setItem('ashfall.onb', '1'); localStorage.setItem('ashfall.newmodes', '9.9.9'); } catch (e) {}
-    if (!INTRO) { window.BR_SKIPINTRO = 1; window.MD_NOINTRO = 1; window.TZ_OFF = 1; window.FLY_OFF = 1; window.LA_OFF = 1; }   // LAST TOKE warm-up and bong intro off unless a test asks (INTRO=1)
+    if (!INTRO) { window.BR_SKIPINTRO = 1; window.MD_NOINTRO = 1; window.TZ_OFF = 1; window.FLY_OFF = 1; window.LA_OFF = 1; window.PRO_OFF = 1; }   // LAST TOKE warm-up and bong intro off unless a test asks (INTRO=1)
   };
   const route = r => { const u = r.request().url(); if (u.includes('three')) return r.fulfill({ body: three, contentType: 'application/javascript' }); if (u.startsWith('http://game.test/') || u.startsWith('http://localhost:39990/')) return r.fulfill({ body: html, contentType: 'text/html' }); if (u.startsWith('ws')) return r.continue(); return r.abort(); };
   const errs = [], pages = [], browsers = [];

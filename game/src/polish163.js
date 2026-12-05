@@ -19,7 +19,7 @@ try { const L = SCHEMA.GAMEPLAY; const i = L.findIndex(it => it.k === 'hitMarker
 #p9Rl{position:fixed;left:50%;top:calc(50% + 34px);width:96px;margin-left:-48px;height:4px;background:rgba(0,0,0,.45);border-radius:2px;z-index:6;pointer-events:none;display:none;box-shadow:0 0 3px #000}
 #p9Rl i{display:block;height:100%;width:0;background:#e9ffe9;border-radius:2px}
 #p9Rl.on{display:block}
-#p9Rc{position:fixed;left:50%;top:calc(50% + 44px);transform:translateX(-50%);font:700 11px/1 'Rajdhani',sans-serif;letter-spacing:2px;color:#ff9a6a;text-shadow:0 0 3px #000;z-index:6;pointer-events:none;opacity:0;transition:opacity .2s}
+#p9Rc{position:fixed;left:50%;top:calc(50% + 44px);transform:translateX(-50%);font:700 11px/1 var(--fh);letter-spacing:2px;color:#ff9a6a;text-shadow:0 0 3px #000;z-index:6;pointer-events:none;opacity:0;transition:opacity .2s}
 #p9Rc.on{opacity:1}
 body.p9low #tacAmmo,body.p9low #ammo{animation:p9low .9s ease-in-out infinite}
 @keyframes p9low{0%,100%{filter:none}50%{filter:drop-shadow(0 0 6px #ff8a2a) sepia(1) saturate(4) hue-rotate(-12deg)}}
@@ -28,13 +28,13 @@ body.p9low #tacAmmo,body.p9low #ammo{animation:p9low .9s ease-in-out infinite}
 #p9Steps{position:fixed;left:50%;top:50%;width:0;height:0;z-index:6;pointer-events:none}
 #p9Steps b{position:absolute;left:-22px;top:-190px;width:44px;height:14px;border-top:4px solid #ff4a3a;border-radius:50% 50% 0 0;transform-origin:22px 190px;opacity:0;filter:drop-shadow(0 0 4px #000);transition:opacity .25s}
 #p9Kf{position:fixed;border:2px solid #ff3a2a;box-shadow:0 0 12px rgba(255,40,20,.7),inset 0 0 12px rgba(255,40,20,.35);z-index:7;pointer-events:none;display:none}
-#p9Kf::after{content:'KILLER';position:absolute;left:-2px;top:-18px;font:700 11px/16px 'Rajdhani',sans-serif;letter-spacing:2px;background:#ff3a2a;color:#000;padding:0 6px}
-#p9Rs{position:fixed;left:50%;bottom:17vh;transform:translateX(-50%);display:none;align-items:center;gap:16px;padding:10px 20px 10px 12px;background:linear-gradient(90deg,rgba(6,14,8,.85),rgba(6,14,8,.55));border-left:3px solid #7dff9a;z-index:8;pointer-events:none;font-family:'Rajdhani',sans-serif;color:#e8ffe8}
+#p9Kf::after{content:'KILLER';position:absolute;left:-2px;top:-18px;font:700 11px/16px var(--fh);letter-spacing:2px;background:#ff3a2a;color:#000;padding:0 6px}
+#p9Rs{position:fixed;left:50%;bottom:17vh;transform:translateX(-50%);display:none;align-items:center;gap:16px;padding:10px 20px 10px 12px;background:linear-gradient(90deg,rgba(6,14,8,.85),rgba(6,14,8,.55));border-left:3px solid #7dff9a;z-index:8;pointer-events:none;font-family:var(--fh);color:#e8ffe8}
 #p9Rs.on{display:flex}
 #p9Rs svg{width:58px;height:58px}
-#p9Rs .t{font:700 22px/1 'Rajdhani',sans-serif}
+#p9Rs .t{font:700 22px/1 var(--fh)}
 #p9Rs .k{font-size:11px;letter-spacing:3px;opacity:.65}
-#p9Rs .c{font:700 18px/1.2 'Rajdhani',sans-serif;letter-spacing:1px}
+#p9Rs .c{font:700 18px/1.2 var(--fh);letter-spacing:1px}
 #p9Rs .h{font-size:12px;letter-spacing:2px;color:#7dff9a}
 `; document.head.appendChild(s); })();
 function p9El(id, html) { let e = document.getElementById(id); if (!e) { e = document.createElement('div'); e.id = id; if (html) e.innerHTML = html; document.body.appendChild(e); } return e; }
@@ -167,7 +167,7 @@ function p9KillerFrame() {
 function p9RsMode() { return inMatch() && M.def && M.def.respawn && !M.br && !M.hh && !M.ph && M.mode !== 'camp' && M.mode !== 'range' && M.mode !== 'zomb' && !NET.spec; }
 function p9ClassOk() { return !(M.mode === 'gun' || M.pp || M.oic || M.mode === 'knife' || M.mode === 'oknife'); }
 function p9RespawnTick() {
-  const el = p9El('p9Rs', '<svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="4"/><circle class="r" cx="29" cy="29" r="25" fill="none" stroke="#7dff9a" stroke-width="4" stroke-dasharray="157.1" stroke-dashoffset="0" transform="rotate(-90 29 29)"/><text x="29" y="35" text-anchor="middle" fill="#e8ffe8" font-size="17" font-weight="700" font-family="Rajdhani,sans-serif">0</text></svg><div><div class="k">RESPAWN</div><div class="c"></div><div class="h"></div></div>');
+  const el = p9El('p9Rs', '<svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="4"/><circle class="r" cx="29" cy="29" r="25" fill="none" stroke="#7dff9a" stroke-width="4" stroke-dasharray="157.1" stroke-dashoffset="0" transform="rotate(-90 29 29)"/><text x="29" y="35" text-anchor="middle" fill="#e8ffe8" font-size="17" font-weight="700" font-family="Bahnschrift Condensed,Bahnschrift,Arial Narrow,sans-serif">0</text></svg><div><div class="k">RESPAWN</div><div class="c"></div><div class="h"></div></div>');
   const dead = (G.state === 'deathcam' || G.state === 'respawning') && p9RsMode() && !(M.online && !NET.teamSet);
   if (!dead) { if (el.classList.contains('on')) el.classList.remove('on'); P9.rsMax = 0; return; }
   const dc = G.dc; let rem = G.state === 'respawning' ? Math.max(0, G.respT) : (dc ? (dc.kcT > 0 ? dc.kcT : Math.max(0, dc.dur + 0.8 - dc.t)) + 1.2 : 1.2);

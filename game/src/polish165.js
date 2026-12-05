@@ -21,12 +21,12 @@ const P11_NEWSET = ['stepMarks', 'rumbleHits', 'swapFeel'];
 (() => { const s = document.createElement('style'); s.textContent = `
 #p11Lv{position:fixed;inset:0;z-index:320;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(12,40,20,.92),rgba(0,0,0,.96));opacity:0;transition:opacity .3s;pointer-events:auto;cursor:pointer}
 #p11Lv.on{opacity:1}
-#p11Lv .cd{text-align:center;font-family:'Rajdhani',sans-serif;color:#eaffea;transform:scale(.6);transition:transform .45s cubic-bezier(.2,1.6,.4,1)}
+#p11Lv .cd{text-align:center;font-family:var(--fh);color:#eaffea;transform:scale(.6);transition:transform .45s cubic-bezier(.2,1.6,.4,1)}
 #p11Lv.on .cd{transform:scale(1)}
 #p11Lv .k{font-size:15px;letter-spacing:8px;color:#7dff9a}
 #p11Lv .lv{display:flex;align-items:center;justify-content:center;gap:24px;margin:10px 0}
-#p11Lv .lv span{font:700 54px/1 'Rajdhani',sans-serif;opacity:.45}
-#p11Lv .lv b{font:700 130px/1 'Rajdhani',sans-serif;color:#fff;text-shadow:0 0 30px rgba(125,255,154,.9),0 0 80px rgba(125,255,154,.5)}
+#p11Lv .lv span{font:700 54px/1 var(--fh);opacity:.45}
+#p11Lv .lv b{font:700 130px/1 var(--fh);color:#fff;text-shadow:0 0 30px rgba(125,255,154,.9),0 0 80px rgba(125,255,154,.5)}
 #p11Lv .lv i{font-style:normal;font-size:40px;color:#7dff9a}
 #p11Lv .u{font-size:16px;letter-spacing:2px;max-width:640px;line-height:1.5}
 #p11Lv .x{margin-top:16px;font-size:11px;letter-spacing:3px;opacity:.5}
@@ -38,8 +38,8 @@ const P11_NEWSET = ['stepMarks', 'rumbleHits', 'swapFeel'];
 #mdList button .p11new{width:12px;height:12px;margin-left:14px;vertical-align:.35em}
 .setrow .nm .p11nt{display:inline-block;margin-left:8px;font-size:10px;letter-spacing:2px;background:#ff5a3a;color:#000;padding:1px 5px;border-radius:2px;vertical-align:middle}
 .p11q{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:8px;border-radius:50%;border:1px solid rgba(255,255,255,.4);font-size:11px;opacity:.7;cursor:help;vertical-align:middle}
-#p11Fps{display:flex;gap:18px;align-items:center;padding:10px 14px;margin:0 0 10px;background:rgba(125,255,154,.07);border-left:3px solid #7dff9a;font-family:'Rajdhani',sans-serif;color:#dff5e4}
-#p11Fps b{font:700 30px/1 'Rajdhani',sans-serif;color:#fff}
+#p11Fps{display:flex;gap:18px;align-items:center;padding:10px 14px;margin:0 0 10px;background:rgba(125,255,154,.07);border-left:3px solid #7dff9a;font-family:var(--fh);color:#dff5e4}
+#p11Fps b{font:700 30px/1 var(--fh);color:#fff}
 #p11Fps small{font-size:12px;letter-spacing:1px;opacity:.75;line-height:1.35}
 #p11Fps .bar{flex:0 0 160px;height:8px;background:rgba(255,255,255,.1);position:relative}
 #p11Fps .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ff5a4a,#ffd24a 40%,#7dff9a 75%)}
@@ -65,7 +65,7 @@ function p11LevelUp(g) {
 const _p11Res = showResults;
 showResults = function () {
   const r = _p11Res.apply(this, arguments);
-  try { const g = PROG.lastGain; if (g && Date.now() - g.t < 8000 && g.to > g.from) setTimeout(() => { if (curScreen === 'results') p11LevelUp(g); }, 1700); } catch (e) {}
+  try { const g = PROG.lastGain; if (g && Date.now() - g.t < 8000 && g.to > g.from) { let n = 0; const w = () => { if (curScreen === 'results') setTimeout(() => { if (curScreen === 'results') p11LevelUp(g); }, 1700); else if (++n < 60 && G.state === 'over') setTimeout(w, 250); }; w(); } } catch (e) {}
   try { document.querySelectorAll('#resXP .pg-res-rows span').forEach((s, i) => { s.style.animationDelay = (0.15 + i * 0.12).toFixed(2) + 's'; }); } catch (e) {}
   return r;
 };

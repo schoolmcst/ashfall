@@ -11,11 +11,11 @@ const P10 = { hist: [], lastS: -1, mp: {}, tickS: -1, low: false, mid: '' };
 (() => { const s = document.createElement('style'); s.textContent = `
 .mk .p10a{position:absolute;left:50%;top:50%;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid currentColor;margin:-6px 0 0 -7px;display:none;filter:drop-shadow(0 0 2px #000)}
 .mk.p10e .p10a{display:block}
-.p10x{grid-column:1/-1;flex:1 1 100%;width:100%;box-sizing:border-box;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;padding:8px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08);font-family:'Rajdhani',sans-serif;color:#dfe9e2}
+.p10x{grid-column:1/-1;flex:1 1 100%;width:100%;box-sizing:border-box;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;padding:8px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--fh);color:#dfe9e2}
 .p10x .bar{height:6px;background:rgba(255,255,255,.1);position:relative}
 .p10x .bar i{position:absolute;top:0;bottom:0;left:0;background:var(--tc)}
 .p10x .bar.r i{left:auto;right:0}
-.p10x .tl{font:700 26px/1 'Rajdhani',sans-serif;letter-spacing:2px;text-align:center}
+.p10x .tl{font:700 26px/1 var(--fh);letter-spacing:2px;text-align:center}
 .p10x .tl.low{color:#ff5a4a}
 .p10x .rk{font-size:13px;letter-spacing:2px;text-align:center;opacity:.85}
 .p10x .up{color:#7dff9a}.p10x .dn{color:#ff6a5a}
@@ -35,11 +35,11 @@ drawRadar = function () {
     g.addColorStop(0, 'rgba(200,255,200,.16)'); g.addColorStop(1, 'rgba(200,255,200,0)');
     c.fillStyle = g; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55); c.closePath(); c.fill();
     const cs = Math.cos(P.yaw), sn = Math.sin(P.yaw), nx = cx + sn * (R - 5), ny = cy - cs * (R - 5);
-    c.font = '700 11px Rajdhani, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '700 11px "Bahnschrift Condensed", Bahnschrift, "Arial Narrow", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillStyle = 'rgba(0,0,0,.6)'; c.beginPath(); c.arc(nx, ny, 7, 0, 7); c.fill();
     c.fillStyle = '#eaffea'; c.fillText('N', nx, ny + 0.5);
     if (inMatch()) {
-      c.font = '700 9px Rajdhani, sans-serif';
+      c.font = '700 9px "Bahnschrift Condensed", Bahnschrift, "Arial Narrow", sans-serif';
       for (const m of markerList()) {
         if (m.t === 'LOOT' || !m.t || m.t.length > 2) continue;
         const dx = m.x - P.x, dz = m.z - P.z; let px = (dx * cs - dz * sn) * scale, py = (dx * sn + dz * cs) * scale; const l = Math.hypot(px, py); if (l > R - 8) { px *= (R - 8) / l; py *= (R - 8) / l; }

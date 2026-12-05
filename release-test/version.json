@@ -1,8 +1,8 @@
 {
- "version": "1.2.162",
+ "version": "1.2.163",
  "notes": [
-  "BETA: 20 polish items - hit sounds by body part, low ammo warning, reload bar, smart crosshair, footstep markers (option), killcam slow-mo + killer frame, respawn screen with class switch, minimap view cone + N + objectives, off-screen objective arrows, TAB rank/time/score bars, MATCH POINT + red clock, LEVEL UP card, NEW dots, lobby ready ticks, estimated FPS in settings, rumble on hits, weapon swap feel, smarter bots, lobby pre-warm, crash guard"
+  "BETA: 20 professional polish items - one font system, one icon set, spacing pass, button states, screen slide transitions, number formatting, text clean-up, empty states + loading shimmer, HUD fade, mode intro card, kill medals, S&D round cards, end-of-match camera, boot splash, animated backdrops, new player card, tooltips with pictures, UI sound pass, music stingers, every screen checked at 720p / 1080p / ultrawide"
  ],
- "sha256": "306e540fb03ac1de0eaed0ed6ba458923cb85e21bbfdff6e39fc9024b404151b",
+ "sha256": "5743ef5f41eb734450c60111bbc004183b0f9a65d214c614629f1a16296293a9",
  "minApp": "1.0.0"
 }

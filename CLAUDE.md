@@ -152,6 +152,24 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.163 TEST (owner: "20 more things to make the game look more professional and polished" -> "do all"). :root --fh / --fb
+  (head.html) = the one heading / body font; Rajdhani and system-ui pieces moved onto them. pro163a.js (LOOK): PRI_ICONS line icon
+  set + priIcon(name, px); praPass(root) every 700 ms on the shown screen / toasts / overlays swaps 🔒 ✹ ★ ☆ ⚡ ✔ ◎ for icons,
+  puts thousands separators on standalone 5+ digit numbers (not codes, versions, inputs, [data-raw]) and squeezes doubled
+  spaces; feedLine wrapper swaps icons in the kill feed; praTrunc adds title + ellipsis to cut-off buttons; spacing tokens
+  --sp1..4; button hover / pressed / disabled / focus-visible for every button; showScreen wrapper slides the screen's
+  content in (.pra-in from the right, .pra-back from the left after goBack; not menu / lobby); PRA_EMPTY empty-state panels
+  (.pra-empty) + the replay screen's own; shimmer on gun pictures still drawing. pro163b.js (MATCH): HUD FADE S.hudFade
+  (body.prCalm after 4 s with nothing happening), MODE INTRO CARD #prIntro when the hold ends (not zombies/BR/HH/camp/range/
+  surv), KILL MEDALS #prMed from popScore's tags, ROUND CARDS #prRound (startRound / sndRespawnMe wrappers), END-OF-MATCH
+  CAMERA (outermost showResults wrapper: offline team/FFA modes hide the results 2.8 s while the camera sweeps the map, #prEnd
+  VICTORY/DEFEAT, any key skips; polish165's level-up card now waits for the results screen). pro163c.js (FRONT END): BOOT
+  SPLASH #prBoot once a launch (2.4 s, any key skips), animated smoke + grain behind .screen.center, player card title
+  (prcTitle: SEEDLING..KINGPIN, LEGEND n with prestige) + hexagon level badge, killcam level badge (.prc-kl), tooltip pictures
+  (p7TipShow wrapper: icon or gun picture), UI SOUND PASS (prcUi; p7Snd and sfx.ui replaced; tab clicks; DZ spent in the
+  shop = till), MUSIC STINGERS prcSting win/lose/draw/level/mp. run.js / mp_lib set window.PRO_OFF (no boot splash, no end
+  camera) unless PRO_ON. window.PRA_GET / PRB_GET / PRC_GET. Test s_pro163 (SHOTS=dir pictures p163_*); screen sizes
+  test/_prsizes.js (SHOTS, SCR=list: every screen at 720p / 1080p / ultrawide, lists elements off the screen).
 - 1.2.162 PUBLIC (owner said send it) (owner: "think of 20 more things to polish the game" -> "do all"). polish163.js (match): hit sounds by zone (gbZoneMul
   wrapper keeps the best zone + armour in P9; sfx.hit wrapper: head tink / body / limb knock / armour crunch), low ammo (body.p9low pulse
   at 25% of the mag, clicks on the last 3), reload bar #p9Rl + RELOAD CANCELLED #p9Rc (finishReload wrapper sets P9.rlDone), smart
