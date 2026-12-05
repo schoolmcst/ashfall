@@ -1,20 +1,9 @@
 {
- "version": "1.2.157",
+ "version": "1.2.159",
  "notes": [
-  "GUN PRESTIGE: at gun level 20 press PRESTIGE in the GUN LEVEL track - the gun starts over with a star (up to 10) and keeps every part you unlocked",
-  "LEAF COUNTER charms (I-V): a weed-leaf charm with a little screen showing that gun's kill count, one for each prestige",
-  "BUILD LIKES: like your friends' builds in the BUILDS drawer; your most liked build gets a MOST LIKED tag in weapon select",
-  "PART COMPARE: hold C (pad LT) on an attachment in the gunsmith to see how it changes the time to kill at 10, 25 and 50 m",
-  "GUN DRILLS in the FIRING RANGE pause menu: HEADSHOTS at 40 m, STRAFE TARGET and FAST RELOADS, with your best time per gun",
-  "YOUR SOLDIER: face paint, masks, backpacks (ASSAULT, RADIO, HYDRATION, GROW PACK) and glove colours; some unlock in ZOMBIES and HOTBOX HORDE",
-  "Others see your whole look online, and the killcam shows a picture of who got you",
-  "THE CAT is in every lobby: asleep on the ARMORY table, on a WARD bed, walking THE LOOKOUT rail, curled up on THE BARN grow table. Press N to name it",
-  "LOBBY WEATHER: rain, morning fog or snow over THE LOOKOUT (snow in December and during FROSTY NUGS)",
-  "JUKEBOX: click the radio on the ARMORY table (or press R) to change the station",
-  "HOTBOX HORDE and PROP HUNT get their own map fly-ins",
-  "End-of-match AWARDS in team modes: MVP, SHARPSHOOTER, LONG SHOT, ON A ROLL, OBJECTIVE PLAYER",
-  "YOUR WEEK: a weekly recap of your kills, wins, best gun and best clip on the patch-notes TV"
+  "BETA: new SCOREBOARD (hold TAB): a score header with both teams, the mode, map and clock, team rows with MVP and YOU tags, your row lit up",
+  "BETA: new AFTER-GAME SCREEN: a big VICTORY / DEFEAT banner with both team scores (FFA: your place), and tabs SCOREBOARD / PODIUM / YOUR MATCH / PROGRESS (Q/E, 1-4, click or LB/RB)"
  ],
- "sha256": "51dbd44304bbc639804bda7d2aeb844764c3b6086fb0c36ae2c42e3a52d7c6d0",
+ "sha256": "774daa8e7db30742c1119288072f2fa747cb1d3bda0ab64e5f5242853464b935",
  "minApp": "1.0.0"
 }
