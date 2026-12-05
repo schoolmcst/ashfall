@@ -500,6 +500,10 @@ function updateBots(dt) {
       else if (gridClear(ex, ez, goal.x, goal.z, g.position.y, goal.y || 0)) { mx = goal.x - ex; mz = goal.z - ez; }
       else { const d = flowDir(flowField(goal.x, goal.z, goal.y || 0), ex, ez, g.position.y); if (d) { mx = d[0]; mz = d[1]; } else { mx = goal.x - ex; mz = goal.z - ez; } }
     } else { holding = true; e.strafeT -= dt; if (e.strafeT <= 0) { e.strafe *= -1; e.strafeT = rnd(1, 3); } mx = Math.cos(e.phase0 + M.t * 0.3) * 0.4 * e.strafe; mz = Math.sin(e.phase0 + M.t * 0.3) * 0.4; }
+    // 1.2.160: smooth the walk direction (flow-field steps and corners no longer snap the body round)
+    if (!holding && !e.net && !e.inf) { const l0 = Math.hypot(mx, mz); if (l0 > 0.01) { const k = Math.min(1, dt * 7), nx = mx / l0, nz = mz / l0;
+      if (e.smx === undefined || e.smx * nx + e.smz * nz < -0.2) { e.smx = nx; e.smz = nz; } else { e.smx += (nx - e.smx) * k; e.smz += (nz - e.smz) * k; }
+      const sl = Math.hypot(e.smx, e.smz) || 1; mx = e.smx / sl * l0; mz = e.smz / sl * l0; } }
     const ml = Math.hypot(mx, mz), stun = e.stunT > 0 ? 0.25 : 1;
     let sp = ml > 0.01 ? e.speed * (holding && !e.inf ? 0.5 : 1) * stun * ((e.slowT = Math.max(0, (e.slowT || 0) - dt)) > 0 ? 0.4 : 1) : 0;
     if (e.job && !e.inf) sp *= botPace(e, tp);
@@ -523,9 +527,9 @@ function updateBots(dt) {
     if (!e.net) { g.position.x = clamp(g.position.x, PLAYRECT[0] + 0.5, PLAYRECT[1] - 0.5); g.position.z = clamp(g.position.z, PLAYRECT[2] + 0.5, PLAYRECT[3] - 0.5); }
     const pd = Math.hypot(P.x - g.position.x, P.z - g.position.z); if (pd < 0.9 && pd > 0.001 && G.state === 'playing') { g.position.x -= (P.x - g.position.x) / pd * (0.9 - pd); g.position.z -= (P.z - g.position.z) / pd * (0.9 - pd); }
     g.position.x = clamp(g.position.x, -ARENA + 0.6, ARENA - 0.6); g.position.z = clamp(g.position.z, -ARENA + 0.6, ARENA - 0.6);
-    if (face !== null) { let dy = face - g.rotation.y; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU; g.rotation.y += dy * Math.min(1, dt * 8); }
+    if (face !== null) { let dy = face - g.rotation.y; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU; g.rotation.y += dy * Math.min(1, dt * (tp ? 9 : 5)); }
     e.chk -= dt;
-    if (e.chk <= 0) { e.chk = 0.8; if (Math.hypot(g.position.x - e.lastX, g.position.z - e.lastZ) < 0.5 && !holding && goal && !mvBotTryClimb(e, goal)) { e.avoidT = 1.0; e.avoidDir = Math.random() < 0.5 ? 1 : -1; } e.lastX = g.position.x; e.lastZ = g.position.z; }
+    if (e.chk <= 0) { e.chk = 0.8; if (Math.hypot(g.position.x - e.lastX, g.position.z - e.lastZ) < 0.5 && !holding && goal && !mvBotTryClimb(e, goal)) { e.avoidT = 0.7; const gx = goal.x - g.position.x, gz = goal.z - g.position.z, gl = Math.hypot(gx, gz) || 1, sx = -gz / gl * 1.6, sz = gx / gl * 1.6, okR = gridClear(g.position.x, g.position.z, g.position.x + sx, g.position.z + sz, g.position.y, g.position.y), okL = gridClear(g.position.x, g.position.z, g.position.x - sx, g.position.z - sz, g.position.y, g.position.y); e.avoidDir = okR && !okL ? 1 : okL && !okR ? -1 : Math.random() < 0.5 ? 1 : -1; } e.lastX = g.position.x; e.lastZ = g.position.z; }
     if (e.reactT > 0) e.reactT -= dt;
     else e.aim += ((e.tgt && dist < 60 ? 1 : 0) - e.aim) * Math.min(1, dt * e.aimRate * 0.6 * (e.tgt === 'P' ? (WEAPONS[G.cur] ? WEAPONS[G.cur].spot || 1 : 1) * (perk('ghost') ? 0.7 : 1) : 1));
     e.holding = holding && !!tp;

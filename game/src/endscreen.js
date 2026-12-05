@@ -18,11 +18,11 @@ function esRows(list, mvp, ffa) {
   return list.map((en, i) => {
     const kd = (en.kills / Math.max(1, en.deaths)).toFixed(2), dead = en.alive === false && (down || G.state !== 'over');
     const cls = ['s6-r', en.isPlayer ? 'me' : '', dead ? 'dead' : '', ffa && i < 3 ? 's6p' + (i + 1) : ''].join(' ');
-    return `<div class="${cls}"><i class="st">${dead ? '✕' : ''}</i><span class="rk">${i + 1}</span><span class="nm">${esName(en)}${en === mvp ? '<em class="mvp">MVP</em>' : ''}${en.isPlayer ? '<em class="you">YOU</em>' : ''}</span>` +
-      `<span class="sc">${M.mode === 'gun' ? en.level + 1 : en.score}</span><span>${en.kills}</span><span>${en.deaths}</span><span>${kd}</span>${obj ? `<span>${en.obj | 0}</span>` : ''}</div>`;
+    return `<div class="${cls}"><i class="st">${dead ? '✕' : ''}</i><span class="rk">${i + 1}</span><span class="nm">${esName(en)}${en === mvp ? '<em class="mvp">MVP</em>' : ''}${en.isPlayer ? '<em class="you">YOU</em>' : ''}${typeof p6RowTags === 'function' ? p6RowTags(en) : ''}</span>` +
+      `<span class="sc">${M.mode === 'gun' ? en.level + 1 : en.score}</span><span>${en.kills}</span><span>${en.deaths}</span><span>${en.assists | 0}</span><span>${kd}</span>${obj ? `<span>${en.obj | 0}</span>` : ''}</div>`;
   }).join('');
 }
-function esHead() { const obj = esObj(); return `<div class="s6-hd"><i></i><span>#</span><span class="nm">PLAYER</span><span class="sc">${M.mode === 'gun' ? 'LEVEL' : 'SCORE'}</span><span>K</span><span>D</span><span>K/D</span>${obj ? `<span>${obj}</span>` : ''}</div>`; }
+function esHead() { const obj = esObj(); return `<div class="s6-hd"><i></i><span>#</span><span class="nm">PLAYER</span><span class="sc">${M.mode === 'gun' ? 'LEVEL' : 'SCORE'}</span><span>K</span><span>D</span><span>A</span><span>K/D</span>${obj ? `<span>${obj}</span>` : ''}</div>`; }
 // the tables (used by the TAB board and the results screen); noTeamHead: the TAB board puts the team scores in its own header
 scoreboardHtml = function (noTeamHead) {
   if (!M.entries || !M.entries.length) return '';
@@ -97,7 +97,7 @@ tick = function (dt) { const r = _esTick.apply(this, arguments); try { esPad(); 
 
 (function esCss() {
   const st = document.createElement('style'); st.id = 'esCss';
-  const R = '.s6-r,.s6-hd', cols = 'grid-template-columns:22px 26px minmax(0,1fr) 74px 44px 44px 54px';
+  const R = '.s6-r,.s6-hd', cols = 'grid-template-columns:22px 26px minmax(0,1fr) 74px 40px 40px 40px 54px';
   st.textContent = `
 /* the tables */
 .s6{display:flex;flex-direction:column;gap:12px;width:100%;box-sizing:border-box;flex:1 1 100%;font-family:'Bahnschrift Condensed',Bahnschrift,'Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}
