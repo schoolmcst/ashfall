@@ -20,7 +20,7 @@ module.exports = async p => {
     await p.screenshot({ path: path.join(out, `${tag}_${mode}_res.png`) });
     await p.evaluate(() => { const r = document.querySelector('#results .panel') || document.getElementById('results'); r.scrollTop = 9999; document.getElementById('results').scrollTop = 9999; }); await p.waitForTimeout(800);
     await p.screenshot({ path: path.join(out, `${tag}_${mode}_res2.png`) });
-    if (process.env.TABS) for (const k of ['match', 'prog']) { await X(p, k => ES_TAB(k), k); await p.waitForTimeout(700); await p.screenshot({ path: path.join(out, `${tag}_${mode}_${k}.png`) }); }
+    if (process.env.TABS) for (const k of ['pod', 'match', 'prog']) { await X(p, k => ES_TAB(k), k); await p.waitForTimeout(700); await p.screenshot({ path: path.join(out, `${tag}_${mode}_${k}.png`) }); }
     const st = await X(p, () => curScreen); if (st !== 'results') bad.push(mode + ' results ' + st);
     await X(p, () => { leaveGame(); }); await p.waitForTimeout(1500);
   }
