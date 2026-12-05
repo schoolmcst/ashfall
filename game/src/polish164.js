@@ -11,7 +11,7 @@ const P10 = { hist: [], lastS: -1, mp: {}, tickS: -1, low: false, mid: '' };
 (() => { const s = document.createElement('style'); s.textContent = `
 .mk .p10a{position:absolute;left:50%;top:50%;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid currentColor;margin:-6px 0 0 -7px;display:none;filter:drop-shadow(0 0 2px #000)}
 .mk.p10e .p10a{display:block}
-.p10x{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;padding:8px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08);font-family:'Rajdhani',sans-serif;color:#dfe9e2}
+.p10x{grid-column:1/-1;flex:1 1 100%;width:100%;box-sizing:border-box;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;padding:8px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08);font-family:'Rajdhani',sans-serif;color:#dfe9e2}
 .p10x .bar{height:6px;background:rgba(255,255,255,.1);position:relative}
 .p10x .bar i{position:absolute;top:0;bottom:0;left:0;background:var(--tc)}
 .p10x .bar.r i{left:auto;right:0}
