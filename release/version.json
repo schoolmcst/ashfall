@@ -1,19 +1,20 @@
 {
- "version": "1.2.156",
+ "version": "1.2.157",
  "notes": [
-  "GUN LEVEL TRACK: see every unlock up to level 20 (click GUN LEVEL or press T in the gunsmith); levels 13-20 give 8 new weed charms; a GUN LEVEL banner pops mid-match",
-  "BUILD OF THE WEEK for every gun + FROM YOUR FRIENDS builds in the BUILDS drawer",
-  "TIME TO KILL chart in ADVANCED (and side by side when a gun is pinned)",
-  "FIRING RANGE: hits show the zone and damage; DISTANCE DUMMY (press [ and ] to move it 5-80 m)",
-  "YOUR SOLDIER: headwear (beanie, cap, hood, bandana), glasses, chest patches; unlockable uniforms TOP SHELF (prestige), SEASON STASH (pass 25), TROPHY CASE (10 trophies)",
-  "The top 3 strike a pose on the results podium",
-  "THE CAT reacts: point at it, click for a meow or purr, and sometimes it knocks a jar off the counter... or sits on the TV",
-  "LOBBY: your squad chats now and then (built-in voices); press J to do your emote",
-  "THE LOOKOUT and THE BARN follow your clock: morning, day, dusk, night",
-  "ZOMBIES gets its own creepy map fly-in; LAST TOKE squads see THE CREW named before THE BONG HIT",
-  "MATCH RECAP on the results with WATCH IT for your best multi-kill clip",
-  "Settings: MAP FLY-IN and ROOM LIFE on/off; controller: B closes the soldier editor, Y opens it in a lobby, any button skips a fly-in, VIEW opens BUILDS / PIN"
+  "GUN PRESTIGE: at gun level 20 press PRESTIGE in the GUN LEVEL track - the gun starts over with a star (up to 10) and keeps every part you unlocked",
+  "LEAF COUNTER charms (I-V): a weed-leaf charm with a little screen showing that gun's kill count, one for each prestige",
+  "BUILD LIKES: like your friends' builds in the BUILDS drawer; your most liked build gets a MOST LIKED tag in weapon select",
+  "PART COMPARE: hold C (pad LT) on an attachment in the gunsmith to see how it changes the time to kill at 10, 25 and 50 m",
+  "GUN DRILLS in the FIRING RANGE pause menu: HEADSHOTS at 40 m, STRAFE TARGET and FAST RELOADS, with your best time per gun",
+  "YOUR SOLDIER: face paint, masks, backpacks (ASSAULT, RADIO, HYDRATION, GROW PACK) and glove colours; some unlock in ZOMBIES and HOTBOX HORDE",
+  "Others see your whole look online, and the killcam shows a picture of who got you",
+  "THE CAT is in every lobby: asleep on the ARMORY table, on a WARD bed, walking THE LOOKOUT rail, curled up on THE BARN grow table. Press N to name it",
+  "LOBBY WEATHER: rain, morning fog or snow over THE LOOKOUT (snow in December and during FROSTY NUGS)",
+  "JUKEBOX: click the radio on the ARMORY table (or press R) to change the station",
+  "HOTBOX HORDE and PROP HUNT get their own map fly-ins",
+  "End-of-match AWARDS in team modes: MVP, SHARPSHOOTER, LONG SHOT, ON A ROLL, OBJECTIVE PLAYER",
+  "YOUR WEEK: a weekly recap of your kills, wins, best gun and best clip on the patch-notes TV"
  ],
- "sha256": "42407a583404f9501f918bc2c1710f8fd73c663a94e601cf05c8ff9070455425",
+ "sha256": "51dbd44304bbc639804bda7d2aeb844764c3b6086fb0c36ae2c42e3a52d7c6d0",
  "minApp": "1.0.0"
 }

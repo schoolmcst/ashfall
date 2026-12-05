@@ -161,7 +161,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
-- 1.2.157 TEST (owner: "do it all" to 12 follow-ups). gunplus3.js: GUN PRESTIGE at level 20 (PROG.gpres[gun] {n, b}: gsKills wrapper
+- 1.2.157 PUBLIC (owner said send it) (owner: "do it all" to 12 follow-ups). gunplus3.js: GUN PRESTIGE at level 20 (PROG.gpres[gun] {n, b}: gsKills wrapper
   subtracts b, gsLocked false once prestiged, max 10, stars .gp3-st on weapon select), LEAF COUNTER charms gp_ch_1..5 (kill count
   drawn live on GP3.kcTex), BUILD LIKES (gp3:like:i in the BUILDS drawer; PROG.blk 'code|gun'; friend card bk; MOST LIKED .gp3-ml),
   PART COMPARE (hold C / pad LT on a part: #gp3Cmp TTK at 10/25/50 m), RANGE DRILLS GP3_DR heads/strafe/reload in the range pause
