@@ -58,7 +58,7 @@ showScreen = function (id) {
   try {
     if (id && id !== prev) { const el = $(id); if (el) { el.classList.remove('p7in'); void el.offsetWidth; el.classList.add('p7in'); }
       if (prev && id !== 'results') p7Snd('whoosh'); }
-    p7Decorate();
+    p7Decorate(); p7TipHide();
   } catch (e) {}
   return r;
 };
@@ -187,7 +187,7 @@ musWanted = function () { const v = _p7Mus.apply(this, arguments); try { if (typ
 
 let _p7T = 0;
 const _p7Tick = tick;
-tick = function (dt) { const r = _p7Tick.apply(this, arguments); try { p7LsTick(); if ((_p7T += dt) > 0.5) { _p7T = 0; p7PadPass(); } } catch (e) {} return r; };
+tick = function (dt) { const r = _p7Tick.apply(this, arguments); try { p7LsTick(); if (P7.tipEl && (!curScreen || !P7.tipEl.isConnected || !P7.tipEl.offsetParent)) p7TipHide(); if ((_p7T += dt) > 0.5) { _p7T = 0; p7PadPass(); } } catch (e) {} return r; };
 // the loading screen shows before the first tick of a match
 setInterval(() => { try { p7LsTick(); } catch (e) {} }, 120);
 
@@ -205,7 +205,6 @@ setInterval(() => { try { p7LsTick(); } catch (e) {} }, 120);
 #loadscr.p7ls .ls-tip{position:fixed;left:5vw;bottom:96px;max-width:min(640px,60vw);margin:0;padding:8px 12px;background:rgba(8,16,10,.72);border-left:3px solid #7dff9a;color:rgba(230,242,234,.85);z-index:2}
 #loadscr.p7ls .ls-tip em{font-style:normal;color:#7dff9a;letter-spacing:.3em;font-size:11px;margin-right:10px}
 #p7Ls{position:absolute;inset:0;z-index:2;pointer-events:none;font-family:'Bahnschrift Condensed',Bahnschrift,'Arial Narrow',sans-serif}
-#p7Ls .p7g{position:absolute;left:5vw;bottom:150px;transform:translateY(-100%);display:none}
 #p7Ls .p7g{position:absolute;left:5vw;top:9vh;display:flex;flex-direction:column;gap:4px;max-width:520px;padding:10px 14px;background:rgba(8,16,10,.7);border-left:3px solid #7dff9a}
 #p7Ls .p7g small,#p7Ls .p7c small{font-size:10px;letter-spacing:.35em;color:#7dff9a}#p7Ls .p7g span{font-size:15px;letter-spacing:.06em;color:#eef6f0}
 #p7Ls .p7c{position:absolute;right:5vw;bottom:150px;display:flex;flex-direction:column;gap:3px;min-width:240px;padding:12px 16px;background:rgba(8,16,10,.78);border:1px solid rgba(125,255,154,.25);border-right:3px solid #7dff9a;text-align:right}
@@ -216,9 +215,9 @@ setInterval(() => { try { p7LsTick(); } catch (e) {} }, 120);
 /* settings search */
 .p7find{display:flex;gap:6px;margin:0 0 8px}.p7find input{flex:1;font:inherit;font-size:13px;letter-spacing:.2em;padding:8px 12px;color:#eef6f0;background:rgba(8,16,10,.7);border:1px solid rgba(125,255,154,.3);outline:0}
 .p7find input:focus{border-color:#7dff9a;box-shadow:0 0 0 1px #7dff9a}.p7find .btn{padding:6px 12px;min-width:0}
-#tabs .tab.dim{opacity:.4}
+#tabs .tab.dim{opacity:.35!important;background:transparent!important;color:inherit!important}
 /* toasts */
-#p7Toasts{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:260;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#p7Toasts{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:260;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .pg-toast.p7t{position:static;transform:none;left:auto;top:auto;padding:9px 18px 9px 14px;background:linear-gradient(90deg,rgba(14,34,20,.95),rgba(8,14,10,.92));color:#eef6f0;border-left:3px solid #7dff9a;font-weight:700;font-size:12px;letter-spacing:.22em;box-shadow:0 6px 20px rgba(0,0,0,.4);animation:p7tin .25s ease-out}
 .pg-toast.p7t.err{border-left-color:#ff5a4a;background:linear-gradient(90deg,rgba(44,14,12,.95),rgba(14,8,8,.92))}
 .pg-toast.p7t.out{opacity:0;transform:translateY(-8px);transition:opacity .45s,transform .45s}
