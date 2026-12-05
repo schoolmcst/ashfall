@@ -1,13 +1,14 @@
 {
- "version": "1.2.160",
+ "version": "1.2.161",
  "notes": [
-  "BETA: ASSISTS - hurt an enemy a teammate finishes for +50; A column on the scoreboard and results",
-  "BETA: online scoreboard rows show connection bars and BOT tags; MATCH MVP strip with your soldier on the results; PROGRESS tab counts up",
-  "BETA: new kill feed (boxes, headshot icon, gun outlines), ELIMINATED kill popups, damage arcs that follow the shooter, red pulse under 25% health, smooth health number with a drain bar",
-  "BETA: new LOADING SCREEN (objective, your class, progress bar, tips), SETTINGS SEARCH, stacked toasts (refusals in red), perk/equipment tooltips, screen fades, MENU SOUNDS setting",
-  "BETA: SPAWN SHIELD you can see (green bubble on bots, edge + bar for you), CAMERA FEEL setting (strafe lean, sprint sway, landing dip), smoother bot walking and turning",
-  "BETA: performance - the first fight's pictures load during the loading screen, and graphics memory left by a match is freed when you leave (it used to grow every match)"
+  "BETA: LOADING ANIMATIONS - every match now loads in with its own animated scene drawn from the real map",
+  "BETA: MULTIPLAYER - a tactical briefing: the map scans in, radar sweep, your spot and squad, the enemy spawn, objectives, typed intel",
+  "BETA: ZOMBIES - OUTBREAK: a flickering red map, infection creeping in, blood drips and a heartbeat, ROUND 1",
+  "BETA: LAST TOKE - the island from above, THE HOTBOX CLOUD's flight path, the smoke ring closing, 16 IN - 1 OUT",
+  "BETA: HOTBOX HORDE - vines grow round the map, THE MOTHER PLANT glows, the rifts crawl toward her",
+  "BETA: CAMPAIGN - a case file on tape: the mission brief typed out, YOU ARE HERE, CONFIDENTIAL",
+  "BETA: the map fly-in now plays after the loading screen; zombies and the campaign get a loading screen too; any key skips"
  ],
- "sha256": "fd1ba98493f8bb5caa08f1bfef44e2c72dbcb693c50fa7022756cbc533b96aa9",
+ "sha256": "e2cea4736ec743a46aecade65e08c46f67202073e6b7d122ff2588056a94ae0c",
  "minApp": "1.0.0"
 }

@@ -161,7 +161,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
-- 1.2.161 TEST (owner: "make loading screen animations for the game when loading into games, make them in depth"). loadanim.js (last):
+- 1.2.161 PUBLIC (owner said send it) (owner: "make loading screen animations for the game when loading into games, make them in depth"). loadanim.js (last):
   a canvas #laCv inside #loadscr (between #lsImg and .ls-info) draws a scene per mode from the map really loading (boxes ->
   top-down plan cached per map/kind/rect in LA.plans, PLAYRECT, LAYOUT, TERR heights, M.hh rifts/plant, CAMP.m):
   mp/ph TACTICAL BRIEFING (scan-in plan, radar sweep, YOU + view cone, teammates, HOSTILE SPAWN hatch, objective boxes with a
