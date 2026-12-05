@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.162 TEST (owner: "think of 20 more things to polish the game" -> "do all"). polish163.js (match): hit sounds by zone (gbZoneMul
+- 1.2.162 PUBLIC (owner said send it) (owner: "think of 20 more things to polish the game" -> "do all"). polish163.js (match): hit sounds by zone (gbZoneMul
   wrapper keeps the best zone + armour in P9; sfx.hit wrapper: head tink / body / limb knock / armour crunch), low ammo (body.p9low pulse
   at 25% of the mag, clicks on the last 3), reload bar #p9Rl + RELOAD CANCELLED #p9Rc (finishReload wrapper sets P9.rlDone), smart
   crosshair (#cross.p9en red / .p9fr blue: ray-height test + one wall ray every 2nd frame; tightens when still), FOOTSTEP MARKERS
