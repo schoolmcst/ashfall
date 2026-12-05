@@ -1,6 +1,6 @@
 // HOTBOX HORDE on a controller only (fake gamepad): menu tile -> lobby -> first-time card -> THE HOMESTEAD; build mode and every
 // build button; a station menu (navigate, buy, B closes); ability, crew orders, seed strain; the mission map; leaderboard; hints
-module.exports = async p => { const r = {}; try { await run(p, r); } catch (e) { r.FAIL = String(e).slice(0, 300); } return r; };
+module.exports = async p => { const r = {}; await p.evaluate(() => { window.__A.S.menuStyle = 'room'; }); await p.waitForTimeout(1500); try { await run(p, r); } catch (e) { r.FAIL = String(e).slice(0, 300); } return r; };
 const run = async (p, r) => {
   const _x = 0, SH = process.env.SHOTS || '/tmp';
   await p.evaluate(() => {

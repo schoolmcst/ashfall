@@ -1,7 +1,7 @@
 // pictures of the TV zoom + each mode's load-in: SHOTS=dir WHAT=mp,z,br,hh,camp TIMES=0.5,0.85,1.2,1.7,2.2,2.9,3.1
 // then lets it run to the end and checks the screen it landed on.
 const path = require('path');
-module.exports = async p => {
+module.exports = async p => { await p.evaluate(() => { window.__A.S.menuStyle = 'room'; });   // 1.2.159: HOME is the default; these test the TV
   const out = process.env.SHOTS || '/tmp'; await p.setViewportSize({ width: 1600, height: 900 });
   const what = (process.env.WHAT || 'mp,z,br,hh,camp').split(','), lab = { mp: 'MULTIPLAYER', z: 'ZOMBIES', br: 'LAST TOKE', hh: 'HOTBOX HORDE', camp: 'CAMPAIGN' };
   const times = (process.env.TIMES || '0.5,0.85,1.2,1.7,2.2,2.9,3.1').split(',').map(Number);
