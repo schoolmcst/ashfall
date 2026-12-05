@@ -20,7 +20,9 @@ const MD_ITEMS = [   // [selector, label] in the order they are listed
   ['.cp-tile', 'CAMPAIGN'], ['.cod-tile.primary', 'MULTIPLAYER'], ['.z-tile', 'ZOMBIES'], ['.br-tile', 'LAST TOKE'],
   ['.hh-tile', 'HOTBOX HORDE'],   // 1.2.145: owner - only these, SETTINGS and QUIT (no REJOIN / FEATURED / STASH YARD / THE STASH)
   ['.cod-tile[data-act="settings"]', 'SETTINGS'], ['.cod-tile.exit', 'QUIT']];
-const mdWant = () => typeof S !== 'undefined' && S.menuStyle !== 'classic' && typeof G !== 'undefined' && G.state === 'menu' && (curScreen === 'menu' || curScreen === 'lobby') && !G.bench && !G.noRender;   // 1.2.147: the lobby is in the room too
+const mdWant = () => typeof S !== 'undefined' && S.menuStyle !== 'classic' && typeof G !== 'undefined' && G.state === 'menu' && (curScreen === 'menu' || curScreen === 'lobby' || MT_SCR.includes(curScreen)) && !G.bench && !G.noRender;
+// 1.2.158: the other menu screens sit in the lobby room too (menuthm.js styles them like the lobby)
+var MT_SCR = ['settings', 'howto', 'credits', 'custom', 'career', 'plobby', 'streaks', 'modes', 'playlist', 'classpick', 'leaderboard', 'replay', 'locker', 'rewards', 'bpass', 'weekly', 'growop', 'trophies', 'campaign', 'loadout'];   // 1.2.147: the lobby is in the room too
 
 /* ---------- textures */
 function mdCanvas(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); f(x, w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; t.userData = { c, x }; return t; }
@@ -535,7 +537,7 @@ function mdTick(dt) {
   if (want && !MD.built) { try { mdBuild(); mdDom(); } catch (e) { MD.failed = true; reportError(e); } }
   if (MD.failed) return;
   if (want !== MD.on) { MD.on = want; document.body.classList.toggle('mdOn', want); if (want) { MD.sig = ''; MD.page = 0; mdDom(); if (!MD.introDone) { MD.introDone = true; MD.intro = window.MD_NOINTRO || curScreen !== 'menu' ? null : 0; } } }
-  if (want) { const lob = curScreen === 'lobby'; if (lob !== MD.lob) { MD.lob = lob; document.body.classList.toggle('mdLob', lob); } MD.vk = MD.vk == null ? +lob : MD.vk + ((lob ? 1 : 0) - MD.vk) * Math.min(1, dt * 3.2); }
+  if (want) { const lob = curScreen === 'lobby' || MT_SCR.includes(curScreen); if (lob !== MD.lob) { MD.lob = lob; document.body.classList.toggle('mdLob', lob); } MD.vk = MD.vk == null ? +lob : MD.vk + ((lob ? 1 : 0) - MD.vk) * Math.min(1, dt * 3.2); }
   else if (MD.lob) { MD.lob = false; document.body.classList.remove('mdLob'); }
   if (MD.g) MD.g.visible = want;   // hidden outside the menu, so its lights never cost the game anything
   if (!want) return;
