@@ -161,6 +161,20 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.161 TEST (owner: "make loading screen animations for the game when loading into games, make them in depth"). loadanim.js (last):
+  a canvas #laCv inside #loadscr (between #lsImg and .ls-info) draws a scene per mode from the map really loading (boxes ->
+  top-down plan cached per map/kind/rect in LA.plans, PLAYRECT, LAYOUT, TERR heights, M.hh rifts/plant, CAMP.m):
+  mp/ph TACTICAL BRIEFING (scan-in plan, radar sweep, YOU + view cone, teammates, HOSTILE SPAWN hatch, objective boxes with a
+  hopping reticle, compass, scale, typed intel, uplink bars), z OUTBREAK (zombies + surv: flicker, infection blobs, blood
+  drips left of the plan, ECG + heartbeat, ROUND 1), br LAST TOKE (terrain-shaded island, POI names, THE HOTBOX CLOUD path,
+  closing ring + NEXT, drop lines, 16 IN · 1 OUT), hh (vines climbing the plan frame, THE MOTHER PLANT, rifts with dashed
+  paths), camp CASE FILE (VHS PLAY/timecode, paper file with the plan, YOU ARE HERE, CONFIDENTIAL stamp, typed brief + tasks).
+  CRT power-on, READY/SURVIVE/DROP IN/DEFEND stamp in the left column, outro slices (hideLoadScreen wrapper), per-kind accent
+  CSS via #loadscr[data-la]. Clock LA.gt is GAME time (advanced in the updateHold wrapper), not real time. With the MAP FLY-IN
+  the loading screen now plays its 5 s first: FLY.t starts at -(LOAD_SECS - FLY_T.SHOW) and holdT/loadT grow by the same
+  (LA.ext; the bar uses it). Zombies (LA_DZ 4.6) and the campaign (LA_DC 4.4, campaign card after it) get a hold + loading
+  screen of their own (LA.quiet: no GO banner; Z.breakT pushed). Any key/click skips offline (laSkip). run.js / mp_lib set
+  LA_OFF unless LA_ON; window.LA_GET / LA_AT(sec) (also holds loadT/holdT). Test s_loadanim (SHOTS=dir pictures, FLY=1).
 - 1.2.160 PUBLIC (owner said send it) (owner: "think of 20 more things to polish the game" -> "do it all"). polish160.js (scoreboard + HUD): ASSISTS (damageEnemy
   wrapper keeps e._p6as entry -> time; on death everyone else who hurt it in 10 s, not its team, gets en.assists + 50; column A in
   endscreen.js esRows/esHead), connection bars (netPeers wrapper times presence updates, P6.pg) + BOT tags online (p6RowTags), PROGRESS
