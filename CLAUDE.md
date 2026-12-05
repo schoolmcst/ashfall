@@ -161,6 +161,15 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   packs too) for a gun you lack it on; not in BOX_POOL/shop/packs. Odds strip .spr-odds on the cases, .spr-tag in the locker.
   window.SPR_GET / SPR_APPLY / SPR_LOCKER (lazy; __A.renderLocker is the unwrapped original). Test s_sprout; pictures _sprstudio.js
   (studio, GUNS=..), _sproutshot.js (first person).
+- 1.2.158 TEST (owner: "i want all of the old menus to be re done to the theme of the lobbys"). menuthm.js (loaded last): every old
+  menu screen in MT_SCR (menuroom.js: settings, howto, credits, custom, career, plobby, streaks, modes, playlist, classpick,
+  leaderboard, replay, locker, rewards, bpass, weekly, growop, trophies, campaign, loadout) now shows THE BACK ROOM in lobby view
+  (mdWant / mdTick treat them like 'lobby'; lsKind uses LS.last, default 'mp' = THE ARMORY) behind a vignette. body.mthm CSS turns
+  them green like the lobbies (--accent #7dff9a per screen, green-black panels with a green left edge, h2 kicker from data-kick
+  (MT_KICK), pill tab strip with LB/RB, light-green focus bars, green PLAY-style .btn.primary, the shop's --sh-blue green);
+  pause / game over / results get the same panels. #mtFoot hint bar (pad A/B/LB RB, keys) on screens without their own foot
+  (not loadout/campaign). MENU STYLE CLASSIC turns all of it off. window.MT_GET. Test s_menuthm; pictures _menushots2.js (TAG,
+  every screen), _menushots3.js (pause + results).
 - 1.2.157 PUBLIC (owner said send it) (owner: "do it all" to 12 follow-ups). gunplus3.js: GUN PRESTIGE at level 20 (PROG.gpres[gun] {n, b}: gsKills wrapper
   subtracts b, gsLocked false once prestiged, max 10, stars .gp3-st on weapon select), LEAF COUNTER charms gp_ch_1..5 (kill count
   drawn live on GP3.kcTex), BUILD LIKES (gp3:like:i in the BUILDS drawer; PROG.blk 'code|gun'; friend card bk; MOST LIKED .gp3-ml),
