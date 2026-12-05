@@ -536,8 +536,8 @@ function mdTick(dt) {
   const want = mdWant();
   if (want && !MD.built) { try { mdBuild(); mdDom(); } catch (e) { MD.failed = true; reportError(e); } }
   if (MD.failed) return;
-  if (want !== MD.on) { MD.on = want; document.body.classList.toggle('mdOn', want); if (want) { MD.sig = ''; MD.page = 0; mdDom(); if (!MD.introDone) { MD.introDone = true; MD.intro = window.MD_NOINTRO || curScreen !== 'menu' ? null : 0; } } }
-  if (want) { const lob = curScreen === 'lobby' || MT_SCR.includes(curScreen); if (lob !== MD.lob) { MD.lob = lob; document.body.classList.toggle('mdLob', lob); } MD.vk = MD.vk == null ? +lob : MD.vk + ((lob ? 1 : 0) - MD.vk) * Math.min(1, dt * 3.2); }
+  if (want !== MD.on) { MD.on = want; document.body.classList.toggle('mdOn', want); if (want) { MD.sig = ''; MD.page = 0; mdDom(); if (!MD.introDone) { MD.introDone = true; MD.intro = window.MD_NOINTRO || curScreen !== 'menu' || S.menuStyle === 'home' ? null : 0; } } }
+  if (want) { const lob = curScreen === 'lobby' || MT_SCR.includes(curScreen) || (curScreen === 'menu' && S.menuStyle === 'home'); if (lob !== MD.lob) { MD.lob = lob; document.body.classList.toggle('mdLob', lob); } MD.vk = MD.vk == null ? +lob : MD.vk + ((lob ? 1 : 0) - MD.vk) * Math.min(1, dt * 3.2); }
   else if (MD.lob) { MD.lob = false; document.body.classList.remove('mdLob'); }
   if (MD.g) MD.g.visible = want;   // hidden outside the menu, so its lights never cost the game anything
   if (!want) return;
