@@ -85,7 +85,7 @@ function mtTick() {
   const el = document.getElementById(curScreen);
   if (el && MT_KICK[curScreen]) for (const h of el.querySelectorAll('h2, h1')) if (!h.dataset.kick) h.dataset.kick = MT_KICK[curScreen];
   // the hint bar: only on menu screens that have no footer of their own
-  const foot = typeof MD !== 'undefined' && MD.on && MT_SCR.includes(curScreen) && el && !el.querySelector('.cod-foot') && curScreen !== 'loadout';
+  const foot = typeof MD !== 'undefined' && MD.on && MT_SCR.includes(curScreen) && el && !el.querySelector('.cod-foot') && curScreen !== 'loadout' && curScreen !== 'campaign';
   document.body.classList.toggle('mtFoot', !!foot);
   if (foot) { let f = MT.foot; if (!f) { f = MT.foot = document.createElement('div'); f.id = 'mtFoot'; document.body.appendChild(f); }
     const sig = curScreen + '|' + document.body.classList.contains('padnav'); if (sig !== MT.sig) { MT.sig = sig; f.innerHTML = mtFootHtml(); } }
