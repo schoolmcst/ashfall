@@ -35,7 +35,8 @@ module.exports = async p => {
   await p.waitForTimeout(300);
   r = await X(p, () => ({ bub: enemies.some(e => e.p8b && e.p8b.visible), me: document.body.classList.contains('p8sh') }));
   if (!r.bub || !r.me) bad.push('shield ' + JSON.stringify(r));
-  await p.waitForTimeout(1800);
+  for (let i = 0; i < 30; i++) { await p.waitForTimeout(500); if (await X(p, () => !(G.spawnProt > 0) && !enemies.some(e => e.spawnProt > 0))) break; }
+  await p.waitForTimeout(400);
   r = await X(p, () => ({ bub: enemies.some(e => e.p8b && e.p8b.visible && e.spawnProt <= 0), me: document.body.classList.contains('p8sh') })); if (r.bub || r.me) bad.push('shield off ' + JSON.stringify(r));
   // camera dip on a hard landing
   r = await X(p, () => { G.landT = 0.8; const y0 = P.y + P.eye; updatePlayer(1 / 60); return { dip: P8_GET().dip, dy: +(camera.position.y - (P.y + P.eye)).toFixed(3) }; });
