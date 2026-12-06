@@ -152,18 +152,18 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.165 TEST (owner: "i want the perk menu to be diffrent and apart of the new gunsmith"). perkmenu.js (last in build.sh): L3.mode 'pk'
+- 1.2.165 PUBLIC (owner said send it; includes 1.2.163 + 1.2.164) (owner: "i want the perk menu to be diffrent and apart of the new gunsmith"). perkmenu.js (last in build.sh): L3.mode 'pk'
   PERKS & EQUIPMENT in the WEAPON SELECT / GUNSMITH style: class strip (LB/RB = selectClassQuiet), slot column PK_SLOTS (PERK 1-3,
   EQUIPMENT, FIELD UPGRADE c.fu; keys 1-5), grid of hexagon badge cards (PK_SVG line icons, pkBadge, tier colours), info panel
   (#pkInfo: hover preview, tags PK_TAGS, which classes run it), CLASS CARD (#pkClass: gun pictures, 5 badges). Wraps l3Render /
   l3Act ('cls' -> pk; pks/pko/pkc/pkold) / l3Hover / l3Close (Esc from pk -> weapon select) / loadoutTab / thumbTick / renderLoadout
   (old panel EQUIPMENT/PERK rows open pk; their onfocus re-render swallowed clicks, so it is removed). CLASS OPTIONS = the old panel
   (rename, codes, blueprints). window.PK_GET / PK_OPEN(slot). Test s_perkmenu (real mouse; W/H for 720p); s_l3, _clsclick updated.
-- 1.2.164 TEST (owner: "it wont let me click on the perks tab in the weapons tab"): loadout3.js l3Close set L3.mode null but never emptied
+- 1.2.164 PUBLIC (owner said send it) (owner: "it wont let me click on the perks tab in the weapons tab"): loadout3.js l3Close set L3.mode null but never emptied
   #l3, and the renderLoadout wrapper only re-rendered it while L3.mode was set, so the full-screen weapon select layer (z-index 60,
   hidden only by #l3:empty) stayed over the class / perks / equipment panel. l3Close empties #l3; the wrapper empties it whenever
   L3.mode is null. Test test/_clsclick.js (real mouse: CLASS · PERKS · EQUIPMENT, every class row under the mouse, PERK 1 click).
-- 1.2.163 TEST (owner: "20 more things to make the game look more professional and polished" -> "do all"). :root --fh / --fb
+- 1.2.163 PUBLIC (owner said send it) (owner: "20 more things to make the game look more professional and polished" -> "do all"). :root --fh / --fb
   (head.html) = the one heading / body font; Rajdhani and system-ui pieces moved onto them. pro163a.js (LOOK): PRI_ICONS line icon
   set + priIcon(name, px); praPass(root) every 700 ms on the shown screen / toasts / overlays swaps 🔒 ✹ ★ ☆ ⚡ ✔ ◎ for icons,
   puts thousands separators on standalone 5+ digit numbers (not codes, versions, inputs, [data-raw]) and squeezes doubled

@@ -1,8 +1,8 @@
 {
- "version": "1.2.162",
+ "version": "1.2.165",
  "notes": [
-  "BETA: 20 polish items - hit sounds by body part, low ammo warning, reload bar, smart crosshair, footstep markers (option), killcam slow-mo + killer frame, respawn screen with class switch, minimap view cone + N + objectives, off-screen objective arrows, TAB rank/time/score bars, MATCH POINT + red clock, LEVEL UP card, NEW dots, lobby ready ticks, estimated FPS in settings, rumble on hits, weapon swap feel, smarter bots, lobby pre-warm, crash guard"
+  "BETA: new PERKS & EQUIPMENT page in the gunsmith - badge cards for every perk, equipment and field upgrade, a class card, LB/RB to switch class"
  ],
- "sha256": "306e540fb03ac1de0eaed0ed6ba458923cb85e21bbfdff6e39fc9024b404151b",
+ "sha256": "54afe065ef7d173197904edcdeb31bec4dc8430c56760ba775d86f4bcb3762e7",
  "minApp": "1.0.0"
 }
