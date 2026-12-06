@@ -1,8 +1,8 @@
 {
- "version": "1.2.165",
+ "version": "1.2.166",
  "notes": [
-  "BETA: new PERKS & EQUIPMENT page in the gunsmith - badge cards for every perk, equipment and field upgrade, a class card, LB/RB to switch class"
+  "BETA: 20 new things - playstyle tags + COMPARE CLASSES, favourite guns + sorting, locked-part progress bars, perk preview animations, hold INSPECT for a weapon showcase, near-miss cracks + ricochets, match music, DEATH RECAP, headshot kill punch, career TRENDS + match HISTORY, trophy progress pops, gun level ups on results, PlayStation/Xbox button pictures, TEXT SIZE, graphics previews, personal loading tips, RECENT PLAYERS, December in THE BACK ROOM"
  ],
- "sha256": "54afe065ef7d173197904edcdeb31bec4dc8430c56760ba775d86f4bcb3762e7",
+ "sha256": "9d72f3741988d480fc0d5bd1637ac53e6dffaacd44016d26be44970e8cdeaab0",
  "minApp": "1.0.0"
 }

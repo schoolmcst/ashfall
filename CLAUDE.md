@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.166 TEST (owner: "think of 20 more" -> "do all"). plus166a.js (loadout): pfStyle playstyle tag on the perk page class card (RUSHER/FLANKER/
+- 1.2.166 PUBLIC (owner said send it) (owner: "think of 20 more" -> "do all"). plus166a.js (loadout): pfStyle playstyle tag on the perk page class card (RUSHER/FLANKER/
   ANCHOR/MARKSMAN/SUPPORT/ALL-ROUNDER), COMPARE CLASSES overlay #pfCmp (state PFC; PF is gfxperf's), locked gunsmith parts show "n MORE KILLS" +
   bar (pfLockHtml, called from gsplus.js), FAVOURITE stars + SORT bar in weapon select (PROG.favG, PROG.l3sort; actions fav:/srt:), perk preview
   animations PF_ANIM in #pkInfo. plus166b.js (match): HOLD inspect = WEAPON SHOWCASE (IN; animateViewmodel wrapper, real-time hold, view locked,
