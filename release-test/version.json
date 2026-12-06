@@ -1,8 +1,8 @@
 {
- "version": "1.2.163",
+ "version": "1.2.164",
  "notes": [
-  "BETA: 20 professional polish items - one font system, one icon set, spacing pass, button states, screen slide transitions, number formatting, text clean-up, empty states + loading shimmer, HUD fade, mode intro card, kill medals, S&D round cards, end-of-match camera, boot splash, animated backdrops, new player card, tooltips with pictures, UI sound pass, music stingers, every screen checked at 720p / 1080p / ultrawide"
+  "BETA: fixed the CLASS \u00b7 PERKS \u00b7 EQUIPMENT button in WEAPON SELECT - the weapon list stayed on top and blocked clicks on perks and equipment"
  ],
- "sha256": "5743ef5f41eb734450c60111bbc004183b0f9a65d214c614629f1a16296293a9",
+ "sha256": "1334640126859cda702a6c345779de5b9e2ff862d149682c4aa70682800e77b8",
  "minApp": "1.0.0"
 }

@@ -152,6 +152,10 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.164 TEST (owner: "it wont let me click on the perks tab in the weapons tab"): loadout3.js l3Close set L3.mode null but never emptied
+  #l3, and the renderLoadout wrapper only re-rendered it while L3.mode was set, so the full-screen weapon select layer (z-index 60,
+  hidden only by #l3:empty) stayed over the class / perks / equipment panel. l3Close empties #l3; the wrapper empties it whenever
+  L3.mode is null. Test test/_clsclick.js (real mouse: CLASS · PERKS · EQUIPMENT, every class row under the mouse, PERK 1 click).
 - 1.2.163 TEST (owner: "20 more things to make the game look more professional and polished" -> "do all"). :root --fh / --fb
   (head.html) = the one heading / body font; Rajdhani and system-ui pieces moved onto them. pro163a.js (LOOK): PRI_ICONS line icon
   set + priIcon(name, px); praPass(root) every 700 ms on the shown screen / toasts / overlays swaps 🔒 ✹ ★ ☆ ⚡ ✔ ◎ for icons,

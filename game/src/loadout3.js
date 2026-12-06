@@ -64,7 +64,7 @@ function l3Open(mode, row) {
   try { PV.ins.yaw = 0; PV.ins.pitch = 0; PV.ins.zoom = 1; PV.ins.px = 0; PV.ins.py = 0; } catch (e) {}
   l3Render(); sfx.ui();
 }
-function l3Close() { if (L3.drawer) { L3.drawer = null; L3.hov = null; l3Render(); sfx.ui(); return; } L3.mode = null; window.L3_CV = null; const el = $('loadout'); if (el) el.classList.remove('l3on'); renderLoadout(); sfx.ui(); }
+function l3Close() { if (L3.drawer) { L3.drawer = null; L3.hov = null; l3Render(); sfx.ui(); return; } L3.mode = null; window.L3_CV = null; const el = $('loadout'); if (el) el.classList.remove('l3on'); const h3 = $('l3'); if (h3) h3.innerHTML = ''; renderLoadout(); sfx.ui(); }
 function l3Host() {
   let h = $('l3'); if (h) return h;
   h = document.createElement('div'); h.id = 'l3'; $('loadout').appendChild(h);
@@ -212,7 +212,7 @@ renderLoadout = function () {
       const row = b.dataset.loR; if (!['p', 's', 'pa', 'sa'].includes(row)) continue;
       b.onclick = () => l3Open(row === 'p' || row === 's' ? 'ws' : 'gs', row);
     }
-    if (L3.mode) l3Render();
+    if (L3.mode) l3Render(); else { const h3 = $('l3'); if (h3 && h3.firstChild) h3.innerHTML = ''; }
   } catch (e) { reportError(e); }
   return r;
 };
