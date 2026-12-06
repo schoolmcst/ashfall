@@ -1,8 +1,8 @@
 {
- "version": "1.2.164",
+ "version": "1.2.165",
  "notes": [
-  "BETA: fixed the CLASS \u00b7 PERKS \u00b7 EQUIPMENT button in WEAPON SELECT - the weapon list stayed on top and blocked clicks on perks and equipment"
+  "BETA: new PERKS & EQUIPMENT page in the gunsmith - badge cards for every perk, equipment and field upgrade, a class card, LB/RB to switch class"
  ],
- "sha256": "1334640126859cda702a6c345779de5b9e2ff862d149682c4aa70682800e77b8",
+ "sha256": "54afe065ef7d173197904edcdeb31bec4dc8430c56760ba775d86f4bcb3762e7",
  "minApp": "1.0.0"
 }

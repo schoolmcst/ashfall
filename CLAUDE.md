@@ -152,6 +152,13 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.165 TEST (owner: "i want the perk menu to be diffrent and apart of the new gunsmith"). perkmenu.js (last in build.sh): L3.mode 'pk'
+  PERKS & EQUIPMENT in the WEAPON SELECT / GUNSMITH style: class strip (LB/RB = selectClassQuiet), slot column PK_SLOTS (PERK 1-3,
+  EQUIPMENT, FIELD UPGRADE c.fu; keys 1-5), grid of hexagon badge cards (PK_SVG line icons, pkBadge, tier colours), info panel
+  (#pkInfo: hover preview, tags PK_TAGS, which classes run it), CLASS CARD (#pkClass: gun pictures, 5 badges). Wraps l3Render /
+  l3Act ('cls' -> pk; pks/pko/pkc/pkold) / l3Hover / l3Close (Esc from pk -> weapon select) / loadoutTab / thumbTick / renderLoadout
+  (old panel EQUIPMENT/PERK rows open pk; their onfocus re-render swallowed clicks, so it is removed). CLASS OPTIONS = the old panel
+  (rename, codes, blueprints). window.PK_GET / PK_OPEN(slot). Test s_perkmenu (real mouse; W/H for 720p); s_l3, _clsclick updated.
 - 1.2.164 TEST (owner: "it wont let me click on the perks tab in the weapons tab"): loadout3.js l3Close set L3.mode null but never emptied
   #l3, and the renderLoadout wrapper only re-rendered it while L3.mode was set, so the full-screen weapon select layer (z-index 60,
   hidden only by #l3:empty) stayed over the class / perks / equipment panel. l3Close empties #l3; the wrapper empties it whenever

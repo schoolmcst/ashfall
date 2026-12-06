@@ -12,6 +12,8 @@ module.exports = async p => {
   if (info.none) return 'FAIL no button';
   if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/cls_before.png' });
   await p.mouse.click(info.x, info.y);
+  await p.waitForTimeout(800);
+  { const o = await X(() => { const b = document.querySelector('[data-l3="pkold"]'); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, L3.mode]; }); console.log('perk page', o && o[2]); if (!o) return 'FAIL CLASS button did not open the perk page'; await p.mouse.click(o[0], o[1]); }
   await p.waitForTimeout(1500);
   for (let i = 0; i < 6; i++) { await p.waitForTimeout(800); console.log('t', i, JSON.stringify(await X(() => ({ kids: $('l3') && [...$('l3').childNodes].map(n => n.nodeType === 1 ? n.tagName + '#' + n.id + '.' + n.className : JSON.stringify(n.nodeValue)).join(' ').slice(0, 300), on: $('loadout').classList.contains('l3on'), l3: $('l3') && getComputedStyle($('l3')).display, mode: L3.mode })))); }
   const after = await X(() => ({ on: $('loadout').classList.contains('l3on'), scr: curScreen, mode: L3.mode }));
@@ -24,6 +26,6 @@ module.exports = async p => {
   const blocked = rows.filter(r => !r.ok); console.log('rows', rows.length, 'blocked', JSON.stringify(blocked.slice(0, 5)));
   if (!rows.length) bad.push('no class rows'); if (blocked.length) bad.push(blocked.length + ' rows covered');
   const perk = rows.find(r => /PERK 1/i.test(r.n)) || rows.find(r => r.ok);
-  if (perk) { await p.mouse.click(perk.x, perk.y); await p.waitForTimeout(1500); const s2 = await X(() => ({ scr: curScreen, l3: L3.mode, html: ($('loadout').innerText || '').slice(0, 160) })); if (s2.l3) bad.push('perk row opened weapon select'); console.log('clicked', perk.n, JSON.stringify(s2)); if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/cls_perk.png' }); }
+  if (perk) { await p.mouse.click(perk.x, perk.y); await p.waitForTimeout(1500); const s2 = await X(() => ({ scr: curScreen, l3: L3.mode, html: ($('loadout').innerText || '').slice(0, 160) })); if (s2.l3 !== 'pk') bad.push('perk row did not open PERKS & EQUIPMENT'); console.log('clicked', perk.n, JSON.stringify(s2)); if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/cls_perk.png' }); }
   return bad.length ? 'FAIL ' + bad.join(' ; ') : 'PASS';
 };

@@ -46,7 +46,9 @@ module.exports = async p => {
   await p.evaluate(() => { window.L3_ACT('x'); window.L3_ACT('ws'); window.L3_ACT('row:s'); }); await p.waitForTimeout(1200);
   await p.screenshot({ path: path.join(out, 'l3_ws_sec.png') });
   await p.evaluate(() => { window.L3_ACT('adv'); window.L3_ACT('cls'); }); await p.waitForTimeout(800);
-  if (await p.evaluate(() => window.L3_GET().mode)) bad.push('CLASS did not go back to the class panel');
+  if (await p.evaluate(() => window.L3_GET().mode) !== 'pk') bad.push('CLASS did not open PERKS & EQUIPMENT');
+  await p.evaluate(() => window.L3_ACT('pkold')); await p.waitForTimeout(500);
+  if (await p.evaluate(() => window.L3_GET().mode)) bad.push('CLASS OPTIONS did not go back to the class panel');
   if (bad.length) throw new Error(bad.join('; '));
   return { ok: 1 };
 };
