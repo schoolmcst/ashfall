@@ -1,8 +1,8 @@
 {
- "version": "1.2.166",
+ "version": "1.2.167",
  "notes": [
-  "BETA: 20 new things - playstyle tags + COMPARE CLASSES, favourite guns + sorting, locked-part progress bars, perk preview animations, hold INSPECT for a weapon showcase, near-miss cracks + ricochets, match music, DEATH RECAP, headshot kill punch, career TRENDS + match HISTORY, trophy progress pops, gun level ups on results, PlayStation/Xbox button pictures, TEXT SIZE, graphics previews, personal loading tips, RECENT PLAYERS, December in THE BACK ROOM"
+  "BETA: PLAY OF THE GAME fixed - the soldiers in the replay showed only their legs; now you see their whole bodies, guns, camos and uniforms"
  ],
- "sha256": "9d72f3741988d480fc0d5bd1637ac53e6dffaacd44016d26be44970e8cdeaab0",
+ "sha256": "87e02ade429cb9e5f84d48d86415a6a9e5beebda75f6f86c1bab87f23b49d2e6",
  "minApp": "1.0.0"
 }

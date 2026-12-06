@@ -6,7 +6,7 @@
    Press any key / click to skip. Matches only (not zombies), and only if you got at least two kills in the moment. */
 const POTG = { buf: [], acc: 0, kills: [], best: null, pend: null, keys: new WeakMap(), nkey: 0, play: null };
 const POTG_HZ = 15, POTG_KEEP = 14;
-function potgReset() { POTG.buf = []; POTG.kills = []; POTG.best = null; POTG.pend = null; POTG.acc = 0; POTG.keys = new WeakMap(); POTG.nkey = 0; POTG.shots = 0; }
+function potgReset() { POTG.buf = []; POTG.kills = []; POTG.best = null; POTG.pend = null; POTG.acc = 0; POTG.keys = new WeakMap(); POTG.nkey = 0; POTG.shots = 0; POTG.src = new Map(); }
 function potgKey(o) { let k = POTG.keys.get(o); if (k === undefined) { k = ++POTG.nkey; POTG.keys.set(o, k); } return k; }
 function potgShot() { POTG.shots = (POTG.shots || 0) + 1; }
 function potgTick(dt) {
@@ -14,7 +14,7 @@ function potgTick(dt) {
   if (!inMatch() || M.mode === 'range' || G.bench || G.noRender && !G.potgTest || G.state !== 'playing') return;
   POTG.acc += dt; if (POTG.acc < 1 / POTG_HZ) return; POTG.acc = 0;
   const t = M.t, ents = [];
-  for (const e of enemies) if (e.group && e.rig && !e.zombie && e.group.visible !== false) ents.push([potgKey(e.entry || e), e.group.position.x, e.group.position.y, e.group.position.z, e.group.rotation.y, e.type || 'rifleman', e.team === M.myTeam && M.def.teams ? 1 : 0, e.inf ? 1 : 0, e.crouchK || 0]);
+  for (const e of enemies) if (e.group && e.rig && !e.zombie && e.group.visible !== false) (POTG.src || (POTG.src = new Map())).set(potgKey(e.entry || e), e), ents.push([potgKey(e.entry || e), e.group.position.x, e.group.position.y, e.group.position.z, e.group.rotation.y, e.type || 'rifleman', e.team === M.myTeam && M.def.teams ? 1 : 0, e.inf ? 1 : 0, e.crouchK || 0]);
   POTG.buf.push({ t, p: [P.x, P.y, P.z, P.yaw, P.pitch, P.eye], cur: G.cur, ads: G.ads, sh: POTG.shots || 0, e: ents });
   POTG.shots = 0;
   while (POTG.buf.length && POTG.buf[0].t < t - POTG_KEEP) POTG.buf.shift();
@@ -50,8 +50,23 @@ function potgPlay(done) {
 }
 function potgGhost(id, type) {
   const g = POTG.play.ghosts; if (g.has(id)) return g.get(id);
-  const rig = cloneSoldier(type || 'rifleman'); rig.root.rotation.order = 'YXZ'; scene.add(rig.root);
-  const o = { rig, aim: 0.9, phase: Math.random() * 6, phase0: 0, holding: true, crouchK: 0, last: null, fallT: -1 }; g.set(id, o); return o;
+  // built like a real bot (makeEnemy sets every field animEnemy reads: flinch, flashT...; a bare rig left the torso NaN,
+  // so only the legs showed), then dressed like the bot it stands for: its gun, attachments, camo, uniform
+  const src = POTG.src && POTG.src.get(id);
+  let o = null;
+  try { o = makeEnemy(type || 'rifleman', 0, 0); } catch (e) { o = null; }
+  if (!o) { const rig = cloneSoldier(type || 'rifleman'); rig.root.rotation.order = 'YXZ'; scene.add(rig.root); o = { rig, group: rig.root, flinch: 0, flashT: 0 }; }
+  Object.assign(o, { aim: 0.9, phase: Math.random() * 6, phase0: 0, holding: true, crouchK: 0, last: null, fallT: -1, potgGhost: true, spawnProt: 0 });
+  try {
+    if (src && src.rig) {
+      const a = src.rig.root.getObjectByName('skin'), b = o.rig.root.getObjectByName('skin'); if (a && b && a.material) b.material = a.material;
+      if (src.charm) o.charm = src.charm;
+    }
+    const L = src && src.entry && src.entry.loadout, def = (L && ARM[L.gun]) || (src && src.gunDef) || ARMORY.find(d => d.cat === 'ar');
+    if (def) { try { botApplyGun(o, def, (L && L.atts) || {}); } catch (e) {} botGunVisual(o, def, (L && L.atts) || {}, (L && L.camo) || null); }
+  } catch (e) {}
+  o.rig.root.traverse(c => { if (c.isMesh && c.name === 'skin') c.frustumCulled = false; });
+  g.set(id, o); return o;
 }
 function potgFrame(dt) {
   const Pl = POTG.play; if (!Pl) return false;
