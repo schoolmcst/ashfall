@@ -61,6 +61,7 @@ function enemyShoot(e, dist) {
   const o = at(e.group.position.x, e.group.position.z, 20); sfx.enemy(o);
   if (hit && M && M.hso && !(Math.random() < Math.max(e.hs || 0.12, 0.3))) { /* HEADSHOTS ONLY: only a head hit counts */ }
   else if (hit) { G.killer = e; hurtPlayer(e.dmg * (inMatch() && Math.random() < (e.hs || 0) ? 1.7 : 1) * (typeof botFall === 'function' ? botFall(e, dist) : 1), e.group.position.x, e.group.position.z); }
+  else if (typeof nmMiss === 'function') nmMiss(from, to, dist);   // 1.2.166 near-miss cracks + ricochets (plus166b.js)
   else if (dist > 4) { const f = at(to.x, to.z, 8); f.vol *= 0.8; sfx.flyby(f); }
 }
 

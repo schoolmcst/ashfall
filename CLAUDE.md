@@ -152,6 +152,20 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.166 TEST (owner: "think of 20 more" -> "do all"). plus166a.js (loadout): pfStyle playstyle tag on the perk page class card (RUSHER/FLANKER/
+  ANCHOR/MARKSMAN/SUPPORT/ALL-ROUNDER), COMPARE CLASSES overlay #pfCmp (state PFC; PF is gfxperf's), locked gunsmith parts show "n MORE KILLS" +
+  bar (pfLockHtml, called from gsplus.js), FAVOURITE stars + SORT bar in weapon select (PROG.favG, PROG.l3sort; actions fav:/srt:), perk preview
+  animations PF_ANIM in #pkInfo. plus166b.js (match): HOLD inspect = WEAPON SHOWCASE (IN; animateViewmodel wrapper, real-time hold, view locked,
+  #inLab), near misses nmMiss (called from enemyShoot's miss branch: crack/whizz by miss distance, ricochet raycast on wallMeshes by material),
+  MATCH MUSIC S.mxMusic (own scheduler MX, mxIntensity), DEATH RECAP #rcBox (RC; hurtPlayer/damageEnemy/die/respawnPlayer wrappers),
+  HEADSHOT KILL PUNCH S.hsPunch (onKill wrapper; tick wrapper slows dt 70 ms offline; #hsPunch). plus166c.js: career TRENDS + HISTORY tabs
+  (renderStats/statsTab wrappers; history ashfall.mh.v1 from the outermost showResults wrapper, mhRecord), trophy progress pops #apPop
+  (achCheck wrapper, PROG.achNear), GUN LEVEL UP #glvRes (PROGRESS tab) + #glvPop (GLV.start from a startMatch wrapper), controller glyphs
+  (PGL; PAD_NAMES switched in place to PlayStation names by pad id, PG_FORCE for tests; pgPass swaps pills/foot keys for .pgl spans), TEXT SIZE
+  S.textSize (body.ts-* zooms .screen:not(#menu) and #hud), graphics previews #gvPv (drawn OFF/ON pictures gvPaint per GV_MAP kind; rows get
+  data-gk), YOUR TIP on loading screens (ptTips; PROG.kr kill ranges by gun type from a statKillAt wrapper), RECENT PLAYERS tab on the
+  leaderboard (PROG.recent; presence fk = friend code, net.js R.fk), December in THE BACK ROOM (XM: lights, leaf tree with a white star,
+  frosty window + snow, stocking; mdTick wrapper; December or FROSTY NUGS, XM.force). Test s_plus166 (PART=a,b,c, SHOTS=dir p166_*).
 - 1.2.165 PUBLIC (owner said send it; includes 1.2.163 + 1.2.164) (owner: "i want the perk menu to be diffrent and apart of the new gunsmith"). perkmenu.js (last in build.sh): L3.mode 'pk'
   PERKS & EQUIPMENT in the WEAPON SELECT / GUNSMITH style: class strip (LB/RB = selectClassQuiet), slot column PK_SLOTS (PERK 1-3,
   EQUIPMENT, FIELD UPGRADE c.fu; keys 1-5), grid of hexagon badge cards (PK_SVG line icons, pkBadge, tier colours), info panel

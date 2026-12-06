@@ -118,7 +118,7 @@ l3Drawer = function () {
   const r = _gsDrawer.apply(this, arguments);
   if (dr && L3.drawer && !['camo', 'sticker', 'charm'].includes(L3.drawer)) for (const b of dr.querySelectorAll('.l3-it.att[data-l3h]')) {
     const a = ATT_BY_ID[b.dataset.l3h]; if (!gsLocked(d, a)) continue;
-    b.classList.add('lock', 'gslk'); b.insertAdjacentHTML('beforeend', `<span class="gs-lock">🔒 UNLOCKS AT GUN LEVEL ${gsPartLv(d, a)}</span>`);
+    b.classList.add('lock', 'gslk'); b.insertAdjacentHTML('beforeend', typeof pfLockHtml === 'function' ? pfLockHtml(d, a) : `<span class="gs-lock">🔒 UNLOCKS AT GUN LEVEL ${gsPartLv(d, a)}</span>`);
   }
   return r;
 };
