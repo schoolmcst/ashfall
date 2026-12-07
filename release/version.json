@@ -1,8 +1,9 @@
 {
- "version": "1.2.167",
+ "version": "1.2.168",
  "notes": [
-  "BETA: PLAY OF THE GAME fixed - the soldiers in the replay showed only their legs; now you see their whole bodies, guns, camos and uniforms"
+  "BETA: THE MAPS ARE FULLY DRESSED - every multiplayer map (all 18, day and night) now has props along its walls, furnished rooms, posters and graffiti, lamps and awnings over doors, wires and string lights between buildings, benches, bins and street lamps in the open, clutter on the roofs and puddles, stains, litter and cracks on the ground",
+  "BETA: every map keeps its lanes, doorways, spawns and objectives clear - props only stand against walls with room to walk in front of them"
  ],
- "sha256": "87e02ade429cb9e5f84d48d86415a6a9e5beebda75f6f86c1bab87f23b49d2e6",
+ "sha256": "07cfef927b82ccf9a71cf3a149da741390074e132161b77db88a523f9ef962c4",
  "minApp": "1.0.0"
 }

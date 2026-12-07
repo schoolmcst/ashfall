@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.168 TEST (owner: "go over the maps and make them way better, full prop it out"). mapdress.js (after map_stashw, before breakable):
+- 1.2.168 PUBLIC (owner said send it) (owner: "go over the maps and make them way better, full prop it out"). mapdress.js (after map_stashw, before breakable):
   wraps the build of every rotation map in MPD_CFG (18: the 14 day maps + 4 night remasters) and runs mapDress(id) after it, before
   flushBatches/buildNav. Per map a theme (MPD_THEMES urban/industrial/harbour/desert/snow/farm/office/ruins/grow) + wet/lamps/den/open/gnd.
   Passes: rooms that building() recorded but no map furnished (MPD_ROOMTH, fillBuildings max 7); WALL CLUTTER at the foot of every
