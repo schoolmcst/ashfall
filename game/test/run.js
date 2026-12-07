@@ -13,6 +13,7 @@ const fs = require('fs'), path = require('path');
   if (process.env.NOREALTEX) await p.addInitScript(() => { window.NO_REALTEX = 1; });
   if (process.env.NCS) await p.addInitScript(v => { window.NCS = v; }, process.env.NCS);
   if (process.env.NAVT) await p.addInitScript(v => { window.NAVT = JSON.parse(v); }, process.env.NAVT);
+  if (process.env.MPDOFF) await p.addInitScript(() => { window.MPD_OFF = 1; });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); if (m.text().startsWith('T:')) console.log(m.text()); });
   await p.route('**/*', r => {

@@ -152,6 +152,21 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.168 TEST (owner: "go over the maps and make them way better, full prop it out"). mapdress.js (after map_stashw, before breakable):
+  wraps the build of every rotation map in MPD_CFG (18: the 14 day maps + 4 night remasters) and runs mapDress(id) after it, before
+  flushBatches/buildNav. Per map a theme (MPD_THEMES urban/industrial/harbour/desert/snow/farm/office/ruins/grow) + wet/lamps/den/open/gnd.
+  Passes: rooms that building() recorded but no map furnished (MPD_ROOMTH, fillBuildings max 7); WALL CLUTTER at the foot of every
+  wall face >= 1.9 m on every floor (slots every 2.7 m from the face middle, decided by mpdH = furnHash(|x|,|z|) so mirrored maps stay
+  mirrored; solid wall behind, a gap with wall again within 2.4 m = doorway -> 0.6 m clear, floor under it, 2 m in front free, 5/4/3.5 m
+  round spawns/hardpoints/flags+sites, stair pad 1.5); WALL DETAIL on outside faces (canvas atlases MAT.mpdPoster 8 weed posters,
+  MAT.mpdGraf 8 tags, MAT.mpdGrime alpha-map streaks/stains, wall AC units, meters, lamps on night maps, drainpipes; skipped on boxes
+  thinner than 0.16 = fences); DOORWAYS (lamp, awning, mat); WIRES / string lights / washing lines between buildings; STREET FURNITURE
+  on a 7 m grid centred on 0 (MPD_OPEN, 1.4 m clear of everything, objectives x1.3); ROOF clutter (AC, vents, dishes, water tanks,
+  skylights); GROUND puddles (wet), stains, litter/leaves, manholes, cracks. Own 4 m box grid MPDG (furnish.js helpers walk every box).
+  Hashes use >>> (a >> on a hash went negative once). blackwater: cfg.gnd keeps props off the water (the floor is y 0 everywhere).
+  No Math.random. window.MPD_OFF (run.js MPDOFF=1) builds the old maps; MPD_STAT[id] counts. Bots: s_navsim arrivals unchanged
+  (ridgeline's barn failures are old). Tools: test/_mapviews.js (LAY=1 eye-level views from spawns/hardpoints + an aerial, MPDOFF),
+  test/_mpdstat.js (counts, no render), test/_mpdtris.js (triangles per material).
 - 1.2.167 PUBLIC (owner said send it) (owner: "the play of the game ... all I see is my character's bottom half and the bots' bottom half, no guns, camo or bodies"). potg.js
   potgGhost built bare rigs (cloneSoldier + a few fields): animEnemy read e.flinch (undefined) -> torso/head/arm rotations NaN -> everything
   above the hips (body, arms, gun) vanished. Ghosts are now makeEnemy soldiers (every field set) dressed like the bot they stand for:
