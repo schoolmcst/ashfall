@@ -1,10 +1,11 @@
 {
- "version": "1.2.173",
+ "version": "1.2.174",
  "notes": [
-  "BETA: FRIENDS - LOOKING FOR CREW board, 1V1 CHALLENGE a friend, your own EMBLEM (16x16 editor), COMMENDS after a match, READY UP in private lobbies (starts by itself when all are ready), REMATCH vote, FRIEND ACTIVITY",
-  "GUNS - AKIMBO pistols, UNDERBARREL LAUNCHER for rifles (N / LB+RB), BAYONET, DRAGON'S BREATH shells, RIOT SHIELD field upgrade, TACTICAL SPRINT (double-tap sprint), bots spot your LASER, REALISM rule (no ammo count, jams)",
-  "BOTS - smoke before pushing, buddies flank, you can hear them shout RELOADING / HE'S WEAK, NEMESIS bots, they throw your grenades back, they retake lost flags, BOT SKILLS rule (mixed / rising / pick each bot)"
+  "BETA: 2 new maps THE LAUNDROMAT + THE CAR WASH; new modes SHARPSHOOTER + HOTBOX KING; NIGHT match rule; LAST TOKE RESURGENCE; zombies SPEEDRUN timer",
+  "BETA: RIBBONS, GUN STORIES, animated mastery + ranked season cards, RETICLES, weekly BOUNTY BOARD, 2X XP TOKENS",
+  "BETA: controller LAYOUT PRESETS, MENU COLOUR, crosshair preview, MY STUFF, COMPARE with a friend, MUSIC PLAYER",
+  "BETA: HIT SOUND packs, zombies THUNDERSTORM rounds, BREAKABLE GLASS, casings pile up, FLASHLIGHTS at night, photo mode FRAMES + filters"
  ],
- "sha256": "0a336cb30a254a230fb40ed0edd4dac52afe4856b24e9dce359c69e3a7d2d1b3",
+ "sha256": "b5a97a9397bb847270ea638fa7d36d9a786e67cc893404a2ab34498cef58b6ba",
  "minApp": "1.0.0"
 }

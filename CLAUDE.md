@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.174 TEST (items 23-50 of the owner's 50, the rest; owner: "do everything dont stop and ask me"). map_p176.js THE LAUNDROMAT ('laundromat',
+- 1.2.174 PUBLIC (owner said send it) (items 23-50 of the owner's 50, the rest; owner: "do everything dont stop and ask me"). map_p176.js THE LAUNDROMAT ('laundromat',
   flash 36x36, arena 22) + THE CAR WASH ('carwash', core 56x56, arena 34); navsim 41/41 + 28/28. p176a.js MODES (P76): SHARPSHOOTER 'ss'
   (everyone the same gun, swaps every 45 s; M.p76ss; uses ppSetup/ppEquipAll), HOTBOX KING 'hk' (one moving zone P76_HK, shrinks, 2x inside
   5 m; botGoal/markerList wrappers; HUD line p76Info from match.js updateModeHud), CONTACT HIGH extras (last survivor full ammo, infected
