@@ -134,7 +134,7 @@ function prcBoot() {
   document.body.appendChild(el);
   try { tone(55, 1.6, 0.05, 'sine'); tone(110, 1.2, 0.03, 'sine', undefined, { delay: 0.3 }); tone(880, 0.4, 0.02, 'sine', undefined, { delay: 0.95 }); } catch (e) {}
   const done = () => { if (!el.parentNode || el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 500); removeEventListener('keydown', skip, true); removeEventListener('pointerdown', skip, true); };
-  const skip = ev => { ev.stopPropagation(); ev.preventDefault(); done(); };
+  const skip = ev => { if (!el.isConnected || el.classList.contains('out')) { removeEventListener('keydown', skip, true); removeEventListener('pointerdown', skip, true); return; } ev.stopPropagation(); ev.preventDefault(); done(); };
   addEventListener('keydown', skip, true); addEventListener('pointerdown', skip, true);
   setTimeout(function hold() { if (PRC.hold) setTimeout(hold, 200); else done(); }, 2400);
 }

@@ -57,8 +57,8 @@ function p11LevelUp(g) {
   document.body.appendChild(el);
   try { tone(523, 0.18, 0.12, 'triangle'); tone(659, 0.18, 0.12, 'triangle', undefined, { delay: 0.12 }); tone(784, 0.18, 0.12, 'triangle', undefined, { delay: 0.24 }); tone(1047, 0.5, 0.14, 'triangle', undefined, { delay: 0.36 }); } catch (e) {}
   requestAnimationFrame(() => el.classList.add('on'));
-  const close = () => { if (!el.parentNode) return; el.classList.remove('on'); setTimeout(() => el.remove(), 320); removeEventListener('keydown', key, true); };
-  const key = ev => { ev.stopPropagation(); ev.preventDefault(); close(); };
+  const close = () => { removeEventListener('keydown', key, true); if (!el.parentNode) return; el.classList.remove('on'); setTimeout(() => el.remove(), 320); };
+  const key = ev => { if (!el.isConnected) { removeEventListener('keydown', key, true); return; } ev.stopPropagation(); ev.preventDefault(); close(); };
   el.onclick = close; addEventListener('keydown', key, true); setTimeout(close, 4200);
   P11.lvEl = el;
 }

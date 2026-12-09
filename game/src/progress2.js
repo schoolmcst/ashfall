@@ -99,7 +99,7 @@ function emoteWheel() {
   const w = document.createElement('div'); w.id = 'emoteWheel'; w.innerHTML = EMOTES.map((e, i) => `<button data-em="${i}"><i>${e.i}</i><b>${i + 1}</b><span>${e.n}</span></button>`).join('');
   document.body.appendChild(w);
   const close = () => { w.remove(); removeEventListener('keydown', k, true); }, pick = i => { close(); emoteDo(i); };
-  const k = e => { const n = +e.key; if (n >= 1 && n <= EMOTES.length) { e.preventDefault(); e.stopPropagation(); pick(n - 1); } else if (e.code === 'Escape' || e.code === bind('emote')) { e.preventDefault(); e.stopPropagation(); close(); } };
+  const k = e => { if (!w.isConnected) { removeEventListener('keydown', k, true); return; } const n = +e.key; if (n >= 1 && n <= EMOTES.length) { e.preventDefault(); e.stopPropagation(); pick(n - 1); } else if (e.code === 'Escape' || e.code === bind('emote')) { e.preventDefault(); e.stopPropagation(); close(); } };
   addEventListener('keydown', k, true); for (const b of w.querySelectorAll('[data-em]')) b.onclick = () => pick(+b.dataset.em);
   setTimeout(() => { if (w.isConnected) close(); }, 4000);
 }

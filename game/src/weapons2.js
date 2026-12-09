@@ -97,7 +97,7 @@ function bpOpen() {
   const L = bpLvl();
   const o = document.createElement('div'); o.className = 'onb-ov'; o.innerHTML = `<div class="onb-box" style="max-width:860px"><small>CREATE A CLASS · ${activeClass().name}</small><b>BLUEPRINTS</b><p>Ready-made builds. One unlocks every 4 levels (you're level ${L}).</p><div class="onb-tiles">${BLUEPRINTS.map((b, i) => { const ok = L >= b.lvl && ARM[b.gun]; return `<button class="onb-t${ok ? '' : ' off'}" data-bp="${i}"${ok ? '' : ' disabled'}><b>${b.n}</b><span>${ARM[b.gun] ? ARM[b.gun].name : b.gun} · ${Object.values(b.a).map(id => ATT_BY_ID[id] ? ATT_BY_ID[id].name : id).join(' · ')}${ok ? '' : ` · LEVEL ${b.lvl}`}</span></button>`; }).join('')}</div><div class="onb-acts"><button class="btn" data-bp="x">CLOSE</button></div></div>`;
   document.body.appendChild(o);
-  const close = () => { o.remove(); removeEventListener('keydown', k, true); }, k = e => { if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+  const close = () => { o.remove(); removeEventListener('keydown', k, true); }, k = e => { if (!o.isConnected) { removeEventListener('keydown', k, true); return; } if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
   addEventListener('keydown', k, true);
   for (const b of o.querySelectorAll('[data-bp]')) b.onclick = () => { if (b.dataset.bp === 'x') return close(); const bp = BLUEPRINTS[+b.dataset.bp]; if (bpApply(bp)) { close(); try { sfx.streak(); showBanner('BLUEPRINT', bp.n); renderLoadout(); } catch (e) {} } };
 }

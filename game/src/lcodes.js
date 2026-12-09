@@ -33,7 +33,7 @@ function lcApply(code) {
 // the two buttons and their overlays
 function lcBox(html, wire) {
   const o = document.createElement('div'); o.className = 'onb-ov'; o.innerHTML = `<div class="onb-box">${html}</div>`; document.body.appendChild(o);
-  const close = () => { o.remove(); removeEventListener('keydown', k, true); }, k = e => { if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+  const close = () => { o.remove(); removeEventListener('keydown', k, true); }, k = e => { if (!o.isConnected) { removeEventListener('keydown', k, true); return; } if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
   addEventListener('keydown', k, true); wire(o, close); return o;
 }
 function lcShare() {

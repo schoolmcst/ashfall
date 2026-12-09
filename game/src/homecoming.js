@@ -24,8 +24,8 @@ function hcShow(force) {
 <div class="hc-grid">${HC_CARDS.map(([h, t], i) => `<div class="hc-c" style="animation-delay:${0.35 + i * 0.07}s"><b>${h}</b><span>${t}</span></div>`).join('')}</div>
 <button class="btn primary hc-go" id="hcGo">LET'S GO</button><div class="hc-hint">ENTER / A TO CONTINUE · FULL PATCH NOTES IN NEWS</div></div>`;
   document.body.appendChild(m);
-  const close = () => { if (!m.isConnected) return; m.classList.add('out'); setTimeout(() => m.remove(), 500); removeEventListener('keydown', key, true); try { sfx.ui(); } catch (e) {} };
-  const key = e => { if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+  const close = () => { if (!m.isConnected) { removeEventListener('keydown', key, true); return; } m.classList.add('out'); setTimeout(() => m.remove(), 500); removeEventListener('keydown', key, true); try { sfx.ui(); } catch (e) {} };
+  const key = e => { if (!m.isConnected) { removeEventListener('keydown', key, true); return; } if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
   addEventListener('keydown', key, true); $('hcGo').onclick = close;
   let held = true;   // wait for the controller buttons to be released first
   const poll = () => { if (!m.isConnected) return; const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g) : null;
