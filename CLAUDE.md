@@ -152,6 +152,23 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.173 TEST (owner: "think of 50 more" -> "do all"; items 1-22: A online/social, B gun play, C bots). p175a.js SOCIAL (P75): EMBLEM
+  PROG.emb {p: 256 chars 0-3, c: 3 colours} (p75EmbOpen #p75Emb editor, USE THE LEAF; p75EmbUrl canvas, p75EmbPack 146 hex for the friend card
+  eb / presence x5.eb -> en.p75eb; playerCard + nameHtml wrappers), LOOKING FOR CREW board + FRIEND ACTIVITY (PROG.feed from p75FeedScan of
+  PROG.p75snap: mastery camos, prestige, level/10, trophies) in socialHtml via p75SocialExtra; friend cards lf/af/cm/eb (socMyCard wrapper,
+  socPeek stores P75.cards); 1V1 CHALLENGE (p75Challenge: socPeek(code, {ch:'duel..'}), p75DuelGo private ffa room, receiver toast from
+  inbox peers, p75DuelTick auto-starts), COMMENDS #p75Cm on results (PROG.cmd f/s/t; online in presence x5.cm by name; offline
+  p75BotCommends), READY UP #p75Rdy in renderPlobby (x5.rd; all ready -> 5 s -> privStart), REMATCH #p75Rm (x5.rm; mvWinner wrapper keeps
+  curMap on a majority). net.js: presence x5 = p75Pres(), remote read calls p75Read(R, pr). Online parts untested against a real server.
+  p175b.js GUNS (P75B): ATT akimbo (pi underbarrel; twin = copy of the gun body filled lazily by p75TwinFill in the tick wrapper - the body is
+  added after attachVisuals), ugl (ar; p75UglFire launchProjectile, 3 a life, bind 'ugl' KeyN, pad LB+RB, #p75Ugl), bayonet (melee wrapper
+  reach 3.4 m, meleeT 0.36), dragon (sg ammo; damageEnemy wrapper while P75B.inShoot sets e.p75burnT, p75BurnTick). FU_TYPES.riot (vmScene
+  shield, 600 hp, 25 s; hurtPlayer wrapper stops frontal non-explosive hits; no firing; melee = p75Bash). TACTICAL SPRINT double-tap (p75Speed
+  multiplies the game1.js speed line). Laser: p75LaserTick -> botRemember 'P' for bots near the beam. REALISM rule (rules realism:
+  body.p75real hides ammo, jams from GFL.heat, reload clears). p175c.js BOTS (P75C): smoke push p75BotSmoke ('hotbox' by the bot), buddy
+  flank (e.p75flank / e.p75holdT through a botGoal wrapper), overheard SQV_LINES p75rl / p75weak, NEMESIS (die wrapper counts G.killer per
+  name, 3 = entry.p75nem, killing it +250), throw-backs (P75_TB chance, default 0.3), dom: two nearest bots retake a lost flag for 20 s
+  (P75C.lost), hp: rush a zone the other team holds; BOT SKILLS rule bmix mixed/rising/custom (bsk[8]; spawnBot wrapper). Test s_p175.
 - 1.2.172 PUBLIC (owner said send it; includes 1.2.171) (items 23-50 of the owner's 50, the rest). p173a.js MODES + MAPS (P73): rulesRows wrapper adds WEATHER (P73_WX ->
   GA.forceWx + ambStart in a startMatch wrapper), ONE SHOT KILLS (hurtPlayer/damageEnemy wrappers 9999) and NO HUD (body.p73nohud);
   HIGH NOON p73Noon (ffa 1v1 pistols, first to 10, P73_NOON_MAPS; card [data-noon] on the PLAYLIST via renderPlaylist wrapper); map
