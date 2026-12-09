@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.177 TEST (owner: "make sure the kill cam actually shows your death; make 3 maps like that famous tiny map but each its own design, a mode
+- 1.2.177 PUBLIC (owner said send it) (owner: "make sure the kill cam actually shows your death; make 3 maps like that famous tiny map but each its own design, a mode
   called HOT BOX"). fix180.js: KILLCAM REPLAY - startDeathCam wrapper takes the last FX180.len (2.4) s of POTG.buf (potg.js recording) and
   builds your soldier (fx180Ghost: makeEnemy + splApply(splLook()) + your class gun/atts/camo); updateDeathCam wrapper plays it before the
   old push-in (dc.rp; you move as recorded, the killer at his recorded spot via dc.kcPos, his shots in the last 0.62 s = flashes/tracers/
