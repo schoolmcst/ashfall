@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.175 TEST (owner: "check that everything works and you can back out of any screen; when I back out of the gunsmith I get put in the old one").
+- 1.2.175 PUBLIC (owner said send it) (owner: "check that everything works and you can back out of any screen; when I back out of the gunsmith I get put in the old one").
   fix178.js (last): l3Close wrapper: Escape / pad B in the GUNSMITH goes back to WEAPON SELECT, and from WEAPON SELECT straight out of
   the loadout screen (never the old class panel; L3_CLASSIC keeps the old way; drawers, perks and the class compare close as before).
   onbCard replaced: its Escape listener removes itself when the card is gone (cards closed by a script left capture listeners that ate
