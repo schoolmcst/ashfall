@@ -74,8 +74,8 @@ module.exports = async p => {
   check('no flashlight by day', !fl2.inScene, fl2);
 
   // 46 storm round in zombies
-  await startMatch('zomb', { custom: true });
-  const sr = await X(() => { window.P77_STORM = true; Z.round = 4; zombRound(); const on = P77B.stormR === 5 && GA.forceWx === 'rain'; window.P77_STORM = false; zombRound(); const off = P77B.stormR === 0; window.P77_STORM = null; return { on, off, map: curMap, indoor: !!(MAPS[curMap] || {}).indoor }; });
+  await startMatch('zomb', { map: 'blackwell' });
+  const sr = await X(() => { window.P77_STORM = true; Z.round = 5; zombRound(); const on = P77B.stormR === 6 && GA.forceWx === 'rain'; window.P77_STORM = false; zombRound(); const off = P77B.stormR === 0; window.P77_STORM = null; return { on, off, map: curMap, indoor: !!(MAPS[curMap] || {}).indoor }; });
   check('storm rounds', sr.indoor ? !sr.on : sr.on && sr.off, sr);
   await X(() => { window.P77_STORM = true; zombRound(); window.P77_STORM = null; GA.flash = 0.9; for (let i = 0; i < 30; i++) tick(1 / 60); });
   await shot('storm');
