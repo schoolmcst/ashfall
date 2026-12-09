@@ -1,13 +1,15 @@
 {
- "version": "1.2.170",
+ "version": "1.2.171",
  "notes": [
-  "BETA: MENUS - hover sounds, a breadcrumb at the top, menus remember your last tab, changed settings get a dot and a reset button, flip your player card, right-click to quick equip in the locker, an OWNED filter and COLLECTION % in the shop.",
-  "BETA: BOTS - difficulty names SOBER to BLAZED, bots call out, each bot has a playstyle, fairer spawns, they flinch from blasts, crouch near bomb sites, check corners, reload after kills and throw grenades at campers.",
-  "BETA: MODES - zombies stagger on headshots and lose limbs, chalk round numbers, LAST TOKE players-left counter with TOP 10 / FINAL 3 and glowing loot, HORDE wave ring and plant alarm arrow, louder Prop Hunt whistles near the end, a bomb light, a capture meter, 1 KILL TO WIN, health bars on range dummies.",
-  "BETA: PROGRESS - NEXT UNLOCK card, daily login streak (DZ on days 3, 5 and 7), swinging charms, pick your title, a kill counter on your gun, a battle pass slider, a prestige cinematic, favourite camos.",
-  "BETA: SOUND - footsteps by stance, music dips while aiming, ear ring after blasts, rain on roofs and room tone, UI and voice volume, teammate down and spawn cues, a radio on the menu.",
-  "BETA: ACCESS - stick sensitivity, toggle aim on controller, enemy colour choice, bigger hit markers, mono audio, fewer flashes, hold to skip, a controller stick test and button map. PERFORMANCE - camo warm-up, fewer saves, smoother online players, a better error report."
+  "BETA: 50 MORE, PART 1 (online, gun play, bots)",
+  "REJOIN MATCH and PLAY AGAIN on the TV menu, a rejoin popup at launch, faster rejoin",
+  "Friend online toasts with JOIN, a JOINING MID-MATCH card, MUTE on the scoreboard, crew tag colours",
+  "Spectate views: third person, first person, free camera (V / Y)",
+  "LEAN (hold Left Alt), two-step sniper zoom (F), cook frag grenades, melee lunge",
+  "Ammo boxes from dead enemies, fall damage + landing roll, muzzle flash shapes, ricochets off metal",
+  "Bots: buddy pairs that trade kills, ENEMY UAV when they are behind, they hear your footsteps, taunts",
+  "ADAPTIVE BOTS and STRAIN NAMES settings, bots limp on leg hits and snap back on headshots"
  ],
- "sha256": "9b02efc6ea9f49aaba0d0459c557d86af865eea9b1089789e7374259775ff41c",
+ "sha256": "9ace8bbf0c66c8ddbe928d229ce7ea72ee53adcff87b671cb344b7f10877d7d2",
  "minApp": "1.0.0"
 }

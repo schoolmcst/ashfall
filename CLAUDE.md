@@ -152,6 +152,24 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.171 TEST (owner: "think of 50 more" -> "do all"; items 1-22, A online / B gun play / C bots). p172a.js ONLINE (P72): MD_ITEMS gets
+  REJOIN MATCH (#rjTile) + PLAY AGAIN (#paTile: leaveGame wrapper saves the online slot in ashfall.playagain for 120 s, p72PaGo joins it
+  like rjGo); rejoin popup 3.5 s after launch; rjGo wrapper sets LA_OFF/FLY_OFF for 15 s and restores the class (ashfall.rj.cls);
+  socPeekAll wrapper toasts "<name> IS ONLINE" + JOIN (partyJoin) after the first pass, peeks every 60 s on the menu; #p72Mid JOINING A
+  MATCH IN PROGRESS (once per slot:ep when scores/kills > 0; hides by real time); MUTE span in p6RowTags (online real players; capture
+  click listener, CHAT.muted + VOICE.muted); nameHtml wrapper colours [TAG] (p72TagCol hash); updateSpectate wrapper G.specView
+  3p/1p/free (V or pad Y; free = P72.specFree, WASD/sticks + mouse). p172b.js GUN PLAY (P72B): LEAN bind 'lean' AltLeft (camera
+  0.38 m sideways + roll after updatePlayer, wall ray, not sprinting/sliding); 2-step zoom (sr/mr scoped, F / pad 13 toggles P72B.zk
+  1.8, adsSensMul wrapper divides); frag COOKING (nadeHold wrapper keeps held-0.3 s, throwGrenade wrapper cuts the fuse, #p72Cook ring,
+  auto-throw at fuse-0.15); melee LUNGE 2.4-4.5 m (gridClear, 22 m/s); AMMO BOXES (matchBotKilled wrapper, not BR/HH/PH/OIC/knife/
+  range/camp, 25 s, max 12, +1 mag per gun); FALL DAMAGE > 5.5 m ((drop-5.5)*16+10, crouch = roll x0.5; not BR/lowgrav/vehicles/
+  movers/mantle); muzzle flash canvas textures per muzzle (comp/brake/flashhider/choke) in a shoot wrapper; RICOCHETS (hitEffects
+  wrapper while P72B.inShoot, metal, |dot| < 0.34). p172c.js BOTS (P72C): buddies e.buddy (p72Pair every 2 s; botGoal wrapper keeps
+  them close; matchBotKilled wrapper: buddy botRemembers the killer); ENEMY UAV (offline team modes when the bots trail, every 55-70 s,
+  10 s of botRemember 'P', #p72Uav; SMOKE OUT blocks); footsteps botsHear 16/8 m (crouch/prone/dead silence 0); taunts (S.botTaunts,
+  35%, kill feed + puff; die wrapper for kills on me); S.adaptBots (PROG.adapt last 5 offline K/D -> matchCfg wrapper skill); S.strainNames
+  (BOT_NAMES swapped in place, P72_BOTN0); hit reactions (gbZoneMul wrapper notes the zone; leg = slowT + p72limp, head = p72snap, arm;
+  animEnemy wrapper). Test s_p172 (SHOTS=dir p172_*).
 - 1.2.170 PUBLIC (owner said send it; includes 1.2.169) (items 31-100 of the owner's 100; with 1.2.169 that is all 100). p170a.js MENUS (state MNU): hover pitch, breadcrumb
   #mnuCrumb, remembered tabs, changed-setting dot + reset, countdown voice, tip pictures (MAPSHOTS[map] is an array), card flip mnuFlip,
   locker right-click quick equip, shop OWNED filter + COLLECTION %, smooth scroll. p170b.js BOTS (BT): difficulty names SOBER..BLAZED,
