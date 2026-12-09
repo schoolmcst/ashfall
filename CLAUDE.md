@@ -152,6 +152,24 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.174 TEST (items 23-50 of the owner's 50, the rest; owner: "do everything dont stop and ask me"). map_p176.js THE LAUNDROMAT ('laundromat',
+  flash 36x36, arena 22) + THE CAR WASH ('carwash', core 56x56, arena 34); navsim 41/41 + 28/28. p176a.js MODES (P76): SHARPSHOOTER 'ss'
+  (everyone the same gun, swaps every 45 s; M.p76ss; uses ppSetup/ppEquipAll), HOTBOX KING 'hk' (one moving zone P76_HK, shrinks, 2x inside
+  5 m; botGoal/markerList wrappers; HUD line p76Info from match.js updateModeHud), CONTACT HIGH extras (last survivor full ammo, infected
+  lunge/leap), NIGHT rule (rulesRows; P76_NIGHT), zombies SPEEDRUN timer S.zRun (#p76Run, PROG.zrun[map]), LAST TOKE RESURGENCE (lobby row
+  bl-rs, localStorage ashfall.p76rs; respawn 12 s me / 15 s bots in phases 0-2; brUpdate wrapper holds the end while one is pending).
+  Offline only. p176b.js PROGRESS (P76B): 12 RIBBONS (PROG.rib, #p76Rib on results, +1 2X XP token per 5), career tabs RIBBONS + GUN STORIES
+  (PROG.gst), milestone charms p76_ch500/1000, animated mastery cards bn_p76g/d/n, ranked season cards bn_p76r1..5 (PROG.p76rk), RETICLE
+  S.reticle (P76_RET; swaps AV.dotTop), weekly BOUNTY BOARD (PROG.bty; WANTED markers; #p76Board in the lobby), 2X XP TOKENS (PROG.xpTok,
+  PROG.xpOn 30 min). p177a.js MENUS (P77): controller LAYOUT PRESET S.padPreset (P77_PADS) + diagram #p77Pad, MENU COLOUR S.menuTheme
+  (p77ThemeApply rewrites the green in the menu style sheets, originals in P77.css), crosshair preview #p77ChCv, MY STUFF #p77Stuff (lobby
+  .p77sb + career), COMPARE with a friend #p77Cmp (socWire wrapper .p77cb), MUSIC PLAYER #p77Music (AUDIO action / M on menus, visualiser).
+  p177b.js SOUND + LOOK (P77B): S.hitPack (P77_HIT), zombies THUNDERSTORM rounds (zombRound wrapper, round >= 4 ~26%, not dog rounds/indoor;
+  window.P77_STORM forces), BREAKABLE GLASS (wall() wrapper builds windows with glass:false and records panes in P77B.pane -> one
+  InstancedMesh; shoot wrapper p77ShotGlass, explode breaks nearby, brkReset restores; local only; P77_NOGLASS = old glass), CASINGS PILE UP
+  (P77B.pile InstancedMesh ring of 300), FLASHLIGHTS on night maps (one SpotLight added only on night maps in a loadMap wrapper, L toggles,
+  bot cone beams), PHOTO MODE 5 more filters + FRAMES (R; drawn on #p77Frame and the saved PNG; P74_NODL skips the download, P77B.lastShot).
+  Tests s_p176, s_p177 (SHOTS=dir p176_* / p177_*).
 - 1.2.173 PUBLIC (owner said send it) (owner: "think of 50 more" -> "do all"; items 1-22: A online/social, B gun play, C bots). p175a.js SOCIAL (P75): EMBLEM
   PROG.emb {p: 256 chars 0-3, c: 3 colours} (p75EmbOpen #p75Emb editor, USE THE LEAF; p75EmbUrl canvas, p75EmbPack 146 hex for the friend card
   eb / presence x5.eb -> en.p75eb; playerCard + nameHtml wrappers), LOOKING FOR CREW board + FRIEND ACTIVITY (PROG.feed from p75FeedScan of
