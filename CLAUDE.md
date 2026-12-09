@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.176 TEST (owner: "fix the kill cam it still looks funny" + "on controller you have to hold down B to prone, I am clicking it to crouch and proning").
+- 1.2.176 PUBLIC (owner said send it) (owner: "fix the kill cam it still looks funny" + "on controller you have to hold down B to prone, I am clicking it to crouch and proning").
   fix179.js (last): the KILLED BY card was thrown to the top as a full-width 4:1 block (pro163c/solplus3 set .kc-card position:relative
   over head.html's absolute) and the killer picture showed only legs: back to a small card at the bottom, picture on its right. Killcam:
   killcamView replaced (camera 2.05 m back, 0.82 side, 0.42 up, slow push in, look target 12% toward his head); the killer is pinned
