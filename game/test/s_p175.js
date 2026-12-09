@@ -8,6 +8,7 @@ module.exports = async p => {
   await p.evaluate(() => { for (const o of document.querySelectorAll('.onb-ov,#hcSplash,.app-notes')) o.remove(); });
   const wait = async () => { for (let i = 0; i < 160; i++) { await p.waitForTimeout(500); if (await p.evaluate(() => window.__A.G.state === 'playing' && !(window.__A.G.holdT > 0))) break; } await p.waitForTimeout(800); };
   const startMatch = async (mode, cfg) => { await p.evaluate(([m, c]) => window.GS_EV('((m, c) => { try { leaveGame(); } catch (e) {} startMatch(m, c); })')(m, c), [mode, cfg]); await wait(); await p.waitForTimeout(3500); };
+  const prep = () => X(() => { if (G.state !== 'playing') { try { respawnPlayer(); } catch (e) {} G.state = 'playing'; } G.spawnProt = 0; G.health = 100; G.meleeT = 0; G.swapT = 0; G.throwT = 0; for (const e of enemies) e.spawnProt = 0; try { P73.ev = null; P73.evDone = true; } catch (e) {} });
   const check = (name, ok, v) => { console.log(name, JSON.stringify(v)); if (!ok) bad.push(name); };
   const map = process.env.MAP || 'town';
   const gun = async (id, sets) => X(([id, sets]) => { ATTS[id] = sets; const d = ARM[id], pri = d.cat !== 'pi'; equipClass({ p: pri ? id : 'marc', s: pri ? 'sidearm' : id, e: 'frag', k: 'none' }); if (!pri) switchWeapon(1); G.swapT = 0; return WEAPONS[G.cur].def.id; }, [id, sets]);
@@ -39,6 +40,7 @@ module.exports = async p => {
   const ug = await X(() => { const n0 = grenadesInFlight.length, u0 = P75B.ugl; P75B.uglT = 0; p75UglFire(); return { fired: grenadesInFlight.length - n0, left: P75B.ugl, u0 }; });
   check('underbarrel launcher', ug.fired === 1 && ug.left === ug.u0 - 1, ug); await X(() => tick(1 / 60)); await shot('ugl');
   // 11 bayonet
+  await prep();
   await gun('marc', { muzzle: 'bayonet' });
   const by = await X(() => { const e = enemies.find(x => x.entry && !isFriend(x) && x.hp > 0); e.spawnProt = 0; e.hp = 100; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); e.group.position.set(P.x + fx * 3.1, P.y, P.z + fz * 3.1); G.meleeT = 0; melee(); return new Promise(r => setTimeout(() => r({ hp: e.hp, cd: +G.meleeT.toFixed(2) }), 400)); });
   check('bayonet reach', by.hp < 100, by); await shot('bayonet');
@@ -51,6 +53,7 @@ module.exports = async p => {
   const ak = await X(() => { const w = WEAPONS[G.cur], plain = computeStats(ARM.sidearm, null, true); const twin = gunObjs[G.cur].getObjectByName('p75akimbo'); return { mag: w.magSize || w.stats && w.stats.mag, plainMag: plain.mag, twin: !!twin }; });
   check('akimbo', ak.twin, ak); await X(() => { tick(1 / 60); }); await shot('akimbo');
   // 13 riot shield
+  await prep();
   await gun('marc', {});
   const rs = await X(() => { p75RiotUp(); const h0 = G.health; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); hurtPlayer(30, P.x + fx * 10, P.z + fz * 10, false); const front = G.health === h0; hurtPlayer(10, P.x - fx * 10, P.z - fz * 10, false); const back = G.health < h0; const fire = isFiring(); return { front, back, fire, hp: P75B.riot && P75B.riot.hp, speed: p75Speed() }; });
   check('riot shield', rs.front && rs.back && !rs.fire && rs.hp === 570 && rs.speed < 1, rs); await X(() => { G.health = 100; tick(1 / 60); }); await shot('riot');
@@ -66,6 +69,7 @@ module.exports = async p => {
   const sm = await X(() => { const e = enemies.find(x => x.entry && !isFriend(x) && x.hp > 0); const n = grenadesInFlight.length; p75BotSmoke(e, { x: e.group.position.x + 8, y: 0, z: e.group.position.z }); const g = grenadesInFlight[grenadesInFlight.length - 1]; return { n: grenadesInFlight.length - n, kind: g && g.kind, by: !!(g && g.by) }; });
   check('bot smoke', sm.n === 1 && sm.kind === 'hotbox' && sm.by, sm);
   // 17 flank
+  await prep();
   const fl = await X(() => { const foes = enemies.filter(x => x.entry && !x.net && !isFriend(x) && x.hp > 0); const a = foes[0], b = foes[1]; a.buddy = b; b.buddy = a; const L = { x: P.x, z: P.z, y: P.y }; for (const e of [a, b]) { e.tgt = null; e.lkp = Object.assign({}, L); e.lkpT = M.t; e.p75flankT = 0; } const n = P75C.flanks; const rr = Math.random; Math.random = () => 0.01; try { for (let i = 0; i < 6 && P75C.flanks === n; i++) { P75C.t = 0; updateBots(1 / 60); a.tgt = null; b.tgt = null; a.lkpT = b.lkpT = M.t; } } finally { Math.random = rr; } return { n: P75C.flanks - n, hold: a.p75holdT > M.t || b.p75holdT > M.t, flank: !!(a.p75flank || b.p75flank) }; });
   check('buddy flank', fl.n >= 1 && fl.hold && fl.flank, fl);
   // 18 overheard callouts
