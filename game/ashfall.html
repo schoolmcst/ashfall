@@ -7665,6 +7665,177 @@ defineMap({
   navPts: [{ x: 0, z: 0, y: 1.2 }, { x: -17, z: 0 }, { x: 17, z: 6 }, { x: -9, z: 12 }, { x: 9, z: -12 }],
   views: [[0, 1.7, 20, 0, 1.4, 0], [-10, 1.7, 4, -17, 1.4, 0], [10, 1.7, 10, 20, 1.4, 12], [0, 2.9, -2, 0, 1.4, 8]],
 });
+/* ================================================================== 1.2.174 maps: THE LAUNDROMAT (3v3) and THE CAR WASH (6v6)
+   THE LAUNDROMAT - 36 x 36 m, a corner laundromat at night-shift hours (late afternoon). Spawns on the street (south)
+     and in the back alley (north).
+     MID  - the WASH HALL: two back-to-back rows of washers down the middle, a wall of stacked dryers, folding
+            tables; big front windows onto the street, a back door to the alley, a side door to the west passage
+     EAST - THE BACK ROOM (office + change machine) with a door to the parking lot
+     WEST - the side passage: dumpsters, crates, a fire escape landing
+   THE CAR WASH - 56 x 56 m, a drive-through car wash at sunset. Spawns at the north and south entry lanes.
+     MID  - THE TUNNEL: a long open-ended wash tunnel with brush rollers and a car stuck halfway
+     EAST - the SELF-SERVE BAYS: four bays split by walls, cars and pressure-wash posts
+     WEST - the SHOP: counter, shelves, a back office; vacuum stations outside on both lanes
+   The car wash mirrors north / south. Every collider comes from fixed numbers so every machine builds the same map. */
+function p176Mats() {
+  if (MAT.p76Laun) return;
+  MAT.p76Laun = neonMat('SPIN CYCLE', '#6ad8ff', 'coin laundry · open late', '#08121a', 1024, 256);
+  MAT.p76Open = neonMat('OPEN', '#ff4a6a', '', '#140508', 512, 192);
+  MAT.p76Wash = neonMat('SUDS CITY', '#5affc8', 'car wash · self serve · vacuums', '#061410', 1024, 256);
+  MAT.p76Bay = neonMat('BAY', '#ffd23a', 'insert coins', '#14100a', 512, 192);
+  MAT.p76Front = new THREE.MeshStandardMaterial({ color: C(0xe8eef2), roughness: 0.35, metalness: 0.2 });
+  MAT.p76Door = new THREE.MeshStandardMaterial({ color: C(0x1a1e24), roughness: 0.2, metalness: 0.6 });
+  MAT.p76Brush = new THREE.MeshStandardMaterial({ color: C(0x2a6ad8), roughness: 0.95 });
+  MAT.p76Brush2 = new THREE.MeshStandardMaterial({ color: C(0xd83a8a), roughness: 0.95 });
+  MAT.p76Foam = new THREE.MeshStandardMaterial({ color: C(0xf4f8ff), roughness: 0.9, transparent: true, opacity: 0.85 });
+}
+// one washing machine (front loader) at x,z facing dir (+1 = +z, -1 = -z); collider included
+function p76Washer(x, z, face, stack) {
+  const h = stack ? 1.9 : 1.0;
+  B('p76Front', 0.78, h, 0.74, x, h / 2, z);
+  const rows = stack ? [0.5, 1.4] : [0.5];
+  for (const y of rows) {
+    CYL('p76Door', 0.25, 0.25, 0.05, 18, x, y, z + face * 0.385, Math.PI / 2, 0, 0, false);
+    B('dark', 0.6, 0.08, 0.02, x, y + 0.36, z + face * 0.375, 0, 0, 0, false);
+  }
+  PZ(x, 0, z, 0.8, h, 0.76);
+}
+/* ---------------------------------------------------------------- THE LAUNDROMAT */
+function buildLaundromat() {
+  buildMap2Materials(); isleMaterials(); p176Mats();
+  floorQuad(0, 0, 44, 44, 0, 'concrete', 6);
+  floorQuad(0, 11.5, 44, 11, 0.008, 'asphalt', 5);
+  for (let x = -16; x <= 16; x += 4) floorQuad(x, 11.5, 1.6, 0.18, 0.012, 'paintWhite', 1);
+  for (const s of [-1, 1]) { fence(-18, s * 18, 18, s * 18, 0, 3); fence(s * 18, -18, s * 18, 18, 0, 3); }
+  const H = 3.4;
+  // ---- the wash hall (x -10..6, z -5..5)
+  floorQuad(-2, 0, 16, 10, 0.01, 'tileFloor', 6);
+  wkX(5, -10, 6, H, 'plasterRose', [[-2, 1.8, 0, 2.4], [-6.5, 3.4, 0.9, 1.6], [2.6, 3.4, 0.9, 1.6]]);
+  wkX(-5, -10, 6, H, 'plaster', [[3, 1.4, 0, 2.3]]);
+  wkZ(-10, -5, 5, H, 'plasterRose', [[0.5, 1.4, 0, 2.3]]);
+  wkZ(6, -5, 5, H, 'plaster', [[2.6, 1.3, 0, 2.3]]);
+  blk(-2, 0, 16.6, 10.6, 0.25, 'dark', { y: H, noCol: true });
+  for (let i = 0; i < 4; i++) { p76Washer(-7.6 + i * 1.6, -0.42, -1); p76Washer(-7.6 + i * 1.6, 0.42, 1); }
+  for (let i = 0; i < 5; i++) p76Washer(-9.3 + i * 1.45 + 0.6, -4.3, 1, true);    // the dryer wall
+  blk(3.2, -0.2, 1.2, 3.2, 0.9, 'wood', { walk: true });                            // folding table
+  blk(-8.8, 3.6, 1.6, 0.5, 0.45, 'wood', { walk: true }); blk(-4.6, 3.9, 2.2, 0.5, 0.45, 'wood', { walk: true });   // benches by the window
+  for (let i = 0; i < 3; i++) B('paintBlue', 0.5, 0.9 + i * 0.2, 0.4, 1 + i * 0.6, 0.45 + i * 0.1, 3.9, 0, 0, 0, false);   // laundry carts
+  PZ(1.6, 0, 3.9, 1.8, 1.1, 0.5);
+  for (const x of [-6, -1, 3]) lampLight(x, 3.1, 0, 0xdff2ff, 0.55, 9);
+  // ---- THE BACK ROOM (x 6..11, z -5..5)
+  wkZ(11, -5, 5, H, 'plaster', [[-2.2, 1.3, 0, 2.3]]);
+  wkX(-5, 6, 11, H, 'plaster'); wkX(5, 6, 11, H, 'plasterRose', [[8.6, 1.6, 1.0, 1.2]]);
+  blk(8.5, 0, 5.6, 10.6, 0.25, 'dark', { y: H, noCol: true });
+  blk(8.5, 3.6, 2.4, 0.7, 0.8, 'wood', { walk: true });       // the office desk
+  blk(10.3, -3.6, 0.6, 1.4, 1.9, 'metal', { walk: false });   // the change machine
+  for (let i = 0; i < 3; i++) crate(7.2 + i * 1.15, -4.2, 0.95);
+  lampLight(8.5, 3.1, 0, 0xffd29a, 0.45, 7);
+  // ---- the street (south): parked cars, a bus stop, hydrant, the sign over the windows
+  carWreck(-9, 10.5, true); carWreck(9.5, 13.8, true); carWreck(-1.5, 14.4, true);
+  bench(5.5, 6.8, 0, true); trashBin(-13, 6.6); trashBin(12.5, 6.8, 0, 'paintBlue');
+  blk(-15.5, 10, 0.4, 3.5, 1.1, 'concrete', { walk: false }); blk(15.5, 10, 0.4, 3.5, 1.1, 'concrete', { walk: false });
+  batchAdd('p76Laun', new THREE.PlaneGeometry(7, 1.5), mat4(-2, 4.25, 5.36, 0, 0, 0), false);
+  blk(-2, 5.15, 16.8, 0.3, 1.5, 'plasterRose', { y: H, noCol: true });
+  batchAdd('p76Open', new THREE.PlaneGeometry(1.1, 0.42), mat4(1.6, 2.1, 5.27, 0, 0, 0), false);
+  for (const x of [-16, 16]) lampPost(x, 7, 0, 5.5);
+  // ---- the west passage (x -18..-10)
+  dumpster(-14.5, -2, 0, false); dumpster(-14.5, 3.5, 0, false, 'paintBlue');
+  crate(-11.2, -7.5, 1.1); crate(-11.2, -6.4, 1.1, 1.1, 1.0); barrelAt(-16.8, -9, 'blue');
+  blk(-11.4, 3.5, 2.4, 1.6, 2.6, 'metal', { y: 0, walk: true });                 // the fire escape landing (climb from the dumpster)
+  // ---- the back alley (north)
+  dumpster(-4, -9.5, 0, true); dumpster(7, -8.8, 0, true, 'paintBlue');
+  pallet(1.5, -11.5, 0, 3, true); crate(-8.5, -12.5, 1.2); crate(12.5, -12, 1.2); barrelAt(14.6, -9.5, 'red'); barrelAt(-15.6, -13.5, 'blue');
+  blk(-1, -15.5, 6, 0.5, 1.3, 'brick', { walk: false }); blk(11, -15.5, 4, 0.5, 1.3, 'brick', { walk: false });
+  lampLight(3, 3, -6, 0xffb060, 0.4, 9);
+  // ---- the parking lot (east, x 11..18)
+  carWreck(14.5, -2.5, false); crate(13, 3.2, 1.1); jersey(15.5, 4.8, true); trashBin(16.8, -7.5);
+  for (let z = -4; z <= 4; z += 4) floorQuad(14.5, z + 2, 6, 0.15, 0.012, 'paintWhite', 1);
+}
+defineMap({
+  id: 'laundromat', size: 'flash', name: 'THE LAUNDROMAT', place: 'A corner coin laundry, late afternoon', desc: 'Small and fast: rows of washers to fight over in the wash hall, a back room, the street out front and the back alley.',
+  play: [-17.5, 17.5, -17.5, 17.5], arena: 22, build: buildLaundromat,
+  env: { top: 0x4a6aa8, horizon: 0xf0b890, fog: 0.008, sun: [-30, 28, 30], sunCol: 0xffc890, sunI: 1.15, skySun: 0xffc080, hemiSky: 0xb0b8d0, hemiGround: 0x5a5048, exposure: 1.15 },
+  grass: { count: 0 }, spawnMaxY: 0.5,
+  layout: {
+    spawn: [{ x: 0, z: 15.5 }, { x: 0, z: -15.5 }],
+    hp: [{ x: -3, z: 0 }, { x: 8.5, z: 0 }, { x: -14, z: 0.5 }, { x: 3, z: -11 }, { x: 14.5, z: 1.5 }],
+    flags: [{ x: 0, z: 16 }, { x: 0, z: -16 }],
+    sites: [{ x: -4, z: -2.6 }, { x: 14, z: -1 }].map((p, i) => Object.assign(p, { n: 'AB'[i] })),
+  },
+  menu: { x: -2, z: 9, r: 9, y: 2.2 },
+  navPts: [{ x: -3, z: 2.4 }, { x: 8.5, z: 1 }, { x: -14, z: 0.5 }, { x: 3, z: -11 }, { x: 14.5, z: 1.5 }, { x: 0, z: 9 }],
+  views: [[0, 1.7, 12, -2, 1.4, 0], [-8, 1.7, 2.4, 4, 1.2, 2.4], [8.5, 1.7, 3, 8.5, 1.2, -3], [0, 1.7, -14, 0, 1.4, -5]],
+});
+/* ---------------------------------------------------------------- THE CAR WASH */
+function p76Roller(x, z, mat) {   // a tall spinning brush (looks only; the post is the collider)
+  CYL(mat, 0.55, 0.55, 2.6, 14, x, 1.5, z, 0, 0, 0, false); CYL('metal', 0.06, 0.06, 3.4, 6, x, 1.7, z, 0, 0, 0, false);
+  PZ(x, 0, z, 0.9, 2.9, 0.9);
+}
+function buildCarWash() {
+  buildMap2Materials(); isleMaterials(); p176Mats();
+  floorQuad(0, 0, 66, 66, 0, 'concrete', 7);
+  floorQuad(0, 0, 9, 58, 0.008, 'asphalt', 6);
+  for (const s of [-1, 1]) { fence(-28, s * 28, 28, s * 28, 0, 3); fence(s * 28, -28, s * 28, 28, 0, 3); }
+  // ---- MID: THE TUNNEL (x -4..4, z -12..12), open at both ends, windows along both sides
+  const TH = 4.2;
+  for (const s of [-1, 1]) wkZ(s * 4, -12, 12, TH, 'paintBlue', [[-7, 2.6, 1.0, 1.4], [0, 1.6, 0, 2.4], [7, 2.6, 1.0, 1.4]]);
+  blk(0, 0, 8.6, 24.4, 0.3, 'metal', { y: TH, noCol: true });
+  for (let z = -10; z <= 10; z += 5) B('metal', 7.6, 0.2, 0.2, 0, TH - 0.3, z, 0, 0, 0, false);
+  p76Roller(-2.2, -6, 'p76Brush'); p76Roller(2.2, -6, 'p76Brush2'); p76Roller(-2.2, 6, 'p76Brush2'); p76Roller(2.2, 6, 'p76Brush');
+  carWreck(0, 0, false, 'paintRed');
+  for (let i = 0; i < 9; i++) B('p76Foam', 0.6 + (i % 3) * 0.2, 0.25, 0.5, -1.2 + (i % 3) * 1.2, 1.45 + (i % 2) * 0.1, -1.6 + Math.floor(i / 3) * 1.4, 0, i, 0, false);
+  for (const z of [-9, 9]) lampLight(0, 3.8, z, 0x8ad8ff, 0.55, 10);
+  batchAdd('p76Wash', new THREE.PlaneGeometry(6, 1.5), mat4(0, TH + 0.9, 12.25, 0, 0, 0), false);
+  batchAdd('p76Wash', new THREE.PlaneGeometry(6, 1.5), mat4(0, TH + 0.9, -12.25, 0, Math.PI, 0), false);
+  blk(0, 12.1, 8.6, 0.3, 1.6, 'paintWhite', { y: TH, noCol: true }); blk(0, -12.1, 8.6, 0.3, 1.6, 'paintWhite', { y: TH, noCol: true });
+  // ---- EAST: the self-serve bays (x 11..22, z -10..10): four bays open to the west
+  const BH = 3.4;
+  for (const z of [-10, -5, 0, 5, 10]) wkX(z, 11, 22, BH, 'concrete', z === 0 ? [[19, 1.4, 0, 2.3]] : []);
+  wkZ(22, -10, 10, BH, 'concrete', [[-7.5, 1.4, 0, 2.3], [7.5, 1.4, 0, 2.3]]);
+  blk(16.5, 0, 11.4, 20.4, 0.3, 'metal', { y: BH, noCol: true });
+  carWreck(16, -7.5, true, 'paintBlue'); carWreck(17, 2.5, true);
+  for (const z of [-7.5, -2.5, 2.5, 7.5]) { blk(21.2, z, 0.5, 0.5, 1.5, 'paintYellow', { walk: false }); batchAdd('p76Bay', new THREE.PlaneGeometry(1.4, 0.55), mat4(21.73, 2.6, z, 0, -Math.PI / 2, 0), false); }
+  crate(13, 7.5, 1.1); barrelAt(20, 8.2, 'blue'); barrelAt(19.4, -3.6, 'red');
+  for (const z of [-7.5, 2.5]) lampLight(16.5, 3.1, z, 0xfff0c0, 0.45, 9);
+  // ---- WEST: the shop (x -22..-12, z -6..6)
+  const SH = 3.4;
+  wkZ(-12, -6, 6, SH, 'brick', [[0, 1.8, 0, 2.4], [-3.6, 2.2, 1.0, 1.3], [3.6, 2.2, 1.0, 1.3]]);
+  wkZ(-22, -6, 6, SH, 'brick', [[2.5, 1.4, 0, 2.3]]);
+  for (const s of [-1, 1]) wkX(s * 6, -22, -12, SH, 'brick', [[-17, 1.5, 0, 2.3]]);
+  wkX(1.5, -22, -17.5, SH, 'plaster', [[-19, 1.3, 0, 2.3]]);              // the back office wall
+  blk(-17, 0, 10.6, 12.6, 0.3, 'dark', { y: SH, noCol: true });
+  blk(-15, -2.2, 0.8, 4, 1.0, 'wood', { walk: true });                     // the counter
+  for (const z of [-4.6, 4.6]) blk(-17, z, 4.5, 0.6, 1.9, 'metal', { walk: false });   // shelves
+  blk(-20.2, 3.8, 1.6, 0.8, 0.8, 'wood', { walk: true });                    // the office desk
+  lampLight(-17, 3.1, -1.5, 0xffd8a0, 0.5, 9); lampLight(-19.8, 3.1, 3.8, 0xffb070, 0.35, 6);
+  batchAdd('p76Open', new THREE.PlaneGeometry(1.1, 0.42), mat4(-11.74, 2.6, -3.6, 0, Math.PI / 2, 0), false);
+  // ---- north and south lanes: vacuum stations, pay kiosks, cones, cover
+  symZ((s, Z) => {
+    for (const x of [-9, -6.5]) { blk(x, Z(15), 0.5, 0.5, 2.2, 'paintYellow', { walk: false }); B('paintYellow', 1.2, 0.12, 0.12, x + 0.5, 2.1, Z(15), 0, 0, 0, false); }
+    carWreck(-8, Z(19), false, s > 0 ? 'paintBlue' : 'paintWhite');
+    blk(5.6, Z(15.5), 1.2, 1.2, 1.6, 'metal', { walk: false });               // the pay kiosk at the tunnel mouth
+    jersey(0, Z(21), true); jersey(-15, Z(13), true); jersey(15, Z(13.5), true);
+    crate(20.5, Z(16), 1.2); crate(21.7, Z(16.2), 1.0); pallet(-21, Z(17), 0, 2, false);
+    dumpster(-24, Z(10), 0, false); barrelAt(24.5, Z(21), 'blue'); trashBin(-3.5, Z(24));
+    blk(-13, Z(24.5), 6, 0.5, 1.2, 'brick', { walk: false }); blk(13, Z(24.5), 6, 0.5, 1.2, 'brick', { walk: false });
+  });
+  for (const [x, z] of [[-25, -25], [25, 25], [-25, 25], [25, -25], [-8, 0], [8, 0]]) lampPost(x, z, 0, 6);
+}
+defineMap({
+  id: 'carwash', size: 'core', name: 'THE CAR WASH', place: 'A drive-through car wash, sunset', desc: 'A long wash tunnel through the middle with a car stuck in the brushes, self-serve bays on one side and the shop on the other.',
+  play: [-27.5, 27.5, -27.5, 27.5], arena: 34, build: buildCarWash,
+  env: { top: 0x3a4a8a, horizon: 0xff9a6a, fog: 0.007, sun: [40, 20, 10], sunCol: 0xffb07a, sunI: 1.1, skySun: 0xffa070, hemiSky: 0xc0a8b8, hemiGround: 0x5a4a40, exposure: 1.18 },
+  grass: { count: 0 }, spawnMaxY: 0.5,
+  layout: {
+    spawn: [{ x: 0, z: 25 }, { x: 0, z: -25 }],
+    hp: [{ x: 0, z: 3 }, { x: 16.5, z: 0 }, { x: -17, z: 1 }, { x: -10, z: -15 }, { x: 10, z: 15 }],
+    flags: [{ x: 0, z: 25.5 }, { x: 0, z: -25.5 }],
+    sites: [{ x: -17, z: 2 }, { x: 15, z: 5 }].map((p, i) => Object.assign(p, { n: 'AB'[i] })),
+  },
+  menu: { x: 0, z: 16, r: 12, y: 2.4 },
+  navPts: [{ x: 0, z: 3 }, { x: 16.5, z: 0 }, { x: -17, z: 1 }, { x: -10, z: -15 }, { x: 10, z: 15 }, { x: 0, z: -20 }],
+  views: [[0, 1.7, 20, 0, 1.4, 0], [8, 1.7, 0, 18, 1.4, 0], [-9, 1.7, 0, -18, 1.4, 0], [0, 1.7, -9, 0, 1.2, 4]],
+});
 /* ================================================================== THE HOMESTEAD (1.2.99): the HOTBOX HORDE home base
    An open grass field about 96 m square: no fences, no walls, nothing in the way. A dirt yard in the middle where the
    base goes (THE MOTHER PLANT, THE BUYER's van, the WORKBENCH, THE PLANS board and everything you build), a few trees and
@@ -11601,6 +11772,7 @@ function updateModeHud(force) {
     if (M.kc || M.dom || M.ru) info = m2HudInfo();
     if (M.inf) info = infHud();
     if (M.gf) info = gfHud();
+    if (M.p76ss || M.hk) info = p76Info();   // SHARPSHOOTER / HOTBOX KING (p176a.js)
     if (M.mode === 'snd' && M.snd) { const sn = M.snd; info = `ROUND ${sn.round} · ${sn.att === M.myTeam ? 'ATTACK' : 'DEFEND'} · ALIVE ${aliveCount(M.myTeam)} v ${aliveCount(1 - M.myTeam)}${sn.bomb ? ' · BOMB AT ' + sn.bomb.n : ''}`; }
   } else {
     const key = M.mode === 'gun' ? e => e.level : e => e.kills;
@@ -46585,6 +46757,1001 @@ function p75BotSmoke(e, p) {
 }; }
 { const _cm = clearMatch; clearMatch = function () { P75C.nem = {}; P75C.lost = [null, null]; P75C.domOwn = null; return _cm.apply(this, arguments); }; }
 window.P75C_GET = () => P75C;
+/* ================================================================== 1.2.174 MODES + MAPS (items 23-30 of the owner's 50)
+   23 CONTACT HIGH extras: the LAST SURVIVOR gets a banner, full ammo, +20% speed and is marked for the infected; an infected
+      player jumps higher (LEAP); infected bots lunge the last few metres.
+   24 SHARPSHOOTER ('ss'): team deathmatch where everyone holds the same gun and it changes every 45 s (PUFF PUFF PASS's
+      gun pool and equip code, M.pp; M.p76ss runs our own 45 s clock). First to 75.
+   25 HOTBOX KING ('hk'): one smoke zone on the map's hardpoint spots. It starts 9 m wide and shrinks to 3.2 m over 50 s,
+      then moves 6 s later. A team alone in it scores 1 a second, 2 once it is smaller than 5 m. First to 120.
+   26 / 27 maps THE LAUNDROMAT (3v3) and THE CAR WASH (6v6) are in map_p176.js.
+   28 NIGHT rule in custom match RULES: the map is lit as night (P76_NIGHT over its env).
+   29 zombies SPEEDRUN timer (#p76Run, setting S.zRun): time from the start, a split at every story chapter, the best run
+      per map in PROG.zrun[map] = {t, sp}; splits show ahead (green) / behind (red) of the best.
+   30 LAST TOKE RESURGENCE (offline, solo): a row in the LAST TOKE lobby (ashfall.p76rs). While the cloud is in its
+      first three circles, whoever dies floats back in (you after 12 s, bots after 15 s) somewhere in the circle.
+   Offline only: the new modes are not in quick play. */
+const P76 = { night: false, lastSurv: null, wasGround: true, rsOn: false, rsArm: false, rsMe: -1, rsQ: [], rsN: 0, run: null, hkG: null };
+const P76_SS = 45, P76_HK = { R0: 9, R1: 3.2, LIFE: 50, MOVE: 6 }, P76_RS = { me: 12, bot: 15, ph: 3 };
+const P76_NIGHT = { top: 0x080a1e, horizon: 0x2a2a48, fog: 0.011, sun: [-30, 40, -20], sunCol: 0xb0c0ff, sunI: 0.75, skySun: 0x8a8ab8, hemiSky: 0x5a6090, hemiGround: 0x2a2420, exposure: 1.4 };
+try { P76.rsOn = localStorage.getItem('ashfall.p76rs') === '1'; } catch (e) {}
+
+MODES.ss = { name: 'SHARPSHOOTER', short: 'SHARP', icon: 'SHP', desc: 'Team deathmatch where everyone holds the same gun. Every 45 seconds the whole lobby switches to a new one from the armory. First team to 75.', teams: true, respawn: 3, score: 75, time: 10, perTeam: 6, unit: 'KILLS' };
+MODES.hk = { name: 'HOTBOX KING', short: 'KING', icon: 'HBK', desc: 'One smoke zone. It shrinks the longer it stays, then moves. Hold it alone to score, double points once it is small. First to 120.', teams: true, respawn: 4, score: 120, time: 10, perTeam: 6, unit: 'POINTS' };
+{ const i = MODE_ORDER.indexOf('inf'); MODE_ORDER.splice(i < 0 ? MODE_ORDER.length : i, 0, 'ss', 'hk'); }
+
+(function p76Css() {
+  const st = document.createElement('style');
+  st.textContent = `
+#p76Run{position:fixed;right:18px;top:132px;z-index:30;min-width:210px;padding:8px 12px;background:rgba(8,12,10,.72);border-left:3px solid #7dff9a;font:600 12px var(--fb,system-ui);color:#dfe;letter-spacing:.04em;pointer-events:none}
+#p76Run b{display:block;font:700 22px var(--fh,system-ui);color:#fff;letter-spacing:.02em}
+#p76Run div{display:flex;justify-content:space-between;gap:12px;opacity:.55}#p76Run div.n{opacity:1;color:#bfffcc}#p76Run div.d{opacity:.85}
+#p76Run i{font-style:normal}#p76Run .g{color:#6aff8a}#p76Run .r{color:#ff6a6a}
+#p76Rs{position:fixed;left:50%;top:26%;transform:translateX(-50%);z-index:40;padding:10px 22px;background:rgba(30,10,40,.78);border:1px solid #c070ff;color:#fff;font:700 18px var(--fh,system-ui);letter-spacing:.08em;text-align:center;pointer-events:none}
+#p76Rs small{display:block;font:600 11px var(--fb,system-ui);opacity:.75;letter-spacing:.1em}
+.p76hide{display:none!important}`;
+  document.head.appendChild(st);
+})();
+
+/* ---------- setup per match (m3Setup runs from objSetup, after the class is equipped and before anyone spawns) */
+{ const _m3 = m3Setup; m3Setup = function () { const r = _m3.apply(this, arguments); try { p76Setup(); } catch (e) { reportError(e); } return r; }; }
+function p76Setup() {
+  M.hk = null; M.p76ss = false; P76.lastSurv = null; p76HkClear();
+  if (M.mode === 'ss') { ppSetup(); M.pp.t = P76_SS; M.p76ss = true; }
+  if (M.mode === 'hk') p76HkSetup();
+}
+// the team HUD line (match.js updateModeHud asks us for ss / hk)
+function p76Info() {
+  if (M.p76ss && M.pp) { const d = ARM[M.pp.gun]; return `EVERYONE HAS THE ${d ? d.name : '...'} · NEXT GUN IN ${Math.max(0, Math.ceil(M.pp.t))}`; }
+  const H = M.hk; if (!H) return '';
+  if (H.wait > 0) return `THE HOTBOX LIGHTS UP IN ${Math.ceil(H.wait)}`;
+  const s = H.status === 'contested' ? 'CONTESTED' : H.status === 'neutral' ? 'NOBODY IN THE HOTBOX' : H.status === 'team' + M.myTeam ? 'YOUR TEAM HOLDS IT' : 'ENEMY HOLDS IT';
+  const left = P76_HK.LIFE + P76_HK.MOVE - H.t;
+  return `${s} · ${H.r.toFixed(1)} M WIDE${H.r <= 5 ? ' · 2× POINTS' : ''} · MOVES IN ${Math.max(0, Math.ceil(left))}`;
+}
+
+/* ---------- 25 HOTBOX KING */
+function p76HkClear() { if (P76.hkG) { if (P76.hkG.parent) P76.hkG.parent.remove(P76.hkG); P76.hkG = null; } }
+function p76HkSetup() {
+  M.hk = { i: 0, t: 0, r: P76_HK.R0, wait: 5, status: 'neutral', acc: 0, cnt: [0, 0], n: 1 };
+  const g = new THREE.Group(); g.name = 'p76hk';
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 72), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; g.add(ring);
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 3.4, 56, 1, true), new THREE.MeshBasicMaterial({ color: 0x9aff7a, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  wall.position.y = 1.7; g.add(wall);
+  const puffs = [];
+  for (let i = 0; i < 10; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.smoke, color: 0xcfe8d0, transparent: true, opacity: 0.28, depthWrite: false })); s.userData.a = i / 10 * Math.PI * 2; s.userData.h = 0.6 + (i % 3) * 0.7; g.add(s); puffs.push(s); }
+  g.userData = { ring, wall, puffs }; scene.add(g); P76.hkG = g; p76HkVis(0);
+}
+function p76HkPoint() { const L = LAYOUT.hp && LAYOUT.hp.length ? LAYOUT.hp : [{ x: 0, z: 0 }]; return L[M.hk.i % L.length]; }
+function p76HkVis(dt) {
+  const H = M.hk, g = P76.hkG; if (!H || !g) return;
+  const z = p76HkPoint(), u = g.userData; g.position.set(z.x, z.y || 0, z.z); g.visible = true;
+  u.ring.scale.set(H.r, H.r, 1); u.wall.scale.set(H.r, 1, H.r);
+  const col = H.wait > 0 ? '#888888' : H.status === 'contested' ? '#ffd24a' : H.status === 'neutral' ? '#ffffff' : TEAM_COL[H.status === 'team' + M.myTeam ? 0 : 1];
+  u.ring.material.color.set(col); u.wall.material.color.set(H.status === 'neutral' || H.wait > 0 ? '#9aff7a' : col);
+  u.ring.material.opacity = 0.55 + Math.sin(NOW * 4) * 0.2; u.wall.material.opacity = H.wait > 0 ? 0.05 : H.r <= 5 ? 0.2 : 0.12;
+  for (const s of u.puffs) { s.userData.a += (dt || 0) * 0.35; const a = s.userData.a; s.position.set(Math.cos(a) * H.r * 0.82, s.userData.h + Math.sin(NOW + a * 3) * 0.2, Math.sin(a) * H.r * 0.82); s.scale.setScalar(1.6 + H.r * 0.12); s.material.opacity = H.wait > 0 ? 0.08 : 0.28; }
+}
+function p76HkTick(dt) {
+  const H = M.hk; if (!H || M.over) return;
+  if (H.wait > 0) { H.wait -= dt; if (H.wait <= 0) { H.wait = 0; showBanner('THE HOTBOX IS LIT', 'hold it alone to score'); try { sfx.ui(); } catch (e) {} } p76HkVis(dt); return; }
+  H.t += dt; H.r = Math.max(P76_HK.R1, P76_HK.R0 - (P76_HK.R0 - P76_HK.R1) * Math.min(1, H.t / P76_HK.LIFE));
+  if (H.t >= P76_HK.LIFE + P76_HK.MOVE) {
+    const L = LAYOUT.hp && LAYOUT.hp.length ? LAYOUT.hp.length : 1; let ni = H.i; if (L > 1) while (ni === H.i) ni = (Math.random() * L) | 0;
+    H.i = ni; H.t = 0; H.r = P76_HK.R0; H.n++; showBanner('THE HOTBOX MOVED', 'it shrinks the longer it stays · find the new one'); try { sfx.ui(); } catch (e) {} for (const e of enemies) e.goalT = 0;
+  }
+  const z = p76HkPoint(), zy = z.y || 0, cnt = [0, 0], inZ = (x, y, zz) => Math.hypot(x - z.x, zz - z.z) < H.r && Math.abs(y - zy) < 2.5;
+  const meIn = playerAlive() && inZ(P.x, P.y, P.z); if (meIn) cnt[M.myTeam]++;
+  for (const e of enemies) if (e.entry && e.hp > 0 && inZ(e.group.position.x, e.group.position.y, e.group.position.z)) cnt[e.team]++;
+  H.cnt = cnt; H.status = cnt[0] && cnt[1] ? 'contested' : cnt[0] ? 'team0' : cnt[1] ? 'team1' : 'neutral';
+  H.acc += dt;
+  if (H.acc >= 1) { H.acc -= 1; const t = cnt[0] && !cnt[1] ? 0 : cnt[1] && !cnt[0] ? 1 : -1;
+    if (t >= 0) { const pts = H.r <= 5 ? 2 : 1; M.teamScore[t] += pts;
+      if (t === M.myTeam && meIn) { M.me.score += 5 * pts; M.me.obj++; MS.hpTime++; }
+      for (const e of enemies) if (e.entry && e.team === t && inZ(e.group.position.x, e.group.position.y, e.group.position.z)) { e.entry.score += 5 * pts; e.entry.obj++; }
+      checkScoreLimit(); } }
+  p76HkVis(dt);
+}
+{ const _bg = botGoal; botGoal = function (e, cands) {
+  try { if (M && M.hk && !M.hk.wait && !e.inf) { const z = p76HkPoint(), d = Math.hypot(z.x - e.group.position.x, z.z - e.group.position.z);
+    if (e.role === 'obj' || d < 26 || Math.random() < 0.55) { const r = M.hk.r * 0.6; e.goalT = M.t + rnd(1.5, 3); return { x: z.x + rnd(-r, r), z: z.z + rnd(-r, r), y: z.y || 0 }; } } } catch (er) {}
+  return _bg.apply(this, arguments);
+}; }
+{ const _ml = markerList; markerList = function () {
+  const out = _ml.apply(this, arguments);
+  try {
+    if (M && M.hk && !M.hk.wait) { const z = p76HkPoint(), s = M.hk.status; out.push({ x: z.x, y: (z.y || 0) + 2.2, z: z.z, t: 'K', c: s === 'contested' ? '#ffd24a' : s === 'neutral' ? '#ffffff' : TEAM_COL[s === 'team' + M.myTeam ? 0 : 1] }); }
+    const L = P76.lastSurv; if (L && M && M.inf && M.myTeam === 1 && L.bot && L.team !== 1 && L.bot.hp > 0) { const p = L.bot.group.position; out.push({ x: p.x, y: p.y + 2.3, z: p.z, t: 'LAST', c: '#ffd24a' }); }
+  } catch (e) {}
+  return out;
+}; }
+
+/* ---------- 24 SHARPSHOOTER clock */
+function p76SsTick(dt) {
+  const p = M.pp; if (!p || M.over) return;
+  if (!p.eq) { p.eq = true; ppEquipAll(); }
+  const before = Math.ceil(p.t); p.t -= dt;
+  if (Math.ceil(p.t) !== before && p.t > 0 && p.t <= 3) try { tone(880, 0.08, 0.05, 'square'); } catch (e) {}
+  if (p.t <= 0) { p.t = P76_SS; p.gun = ppNext(p.gun); p.n++; ppEquipAll(); const d = ARM[p.gun];
+    showBanner('SHARPSHOOTER', `new gun for everyone: the ${d ? d.name : 'next one'}`); try { sfx.streak(); } catch (e) {} }
+}
+
+/* ---------- 23 CONTACT HIGH extras */
+function p76InfTick(dt) {
+  const I = M.inf; if (!I || I.state !== 'live' || M.over) return;
+  const n = infCount();
+  if (n[0] === 1 && !P76.lastSurv) {
+    const en = M.entries.find(x => x.team !== 1); P76.lastSurv = en || null;
+    if (en && en.isPlayer) { for (const w of WEAPONS) if (w && w.def) { w.ammo = w.magSize; w.reserve = Math.max(w.reserve, w.reserveMax || w.def.reserve || 0); } G.grenades = Math.max(G.grenades | 0, 2);
+      showBanner('LAST ONE STANDING', 'full ammo · you are faster · they all know where you are'); try { sfx.streak(); } catch (e) {} }
+    else if (en) { if (en.bot) { en.bot.speed = (en.bot.speed || 5) * 1.2; en.bot.p76last = true; } showBanner(`${String(en.name).toUpperCase()} IS THE LAST SURVIVOR`, M.myTeam === 1 ? 'hunt them down' : ''); }
+  }
+  // infected bots lunge the last metres
+  for (const e of enemies) {
+    if (!e.inf || e.net || !(e.hp > 0)) continue;
+    if (e.p76lunge > 0) { e.p76lunge -= dt; if (e.p76lunge <= 0) { e.speed = 6.2; e.p76lcd = 3.5; } continue; }
+    if ((e.p76lcd = (e.p76lcd || 0) - dt) > 0) continue;
+    let d = 1e9; const ex = e.group.position.x, ez = e.group.position.z;
+    if (playerAlive() && M.myTeam === 0) d = Math.hypot(P.x - ex, P.z - ez);
+    for (const o of enemies) if (o.team === 0 && o.hp > 0) d = Math.min(d, Math.hypot(o.group.position.x - ex, o.group.position.z - ez));
+    if (d > 2 && d < 7) { e.p76lunge = 0.55; e.speed = 10.5; }
+  }
+}
+// LEAP: an infected player jumps higher
+function p76Leap() {
+  if (!M || !M.infMe) { P76.wasGround = !!P.onGround; return; }
+  if (P76.wasGround && !P.onGround && P.vy > 6) P.vy += 2.6;
+  P76.wasGround = !!P.onGround;
+}
+{ const _sp = p75Speed; p75Speed = function () { const k = _sp.apply(this, arguments); return P76.lastSurv && M && M.inf && P76.lastSurv === M.me && M.myTeam === 0 ? k * 1.2 : k; }; }
+
+/* ---------- 28 NIGHT rule */
+{ const _rr = rulesRows; rulesRows = function (rows, R) {
+  _rr(rows, R);
+  rows.push({ name: 'NIGHT', hint: 'Play any map after dark: a moon, long shadows, lamps glowing', t: 'toggle', get: () => !!R.night, set: v => { R.night = v; } });
+}; }
+
+/* ---------- start / leave */
+{ const _sm = startMatch; startMatch = function (mode) {
+  const arm = P76.rsArm; P76.rsArm = false;
+  const r = _sm.apply(this, arguments);
+  try {
+    P76.rsQ = []; P76.rsMe = -1; P76.rsN = 0; P76.run = null; p76RsShow('');
+    if (M && M.br && arm && !M.online && !(M.squad > 1)) { M.p76rs = 1; setTimeout(() => { try { if (M && M.p76rs) showMsg('RESURGENCE: die in the first three circles and you float back in'); } catch (e) {} }, 2500); }
+    const R = M && M.cfg && M.cfg.rules, env = MAPS[curMap] && MAPS[curMap].env;
+    if (R && R.night && M && !M.online && !M.br && env) { applyEnv(Object.assign({}, env, P76_NIGHT)); P76.night = true; }
+    else if (P76.night) { if (env) applyEnv(env); P76.night = false; }
+  } catch (e) { reportError(e); }
+  return r;
+}; }
+{ const _lg = leaveGame; leaveGame = function () { p76HkClear(); p76RsShow(''); const b = $('p76Run'); if (b) b.classList.add('p76hide'); return _lg.apply(this, arguments); }; }
+
+/* ---------- 29 zombies SPEEDRUN */
+if (S.zRun === undefined) S.zRun = true; try { DEFAULTS.zRun = true; } catch (e) {}
+try { SCHEMA.GAMEPLAY.push({ k: 'zRun', t: 'toggle', name: 'ZOMBIES SPEEDRUN TIMER', hint: 'A clock with a split at every story chapter, compared with your best run on that map' }); } catch (e) {}
+const p76Fmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`; };
+function p76RunOn() { return M && M.mode === 'zomb' && typeof ZS !== 'undefined' && !ZS.off && typeof ZS_CHAPTERS !== 'undefined' && S.zRun !== false; }
+function p76RunTick(dt) {
+  if (!p76RunOn()) { const b = $('p76Run'); if (b && !b.classList.contains('p76hide')) b.classList.add('p76hide'); return; }
+  let R = P76.run; if (!R || R.m !== M) R = P76.run = { m: M, map: curMap, t: 0, ch: zsChapterNow(), sp: [], done: false, best: (PROG.zrun || {})[curMap] || null };
+  if (!R.done && G.state === 'playing') R.t += dt;
+  const c = ZS.done ? ZS_CHAPTERS.length : zsChapterNow();
+  while (R.ch < c && R.sp.length < ZS_CHAPTERS.length) { R.sp.push(R.t); R.ch++; }
+  if (ZS.done && !R.done) { R.done = true; while (R.sp.length < ZS_CHAPTERS.length) R.sp.push(R.t);
+    PROG.zrun = PROG.zrun || {}; const b = PROG.zrun[curMap];
+    if (!b || R.t < b.t) { PROG.zrun[curMap] = { t: Math.round(R.t * 10) / 10, sp: R.sp.map(x => Math.round(x * 10) / 10), d: Date.now() }; try { saveProg(); } catch (e) {} showBanner('NEW SPEEDRUN RECORD', p76Fmt(R.t)); }
+    else showBanner('STORY DONE', `${p76Fmt(R.t)} · best ${p76Fmt(b.t)}`); }
+  p76RunDraw(R);
+}
+function p76RunDraw(R) {
+  let b = $('p76Run'); if (!b) { b = document.createElement('div'); b.id = 'p76Run'; document.body.appendChild(b); }
+  b.classList.remove('p76hide');
+  if ((P76.drawT = (P76.drawT || 0) + 1) % 6 && b.innerHTML) return;
+  const best = R.best && R.best.sp || [];
+  const rows = ZS_CHAPTERS.map((ch, i) => { const done = i < R.sp.length, cur = i === R.sp.length, t = done ? R.sp[i] : cur ? R.t : null, bt = best[i];
+    const dl = done && bt !== undefined ? R.sp[i] - bt : null;
+    return `<div class="${cur ? 'n' : done ? 'd' : ''}"><i>${i + 1}. ${ch.name}</i><i>${t === null ? (bt !== undefined ? p76Fmt(bt) : '—') : p76Fmt(t)}${dl !== null ? ` <span class="${dl <= 0 ? 'g' : 'r'}">${dl <= 0 ? '−' : '+'}${Math.abs(dl).toFixed(1)}</span>` : ''}</i></div>`; }).join('');
+  b.innerHTML = `<small>SPEEDRUN${R.best ? ' · BEST ' + p76Fmt(R.best.t) : ''}</small><b>${p76Fmt(R.t)}</b>${rows}`;
+}
+
+/* ---------- 30 LAST TOKE RESURGENCE */
+function p76RsOpen(B) { return B && B.phase >= 0 && B.phase < P76_RS.ph && !M.over; }
+function p76RsShow(t, sub) { let b = $('p76Rs'); if (!t) { if (b) b.classList.add('p76hide'); return; } if (!b) { b = document.createElement('div'); b.id = 'p76Rs'; document.body.appendChild(b); } b.classList.remove('p76hide'); const h = `${t}<small>${sub || ''}</small>`; if (b._h !== h) { b._h = h; b.innerHTML = h; } }
+function p76RsSpot(B) {
+  const cs = (B.crates || []).filter(c => Math.hypot(c.x - B.cx, c.z - B.cz) < B.r * 0.75);
+  const c = cs.length ? cs[(Math.random() * cs.length) | 0] : { x: B.cx, z: B.cz, y: 0 };
+  return { x: c.x + rnd(-3, 3), z: c.z + rnd(-3, 3), y: c.y || 0 };
+}
+function p76RsTick(dt) {
+  const B = M.br, open = p76RsOpen(B);
+  if (!playerAlive() && G.state !== 'playing' && P76.rsMe < 0 && open) { P76.rsMe = P76_RS.me; try { sfx.ui(); } catch (e) {} }
+  if (P76.rsMe >= 0) {
+    if (!open) { P76.rsMe = -1; p76RsShow('RESURGENCE CLOSED', 'the cloud is past circle three'); setTimeout(() => p76RsShow(''), 2500); }
+    else { P76.rsMe -= dt; p76RsShow(`REDEPLOY IN ${Math.max(0, Math.ceil(P76.rsMe))}`, 'RESURGENCE · you float back into the circle');
+      if (P76.rsMe <= 0) { P76.rsMe = -1; p76RsShow(''); const s = p76RsSpot(B);
+        try { G.dc = null; G.dcHold = false; respawnPlayer(); } catch (e) { reportError(e); }
+        if (playerAlive()) { try { brfFloatStart(); } catch (e) {} P.x = s.x; P.z = s.z; P.y = s.y + 70; P.vx = P.vz = 0; P76.rsN++; showBanner('BACK IN', 'resurgence · float in and get your loot back'); } } }
+  }
+  for (let i = P76.rsQ.length - 1; i >= 0; i--) {
+    const q = P76.rsQ[i]; if (!open) { P76.rsQ.splice(i, 1); continue; }
+    if ((q.t -= dt) > 0) continue; P76.rsQ.splice(i, 1);
+    const s = p76RsSpot(B); let e = null; try { e = spawnBot(q.en, { x: s.x, z: s.z, y: s.y }); } catch (er) {}
+    if (e) { e.group.position.y = s.y + 60; e.brFloat = { tx: s.x, tz: s.z, t: 0 }; e.brTier = -1; try { botGunProfile(e, 'sidearm'); } catch (er) {} if (!e.brPuff && typeof brfPuffMesh === 'function') { e.brPuff = brfPuffMesh(); e.group.add(e.brPuff); } }
+  }
+}
+{ const _bu = brUpdate; brUpdate = function (dt) {
+  const B = M && M.br, rs = !!(M && M.p76rs && B && !M.online);
+  let most = -1, place = -1;
+  if (rs) { try { p76RsTick(dt); } catch (e) { reportError(e); }
+    if (p76RsOpen(B) && (P76.rsQ.length || P76.rsMe >= 0)) { most = B.most || 0; B.most = 0; if (P76.rsMe >= 0 && !B.place) { place = 0; B.place = 99; } } }
+  const r = _bu.apply(this, arguments);
+  if (most >= 0) B.most = Math.max(most, B.most || 0);
+  if (place >= 0 && B.place === 99) B.place = place;
+  return r;
+}; }
+{ const _mk = matchBotKilled; matchBotKilled = function (e) {
+  const r = _mk.apply(this, arguments);
+  try { if (M && M.p76rs && M.br && !M.online && e && e.entry && !e.net && p76RsOpen(M.br) && !P76.rsQ.some(q => q.en === e.entry)) P76.rsQ.push({ en: e.entry, t: P76_RS.bot }); } catch (er) {}
+  return r;
+}; }
+{ const _br = brlobRender; brlobRender = function (focusSel) {
+  const r = _br.apply(this, arguments);
+  try { if (BRLOB.net !== 'on' && BRLOB.sq === 1) { const sel = $('lobSel'), b = sel && sel.querySelector('[data-act="bl-sq+"]'), row = b && b.closest('.cod-row');
+    const h = `<div class="cod-row p76rs"><small>RESURGENCE</small><b>${P76.rsOn ? 'ON' : 'OFF'}</b><span>die in the first three circles and you float back in (${P76_RS.me} s)</span><div class="arw"><button class="mini" data-act="bl-rs-" aria-label="Previous">&lsaquo;</button><button class="mini" data-act="bl-rs+" aria-label="Next">&rsaquo;</button></div></div>`;
+    if (row) row.insertAdjacentHTML('afterend', h); if (focusSel && /bl-rs/.test(focusSel)) focusFirst(focusSel); } } catch (e) {}
+  return r;
+}; }
+{ const _ba = brlobAct; brlobAct = function (act) {
+  if ((act === 'bl-rs-' || act === 'bl-rs+') && typeof BRLOB !== 'undefined' && BRLOB.on) { P76.rsOn = !P76.rsOn; try { localStorage.setItem('ashfall.p76rs', P76.rsOn ? '1' : '0'); } catch (e) {} try { sfx.ui(); } catch (e) {} brlobRender('[data-act="bl-rs+"]'); return true; }
+  if ((act === 'bl-start' || act === 'lob-start') && typeof BRLOB !== 'undefined' && BRLOB.on && BRLOB.net !== 'on' && BRLOB.sq === 1 && P76.rsOn) P76.rsArm = true;
+  return _ba.apply(this, arguments);
+}; }
+
+/* ---------- the per-frame work */
+{ const _tk = tick; tick = function (dt) {
+  _tk(dt);
+  try {
+    if (!M || !M.def) return;
+    p76RunTick(dt);
+    if (G.state !== 'playing' && !(M.br && M.p76rs)) return;
+    if (M.p76ss && G.state === 'playing') p76SsTick(dt);
+    if (M.hk && G.state === 'playing') p76HkTick(dt);
+    if (M.inf && G.state === 'playing') p76InfTick(dt);
+    p76Leap();
+  } catch (e) { reportError(e); }
+}; }
+/* ================================================================== 1.2.174 PROGRESS (items 31-38 of the owner's 50)
+   31 SERVICE RECORD: 12 RIBBONS (P76_RIB) earned at the end of a match (PROG.rib[id] counts, PROG.ribTot); the ones
+      from this match show on the results PROGRESS tab (#p76Rib); career tab RIBBONS shows them all.
+   32 RETICLES: setting RETICLE (S.reticle) swaps the red dot / holo dot for a drawn shape. Unlocked by level (P76_RET);
+      prestige unlocks all. The dot meshes keep their size and spot (p76RetApply walks the view model).
+   33 MASTERY CALLING CARDS: 3 banners (bn_p76g / bn_p76d / bn_p76n) for GOLD on 5 guns, DIAMOND on 5, NOVA on 3. They are
+      animated (a light sweep across the card, .p76anim via a cardBanner wrapper).
+   34 RANKED LAST TOKE SEASON: PROG.p76rk {k: season (two months), best}. Reaching a rank in ranked LAST TOKE gives that
+      rank's banner (bn_p76r1..5) to keep; the LAST TOKE lobby shows the season row when online.
+   35 GUN STORIES: PROG.gst[gun] {f first kill date, m map, ls longest kill, bs best streak in one life}, from a grindKill
+      wrapper; career tab GUN STORIES.
+   36 BOUNTY BOARD: 5 WANTED bot names a week (seeded by wkKey), 600-2,500 XP each, claimed once (PROG.bty). In offline
+      matches a listed name is marked WANTED; with none in the match one enemy gets a STREET bounty (300 XP). Board in the
+      lobby (#p76Board).
+   37 2X XP TOKENS: PROG.xpTok (2 to start, +1 every 5 ribbons, +1 per board bounty); USE in the lobby = 30 real minutes
+      of double match XP (PROG.xpOn = end time; progMatchXP wrapper doubles the XP of matches that END inside it).
+   38 MILESTONE CHARMS: p76_ch500 / p76_ch1000 when any gun reaches 500 / 1,000 kills. */
+const P76B = { got: [], xp: 0, bty: [], life: {}, retT: 0, retK: '' };
+const P76_RIB = [
+  ['win', 'VICTORY', 'win a match', ['#1a5a2a', '#7dff9a', '#1a5a2a']],
+  ['mvp', 'TOP OF THE BOARD', 'finish first on the scoreboard', ['#7a5a10', '#ffd23a', '#7a5a10']],
+  ['flaw', 'FLAWLESS', '10 kills without dying', ['#ffffff', '#5ac8ff', '#ffffff']],
+  ['hs', 'SURGEON', '8 headshots in a match', ['#5a0a0a', '#ff4a4a', '#5a0a0a']],
+  ['obj', 'OBJECTIVE PLAYER', 'score 3 objective points', ['#0a2a5a', '#ffffff', '#ff7a2a']],
+  ['fire', 'ON FIRE', 'a 7-kill streak', ['#ff5a14', '#ffd23f', '#ff5a14']],
+  ['long', 'LONG ARM', 'a kill from 60 m or more', ['#2a3a1a', '#c8d8a0', '#2a3a1a']],
+  ['back', 'COMEBACK', 'win after trailing by 10', ['#3a0a5a', '#c070ff', '#3a0a5a']],
+  ['acc', 'STEADY HANDS', '40% accuracy over 30 shots', ['#0a3a3a', '#5affe0', '#0a3a3a']],
+  ['wing', 'WINGMAN', '5 assists in a match', ['#1a2a5a', '#9ab8ff', '#1a2a5a']],
+  ['bty', 'BOUNTY HUNTER', 'claim a bounty', ['#3a2a10', '#ff9a2a', '#3a2a10']],
+  ['grind', 'GRINDER', '25 kills in a match', ['#0b0c0d', '#7dff9a', '#ff3a3a']],
+];
+const P76_RET = [['dot', 'DOT', 1], ['ring', 'RING', 10], ['chev', 'CHEVRON', 20], ['cross', 'CROSS', 30], ['leaf', 'FAN LEAF', 45], ['tri', 'DELTA', 55]];
+const P76_MILE = [[500, 'p76_ch500', 'THE HALF-K CHARM', 'gem', [0xd8e0e8, 0x7dff9a, 0xffffff], 2], [1000, 'p76_ch1000', 'THE THOUSAND CHARM', 'skull', [0x9aff7a, 0x3aff6a], 3]];
+const P76_MAST = [['bn_p76g', 'GOLD RUSH', 'g_gold', 5, ['#3a2a08'], ['crown', '#ffd23a', '#3a2a08']], ['bn_p76d', 'DIAMOND HANDS', 'g_diamond', 5, ['#0a2a4a'], ['gem', '#9ae8ff', '#0a2a4a']], ['bn_p76n', 'SUPERNOVA', 'g_nova', 3, ['#120a2a'], ['eye', '#c070ff', '#f5f3ff']]];
+
+/* ---------- cosmetics (after progress.js built COS) */
+(function p76Cos() {
+  const add = it => { if (COS[it.id]) return; COSM.push(it); COS[it.id] = it; };
+  for (const [n, id, name, t, c, r] of P76_MILE) add({ id, name, kind: 'charm', r, p76mile: n, g: Object.assign({ t, c }, n >= 1000 ? { glowEyes: 1 } : { spin: 1 }) });
+  for (const [id, name, pat, n, c, em] of P76_MAST) add({ id, name, kind: 'banner', r: 3, p76mast: n, p76pat: pat, p76anim: 1, g: { t: 'pat', c, pat, em } });
+  for (let i = 1; i < RANKS.length; i++) add({ id: 'bn_p76r' + i, name: `${RANKS[i].n} TOKER`, kind: 'banner', r: Math.min(3, i), p76rank: i, p76anim: i >= 4 ? 1 : 0,
+    g: { t: 'rays', c: ['#0b0c0d', RANKS[i].col], em: i >= 5 ? ['crown', RANKS[i].col, '#0b0c0d'] : ['text', '#0b0c0d', RANKS[i].col, 'LT' + i] } });
+})();
+{ const _h = howToGet; howToGet = function (c) {
+  if (c && c.p76mile) return `GET ${c.p76mile.toLocaleString()} KILLS WITH ANY GUN`;
+  if (c && c.p76mast) return `UNLOCK ${COS[c.p76pat] ? COS[c.p76pat].name : 'THE MASTERY CAMO'} ON ${c.p76mast} GUNS`;
+  if (c && c.p76rank) return `REACH ${RANKS[c.p76rank].n} IN RANKED LAST TOKE`;
+  return _h.apply(this, arguments);
+}; }
+function p76Own(id) { if (PROG.owned[id]) return false; PROG.owned[id] = Date.now(); return true; }
+// mastery cards and milestone charms: checked at load and after every match / kill
+function p76CheckUnlocks(loud) {
+  const got = [];
+  for (const [id, , pat, n] of P76_MAST) { let k = 0; for (const d of ARMORY) if (grindHas(pat, d.id)) k++; if (k >= n && p76Own(id)) got.push(id); }
+  let top = 0; for (const g in PROG.grind || {}) top = Math.max(top, PROG.grind[g].k | 0);
+  for (const [n, id] of P76_MILE) if (top >= n && p76Own(id)) got.push(id);
+  if (got.length) { try { saveProg(); } catch (e) {} if (loud) for (const id of got) try { showBanner('UNLOCKED', COS[id].name); } catch (e) {} }
+  return got;
+}
+try { p76CheckUnlocks(false); } catch (e) {}
+
+/* ---------- 33 animated cards */
+(function p76Css() {
+  const st = document.createElement('style');
+  st.textContent = `
+.p76anim{position:relative;overflow:hidden}
+.p76anim>.p76sw{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.32) 47%,rgba(255,255,255,.06) 53%,transparent 62%);background-size:260% 100%;animation:p76sw 3.2s linear infinite;mix-blend-mode:screen;z-index:1}
+@keyframes p76sw{from{background-position:130% 0}to{background-position:-130% 0}}
+#p76Rib{border:1px solid rgba(255,255,255,.12);padding:10px 14px;background:rgba(0,0,0,.3)}
+#p76Rib h4,.p76rb h4{margin:0 0 8px;font:700 13px var(--fh,system-ui);letter-spacing:.12em;color:#bfffcc}
+.p76rbs{display:flex;flex-wrap:wrap;gap:10px}
+.p76r{display:flex;flex-direction:column;align-items:center;width:118px;text-align:center;font:600 10px var(--fb,system-ui);color:#dde;letter-spacing:.05em}
+.p76r i{display:block;width:70px;height:20px;border:1px solid rgba(255,255,255,.35);box-shadow:0 2px 6px rgba(0,0,0,.5);margin-bottom:5px}
+.p76r b{font-size:11px;color:#fff}.p76r.off{opacity:.32}.p76r em{font-style:normal;color:#7dff9a;font-size:12px}
+.p76tb{width:100%;border-collapse:collapse;font:600 12px var(--fb,system-ui)}.p76tb td,.p76tb th{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+.p76tb th{color:#9fc;font-size:10px;letter-spacing:.1em}.p76tb td.s{color:#bbc;font-weight:500}
+#p76Board{grid-column:1/-1}
+#p76Board .p76bl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px}
+#p76Board .p76bl div{padding:5px 6px;border:1px solid rgba(255,154,42,.4);background:rgba(255,154,42,.07);font:600 10px var(--fb,system-ui);color:#fdb}
+#p76Board .p76bl div b{display:block;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p76Board .p76bl div.ok{opacity:.4;text-decoration:line-through}
+#p76Board .p76x{display:flex;align-items:center;gap:10px;margin-top:6px;font:600 11px var(--fb,system-ui)}
+#p76Board .p76x button{padding:4px 10px}`;
+  document.head.appendChild(st);
+})();
+function p76AnimOn(el, on) {
+  if (!el) return; el.classList.toggle('p76anim', !!on);
+  let sw = el.querySelector(':scope > .p76sw'); if (on && !sw) { sw = document.createElement('span'); sw.className = 'p76sw'; el.appendChild(sw); } if (!on && sw) sw.remove();
+}
+{ const _cb = cardBanner; cardBanner = function (el) { const r = _cb.apply(this, arguments); try { const c = COS[bannerFor()]; p76AnimOn(el, c && c.p76anim); } catch (e) {} return r; }; }
+
+/* ---------- 31 ribbons */
+function p76Ribbons(won) {
+  if (!M || !M.me || !M.def || G.bench || M.mode === 'range' || M.mode === 'camp' || M.mode === 'zomb' || M.mode === 'surv' || M.hh) return [];
+  const me = M.me, k = me.kills | 0, d = me.deaths | 0, out = [];
+  const top = M.entries.slice().sort((a, b) => (b.score | 0) - (a.score | 0))[0];
+  if (won === 1) out.push('win');
+  if (top === me && M.entries.length > 1 && (me.score | 0) > 0) out.push('mvp');
+  if (k >= 10 && d === 0) out.push('flaw');
+  if ((MS.heads | 0) >= 8) out.push('hs');
+  if ((me.obj | 0) >= 3) out.push('obj');
+  if ((MS.bestStreak | 0) >= 7) out.push('fire');
+  if ((MS.longest || 0) >= 60) out.push('long');
+  if (won === 1 && M.def.teams && typeof P73B !== 'undefined' && (P73B.worst | 0) <= -10) out.push('back');
+  if ((MS.shots | 0) >= 30 && (MS.hits | 0) / MS.shots >= 0.4) out.push('acc');
+  if ((me.assists | 0) >= 5) out.push('wing');
+  if (P76B.bty.length) out.push('bty');
+  if (k >= 25) out.push('grind');
+  return out;
+}
+function p76RibAward(won) {
+  const got = p76Ribbons(won); P76B.got = got; if (!got.length) return;
+  PROG.rib = PROG.rib || {}; const before = PROG.ribTot | 0;
+  for (const id of got) PROG.rib[id] = (PROG.rib[id] | 0) + 1;
+  PROG.ribTot = before + got.length;
+  const tok = Math.floor(PROG.ribTot / 5) - Math.floor(before / 5); if (tok > 0) { PROG.xpTok = (PROG.xpTok | 0) + tok; P76B.tokGot = tok; }
+  try { saveProg(); } catch (e) {}
+}
+const p76RibIcon = r => `<i style="background:linear-gradient(90deg,${r[3][0]} 0 30%,${r[3][1]} 30% 42%,${r[3][2]} 42% 58%,${r[3][1]} 58% 70%,${r[3][0]} 70%)"></i>`;
+function p76RibHtml(ids, counts) {
+  return `<div class="p76rbs">${P76_RIB.filter(r => !ids || ids.includes(r[0])).map(r => { const n = counts ? (counts[r[0]] | 0) : 0;
+    return `<div class="p76r${counts && !n ? ' off' : ''}" title="${r[2]}">${p76RibIcon(r)}<b>${r[1]}</b>${counts ? `<em>×${n}</em>` : ''}<span>${r[2]}</span></div>`; }).join('')}</div>`;
+}
+{ const _em = endMatch; endMatch = function (winner) {
+  const was = M && M.over; const r = _em.apply(this, arguments);
+  try { if (!was) { p76RibAward(M.result); p76CheckUnlocks(true); } } catch (e) { reportError(e); }
+  return r;
+}; }
+{ const _sr = showResults; showResults = function () {
+  const r = _sr.apply(this, arguments);
+  try { const xp = $('resXP'), host = xp ? xp.parentNode : document.querySelector('#results .res-side'); let b = $('p76Rib');
+    if (P76B.got.length && host) { if (!b) { b = document.createElement('div'); b.id = 'p76Rib'; } if (b.parentNode !== host) host.insertBefore(b, xp ? xp.nextSibling : null);
+      b.innerHTML = `<h4>RIBBONS EARNED · ${P76B.got.length}${P76B.tokGot ? ` · +${P76B.tokGot} 2X XP TOKEN` : ''}</h4>${p76RibHtml(P76B.got)}`; b.style.display = ''; }
+    else if (b) b.style.display = 'none';
+    P76B.tokGot = 0; } catch (e) { reportError(e); }
+  return r;
+}; }
+
+/* ---------- 35 gun stories (+ 38 milestones) */
+{ const _gk = grindKill; grindKill = function (head, dist) {
+  const r = _gk.apply(this, arguments);
+  try { const w = WEAPONS[G.cur]; if (!w || !w.def || G.bench) return r; const gun = w.def.id;
+    PROG.gst = PROG.gst || {}; const s = PROG.gst[gun] || (PROG.gst[gun] = { f: Date.now(), m: curMap, ls: 0, bs: 0 });
+    if (dist > s.ls) s.ls = Math.round(dist * 10) / 10;
+    P76B.life[gun] = (P76B.life[gun] | 0) + 1; if (P76B.life[gun] > s.bs) s.bs = P76B.life[gun];
+    const k = PROG.grind && PROG.grind[gun] ? PROG.grind[gun].k | 0 : 0; if (k === 500 || k === 1000) p76CheckUnlocks(true);
+  } catch (e) {}
+  return r;
+}; }
+{ const _d = die; die = function () { P76B.life = {}; return _d.apply(this, arguments); }; }
+function p76Stories() {
+  const L = ARMORY.map(d => ({ d, s: (PROG.gst || {})[d.id], k: PROG.grind && PROG.grind[d.id] ? PROG.grind[d.id].k | 0 : 0 })).filter(x => x.s || x.k).sort((a, b) => b.k - a.k);
+  if (!L.length) return '<div class="pra-empty">No gun stories yet: get a kill with any gun.</div>';
+  const day = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return `<table class="p76tb"><tr><th>GUN</th><th>KILLS</th><th>FIRST KILL</th><th>LONGEST</th><th>BEST LIFE</th><th>THE STORY</th></tr>${L.map(({ d, s, k }) => {
+    const story = !s ? 'Kills from before the stories were kept.' : `Picked up on ${day(s.f)}${MAPS[s.m] ? ' on ' + MAPS[s.m].name : ''}. ${k >= 1000 ? 'Over a thousand down.' : k >= 500 ? 'Half a thousand down.' : k >= 100 ? 'A proper workhorse.' : 'Still getting to know each other.'}${s.ls >= 60 ? ` Once dropped someone at ${Math.round(s.ls)} m.` : ''}`;
+    return `<tr><td>${d.name}</td><td>${k.toLocaleString()}</td><td>${s ? day(s.f) : '—'}</td><td>${s ? Math.round(s.ls) + ' M' : '—'}</td><td>${s ? s.bs : '—'}</td><td class="s">${story}</td></tr>`; }).join('')}</table>`;
+}
+// career tabs RIBBONS + GUN STORIES
+MH_TABS.push('RIBBONS', 'GUN STORIES');
+{ const _rs = renderStats; renderStats = function () {
+  const mine = statTab === 'RIBBONS' || statTab === 'GUN STORIES', keep = statTab;
+  if (mine) statTab = 'OVERVIEW';
+  const r = _rs.apply(this, arguments);
+  statTab = keep;
+  try { const tabs = $('stTabs');
+    for (const t of ['RIBBONS', 'GUN STORIES']) if (!tabs.querySelector(`[data-st="${t}"]`)) { const b = document.createElement('button'); b.className = 'tab'; b.dataset.st = t; b.textContent = t; b.onclick = () => { statTab = t; try { sfx.ui(); } catch (e) {} renderStats(); }; tabs.appendChild(b); }
+    for (const b of tabs.querySelectorAll('[data-st]')) b.classList.toggle('on', b.dataset.st === statTab);
+    if (mine) $('stBody').innerHTML = statTab === 'RIBBONS' ? `<div class="p76rb"><h4>SERVICE RECORD · ${(PROG.ribTot | 0).toLocaleString()} RIBBONS · ${PROG.xpTok | 0} 2X XP TOKENS</h4>${p76RibHtml(null, PROG.rib || {})}</div>` : p76Stories();
+  } catch (e) { reportError(e); }
+  return r;
+}; }
+
+/* ---------- 32 reticles */
+const p76Lv = () => (PROG.pres | 0) > 0 ? 999 : lvlInfo(PROG.xp).l;
+if (!S.reticle) S.reticle = 'dot'; try { DEFAULTS.reticle = 'dot'; } catch (e) {}
+try { SCHEMA.GAMEPLAY.push({ k: 'reticle', t: 'seg', name: 'RED DOT RETICLE', hint: 'The shape in red dots and holo sights. More unlock as you level up (all of them after a prestige)', opts: () => P76_RET.map(([k, n, l]) => [k, p76Lv() >= l ? n : `${n} (LV ${l})`]) }); } catch (e) {}
+function p76RetKey() { const k = S.reticle || 'dot', d = P76_RET.find(x => x[0] === k); return d && p76Lv() >= d[2] ? k : 'dot'; }
+const P76_RTEX = {};
+function p76RetTex(k) {
+  if (P76_RTEX[k]) return P76_RTEX[k];
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.translate(64, 64);
+  g.strokeStyle = g.fillStyle = '#ff3a26'; g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = '#ff3a26'; g.shadowBlur = 8;
+  const dot = r => { g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); };
+  if (k === 'ring') { g.beginPath(); g.arc(0, 0, 44, 0, 7); g.stroke(); dot(6); }
+  if (k === 'chev') { g.beginPath(); g.moveTo(-30, 26); g.lineTo(0, -6); g.lineTo(30, 26); g.stroke(); }
+  if (k === 'cross') { for (const [a, b, x, y] of [[-48, -14, 0, 0], [14, 48, 0, 0]]) { g.beginPath(); g.moveTo(a, 0); g.lineTo(b, 0); g.stroke(); g.beginPath(); g.moveTo(0, a); g.lineTo(0, b); g.stroke(); } dot(5); }
+  if (k === 'leaf') { g.lineWidth = 5; for (const [a, L] of [[0, 46], [-0.55, 38], [0.55, 38], [-1.15, 28], [1.15, 28]]) { g.save(); g.rotate(a); g.beginPath(); g.ellipse(0, -L / 2 + 6, 7, L / 2, 0, 0, 7); g.stroke(); g.restore(); } g.beginPath(); g.moveTo(0, 6); g.lineTo(0, 30); g.stroke(); }
+  if (k === 'tri') { g.beginPath(); g.moveTo(0, -12); g.lineTo(13, 12); g.lineTo(-13, 12); g.closePath(); g.stroke(); g.beginPath(); g.arc(0, 0, 44, 0, 7); g.globalAlpha = 0.5; g.lineWidth = 3; g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+  return (P76_RTEX[k] = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+}
+const P76_RGEO = new THREE.PlaneGeometry(0.0072, 0.0072);
+function p76RetApply(force) {
+  const k = p76RetKey(), vm = typeof viewmodel !== 'undefined' && viewmodel; if (!vm) return;
+  vm.traverse(o => {
+    if (!o.isMesh) return; const u = o.userData;
+    if (!u.p76r) { if (o.material !== AV.dotTop) return; u.p76r = { g: o.geometry, m: o.material, ring: o.geometry && o.geometry.type === 'RingGeometry' }; }
+    if (u.p76k === k && !force) return; u.p76k = k;
+    if (k === 'dot') { o.geometry = u.p76r.g; o.material = u.p76r.m; o.visible = true; return; }
+    if (u.p76r.ring) { o.visible = false; return; }
+    o.geometry = P76_RGEO; o.material = p76RetTex(k); o.visible = true;
+  });
+}
+
+/* ---------- 36 bounty board + 37 tokens */
+function p76Hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function p76Board() {
+  const wk = wkKey(), names = BOT_NAMES.slice(), out = []; let h = p76Hash('bty' + wk);
+  for (let i = 0; i < 5 && names.length; i++) { h = Math.imul(h ^ (h >>> 13), 1103515245) + 12345 >>> 0; const j = h % names.length; out.push({ n: names.splice(j, 1)[0], xp: 600 + i * 475 }); }
+  const B = PROG.bty && PROG.bty.k === wk ? PROG.bty : (PROG.bty = { k: wk, got: [] });
+  for (const o of out) o.ok = B.got.includes(o.n);
+  return out;
+}
+const p76XpLeft = () => Math.max(0, (PROG.xpOn || 0) - Date.now());
+function p76BoardHtml() {
+  const L = p76Board(), left = p76XpLeft(), mm = Math.floor(left / 60000), ss = String(Math.floor(left / 1000) % 60).padStart(2, '0');
+  return `<small>BOUNTY BOARD · THIS WEEK · WANTED IN OFFLINE MATCHES</small><div class="p76bl">${L.map(o => `<div class="${o.ok ? 'ok' : ''}"><b>${o.n.toUpperCase()}</b>${o.ok ? 'CLAIMED' : '+' + o.xp.toLocaleString() + ' XP'}</div>`).join('')}</div>
+    <div class="p76x"><span>2X XP TOKENS: <b>${PROG.xpTok | 0}</b>${left ? ` · <b style="color:#7dff9a">DOUBLE XP ACTIVE ${mm}:${ss}</b>` : ''}</span>${!left && (PROG.xpTok | 0) > 0 ? '<button class="mini" id="p76UseTok">USE ONE · 30 MIN</button>' : ''}</div>`;
+}
+function p76UseTok() {
+  if ((PROG.xpTok | 0) <= 0 || p76XpLeft() > 0) return false;
+  PROG.xpTok--; PROG.xpOn = Date.now() + 30 * 60000; try { saveProg(); sfx.ui(); toast2('DOUBLE XP FOR 30 MINUTES'); } catch (e) {}
+  p76LobbyBox(); return true;
+}
+function p76LobbyBox() {
+  const sel = $('lobSel'), lob = $('lobby'); if (!sel || !lob || lob.classList.contains('zl') || (typeof BRLOB !== 'undefined' && BRLOB.on)) return;
+  let b = $('p76Board'); if (!b) { b = document.createElement('div'); b.id = 'p76Board'; b.className = 'cod-row wide'; }
+  if (b.parentNode !== sel) sel.appendChild(b);
+  b.innerHTML = p76BoardHtml(); const u = $('p76UseTok'); if (u) u.onclick = ev => { ev.stopPropagation(); p76UseTok(); };
+}
+{ const _rl = renderLobby; renderLobby = function () { const r = _rl.apply(this, arguments); try { p76LobbyBox(); } catch (e) {} return r; }; }
+// wanted bots in offline matches
+{ const _sm = startMatch; startMatch = function () {
+  const r = _sm.apply(this, arguments);
+  try { P76B.bty = []; P76B.xp = 0; P76B.life = {}; P76B.retT = 0;
+    if (M && M.entries && !M.online && M.me && !M.br && !M.hh && !M.ph && !M.inf && !['zomb', 'range', 'camp', 'surv', 'kf'].includes(M.mode) && !(M.cfg && M.cfg.tour)) {
+      const foes = M.entries.filter(en => !en.isPlayer && (!M.def.teams || en.team !== M.myTeam)), L = p76Board().filter(o => !o.ok); let any = false;
+      for (const en of foes) { const o = L.find(x => x.n === en.name); if (o) { en.p76w = { xp: o.xp, board: 1 }; any = true; } }
+      if (!any && foes.length) foes[(Math.random() * foes.length) | 0].p76w = { xp: 300, board: 0 };
+      const w = foes.filter(en => en.p76w); if (w.length) setTimeout(() => { try { if (M && !M.over) showMsg(`WANTED: ${w.map(en => en.name.toUpperCase()).join(', ')} · bounty on their head`); } catch (e) {} }, 4200);
+    }
+  } catch (e) { reportError(e); }
+  return r;
+}; }
+{ const _mk = matchBotKilled; matchBotKilled = function (e, by) {
+  const r = _mk.apply(this, arguments);
+  try { const en = e && e.entry; if (en && en.p76w && by === 'player' && M && !M.online) { const w = en.p76w; en.p76w = null; P76B.xp += w.xp; P76B.bty.push(en.name);
+    if (w.board) { const B = PROG.bty && PROG.bty.k === wkKey() ? PROG.bty : (PROG.bty = { k: wkKey(), got: [] }); if (!B.got.includes(en.name)) B.got.push(en.name); PROG.xpTok = (PROG.xpTok | 0) + 1; try { saveProg(); } catch (er) {} }
+    showBanner('BOUNTY CLAIMED', `${en.name.toUpperCase()} · +${w.xp.toLocaleString()} XP${w.board ? ' · +1 2X XP TOKEN' : ''}`); try { sfx.streak(); } catch (er) {} } } catch (er) {}
+  return r;
+}; }
+{ const _ml = markerList; markerList = function () {
+  const out = _ml.apply(this, arguments);
+  try { if (M && M.entries && !M.online) for (const e of enemies) { const en = e.entry; if (!en || !en.p76w || !(e.hp > 0)) continue; const p = e.group.position; if (Math.hypot(p.x - P.x, p.z - P.z) < 45) out.push({ x: p.x, y: p.y + 2.25, z: p.z, t: 'WANTED', c: '#ff9a2a' }); } } catch (e) {}
+  return out;
+}; }
+// bounty XP + double XP
+{ const _px = progMatchXP; progMatchXP = function (won, partial) {
+  const g = _px.apply(this, arguments);
+  try { if (g && !partial) {
+    const add = (label, n) => { if (n <= 0) return; const before = PROG.xp; PROG.xp = Math.min(XP_AT[MAXLVL], PROG.xp + n); const lv = grantLevels(before, PROG.xp); g.rows.push([label, n]); g.xp += n; g.after = PROG.xp;
+      if (lv && lv.to > g.to) { g.to = lv.to; g.dz = (g.dz | 0) + (lv.dz | 0); g.items = (g.items || []).concat(lv.items || []); } };
+    if (P76B.xp > 0) { add('BOUNTIES', P76B.xp); P76B.xp = 0; }
+    if (p76XpLeft() > 0) add('2X XP TOKEN', g.xp);
+    try { saveProg(); } catch (e) {} } } catch (e) { reportError(e); }
+  return g;
+}; }
+if (PROG.xpTok === undefined) { PROG.xpTok = 2; try { saveProg(); } catch (e) {} }
+
+/* ---------- 34 ranked LAST TOKE season */
+function p76Season() { const d = new Date(); return `${d.getFullYear()}-${Math.floor(d.getMonth() / 2) + 1}`; }
+function p76RankSeason(sr) {
+  const k = p76Season(), R = PROG.p76rk && PROG.p76rk.k === k ? PROG.p76rk : (PROG.p76rk = { k, best: 0 }), i = rankOf(sr), got = [];
+  if (i > R.best) R.best = i;
+  for (let j = 1; j <= i; j++) if (p76Own('bn_p76r' + j)) got.push('bn_p76r' + j);
+  try { saveProg(); } catch (e) {} for (const id of got) try { showBanner('SEASON REWARD', COS[id].name + ' calling card'); } catch (e) {}
+  return got;
+}
+{ const _rm = rankMatch; rankMatch = function () { const r = _rm.apply(this, arguments); try { if (r && M && M.br && M.def && M.def.ranked) p76RankSeason(rankState().sr); } catch (e) {} return r; }; }
+{ const _br = brlobRender; brlobRender = function () {
+  const r = _br.apply(this, arguments);
+  try { if (BRLOB.net === 'on') { const sel = $('lobSel'), k = p76Season(), R = PROG.p76rk && PROG.p76rk.k === k ? PROG.p76rk : { best: 0 }, nx = RANKS[R.best + 1];
+    sel.insertAdjacentHTML('beforeend', `<div class="cod-row wide p76rk"><small>RANKED SEASON ${k.replace('-', ' · PART ')}</small><b>BEST: ${RANKS[R.best].n}</b><span>${nx ? `reach ${nx.n} in ranked LAST TOKE for the ${nx.n} TOKER calling card` : 'every season card earned'} · cards are yours to keep</span></div>`); } } catch (e) {}
+  return r;
+}; }
+
+/* ---------- per frame: reticle */
+{ const _tk = tick; tick = function (dt) {
+  _tk(dt);
+  try { if ((P76B.retT = (P76B.retT || 0) + 1) % 20 === 1 || P76B.retK !== p76RetKey()) { const f = P76B.retK !== p76RetKey(); P76B.retK = p76RetKey(); p76RetApply(f); } } catch (e) {}
+}; }
+/* ================================================================== 1.2.175 MENUS (items 39-44 of the owner's 50)
+   39 CONTROLLER PRESETS: SETTINGS > CONTROLLER > LAYOUT PRESET (S.padPreset) sets S.padBinds to DEFAULT / TACTICAL
+      (crouch on R3, melee on B) / BUMPER JUMPER (jump on LB, armour plate on A) / STICK & MOVE (both). A drawn controller
+      (#p77Pad) shows what every button does with the current binds.
+   40 CROSSHAIR PREVIEW: on the GAMEPLAY tab a live picture (#p77Ch) of the crosshair, its colour, the hit marker and the
+      red dot reticle (p176b) redraws whenever a setting changes.
+   41 MY STUFF (p77Stuff): an overlay with what you have equipped, how much of each kind you own and your 12 newest
+      unlocks. Lobby button + career screen button.
+   42 COMPARE WITH A FRIEND: a COMPARE button on every friend row (socWire wrapper) opens your career next to theirs (the
+      friend card's s = [kills, deaths, wins, matches, time, score], r = ranked SR).
+   43 MUSIC PLAYER (p77Music): stations of STASH HOUSE RADIO with a moving visualiser, previous / play-pause / next and
+      the music volume. SETTINGS > AUDIO action, or M on the menus and lobby.
+   44 MENU COLOUR THEMES: S.menuTheme green / purple / orange / blue / pink / ice recolours the lobby-style menus by
+      rewriting the menu style sheets' accent colours (P77_THEME). */
+const P77 = { css: new Map(), musT: 0, musOn: false, musPaused: 0 };
+
+/* ---------- 39 controller presets */
+const P77_PADS = { def: null, tac: { crouch: 11, melee: 1 }, bj: { jump: 4, plate: 0 }, sm: { crouch: 11, melee: 1, jump: 4, plate: 0 } };
+const P77_PADN = [['def', 'DEFAULT'], ['tac', 'TACTICAL'], ['bj', 'BUMPER JUMPER'], ['sm', 'STICK & MOVE']];
+if (!S.padPreset) S.padPreset = 'def'; try { DEFAULTS.padPreset = 'def'; } catch (e) {}
+try { const i = SCHEMA.CONTROLLER.findIndex(r => r.act === 'pad-binds'); SCHEMA.CONTROLLER.splice(i + 1, 0, { k: 'padPreset', t: 'seg', name: 'LAYOUT PRESET', hint: 'TACTICAL: crouch on R3, melee on B · BUMPER JUMPER: jump on LB, plates on A · STICK & MOVE: both', opts: P77_PADN }); } catch (e) {}
+function p77PadApply() { const p = P77_PADS[S.padPreset]; S.padBinds = p ? Object.assign({}, PAD_DEFAULT, p) : null; try { saveSettings(); } catch (e) {} }
+const P77_ACTN = { jump: 'JUMP', crouch: 'CROUCH', reload: 'RELOAD', swap: 'SWAP', grenade: 'GRENADE', melee: 'MELEE', sprint: 'SPRINT', streak: 'STREAK', inspect: 'INSPECT', board: 'SCORES', ping: 'PING', field: 'FIELD UP', plate: 'PLATE' };
+function p77PadSvg() {
+  const by = {}; for (const a in PAD_DEFAULT) { const b = pb(a); (by[b] = by[b] || []).push(P77_ACTN[a] || a.toUpperCase()); }
+  by[6] = ['AIM']; by[7] = ['FIRE']; by[9] = ['MENU'];
+  const pos = { 0: [372, 150], 1: [404, 120], 2: [340, 120], 3: [372, 90], 4: [130, 38], 5: [370, 38], 6: [130, 12], 7: [370, 12], 8: [215, 100], 9: [285, 100], 10: [170, 175], 11: [310, 215], 12: [128, 188], 13: [128, 248], 14: [98, 218], 15: [158, 218] };
+  const lab = { 0: [560, 150], 1: [560, 120], 2: [560, 90], 3: [560, 60], 4: [-60, 38], 5: [560, 30], 6: [-60, 12], 7: [560, 4], 8: [-60, 100], 9: [560, 180], 10: [-60, 175], 11: [560, 215], 12: [-60, 196], 13: [-60, 248], 14: [-60, 222], 15: [560, 248] };
+  let s = `<svg viewBox="-170 -10 840 290" width="100%" style="max-width:820px"><path d="M150 60 Q250 40 350 60 Q440 70 470 190 Q485 260 430 262 Q395 262 370 220 L130 220 Q105 262 70 262 Q15 260 30 190 Q60 70 150 60Z" fill="#141a16" stroke="#7dff9a" stroke-opacity=".5" stroke-width="2"/>`;
+  s += '<circle cx="170" cy="175" r="26" fill="#0b0f0c" stroke="#5a6"/><circle cx="310" cy="215" r="26" fill="#0b0f0c" stroke="#5a6"/>';
+  for (const k in pos) { const [x, y] = pos[k], [lx, ly] = lab[k], txt = (by[k] || []).join(' · ');
+    s += `<circle cx="${x}" cy="${y}" r="${k == 6 || k == 7 || k == 4 || k == 5 ? 10 : 12}" fill="#203a26" stroke="#7dff9a"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="9" fill="#cfe" font-family="sans-serif">${PAD_NAMES[k].replace('D-PAD ', '')}</text>`;
+    if (txt) s += `<line x1="${x}" y1="${y}" x2="${lx < 0 ? lx + 60 : lx - 10}" y2="${ly}" stroke="#7dff9a" stroke-opacity=".35"/><text x="${lx}" y="${ly + 4}" text-anchor="${lx < 0 ? 'end' : 'start'}" font-size="12" fill="#fff" font-family="sans-serif" font-weight="700" ${lx < 0 ? 'dx="58"' : ''}>${txt}</text>`; }
+  return s + '</svg>';
+}
+
+/* ---------- 44 menu colour themes */
+const P77_THEME = { green: null, purple: ['#c07dff', '192,125,255', '205,160,255'], orange: ['#ffae5a', '255,174,90', '255,200,140'], blue: ['#7dc8ff', '125,200,255', '160,215,255'], pink: ['#ff7dc8', '255,125,200', '255,165,215'], ice: ['#d8f0ff', '216,240,255', '230,245,255'] };
+if (!S.menuTheme) S.menuTheme = 'green'; try { DEFAULTS.menuTheme = 'green'; } catch (e) {}
+try { const i = SCHEMA.GAMEPLAY.findIndex(r => r.k === 'menuStyle'); SCHEMA.GAMEPLAY.splice(i + 1, 0, { k: 'menuTheme', t: 'seg', name: 'MENU COLOUR', hint: 'The accent colour of the menus and lobbies', opts: [['green', 'GREEN'], ['purple', 'PURPLE'], ['orange', 'ORANGE'], ['blue', 'BLUE'], ['pink', 'PINK'], ['ice', 'ICE']] }); } catch (e) {}
+function p77ThemeApply() {
+  const T = P77_THEME[S.menuTheme] || null;
+  for (const st of document.querySelectorAll('style')) {
+    if (st.id === 'p77css') continue;
+    let src = P77.css.get(st); const cur = st.textContent;
+    if (src === undefined) { if (!/body\.mthm|mdLob|\.panel\.res\.es|#p76Board|#p77/.test(cur) || !/7dff9a|125,\s*255,\s*154/i.test(cur)) continue; src = cur; P77.css.set(st, src); }
+    const out = T ? src.replace(/#7dff9a/gi, T[0]).replace(/125,\s*255,\s*154/g, T[1]).replace(/140,\s*255,\s*180/g, T[2]) : src;
+    if (out !== cur) st.textContent = out;
+  }
+  document.body.dataset.p77t = S.menuTheme;
+}
+{ const _ap = applySetting; applySetting = function (k) {
+  const r = _ap.apply(this, arguments);
+  try { if (k === 'padPreset') { p77PadApply(); p77PadBox(); } if (k === 'menuTheme') p77ThemeApply(); if (/^(crosshair|crosshairColor|reticle|hitSize|hitPack)$/.test(k)) p77ChDraw(); } catch (e) { reportError(e); }
+  return r;
+}; }
+setTimeout(() => { try { if (S.menuTheme && S.menuTheme !== 'green') p77ThemeApply(); } catch (e) {} }, 1500);
+
+/* ---------- 40 crosshair preview */
+function p77ChDraw() {
+  const c = $('p77ChCv'); if (!c) return; const g = c.getContext('2d'), W = c.width, H = c.height;
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#5a7aa0'); bg.addColorStop(0.55, '#c8c0a8'); bg.addColorStop(0.56, '#6a6050'); bg.addColorStop(1, '#3a342c'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#4a4038'; g.fillRect(W * 0.62, H * 0.18, W * 0.3, H * 0.38); g.fillStyle = '#2a2622'; g.fillRect(W * 0.7, H * 0.32, W * 0.07, H * 0.24);
+  // a soldier silhouette
+  g.fillStyle = '#1e2a20'; const sx = W * 0.32, sy = H * 0.56; g.beginPath(); g.arc(sx, sy - 70, 11, 0, 7); g.fill(); g.fillRect(sx - 14, sy - 58, 28, 40); g.fillRect(sx - 12, sy - 18, 10, 18); g.fillRect(sx + 2, sy - 18, 10, 18);
+  const col = { white: '#ffffff', green: '#7dff7d', yellow: '#ffe45c', red: '#ff5252', cyan: '#5cf2ff' }[S.crosshairColor] || '#fff';
+  const cx = W * 0.32, cy = H * 0.56 - 52; g.save(); g.shadowColor = '#000'; g.shadowBlur = 2; g.fillStyle = col;
+  if (S.crosshair === 'dot') { g.beginPath(); g.arc(cx, cy, 2.5, 0, 7); g.fill(); }
+  else if (S.crosshair !== 'none') { const gp = 6; g.fillRect(cx - 1, cy - gp - 8, 2, 8); g.fillRect(cx - 1, cy + gp, 2, 8); g.fillRect(cx - gp - 8, cy - 1, 8, 2); g.fillRect(cx + gp, cy - 1, 8, 2); }
+  // the hit marker
+  const hk = (S.hitSize || 100) / 100; g.strokeStyle = '#fff'; g.lineWidth = 2; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.beginPath(); g.moveTo(cx + a * 5 * hk, cy + b * 5 * hk); g.lineTo(cx + a * 11 * hk, cy + b * 11 * hk); g.stroke(); }
+  g.restore();
+  // the red dot sight on the right
+  const rx = W * 0.8, ry = H * 0.55, rr = H * 0.28; g.fillStyle = '#111'; g.beginPath(); g.arc(rx, ry, rr + 10, 0, 7); g.fill(); g.fillStyle = 'rgba(120,150,160,.35)'; g.beginPath(); g.arc(rx, ry, rr, 0, 7); g.fill();
+  try { const k = typeof p76RetKey === 'function' ? p76RetKey() : 'dot'; if (k === 'dot') { g.fillStyle = '#ff3a26'; g.shadowColor = '#ff3a26'; g.shadowBlur = 8; g.beginPath(); g.arc(rx, ry, 3, 0, 7); g.fill(); g.shadowBlur = 0; } else { const im = p76RetTex(k).map.image; g.drawImage(im, rx - rr * 0.6, ry - rr * 0.6, rr * 1.2, rr * 1.2); } } catch (e) {}
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, H - 22, W, 22); g.fillStyle = '#cfe'; g.font = '600 11px sans-serif'; g.fillText(`CROSSHAIR ${String(S.crosshair || 'cross').toUpperCase()} · ${String(S.crosshairColor || 'white').toUpperCase()} · HIT MARKER · RED DOT ${(S.reticle || 'dot').toUpperCase()}`, 10, H - 7);
+}
+function p77ChBox() {
+  if (typeof curTab === 'undefined' || curTab !== 'GAMEPLAY') return;
+  const body = $('setBody'); if (!body) return; const rows = [...body.querySelectorAll('.setrow')], at = rows.find(r => /CROSSHAIR/.test(r.textContent)); if (!at) return;
+  const d = document.createElement('div'); d.id = 'p77Ch'; d.innerHTML = '<canvas id="p77ChCv" width="520" height="150"></canvas>'; at.parentNode.insertBefore(d, at); p77ChDraw();
+}
+function p77PadBox() {
+  if (typeof curTab === 'undefined' || curTab !== 'CONTROLLER') return; const body = $('setBody'); if (!body) return;
+  let d = $('p77Pad'); if (!d) { d = document.createElement('div'); d.id = 'p77Pad'; body.insertBefore(d, body.firstChild); }
+  d.innerHTML = `<small>YOUR CONTROLLER · ${(P77_PADN.find(x => x[0] === S.padPreset) || P77_PADN[0])[1]}</small>${p77PadSvg()}`;
+}
+{ const _rs = renderSettings; renderSettings = function () { const r = _rs.apply(this, arguments); try { p77ChBox(); p77PadBox(); } catch (e) { reportError(e); } return r; }; }
+
+/* ---------- 41 MY STUFF */
+const p77Esc = s => String(s == null ? '' : s).replace(/[<>&"]/g, '');
+function p77StuffHtml() {
+  const kinds = {}; for (const id in COS) { const c = COS[id]; if (c.secret || c.kind === 'emblem') continue; const o = kinds[c.kind] = kinds[c.kind] || { n: 0, h: 0 }; o.n++; if (PROG.owned[id] || c.free) o.h++; }
+  const eq = [['CAMO (ALL GUNS)', PROG.equip && PROG.equip.all], ['CHARM', PROG.chm && PROG.chm.all], ['STICKER', PROG.stk && PROG.stk.all], ['CALLING CARD', PROG.banner]];
+  const rarCol = r => (RAR[r | 0] && RAR[r | 0].col) || '#ccc';
+  const recent = Object.entries(PROG.owned).filter(([k, t]) => COS[k.split('@')[0]] && +t > 1e12).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const card = id => { const c = COS[id]; return c ? `<b style="color:${rarCol(c.r)}">${p77Esc(c.name)}</b>` : '<b>NONE</b>'; };
+  const perGun = Object.keys((PROG.equip && PROG.equip.guns) || {}).length;
+  return `<small>MY STUFF</small><b>EVERYTHING YOU HAVE</b>
+  <div class="p77s"><div><h5>EQUIPPED</h5>${eq.map(([n, id]) => `<div class="r"><span>${n}</span>${card(id)}</div>`).join('')}<div class="r"><span>GUNS WITH THEIR OWN CAMO</span><b>${perGun}</b></div>
+    <div class="r"><span>TITLE</span><b>${p77Esc(typeof prcTitle === 'function' ? prcTitle(lvlInfo(PROG.xp).l, PROG.pres | 0) : '')}</b></div><div class="r"><span>RIBBONS · 2X XP TOKENS</span><b>${PROG.ribTot | 0} · ${PROG.xpTok | 0}</b></div><div class="r"><span>DZ</span><b>${(PROG.dz | 0).toLocaleString()}</b></div>
+    ${PROG.banner && COS[PROG.banner] ? `<img class="p77bn" src="${bannerUrl(PROG.banner)}">` : ''}</div>
+  <div><h5>COLLECTION</h5>${Object.entries(kinds).sort((a, b) => b[1].n - a[1].n).map(([k, o]) => `<div class="r"><span>${k.toUpperCase()}S</span><b>${o.h.toLocaleString()} / ${o.n.toLocaleString()}</b><i style="--p:${Math.round(o.h / o.n * 100)}%"></i></div>`).join('')}</div>
+  <div><h5>NEWEST UNLOCKS</h5>${recent.length ? recent.map(([k, t]) => { const [id, gun] = k.split('@'), c = COS[id]; return `<div class="r"><span>${new Date(+t).toLocaleDateString()}</span>${card(id)}${gun && ARM[gun] ? `<em>${ARM[gun].name}</em>` : ''}</div>`; }).join('') : '<div class="r"><span>nothing yet</span></div>'}</div></div>
+  <div class="onb-acts"><button class="btn primary" data-onb="lk">OPEN THE LOCKER</button><button class="btn" data-onb="x">CLOSE</button></div>`;
+}
+function p77Stuff() { const o = onbCard(p77StuffHtml(), { lk: () => { try { openLocker(); } catch (e) { reportError(e); } } }, false); o.classList.add('p77ov'); o.id = 'p77Stuff'; return o; }
+
+/* ---------- 42 compare with a friend */
+function p77CompareHtml(f) {
+  const me = careerOf(true), a = [me.kills, me.deaths, me.wins, me.matches, Math.round(me.time), me.score], b = (f && f.s) || [0, 0, 0, 0, 0, 0];
+  const ra = typeof rankState === 'function' ? rankState().sr : 0, rb = +f.r || 0;
+  const rows = [['KILLS', a[0], b[0]], ['DEATHS', a[1], b[1], 1], ['K/D', +(a[0] / Math.max(1, a[1])).toFixed(2), +(b[0] / Math.max(1, b[1])).toFixed(2)], ['WINS', a[2], b[2]], ['MATCHES', a[3], b[3]],
+    ['WIN RATE %', Math.round(a[2] / Math.max(1, a[3]) * 100), Math.round(b[2] / Math.max(1, b[3]) * 100)], ['SCORE', a[5], b[5]], ['SCORE / MIN', a[4] > 60 ? Math.round(a[5] / (a[4] / 60)) : 0, b[4] > 60 ? Math.round(b[5] / (b[4] / 60)) : 0], ['TIME PLAYED (H)', +(a[4] / 3600).toFixed(1), +(b[4] / 3600).toFixed(1)], ['RANKED SR', ra, rb]];
+  let w = [0, 0];
+  const html = rows.map(([n, x, y, low]) => { const mx = Math.max(1e-9, Math.abs(x), Math.abs(y)), better = x === y ? 0 : (low ? x < y : x > y) ? 1 : 2; if (better) w[better - 1]++;
+    return `<div class="c"><b class="${better === 1 ? 'up' : ''}">${x.toLocaleString()}</b><i class="l" style="--p:${Math.round(Math.abs(x) / mx * 100)}%"></i><span>${n}</span><i class="rr" style="--p:${Math.round(Math.abs(y) / mx * 100)}%"></i><b class="${better === 2 ? 'up' : ''}">${y.toLocaleString()}</b></div>`; }).join('');
+  return `<small>COMPARE · ONLINE CAREER</small><b>YOU ${w[0]} – ${w[1]} ${p77Esc(f.n).toUpperCase()}</b><div class="p77c"><div class="c h"><b>${p77Esc(NET.nick || 'YOU')}</b><i></i><span></span><i></i><b>${p77Esc(f.n)}</b></div>${html}</div>
+  <p style="opacity:.6;font-size:12px">${f.s ? 'From their friend card' + (f.on ? ' (online now)' : ' (last time they were online)') : 'They have not been online since you added them: their numbers show as 0.'}</p><div class="onb-acts"><button class="btn primary" data-onb="x">CLOSE</button></div>`;
+}
+function p77Compare(f) { if (!f) return null; const o = onbCard(p77CompareHtml(f), {}, false); o.classList.add('p77ov'); o.id = 'p77Cmp'; return o; }
+{ const _sw = socWire; socWire = function () {
+  const r = _sw.apply(this, arguments);
+  try { for (const b of document.querySelectorAll('[data-fj]')) { const row = b.closest('.ros-p'); if (!row || row.querySelector('.p77cb')) continue; const i = +b.dataset.fj; const c = document.createElement('button'); c.className = 'mini p77cb'; c.textContent = 'COMPARE'; c.title = 'Your career next to theirs'; c.onclick = ev => { ev.stopPropagation(); try { sfx.ui(); } catch (e) {} p77Compare(FRIENDS[i]); }; b.insertAdjacentElement('beforebegin', c); } } catch (e) {}
+  return r;
+}; }
+
+/* ---------- 43 music player */
+try { SCHEMA.AUDIO.push({ t: 'action', name: 'MUSIC PLAYER', hint: 'The STASH HOUSE RADIO stations with a visualiser (M on the menus)', label: 'OPEN MUSIC PLAYER', act: 'p77-music' }); } catch (e) {}
+{ const _ac = actions; actions = function (a) { if (a === 'p77-music') { p77Music(); return; } if (a === 'p77-stuff') { p77Stuff(); return; } return _ac.apply(this, arguments); }; }
+function p77MusHtml() {
+  const st = radioSt();
+  return `<small>MUSIC PLAYER · STASH HOUSE RADIO</small><b>${st.n}</b><p style="margin:2px 0 8px;opacity:.7">${st.d} · ${st.bpm} BPM</p>
+  <canvas id="p77Vis" width="560" height="120"></canvas>
+  <div class="p77mc"><button class="btn" data-p77m="-1">◀ PREV</button><button class="btn primary" data-p77m="0">${P77.musPaused ? '▶ PLAY' : '❚❚ PAUSE'}</button><button class="btn" data-p77m="1">NEXT ▶</button>
+    <label>VOLUME <input type="range" min="0" max="100" step="5" id="p77Vol" value="${P77.musPaused ? P77.musPaused : S.music}"></label><span id="p77Tm">0:00</span></div>
+  <div class="p77st">${RADIO.map(r => `<button class="${r.id === st.id ? 'on' : ''}" data-p77r="${r.id}"><b>${r.n}</b><small>${r.d}</small></button>`).join('')}</div>
+  <div class="onb-acts"><button class="btn" data-onb="x">CLOSE</button></div>`;
+}
+function p77MusWire(o) {
+  const box = o.querySelector('.onb-box'); box.innerHTML = p77MusHtml();
+  for (const b of box.querySelectorAll('[data-p77m]')) b.onclick = () => { const d = +b.dataset.p77m; try { sfx.ui(); } catch (e) {}
+    if (d === 0) { if (P77.musPaused) { S.music = P77.musPaused; P77.musPaused = 0; } else { P77.musPaused = S.music || 60; S.music = 0; } applySetting('music'); }
+    else { const i = RADIO.indexOf(radioSt()); radioSet(RADIO[(i + d + RADIO.length) % RADIO.length].id); P77.musT = 0; }
+    p77MusWire(o); };
+  for (const b of box.querySelectorAll('[data-p77r]')) b.onclick = () => { radioSet(b.dataset.p77r); P77.musT = 0; try { sfx.ui(); } catch (e) {} p77MusWire(o); };
+  const v = box.querySelector('#p77Vol'); v.oninput = () => { if (P77.musPaused) P77.musPaused = +v.value; else { S.music = +v.value; applySetting('music'); } };
+  for (const b of box.querySelectorAll('[data-onb]')) b.onclick = () => { o.remove(); P77.musOn = false; };
+}
+function p77Music() {
+  if ($('p77Music')) return $('p77Music');
+  const o = onbCard('', {}, false); o.classList.add('p77ov'); o.id = 'p77Music'; P77.musOn = true; P77.musT = 0; p77MusWire(o);
+  const t0 = performance.now(); let last = t0;
+  const loop = now => { if (!document.body.contains(o)) { P77.musOn = false; return; } const dt = (now - last) / 1000; last = now; P77.musT += dt; p77Vis(now / 1000); const tm = $('p77Tm'); if (tm) tm.textContent = `${Math.floor(P77.musT / 60)}:${String(Math.floor(P77.musT % 60)).padStart(2, '0')}`; requestAnimationFrame(loop); };
+  requestAnimationFrame(loop); return o;
+}
+function p77Vis(t) {
+  const c = $('p77Vis'); if (!c) return; const g = c.getContext('2d'), W = c.width, H = c.height, st = radioSt(), beat = 60 / st.bpm, ph = (t % beat) / beat, step = typeof MUS !== 'undefined' ? MUS.step | 0 : 0;
+  g.fillStyle = '#060a07'; g.fillRect(0, 0, W, H); const n = 40, bw = W / n;
+  const accent = (P77_THEME[S.menuTheme] || ['#7dff9a'])[0];
+  for (let i = 0; i < n; i++) { const f = i / n, pulse = Math.exp(-ph * 5) * (1 - f) * 0.8, wob = 0.5 + 0.5 * Math.sin(t * (3 + f * 9) + i * 1.7 + step * 0.4), v = P77.musPaused ? 0.03 : Math.min(1, 0.12 + pulse + wob * (0.25 + 0.35 * (1 - f)) * (0.6 + 0.4 * Math.sin(t * 0.7 + f * 4)));
+    const h = v * (H - 10); g.fillStyle = accent; g.globalAlpha = 0.35 + v * 0.65; g.fillRect(i * bw + 1, H - h, bw - 3, h); }
+  g.globalAlpha = 1;
+}
+addEventListener('keydown', e => { try { if (e.code !== 'KeyM' || e.repeat || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return; if (typeof curScreen === 'undefined' || !/^(menu|lobby|settings|career|locker)$/.test(curScreen) || inMatch()) return; if ($('p77Music')) { $('p77Music').remove(); P77.musOn = false; } else p77Music(); } catch (er) {} });
+
+/* ---------- lobby / career buttons for MY STUFF */
+function p77LobbyBtn() {
+  const lob = $('lobby'); if (!lob || lob.classList.contains('zl')) return; const card = $('lobPlayer'); if (!card || card.querySelector('.p77sb')) return;
+  const b = document.createElement('button'); b.className = 'mini p77sb'; b.textContent = 'MY STUFF'; b.onclick = ev => { ev.stopPropagation(); try { sfx.ui(); } catch (e) {} p77Stuff(); }; card.appendChild(b);
+}
+{ const _rl = renderLobby; renderLobby = function () { const r = _rl.apply(this, arguments); try { p77LobbyBtn(); } catch (e) {} return r; }; }
+{ const _rs = renderStats; renderStats = function () { const r = _rs.apply(this, arguments); try { const t = $('stTabs'); if (t && !t.querySelector('.p77sb')) { const b = document.createElement('button'); b.className = 'tab p77sb'; b.textContent = 'MY STUFF ▸'; b.onclick = () => { try { sfx.ui(); } catch (e) {} p77Stuff(); }; t.appendChild(b); } } catch (e) {} return r; }; }
+
+(function p77Css() {
+  const st = document.createElement('style'); st.id = 'p77css';
+  st.textContent = `
+#p77Ch{margin:6px 0 10px;border:1px solid rgba(255,255,255,.12)}#p77Ch canvas{display:block;width:100%;max-width:520px;height:auto}
+#p77Pad{margin:4px 0 12px;padding:8px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.25)}#p77Pad small{display:block;font:700 11px var(--fh,system-ui);letter-spacing:.14em;color:#9fc;margin-bottom:4px}
+.p77ov .onb-box{max-width:min(1100px,94vw);width:auto}
+.p77s{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:18px;margin:10px 0;text-align:left}
+.p77s h5{margin:0 0 6px;font:700 12px var(--fh,system-ui);letter-spacing:.14em;color:#9fc}
+.p77s .r{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.07);font:600 12px var(--fb,system-ui);position:relative}
+.p77s .r span{opacity:.65}.p77s .r em{grid-column:1/-1;font-style:normal;font-size:10px;opacity:.6}
+.p77s .r i{grid-column:1/-1;height:3px;background:linear-gradient(90deg,#7dff9a var(--p),rgba(255,255,255,.08) var(--p))}
+.p77bn{width:100%;margin-top:8px;border:1px solid rgba(255,255,255,.2)}
+.p77c{margin:10px 0;min-width:min(640px,90vw)}.p77c .c{display:grid;grid-template-columns:90px 1fr 130px 1fr 90px;align-items:center;gap:8px;padding:4px 0;font:600 13px var(--fb,system-ui)}
+.p77c .c span{text-align:center;font-size:11px;letter-spacing:.1em;opacity:.7}.p77c .c b{text-align:center}.p77c .c b.up{color:#7dff9a}
+.p77c .c i{height:8px;background:rgba(255,255,255,.07)}.p77c .c i.l{background:linear-gradient(270deg,#7dff9a var(--p),rgba(255,255,255,.07) var(--p))}.p77c .c i.rr{background:linear-gradient(90deg,#ff9a5a var(--p),rgba(255,255,255,.07) var(--p))}
+.p77c .c.h{border-bottom:1px solid rgba(255,255,255,.15)}
+#p77Vis{display:block;width:100%;max-width:560px;margin:0 auto;border:1px solid rgba(255,255,255,.1)}
+.p77mc{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0;flex-wrap:wrap}.p77mc label{font:600 11px var(--fb,system-ui);display:flex;gap:6px;align-items:center}
+.p77st{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:6px 0 10px}.p77st button{text-align:left;padding:7px 10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#dde;cursor:pointer}
+.p77st button.on{border-color:#7dff9a;background:rgba(125,255,154,.1)}.p77st button b{display:block;font-size:13px;color:#fff}.p77st button small{opacity:.6;font-size:10px}
+#lobPlayer .p77sb{position:absolute;right:8px;bottom:8px;z-index:2}`;
+  document.head.appendChild(st);
+})();
+/* ================================================================== 1.2.175 SOUND + LOOK (items 45-50 of the owner's 50)
+   45 HIT SOUND PACKS: S.hitPack classic / pop / thock / chime / arcade (GAMEPLAY tab, a preview plays when you pick one).
+   46 THUNDERSTORM ROUNDS in zombies: from round 4 about one round in four turns into a storm (rain, lightning every 5-9 s,
+      thunder; zombies a little faster), back to normal next round. Not on indoor maps.
+   47 BREAKABLE GLASS: windows built by wall() are now panes in one InstancedMesh; the first shot (or a blast) shatters a
+      pane (shards + sound), its collider goes and you can shoot / see through. They come back with brkReset (new match).
+      Local only (online everyone breaks their own copy).
+   48 CASINGS PILE UP: spent casings that come to rest stay on the floor (up to 300, one InstancedMesh) for the match.
+   49 FLASHLIGHTS on night maps: your gun light (one SpotLight, L toggles, setting S.flashlight) and bots carry a beam.
+   50 PHOTO MODE+: more filters, FRAMES (R cycles: NONE, FILM, POLAROID, CINEMA, STASH STAMP) drawn on screen and on the
+      saved picture. */
+const P77B = { pane: [], glass: null, pile: null, pileI: 0, pileN: 0, spot: null, beams: [], flashOn: true, stormR: 0, frame: 0, broke: 0 };
+if (S.hitPack === undefined) S.hitPack = 'classic'; DEFAULTS.hitPack = 'classic';
+if (S.zStorm === undefined) S.zStorm = true; DEFAULTS.zStorm = true;
+if (S.casePile === undefined) S.casePile = true; DEFAULTS.casePile = true;
+if (S.flashlight === undefined) S.flashlight = true; DEFAULTS.flashlight = true;
+try {
+  SCHEMA.GAMEPLAY.push({ k: 'hitPack', t: 'seg', name: 'HIT SOUNDS', hint: 'The sound when your bullets land', opts: [['classic', 'CLASSIC'], ['pop', 'POP'], ['thock', 'THOCK'], ['chime', 'CHIME'], ['arcade', 'ARCADE']] });
+  SCHEMA.GAMEPLAY.push({ k: 'zStorm', t: 'toggle', name: 'ZOMBIES STORM ROUNDS', hint: 'Some zombies rounds from round 4 come with a thunderstorm' });
+  SCHEMA.GAMEPLAY.push({ k: 'casePile', t: 'toggle', name: 'CASINGS PILE UP', hint: 'Spent casings stay on the floor for the match' });
+  SCHEMA.GAMEPLAY.push({ k: 'flashlight', t: 'toggle', name: 'FLASHLIGHTS AT NIGHT', hint: 'A light on your gun on night maps (L turns it on / off)' });
+} catch (e) {}
+
+/* ---------- 45 hit sound packs */
+const P77_HIT = {
+  pop: h => { tone(h ? 1500 : 900, 0.05, 0.12, 'sine', h ? 2400 : 1300); },
+  thock: h => { burst(0.04, h ? 1800 : 700, 0.3, 'bandpass'); tone(h ? 520 : 260, 0.05, 0.12, 'triangle'); },
+  chime: h => { tone(h ? 1976 : 1318, 0.12, 0.08, 'sine'); tone(h ? 2637 : 1760, 0.16, 0.05, 'sine', undefined, { delay: 0.03 }); },
+  arcade: h => { tone(h ? 880 : 660, 0.04, 0.09, 'square', h ? 1760 : 990); if (h) tone(1320, 0.05, 0.06, 'square', 2640, { delay: 0.05 }); },
+};
+{ const _h = sfx.hit; sfx.hit = function (head) { const f = P77_HIT[S.hitPack]; if (f) { try { f(!!head); } catch (e) {} return; } return _h.apply(this, arguments); }; }
+{ const _as = applySetting; applySetting = function (k) { const r = _as.apply(this, arguments); try { if (k === 'hitPack') { sfx.hit(false); setTimeout(() => sfx.hit(true), 260); } if (k === 'flashlight') p77FlashSet(); } catch (e) {} return r; }; }
+
+/* ---------- 46 thunderstorm rounds (zombies) */
+function p77StormOn() {
+  if (!S.zStorm) return false;
+  const m = MAPS[curMap] || {}; return !m.indoor;
+}
+{ const _zr = zombRound; zombRound = function () {
+  const r = _zr.apply(this, arguments);
+  try {
+    const was = P77B.stormR > 0; P77B.stormR = 0;
+    const roll = (typeof window !== 'undefined' && window.P77_STORM != null) ? !!window.P77_STORM : (Z.round >= 4 && ((Z.round * 2654435761) >>> 0) % 100 < 26);
+    if (roll && p77StormOn() && !Z.dogRound) {
+      P77B.stormR = Z.round; P77B.wx0 = GA.forceWx; GA.forceWx = 'rain'; ambStart(); GA.boltT = 2;
+      setTimeout(() => { try { showBanner('THUNDERSTORM', 'they move faster in the rain'); } catch (e) {} }, 1600);
+    } else if (was) { GA.forceWx = P77B.wx0 == null ? null : P77B.wx0; ambStart(); }
+  } catch (e) {}
+  return r;
+}; }
+{ const _lg = leaveGame; leaveGame = function () { if (P77B.stormR) { P77B.stormR = 0; try { GA.forceWx = P77B.wx0 == null ? null : P77B.wx0; } catch (e) {} } return _lg.apply(this, arguments); }; }
+function p77StormTick(dt) {
+  if (!P77B.stormR || G.state !== 'playing') return;
+  if (GA.boltT > 9) GA.boltT = 5 + Math.random() * 4;    // lightning much more often than plain rain
+  for (const e of enemies) if (e.zombie && !e.proxy) { if (!e.p77st) { e.p77st = 1; e.speed *= 1.12; } }
+}
+
+/* ---------- 47 breakable glass */
+{ const _w = wall; wall = function (x0, z0, x1, z1, h, key, o = {}) {
+  if (o.glass === false || window.P77_NOGLASS) return _w.apply(this, arguments);
+  _w.call(this, x0, z0, x1, z1, h, key, Object.assign({}, o, { glass: false }));
+  const y = o.y || 0, alongX = Math.abs(z1 - z0) < 0.01, sx = alongX ? Math.sign(x1 - x0) || 1 : 0, sz = alongX ? 0 : Math.sign(z1 - z0) || 1;
+  for (const hl of (o.holes || [])) {
+    if (!(hl.b > 0.5 && hl.h < 2 && !hl.open)) continue;
+    const c = hl.at, cx = x0 + sx * c, cz = z0 + sz * c;
+    const box = mkBox(cx, cz, alongX ? hl.w : 0.1, alongX ? 0.1 : hl.w, hl.h, { y: y + hl.b, walk: false }); boxes.push(box);
+    batchAdd('dark', new THREE.BoxGeometry(alongX ? hl.w + 0.06 : 0.08, 0.05, alongX ? 0.08 : hl.w + 0.06), mat4(cx, y + hl.b + hl.h / 2, cz), false);
+    P77B.pane.push({ x: cx, y: y + hl.b + hl.h / 2 + BUILD_YOFF, z: cz, w: hl.w, h: hl.h, ax: alongX, box, broken: false });
+  }
+}; }
+const _p77m = new THREE.Matrix4(), _p77q = new THREE.Quaternion(), _p77v = new THREE.Vector3(), _p77s = new THREE.Vector3();
+function p77PaneMat(p, gone) {
+  _p77v.set(p.x, p.y, p.z); _p77q.identity();
+  if (gone) _p77s.set(0.0001, 0.0001, 0.0001); else _p77s.set(p.ax ? p.w : 0.04, p.h, p.ax ? 0.04 : p.w);
+  return _p77m.compose(_p77v, _p77q, _p77s);
+}
+function p77GlassBuild() {
+  if (P77B.glass) { scene.remove(P77B.glass); P77B.glass.geometry.dispose(); P77B.glass = null; }
+  const n = P77B.pane.length; if (!n) return;
+  const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), MAT.windowGlass, n);
+  for (let i = 0; i < n; i++) m.setMatrixAt(i, p77PaneMat(P77B.pane[i], false));
+  m.instanceMatrix.needsUpdate = true; m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; m.name = 'p77glass';
+  scene.add(m); P77B.glass = m;
+}
+{ const _lm = loadMap; loadMap = function (id) {
+  const fresh = !(curMap === (MAPS[id] ? id : DEFAULT_MAP) && boxes.length);
+  if (fresh) P77B.pane = [];
+  const r = _lm.apply(this, arguments);
+  if (fresh) { try { p77GlassBuild(); } catch (e) { reportError(e); } try { p77PileClear(); } catch (e) {} try { p77FlashMap(); } catch (e) {} }
+  return r;
+}; }
+function p77Break(i, quiet) {
+  const p = P77B.pane[i]; if (!p || p.broken) return false; p.broken = true; P77B.broke++;
+  if (P77B.glass) { P77B.glass.setMatrixAt(i, p77PaneMat(p, true)); P77B.glass.instanceMatrix.needsUpdate = true; }
+  const k = boxes.indexOf(p.box); if (k >= 0) { boxes.splice(k, 1); boxGridDirty = true; }
+  if (!quiet) {
+    try { _p77v.set(p.x, p.y, p.z); chunks('metal', _p77v, 12, 3.4, 0.7); chunks('spark', _p77v, 3, 2, 0.15); } catch (e) {}
+    try { const v = typeof at === 'function' ? at(p.x, p.z, 1) : 1; burst(0.28, 5200, 0.34 * v, 'highpass'); for (let j = 0; j < 4; j++) tone(3000 + Math.random() * 2500, 0.08, 0.04 * v, 'sine', undefined, { delay: 0.05 + j * 0.06 }); } catch (e) {}
+  }
+  return true;
+}
+const _p77ray = new THREE.Raycaster();
+function p77ShotGlass() {
+  if (!P77B.glass || !P77B.pane.length) return;
+  camera.updateMatrixWorld(); _p77v.set(0, 0, -1).applyQuaternion(camera.quaternion);
+  _p77ray.set(camera.position, _p77v); _p77ray.far = 120;
+  const hit = _p77ray.intersectObject(P77B.glass, false).find(h => !P77B.pane[h.instanceId].broken); if (!hit) return;
+  _p77ray.far = hit.distance - 0.05; if (_p77ray.intersectObjects(wallMeshes, false).length) return;
+  p77Break(hit.instanceId);
+}
+{ const _sh = shoot; shoot = function () { try { if (G.state === 'playing' && WEAPONS[G.cur] && !WEAPONS[G.cur].proj) p77ShotGlass(); } catch (e) {} return _sh.apply(this, arguments); }; }
+{ const _ex = explode; explode = function (p, src, R = 8) {
+  try { const r2 = Math.pow(Math.max(2, R * 0.6), 2); for (let i = 0; i < P77B.pane.length; i++) { const q = P77B.pane[i]; if (!q.broken && (q.x - p.x) ** 2 + (q.y - (p.y || 0)) ** 2 + (q.z - p.z) ** 2 < r2) p77Break(i); } } catch (e) {}
+  return _ex.apply(this, arguments);
+}; }
+function p77GlassReset() {
+  let n = 0; for (let i = 0; i < P77B.pane.length; i++) { const p = P77B.pane[i]; if (!p.broken) continue; p.broken = false; n++; if (boxes.indexOf(p.box) < 0) boxes.push(p.box); if (P77B.glass) P77B.glass.setMatrixAt(i, p77PaneMat(p, false)); }
+  if (n) { boxGridDirty = true; if (P77B.glass) P77B.glass.instanceMatrix.needsUpdate = true; }
+}
+{ const _br = brkReset; brkReset = function () { try { p77GlassReset(); } catch (e) {} try { p77PileClear(); } catch (e) {} return _br.apply(this, arguments); }; }
+
+/* ---------- 48 casings pile up */
+const P77_PILE = 300;
+function p77PileClear() { P77B.pileI = 0; P77B.pileN = 0; if (P77B.pile) P77B.pile.count = 0; }
+function p77PileTick() {
+  if (!S.casePile || !casings.length) return;
+  if (!P77B.pile) { const c0 = casings[0].m; const m = new THREE.InstancedMesh(c0.geometry, c0.material, P77_PILE); m.count = 0; m.frustumCulled = false; m.name = 'p77pile'; scene.add(m); P77B.pile = m; }
+  for (const c of casings) {
+    if (!c.on || c.p77k) { if (!c.on) c.p77k = 0; continue; }
+    const pos = c.m.position, fl = TERR.on ? TH(pos.x, pos.z) + 0.02 : 0.02;
+    if (c.life < 0.12 && pos.y <= fl + 0.25 && Math.abs(c.vy) < 1.5) {
+      c.p77k = 1; c.m.rotation.x = Math.PI / 2; c.m.updateMatrix();
+      P77B.pile.setMatrixAt(P77B.pileI, c.m.matrix); P77B.pileI = (P77B.pileI + 1) % P77_PILE; P77B.pileN = Math.min(P77_PILE, P77B.pileN + 1);
+      P77B.pile.count = P77B.pileN; P77B.pile.instanceMatrix.needsUpdate = true;
+    }
+  }
+}
+{ const _sm = startMatch; startMatch = function () { p77PileClear(); return _sm.apply(this, arguments); }; }
+
+/* ---------- 49 flashlights on night maps */
+function p77IsNight() { const m = MAPS[curMap] || {}; return !!(m.night || /_night$/.test(curMap || '')); }
+function p77FlashMap() {
+  const night = p77IsNight();
+  if (night && !P77B.spot) { const s = new THREE.SpotLight(0xfff1d6, 0, 34, 0.42, 0.55, 1.4); s.castShadow = false; s.name = 'p77spot'; P77B.spot = s; }
+  if (P77B.spot) { if (night) { scene.add(P77B.spot); scene.add(P77B.spot.target); } else { scene.remove(P77B.spot); scene.remove(P77B.spot.target); } }
+  for (const b of P77B.beams) b.visible = false;
+}
+function p77FlashSet() { if (P77B.spot && !S.flashlight) P77B.spot.intensity = 0; }
+addEventListener('keydown', e => {
+  if (e.code !== 'KeyL' || e.repeat || G.state !== 'playing' || !p77IsNight() || !S.flashlight) return;
+  if (M && M.hh) return;   // HORDE uses L
+  const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+  P77B.flashOn = !P77B.flashOn; try { tone(P77B.flashOn ? 1900 : 1500, 0.03, 0.06, 'square'); } catch (er) {}
+});
+let P77_BEAMGEO = null, P77_BEAMMAT = null;
+function p77Beam(i) {
+  if (P77B.beams[i]) return P77B.beams[i];
+  if (!P77_BEAMGEO) {
+    P77_BEAMGEO = new THREE.ConeGeometry(1.6, 9, 14, 1, true); P77_BEAMGEO.translate(0, -4.5, 0); P77_BEAMGEO.rotateX(-Math.PI / 2);   // apex at 0, opens along +z
+    P77_BEAMMAT = new THREE.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  }
+  const m = new THREE.Mesh(P77_BEAMGEO, P77_BEAMMAT); m.frustumCulled = false; m.visible = false; m.name = 'p77beam'; scene.add(m); P77B.beams[i] = m; return m;
+}
+function p77FlashTick() {
+  const on = p77IsNight() && S.flashlight && G.state === 'playing';
+  const s = P77B.spot;
+  if (s) {
+    if (on && P77B.flashOn && !G.dead) {
+      camera.updateMatrixWorld(); _p77v.set(0.18, -0.16, -0.2).applyQuaternion(camera.quaternion).add(camera.position); s.position.copy(_p77v);
+      _p77s.set(0, 0, -10).applyQuaternion(camera.quaternion).add(camera.position); s.target.position.copy(_p77s); s.target.updateMatrixWorld();
+      s.intensity = 2.2 + Math.random() * 0.05;
+    } else s.intensity = 0;
+  }
+  let n = 0;
+  if (on) for (const e of enemies) {
+    if (n >= 10 || !e.group || e.dead || e.hp <= 0 || e.zombie || !e.rig || e.proxyBoss) continue;
+    const m = p77Beam(n++); m.visible = true;
+    m.position.set(e.group.position.x, e.group.position.y + 1.38, e.group.position.z); m.rotation.set(0, e.group.rotation.y, 0);
+  }
+  for (let i = n; i < P77B.beams.length; i++) P77B.beams[i].visible = false;
+}
+
+/* ---------- 50 photo mode+ */
+PHOTO_FILT.push(['DUSK', 'sepia(.25) saturate(1.4) hue-rotate(-20deg) brightness(.92) contrast(1.1)'], ['MINT', 'hue-rotate(40deg) saturate(1.2) brightness(1.05)'], ['FADED FILM', 'sepia(.2) contrast(.85) brightness(1.08) saturate(.8)'], ['NIGHT VISION', 'grayscale(1) sepia(1) hue-rotate(60deg) saturate(3) brightness(1.1) contrast(1.2)'], ['HIGH CONTRAST', 'contrast(1.6) saturate(1.2)']);
+const P77_FRAMES = ['NONE', 'FILM', 'POLAROID', 'CINEMA', 'STASH STAMP'];
+function p77FrameDraw(g, W, H, k) {
+  const f = P77_FRAMES[k]; if (!f || f === 'NONE') return;
+  g.save();
+  if (f === 'FILM') {
+    const b = Math.round(H * 0.07); g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, W, b); g.fillRect(0, H - b, W, b);
+    g.fillStyle = '#e8dcc0'; const hw = b * 0.34, hh = b * 0.42; for (let x = b * 0.4; x < W; x += b * 0.9) { g.fillRect(x, (b - hh) / 2, hw, hh); g.fillRect(x, H - b + (b - hh) / 2, hw, hh); }
+    g.fillStyle = '#f0a040'; g.font = `bold ${Math.round(b * 0.28)}px monospace`; g.fillText('ASHFALL 400  ' + (PHOTO.saved | 0 + 1) + 'A', b * 1.5, H - b * 0.12);
+  } else if (f === 'POLAROID') {
+    const m = Math.round(Math.min(W, H) * 0.045); g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, W, m); g.fillRect(0, 0, m, H); g.fillRect(W - m, 0, m, H); g.fillRect(0, H - m * 3.2, W, m * 3.2);
+    g.fillStyle = '#333'; g.font = `${Math.round(m * 0.9)}px "Segoe Script", cursive`; g.fillText(((MAPS[curMap] || {}).name || curMap || '').toString().toLowerCase() + ' · ' + new Date().toLocaleDateString(), m * 1.4, H - m * 1.2);
+  } else if (f === 'CINEMA') {
+    const b = Math.round((H - W / 2.39) / 2); if (b > 0) { g.fillStyle = '#000'; g.fillRect(0, 0, W, b); g.fillRect(0, H - b, W, b); }
+  } else if (f === 'STASH STAMP') {
+    const r = Math.min(W, H) * 0.11, cx = W - r * 1.4, cy = H - r * 1.4; g.translate(cx, cy); g.rotate(-0.22);
+    g.strokeStyle = 'rgba(125,255,154,.85)'; g.lineWidth = r * 0.07; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(0, 0, r * 0.78, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = 'rgba(125,255,154,.9)'; g.textAlign = 'center'; g.font = `bold ${Math.round(r * 0.3)}px sans-serif`; g.fillText('ASHFALL', 0, -r * 0.08); g.font = `bold ${Math.round(r * 0.16)}px sans-serif`; g.fillText('CERTIFIED DANK · BETA', 0, r * 0.28);
+  }
+  g.restore();
+}
+function p77FrameOv() {
+  let c = $('p77Frame'); const k = P77B.frame;
+  if (!PHOTO.on || !k) { if (c) c.style.display = 'none'; return; }
+  if (!c) { c = document.createElement('canvas'); c.id = 'p77Frame'; c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:55;pointer-events:none'; document.body.appendChild(c); }
+  c.style.display = ''; c.width = innerWidth; c.height = innerHeight; const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); p77FrameDraw(g, c.width, c.height, k);
+}
+{ const _pk = photoKey; photoKey = function (e) {
+  if (PHOTO.on && e.code === 'KeyR') { e.stopPropagation(); e.preventDefault(); P77B.frame = (P77B.frame + 1) % P77_FRAMES.length; p77FrameOv(); photoUi(); return; }
+  return _pk.apply(this, arguments);
+}; }
+{ const _pu = photoUi; photoUi = function () {
+  _pu.apply(this, arguments); const ui = $('photoUi'); if (!ui || !PHOTO.help) return;
+  const sp = ui.querySelector('span'); if (sp && !/R frame/.test(sp.innerHTML)) sp.innerHTML = sp.innerHTML.replace(' · ENTER save', ` · R frame: <i>${P77_FRAMES[P77B.frame]}</i> · ENTER save`);
+}; }
+function p77PhotoCanvas() {
+  renderFrame(); const src = renderer.domElement, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const g = c.getContext('2d'); g.filter = PHOTO_FILT[PHOTO.filt][1] || 'none'; g.drawImage(src, 0, 0); g.filter = 'none'; p77FrameDraw(g, c.width, c.height, P77B.frame); return c;
+}
+{ const _ps = photoSave; photoSave = function () {
+  if (!P77B.frame) return _ps.apply(this, arguments);
+  try {
+    const c = p77PhotoCanvas(); P77B.lastShot = c;
+    if (!window.P74_NODL) { const a = document.createElement('a'); a.download = `darkzone-${curMap}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`; a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); }
+    PHOTO.saved = (PHOTO.saved | 0) + 1; try { sfx.ui(); achAdd('photos'); } catch (e) {}
+  } catch (e) { reportError(e); }
+}; }
+{ const _pe = photoEnd; photoEnd = function () { const r = _pe.apply(this, arguments); p77FrameOv(); return r; }; }
+
+/* ---------- tick */
+{ const _t = tick; tick = function (dt) {
+  const r = _t.apply(this, arguments);
+  try { p77StormTick(dt || 0.016); } catch (e) {}
+  try { p77PileTick(); } catch (e) {}
+  try { p77FlashTick(); } catch (e) {}
+  return r;
+}; }
+window.P77B_GET = () => P77B;
 };
 </script>
 <script>
