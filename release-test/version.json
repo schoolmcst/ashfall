@@ -1,9 +1,10 @@
 {
- "version": "1.2.168",
+ "version": "1.2.169",
  "notes": [
-  "BETA: THE MAPS ARE FULLY DRESSED - every multiplayer map (all 18, day and night) now has props along its walls, furnished rooms, posters and graffiti, lamps and awnings over doors, wires and string lights between buildings, benches, bins and street lamps in the open, clutter on the roofs and puddles, stains, litter and cracks on the ground",
-  "BETA: every map keeps its lanes, doorways, spawns and objectives clear - props only stand against walls with room to walk in front of them"
+  "BETA: LIVING MAPS - fans, steam, flags, hanging lamps, doors that swing as you pass, bottles and cans you can shoot, birds that scatter, flickering neon, puddle ripples, light shafts, area names, TURN BACK at the edge, planes and trains in the distance",
+  "BETA: GUN FEEL - last-shot ping, barrel smoke when hot, echo indoors and out, sniper bolt rack, dry-fire click, mag check, shell sounds by surface, breathing while aiming, gun tucks in at walls",
+  "BETA: HUD - kill double tick, stacking damage numbers, teammate tags with health, enemy RELOADING tags, grenade warning icon, compass, streak bar, XP ticks, LAST ALIVE in S&D, heartbeat in the last 10 s of a close match"
  ],
- "sha256": "07cfef927b82ccf9a71cf3a149da741390074e132161b77db88a523f9ef962c4",
+ "sha256": "f977a16b733201ea9fae8ddbc8a4394ed749e221aaeeb5459b531dbfdc9d42e2",
  "minApp": "1.0.0"
 }

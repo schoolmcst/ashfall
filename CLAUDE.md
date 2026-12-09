@@ -152,6 +152,18 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.169 TEST (owner: "think of 100 small things to polish the game" -> "do all"; items 1-30 of 100, A maps / B gun feel / C HUD).
+  p169a.js LIVING MAPS (S.mapLife, state MPL): wrappers record mapdress pieces (mpdWallAC, acUnit, ventStack, manhole, puddleD, posters,
+  wallLamp, MPD_IT table tops; mapdress.js calls mpdDoorHook for doorways) and a loadMap wrapper runs mplBuild: spinning fans, steam,
+  waving flags, swinging hanging lamps, hinged DOORS that rock when people pass (creak), SHOOTABLES (bottles/cans/paper; mplShot from a
+  shoot wrapper), BIRDS (3 InstancedMeshes; mplBirdScare from shoot/botShoot/explode), night NEON words (dead letter, flicker), puddle
+  rings on steps, day light shafts, edge fog + #mplEdge TURN BACK, #mplArea names (MPL_AREAS per theme, 3x3 grid), background plane/car/
+  train/siren. mplTick in a tick wrapper (culled by camera distance). p169b.js GUN FEEL (state GFL): last-shot ping, heat + barrel smoke,
+  indoor slap / outdoor tail echo, bolt rack on snipers, dry fire (startReload wrapper, #gfEmpty), mag check pose on a full mag, reload
+  rattle by fill, casing sounds by surface (gfSurf raycast), ADS breathing, wall tuck. p169c.js HUD (state HCU; HC is hhcoop's): kill double
+  tick, stacking damage numbers (brfgNum replaced), teammate tags + health (BT_STYLE_OF suffix when present), enemy RELOADING tags,
+  grenade icons hcNades (edge-pinned, beep), compass #hcCmp (S.compass), streak bar, XP ticks (updateMatch wrapper), #hcLast LAST ALIVE in
+  S&D, body.hcUrgent + heartbeat in the last 10 s of a close match. Test s_p169 (MAP, SHOTS=dir p169_*).
 - 1.2.168 PUBLIC (owner said send it) (owner: "go over the maps and make them way better, full prop it out"). mapdress.js (after map_stashw, before breakable):
   wraps the build of every rotation map in MPD_CFG (18: the 14 day maps + 4 night remasters) and runs mapDress(id) after it, before
   flushBatches/buildNav. Per map a theme (MPD_THEMES urban/industrial/harbour/desert/snow/farm/office/ruins/grow) + wet/lamps/den/open/gnd.

@@ -296,6 +296,7 @@ function mapDress(id) {
       }
       if (hd % 4 < 2) B((hd >>> 5) % 2 ? 'rubber' : 'cloth3', alongX ? Math.min(1.3, f - 0.2) : 0.6, 0.02, alongX ? 0.6 : Math.min(1.3, f - 0.2), cx + nx * 0.45, y + 0.01, cz + nz * 0.45, 0, 0, 0, false);
       st.doors = (st.doors || 0) + 1;
+      if (typeof mpdDoorHook === 'function') try { mpdDoorHook(cx, cz, y, f, lint, nx, nz, alongX, sg, hd); } catch (e) {}
     }
     const off = 0.03;
     for (let s = -L / 2 + 1.2; s <= L / 2 - 1.2; s += 3.3) {
