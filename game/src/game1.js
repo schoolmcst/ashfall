@@ -89,7 +89,7 @@ function updatePlayer(dt) {
   if (G.reloading) speed *= 0.85;
   if (G.downed) speed *= 0.22;   // LAST TOKE squads: crawling
   if (prone) speed *= 0.25;
-  speed *= (typeof rulesSpeed === 'function' ? rulesSpeed() : 1) * fuSpeed() * (typeof heistSlow === 'function' ? heistSlow() : 1);   // FIELD UPGRADE: RUSH; THE HEIST: carrying a bag
+  speed *= (typeof rulesSpeed === 'function' ? rulesSpeed() : 1) * fuSpeed() * (typeof heistSlow === 'function' ? heistSlow() : 1) * (typeof p75Speed === 'function' ? p75Speed() : 1);   // FIELD UPGRADE: RUSH; THE HEIST: carrying a bag
   const wx = -Math.sin(P.yaw) * fwd + Math.cos(P.yaw) * str, wz = -Math.cos(P.yaw) * fwd - Math.sin(P.yaw) * str;
   const wl = Math.hypot(wx, wz) || 1, mag = Math.min(1, wl);
   const tx = moving ? wx / wl * speed * mag : 0, tz = moving ? wz / wl * speed * mag : 0;
