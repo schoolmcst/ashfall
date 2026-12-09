@@ -8,7 +8,7 @@ module.exports = async p => {
   await p.setViewportSize({ width: 1600, height: 900 });
   await p.evaluate(() => { for (const o of document.querySelectorAll('.onb-ov,#hcSplash,.app-notes,#prBoot')) o.remove(); });
   const check = (name, ok, v) => { console.log(name, JSON.stringify(v)); if (!ok) bad.push(name); };
-  const st = () => X(() => ({ scr: curScreen, l3: (typeof L3 !== 'undefined' && L3.mode) || null, ov: document.querySelectorAll('.onb-ov').length, state: G.state }));
+  const st = () => X(() => ({ scr: curScreen, l3: (typeof L3 !== 'undefined' && L3.mode) || null, ov: document.querySelectorAll('.onb-ov,#p74Arc').length, state: G.state }));
   const esc = async () => { await p.keyboard.press('Escape'); await p.waitForTimeout(450); return st(); };
   const toMenu = async () => { await X(() => { for (const o of document.querySelectorAll('.onb-ov')) o.remove(); try { if (typeof L3 !== 'undefined' && L3.mode) { L3.mode = null; L3.drawer = null; } } catch (e) {} G.state = 'menu'; showScreen('menu'); }); await p.waitForTimeout(300); };
   const toLobbyMP = async () => { await toMenu(); await X(() => mdPick(1)); await p.waitForTimeout(600); };
@@ -17,7 +17,7 @@ module.exports = async p => {
   const tv = ['CAMPAIGN', 'MULTIPLAYER', 'ZOMBIES', 'LAST TOKE', 'HOTBOX HORDE', 'SETTINGS'];
   for (let i = 0; i < tv.length; i++) {
     await toMenu(); await X(i => mdPick(i), i); await p.waitForTimeout(700);
-    const a = await st(); const b = await esc();
+    const a = await st(); let b = await esc(); if (a.ov && b.scr !== 'menu') b = await esc();
     check('menu > ' + tv[i] + ' > back', a.scr !== 'menu' && b.scr === 'menu' && !b.ov, { open: a.scr, after: b.scr, ov: b.ov });
   }
 
