@@ -152,6 +152,24 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.172 TEST (items 23-50 of the owner's 50, the rest). p173a.js MODES + MAPS (P73): rulesRows wrapper adds WEATHER (P73_WX ->
+  GA.forceWx + ambStart in a startMatch wrapper), ONE SHOT KILLS (hurtPlayer/damageEnemy wrappers 9999) and NO HUD (body.p73nohud);
+  HIGH NOON p73Noon (ffa 1v1 pistols, first to 10, P73_NOON_MAPS; card [data-noon] on the PLAYLIST via renderPlaylist wrapper); map
+  events once per offline match p73EvStart train/siren/blackout (#p73Dark/#p73Red; botsHear wrapper x0.45 in the train, p72StepTick
+  muted in the siren; blackout night maps only); S&D FINAL KILLCAM (potgWanted/potgPlay wrappers, P73.final); S&D PRACTICE
+  p73DrillStart plant|defuse from the range pause menu (aimPauseButtons wrapper, PROG.sndpr bests); zombies story tracker #p73Ee in
+  the pause menu; MAP RECORDS PROG.mapRec (endMatch wrapper; career #p73Rec, lobby #lrMap line). p173b.js PROGRESS (P73B): THE PLUG'S
+  TRACK P73_TRACK (wkPay wrapper, PROG.wkTot/wkGot, .p73tr on the weekly screen); FEAT trophies P73_FEATS in ACH (banners ach_ft_*,
+  p73Feats at endMatch); mastery colour badge in the kill feed (feedLine wrapper, grindHas); SEASON RECAP #p73Sr (PROG.sr); GIFT A SKIN
+  p73GiftMake -> DZG1- codes, p73GiftRedeem (PROG.giftIn), locker .p73gb; FIRST WIN OF THE DAY +2500 (progMatchXP wrapper, PROG.fwd, not
+  zombies/surv); COLLECTION LOG #p73Col; kill milestones P73_MILES (achAdd wrapper). p174a.js MENUS (P74): CONTINUE (#ctTile first on
+  the TV; ashfall.continue from a startMatch wrapper), pinned modes S.pinModes (.p74pin star, pinned first), SETTINGS PROFILES
+  (#p74Prof, ashfall.sprof.v1), SCREENSHOT bind 'shot' F8 (renderFrame wrapper, no HUD; P74_NODL skips the download), PATCH NOTES
+  ARCHIVE #p74Arc (search + marks; the news TV or the settings button), the news TV glows NEW after a patch (ashfall.seenver).
+  p174b.js SOUND + LOOK (P74B): zombies music building through the round (S.zMusic), distant gunfire in MP, THE BACK ROOM WINDOW
+  (p74bWindow, real hour; P74_HOUR overrides), bodies/dropped guns sink over their last 1.5 s (updateDying wrapper), rain drips +
+  puddles growing (MPL.puddles), breath on snow maps and heat haze on dustwater (GA.shim[3]). Tests: tests go through GS_EV startMatch
+  (window.__A.startMatch skips wrappers). Tests s_p173, s_p174.
 - 1.2.171 TEST (owner: "think of 50 more" -> "do all"; items 1-22, A online / B gun play / C bots). p172a.js ONLINE (P72): MD_ITEMS gets
   REJOIN MATCH (#rjTile) + PLAY AGAIN (#paTile: leaveGame wrapper saves the online slot in ashfall.playagain for 120 s, p72PaGo joins it
   like rjGo); rejoin popup 3.5 s after launch; rjGo wrapper sets LA_OFF/FLY_OFF for 15 s and restores the class (ashfall.rj.cls);
