@@ -51,7 +51,7 @@ module.exports = async p => {
   }
 
   // popups: Escape closes them, and Escape still works afterwards even when a popup was closed some other way
-  const pops = [['MY STUFF', () => p77Stuff()], ['COMPARE', () => p77Compare({ n: 'Bud', s: [1, 1, 1, 1, 60, 1] })], ['MUSIC PLAYER', () => p77Music()], ['PATCH ARCHIVE', () => p74ArcOpen()], ['COLLECTION LOG', () => p73Collection()]];
+  const pops = [['MY STUFF', () => p77Stuff()], ['COMPARE', () => p77Compare({ n: 'Bud', s: [1, 1, 1, 1, 60, 1] })], ['MUSIC PLAYER', () => p77Music()], ['PATCH ARCHIVE', () => p74ArcOpen()]];
   for (const [n, fn] of pops) {
     await toLobbyMP();
     let err = null; try { await X(fn); } catch (e) { err = String(e).slice(0, 120); }

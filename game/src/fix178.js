@@ -42,3 +42,11 @@ onbCard = function (html, acts, menuOnly = true) {
   };
 }
 window.FX178_GET = () => FX178;
+// goBack for screens that only had their own BACK button (THE GROW OP, TROPHIES) and the patch notes archive popup
+{ const _g = goBack; goBack = function () {
+    const arc = document.getElementById('p74Arc'); if (arc) { arc.remove(); return; }
+    if (curScreen === 'growop') { actions('gr-back'); return; }
+    if (curScreen === 'trophies') { const b = document.querySelector('#trophies [data-p2t="back"], [data-p2t="back"]'); if (b) b.click(); else showScreen('menu'); return; }
+    return _g.apply(this, arguments);
+}; }
+addEventListener('keydown', e => { if (e.code !== 'Escape') return; const arc = document.getElementById('p74Arc'); if (!arc) return; e.preventDefault(); e.stopPropagation(); arc.remove(); }, true);

@@ -116,7 +116,7 @@ function p7SearchBox() {
   const w = document.createElement('div'); w.className = 'p7find'; w.innerHTML = '<input id="p7Find" placeholder="SEARCH SETTINGS" spellcheck="false" autocomplete="off"><button class="btn" id="p7FindX" title="Clear">✕</button>';
   tabs.parentNode.insertBefore(w, tabs);
   const i = w.querySelector('input');
-  i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') { i.value = ''; P7.q = ''; renderSettings(); i.blur(); } };
+  i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') { const had = !!i.value; i.value = ''; P7.q = ''; i.blur(); if (had) renderSettings(); else goBack(); } };
   i.onkeyup = e => e.stopPropagation();
   i.oninput = () => { P7.q = i.value; renderSettings(); document.querySelectorAll('#tabs .tab').forEach(t => t.classList.toggle('dim', !!P7.q)); };
   w.querySelector('button').onclick = () => { i.value = ''; P7.q = ''; renderSettings(); document.querySelectorAll('#tabs .tab').forEach(t => t.classList.remove('dim')); };
