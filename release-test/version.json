@@ -1,10 +1,9 @@
 {
- "version": "1.2.175",
+ "version": "1.2.176",
  "notes": [
-  "BETA: BACK OUT OF EVERYTHING - Escape / B now backs out of every screen and popup",
-  "BETA: GUNSMITH - backing out goes to WEAPON SELECT, then straight out (no more old class panel)",
-  "BETA: fixed popups that stopped Escape working until a restart; THE GROW OP, TROPHIES and the patch notes archive back out; Escape in an empty settings search goes back"
+  "BETA: KILLCAM fixed - small KILLED BY card at the bottom with the whole soldier, the killer stands still and aims at where you went down, camera further back, HUD hidden",
+  "BETA: CONTROLLER - tap B to crouch, HOLD B to go prone (a tap no longer drops you prone); B while prone gets you up to a crouch"
  ],
- "sha256": "382d1a00c1e0cfb5785699d703b0c7bc4e74e8f19c4a5bd712e2cc05cca924b2",
+ "sha256": "9381579fabf8ae3c9b0ca20c36200b2b4d4f957628f3ffead1f57bda9e7dc6ee",
  "minApp": "1.0.0"
 }

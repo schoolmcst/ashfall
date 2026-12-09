@@ -152,6 +152,15 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.176 TEST (owner: "fix the kill cam it still looks funny" + "on controller you have to hold down B to prone, I am clicking it to crouch and proning").
+  fix179.js (last): the KILLED BY card was thrown to the top as a full-width 4:1 block (pro163c/solplus3 set .kc-card position:relative
+  over head.html's absolute) and the killer picture showed only legs: back to a small card at the bottom, picture on its right. Killcam:
+  killcamView replaced (camera 2.05 m back, 0.82 side, 0.42 up, slow push in, look target 12% toward his head); the killer is pinned
+  where he stood, turned to where you died, e.aim 1, no spawn-shield bubble (fx179Pin from killcamView + animEnemy and p8Bubble
+  wrappers); body.fx179kc hides #hud/#cross/#tac*/#p9Kf, the respawn ring moves to the top. CONTROLLER: ui.js keeps pad.crouchHeld (the
+  real button); movement.js prone hold reads it (before it read pad.crouch, which stays true after a TOGGLE tap, so every tap went prone
+  after 0.45 s); B while prone = up to a crouch (pad.proneUp stops the hold re-proning until released). Test s_fix179 (fake gamepad,
+  killcam card/pose/HUD); pictures test/_kcshot.js (MAP, DIST, TIMES, SHOTS -> kc_*.png).
 - 1.2.175 PUBLIC (owner said send it) (owner: "check that everything works and you can back out of any screen; when I back out of the gunsmith I get put in the old one").
   fix178.js (last): l3Close wrapper: Escape / pad B in the GUNSMITH goes back to WEAPON SELECT, and from WEAPON SELECT straight out of
   the loadout screen (never the old class panel; L3_CLASSIC keeps the old way; drawers, perks and the class compare close as before).
