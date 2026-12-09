@@ -90,7 +90,8 @@ function mvProne(dt, crouch) {
   const key = kb('prone'), press = key && !MOV.proneH; MOV.proneH = key;
   if (P.noJumpT > 0) P.noJumpT -= dt;
   // a controller: hold CROUCH half a second
-  if (pad.crouch && pad.on && !P.slideT) { MOV.padHold = (MOV.padHold || 0) + dt; if (MOV.padHold > 0.45 && !P.prone && !MOV.padDone) { MOV.padDone = true; P.prone = true; } } else { MOV.padHold = 0; MOV.padDone = false; }
+  if (!pad.crouchHeld) pad.proneUp = false;
+  if (pad.crouchHeld && pad.on && !P.slideT && !pad.proneUp) { MOV.padHold = (MOV.padHold || 0) + dt; if (MOV.padHold > 0.45 && !P.prone && !MOV.padDone) { MOV.padDone = true; P.prone = true; } } else { MOV.padHold = 0; MOV.padDone = false; }
   if (press && !G.downed && !(typeof VH !== 'undefined' && VH.me)) {
     if (P.prone) P.prone = false;
     else if (MOV.sprintPrev && P.onGround && Math.hypot(P.vx, P.vz) > 5) {   // DIVE

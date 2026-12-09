@@ -464,7 +464,7 @@ function pollPad(dt) {
   let gp = null; for (const g of list) { if (g && g.connected) { gp = g; break; } }
   if (!gp) {
     if (pad.on) { pad.on = false; showMsg('CONTROLLER DISCONNECTED'); }
-    pad.gp = null; pad.mx = pad.my = pad.lx = pad.ly = 0; pad.fire = pad.ads = pad.jump = pad.sprint = pad.crouch = false; prevBtn = []; return;
+    pad.gp = null; pad.mx = pad.my = pad.lx = pad.ly = 0; pad.fire = pad.ads = pad.jump = pad.sprint = pad.crouch = pad.crouchHeld = false; prevBtn = []; return;
   }
   if (!pad.on) { pad.on = true; showMsg('CONTROLLER CONNECTED'); }
   pad.gp = gp;
@@ -491,7 +491,9 @@ function pollPad(dt) {
   if (adsNow && !pad.ads) startAdsSnap();
   pad.ads = adsNow; pad.jump = playing && down(pb('jump'));
   if (playing) {
-    if (S.padCrouch === 'hold') pad.crouch = down(pb('crouch')); else if (press(pb('crouch'))) pad.crouch = !pad.crouch;
+    pad.crouchHeld = down(pb('crouch'));   // the real button: HOLD it to go prone (movement.js); a tap only crouches
+    if (press(pb('crouch')) && P.prone) { P.prone = false; pad.crouch = true; pad.proneUp = true; }   // prone: a tap gets you up to a crouch
+    else if (S.padCrouch === 'hold') pad.crouch = down(pb('crouch')); else if (press(pb('crouch'))) pad.crouch = !pad.crouch;
     if (press(pb('reload')) && !G.interactTxt) startReload();
     if (press(pb('swap'))) cycleWeapon(1);
     VOICE.ptt = down(14);   // push to talk: D-pad left
@@ -507,7 +509,7 @@ function pollPad(dt) {
     else if (press(sb)) pad.sprint = !pad.sprint;
     if (pad.sprint && (pad.crouch && press(pb('crouch')))) pad.sprint = false;
   } else {
-    pad.crouch = false;
+    pad.crouch = pad.crouchHeld = false;
     if (curScreen || navModal()) menuPad(dt, mx, my, ly, press, down);
   }
   if (!playing || (S.padSprint !== 'hold' && Math.hypot(mx, my) < 0.3)) pad.sprint = false;
