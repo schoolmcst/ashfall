@@ -1,9 +1,13 @@
 {
- "version": "1.2.168",
+ "version": "1.2.170",
  "notes": [
-  "BETA: THE MAPS ARE FULLY DRESSED - every multiplayer map (all 18, day and night) now has props along its walls, furnished rooms, posters and graffiti, lamps and awnings over doors, wires and string lights between buildings, benches, bins and street lamps in the open, clutter on the roofs and puddles, stains, litter and cracks on the ground",
-  "BETA: every map keeps its lanes, doorways, spawns and objectives clear - props only stand against walls with room to walk in front of them"
+  "BETA: MENUS - hover sounds, a breadcrumb at the top, menus remember your last tab, changed settings get a dot and a reset button, flip your player card, right-click to quick equip in the locker, an OWNED filter and COLLECTION % in the shop.",
+  "BETA: BOTS - difficulty names SOBER to BLAZED, bots call out, each bot has a playstyle, fairer spawns, they flinch from blasts, crouch near bomb sites, check corners, reload after kills and throw grenades at campers.",
+  "BETA: MODES - zombies stagger on headshots and lose limbs, chalk round numbers, LAST TOKE players-left counter with TOP 10 / FINAL 3 and glowing loot, HORDE wave ring and plant alarm arrow, louder Prop Hunt whistles near the end, a bomb light, a capture meter, 1 KILL TO WIN, health bars on range dummies.",
+  "BETA: PROGRESS - NEXT UNLOCK card, daily login streak (DZ on days 3, 5 and 7), swinging charms, pick your title, a kill counter on your gun, a battle pass slider, a prestige cinematic, favourite camos.",
+  "BETA: SOUND - footsteps by stance, music dips while aiming, ear ring after blasts, rain on roofs and room tone, UI and voice volume, teammate down and spawn cues, a radio on the menu.",
+  "BETA: ACCESS - stick sensitivity, toggle aim on controller, enemy colour choice, bigger hit markers, mono audio, fewer flashes, hold to skip, a controller stick test and button map. PERFORMANCE - camo warm-up, fewer saves, smoother online players, a better error report."
  ],
- "sha256": "07cfef927b82ccf9a71cf3a149da741390074e132161b77db88a523f9ef962c4",
+ "sha256": "9b02efc6ea9f49aaba0d0459c557d86af865eea9b1089789e7374259775ff41c",
  "minApp": "1.0.0"
 }

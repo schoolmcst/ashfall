@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.170 TEST (items 31-100 of the owner's 100; with 1.2.169 that is all 100). p170a.js MENUS (state MNU): hover pitch, breadcrumb
+- 1.2.170 PUBLIC (owner said send it; includes 1.2.169) (items 31-100 of the owner's 100; with 1.2.169 that is all 100). p170a.js MENUS (state MNU): hover pitch, breadcrumb
   #mnuCrumb, remembered tabs, changed-setting dot + reset, countdown voice, tip pictures (MAPSHOTS[map] is an array), card flip mnuFlip,
   locker right-click quick equip, shop OWNED filter + COLLECTION %, smooth scroll. p170b.js BOTS (BT): difficulty names SOBER..BLAZED,
   callouts via sqvSay, personalities (botRoleInit wrapper, window.BT_STYLE_OF), fair spawns, blast flinch, crouch near sites, corner
@@ -168,7 +168,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   timings in lnReport, remote player extrapolation in netTick (max 0.2 s, untested online). Already there before: locker drag (61),
   rumble (85), prop culling (92), perf graph (96). Nav cache (95) measured not needed (buildNav ~20-50 ms). 99 faster rejoin not done.
   p169a: TURN BACK / area names only on MPD_CFG maps outside range/zombies/camp/hh/br. Tests s_p170, s_p171.
-- 1.2.169 TEST (owner: "think of 100 small things to polish the game" -> "do all"; items 1-30 of 100, A maps / B gun feel / C HUD).
+- 1.2.169 PUBLIC (owner said send it) (owner: "think of 100 small things to polish the game" -> "do all"; items 1-30 of 100, A maps / B gun feel / C HUD).
   p169a.js LIVING MAPS (S.mapLife, state MPL): wrappers record mapdress pieces (mpdWallAC, acUnit, ventStack, manhole, puddleD, posters,
   wallLamp, MPD_IT table tops; mapdress.js calls mpdDoorHook for doorways) and a loadMap wrapper runs mplBuild: spinning fans, steam,
   waving flags, swinging hanging lamps, hinged DOORS that rock when people pass (creak), SHOOTABLES (bottles/cans/paper; mplShot from a
