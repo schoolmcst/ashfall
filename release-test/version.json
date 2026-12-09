@@ -1,11 +1,10 @@
 {
- "version": "1.2.174",
+ "version": "1.2.175",
  "notes": [
-  "BETA: 2 new maps THE LAUNDROMAT + THE CAR WASH; new modes SHARPSHOOTER + HOTBOX KING; NIGHT match rule; LAST TOKE RESURGENCE; zombies SPEEDRUN timer",
-  "BETA: RIBBONS, GUN STORIES, animated mastery + ranked season cards, RETICLES, weekly BOUNTY BOARD, 2X XP TOKENS",
-  "BETA: controller LAYOUT PRESETS, MENU COLOUR, crosshair preview, MY STUFF, COMPARE with a friend, MUSIC PLAYER",
-  "BETA: HIT SOUND packs, zombies THUNDERSTORM rounds, BREAKABLE GLASS, casings pile up, FLASHLIGHTS at night, photo mode FRAMES + filters"
+  "BETA: BACK OUT OF EVERYTHING - Escape / B now backs out of every screen and popup",
+  "BETA: GUNSMITH - backing out goes to WEAPON SELECT, then straight out (no more old class panel)",
+  "BETA: fixed popups that stopped Escape working until a restart; THE GROW OP, TROPHIES and the patch notes archive back out; Escape in an empty settings search goes back"
  ],
- "sha256": "b5a97a9397bb847270ea638fa7d36d9a786e67cc893404a2ab34498cef58b6ba",
+ "sha256": "382d1a00c1e0cfb5785699d703b0c7bc4e74e8f19c4a5bd712e2cc05cca924b2",
  "minApp": "1.0.0"
 }
