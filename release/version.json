@@ -1,13 +1,15 @@
 {
- "version": "1.2.170",
+ "version": "1.2.172",
  "notes": [
-  "BETA: MENUS - hover sounds, a breadcrumb at the top, menus remember your last tab, changed settings get a dot and a reset button, flip your player card, right-click to quick equip in the locker, an OWNED filter and COLLECTION % in the shop.",
-  "BETA: BOTS - difficulty names SOBER to BLAZED, bots call out, each bot has a playstyle, fairer spawns, they flinch from blasts, crouch near bomb sites, check corners, reload after kills and throw grenades at campers.",
-  "BETA: MODES - zombies stagger on headshots and lose limbs, chalk round numbers, LAST TOKE players-left counter with TOP 10 / FINAL 3 and glowing loot, HORDE wave ring and plant alarm arrow, louder Prop Hunt whistles near the end, a bomb light, a capture meter, 1 KILL TO WIN, health bars on range dummies.",
-  "BETA: PROGRESS - NEXT UNLOCK card, daily login streak (DZ on days 3, 5 and 7), swinging charms, pick your title, a kill counter on your gun, a battle pass slider, a prestige cinematic, favourite camos.",
-  "BETA: SOUND - footsteps by stance, music dips while aiming, ear ring after blasts, rain on roofs and room tone, UI and voice volume, teammate down and spawn cues, a radio on the menu.",
-  "BETA: ACCESS - stick sensitivity, toggle aim on controller, enemy colour choice, bigger hit markers, mono audio, fewer flashes, hold to skip, a controller stick test and button map. PERFORMANCE - camo warm-up, fewer saves, smoother online players, a better error report."
+  "BETA: 50 MORE, PARTS 2+3 (modes, maps, progress, menus, sound, look)",
+  "HIGH NOON 1v1 pistol duels, CUSTOM MATCH weather, ONE SHOT KILLS and NO HUD rules",
+  "Map events: freight train, air raid drill, power cut on night maps; S&D FINAL KILLCAM and S&D PRACTICE races",
+  "Zombies story tracker in the pause menu, map records in career stats",
+  "THE PLUG'S TRACK, 6 feat trophies, mastery badges in the kill feed, season recap, first win of the day +2,500 XP",
+  "GIFT A SKIN with one-time codes, collection log, kill milestone banners",
+  "CONTINUE on the TV, pinned modes, settings profiles, screenshot key (F8), patch notes archive with search",
+  "Zombies music that builds each round, distant gunfire, a real-time window in THE BACK ROOM, bodies sink, rain drips and puddles, breath in the snow, heat haze"
  ],
- "sha256": "9b02efc6ea9f49aaba0d0459c557d86af865eea9b1089789e7374259775ff41c",
+ "sha256": "6a766eb8a01e525a9fdb90aebc498db8f98bbdbc9a311b7a88e93e39808c65c4",
  "minApp": "1.0.0"
 }
