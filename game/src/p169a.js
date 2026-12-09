@@ -143,7 +143,7 @@ function mplShot(org, dir, range) {
 { const _bs = botShoot; botShoot = function (e) { try { if (e && e.group) mplBirdScare(e.group.position.x, e.group.position.z, 24); } catch (er) {} return _bs.apply(this, arguments); }; }
 { const _ex = explode; explode = function (p) { try { mplBirdScare(p.x, p.z, 45); for (const r of MPL.react) if (r.live && Math.hypot(r.x - p.x, r.z - p.z) < 5) { if (r.kind === 'can') { r.fly = 1; r.vx = (r.x - p.x) * 2; r.vz = (r.z - p.z) * 2; r.vy = 5; r.spin = 20; } else { r.live = false; r.o.visible = false; } } } catch (e) {} return _ex.apply(this, arguments); }; }
 // reset what was shot at the start of a match
-{ const _sm = startMatch; startMatch = function () { try { for (const r of MPL.react) { r.live = true; r.fly = 0; r.o.visible = true; r.o.position.set(r.x, r.y, r.z); r.o.rotation.set(0, r.o.rotation.y, 0); } } catch (e) {} return _sm.apply(this, arguments); }; }
+{ const _sm = startMatch; startMatch = function () { try { for (const id of ["mplArea", "mplEdge"]) { const el = $(id); if (el) el.classList.remove("on"); } MPL.area = ""; } catch (e) {} try { for (const r of MPL.react) { r.live = true; r.fly = 0; r.o.visible = true; r.o.position.set(r.x, r.y, r.z); r.o.rotation.set(0, r.o.rotation.y, 0); } } catch (e) {} return _sm.apply(this, arguments); }; }
 // ---------------------------------------------------------------- 4 birds
 function mplBirdsBuild(roofs) {
   const body = new THREE.SphereGeometry(0.07, 6, 4); body.scale(1, 0.8, 1.7); const wing = new THREE.BufferGeometry();
@@ -227,7 +227,7 @@ function mplFog() {
 function mplEdgeTick(dt) {
   const P0 = PLAYRECT; if (!P0) return; const d = Math.min(P.x - P0[0], P0[1] - P.x, P.z - P0[2], P0[3] - P.z), k = clamp(1 - (d - 0.6) / 3.4, 0, 1);
   if (MPL.fog) { MPL.fog.g.visible = k > 0.01; MPL.fog.mat.opacity = k * 0.75; MPL.fog.mat.color.copy(scene.fog ? scene.fog.color : MPL.fog.mat.color); }
-  let el = $('mplEdge'); const show = k > 0.35 && G.state === 'playing' && !(M && M.br);
+  let el = $('mplEdge'); const show = k > 0.35 && G.state === 'playing' && M && !M.br && !['range', 'zomb', 'camp', 'hh', 'surv'].includes(M.mode) && !!MPD_CFG[curMap];
   if (show && !el) { el = document.createElement('div'); el.id = 'mplEdge'; el.innerHTML = '<b>TURN BACK</b><small>EDGE OF THE PLAY AREA</small>'; document.body.appendChild(el); }
   if (el) { el.classList.toggle('on', show); el.style.setProperty('--k', k.toFixed(2)); }
 }
@@ -238,7 +238,7 @@ function mplAreaName() {
   const off = mplHash(curMap.length, curMap.charCodeAt(0), 41) % 9; return L[(gz * 3 + gx + off) % 9];
 }
 function mplAreaTick(dt) {
-  if (!(G.state === 'playing' && M && !M.br && !(M.mode === 'range'))) return; const a = mplAreaName(); if (!a) return;
+  if (!(G.state === 'playing' && M && !M.br && !['range', 'camp', 'hh'].includes(M.mode))) { const el = $('mplArea'); if (el) el.classList.remove('on'); MPL.areaT = 0; return; } const a = mplAreaName(); if (!a) return;
   if (a !== MPL.area) { MPL.area = a; let el = $('mplArea'); if (!el) { el = document.createElement('div'); el.id = 'mplArea'; document.body.appendChild(el); }
     el.innerHTML = `<small>${(MAPS[curMap] || {}).name || ''}</small><b>${a}</b>`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); MPL.areaT = 3.2; }
   if (MPL.areaT > 0 && (MPL.areaT -= dt) <= 0) { const el = $('mplArea'); if (el) el.classList.remove('on'); }
@@ -285,7 +285,7 @@ function mplTick(dt) {
   for (const s of MPL.shafts) { if (!near(s.x, s.z, 35)) continue; const a = s.pts.geometry.attributes.position; for (let i = 0; i < a.count; i++) { a.array[i * 3 + 1] += Math.sin(T * 0.5 + i) * 0.0015 + 0.0008; a.array[i * 3] += Math.sin(T * 0.3 + i * 2) * 0.0008; if (a.array[i * 3 + 1] > s.H) a.array[i * 3 + 1] = 0.2; } a.needsUpdate = true; }
   mplBirdTick(dt); mplNeonTick(dt);
 }
-{ const _tk = tick; tick = function (dt) { const r = _tk.apply(this, arguments); try { if (mplOn() && (G.state === 'playing' || G.state === 'paused' || G.state === 'respawning' || G.state === 'spectate')) { mplTick(dt); if (G.state === 'playing' && M && M.mode !== 'zomb') mplBgTick(dt); mplEdgeTick(dt); mplAreaTick(dt); } else { const el = $('mplEdge'); if (el) el.classList.remove('on'); } } catch (e) { reportError(e); } return r; }; }
+{ const _tk = tick; tick = function (dt) { const r = _tk.apply(this, arguments); try { if (mplOn() && (G.state === 'playing' || G.state === 'paused' || G.state === 'respawning' || G.state === 'spectate')) { mplTick(dt); if (G.state === 'playing' && M && M.mode !== 'zomb') mplBgTick(dt); mplEdgeTick(dt); mplAreaTick(dt); } else { for (const id of ['mplEdge', 'mplArea']) { const el = $(id); if (el) el.classList.remove('on'); } } } catch (e) { reportError(e); } return r; }; }
 (() => { const s = document.createElement('style'); s.textContent = `
 #mplEdge{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;transition:opacity .3s;background:radial-gradient(ellipse at center,transparent 45%,rgba(200,210,215,calc(var(--k,0)*.5)) 100%)}
 #mplEdge.on{opacity:1}#mplEdge b{position:absolute;left:50%;top:30%;transform:translateX(-50%);font:800 30px var(--fh,Rajdhani),sans-serif;letter-spacing:6px;color:#ffd24a;text-shadow:0 2px 6px #000}

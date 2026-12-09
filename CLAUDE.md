@@ -152,6 +152,22 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.170 TEST (items 31-100 of the owner's 100; with 1.2.169 that is all 100). p170a.js MENUS (state MNU): hover pitch, breadcrumb
+  #mnuCrumb, remembered tabs, changed-setting dot + reset, countdown voice, tip pictures (MAPSHOTS[map] is an array), card flip mnuFlip,
+  locker right-click quick equip, shop OWNED filter + COLLECTION %, smooth scroll. p170b.js BOTS (BT): difficulty names SOBER..BLAZED,
+  callouts via sqvSay, personalities (botRoleInit wrapper, window.BT_STYLE_OF), fair spawns, blast flinch, crouch near sites, corner
+  check, reload after a kill, camper grenade, winners crouch. p170c.js MODES (MQ): zombies headshot stagger + limbs (mqLimbs) + chalk
+  round #mqRound; LAST TOKE #mqLeft, TOP 10 / FINAL 3, loot glow discs + legendary beam; HORDE ring #mqHh + plant arrow #mqPlant; Prop
+  Hunt whistles + PING taunt; S&D bomb light + whine; TURF WAR #mqCap; FFA 1 KILL TO WIN; range dummy health bars. p171a.js PROGRESS
+  (PG7): NEXT UNLOCK #pg7Next, daily streak PROG.login (250/500/1000 DZ on days 3/5/7; PG7_NOLOGIN), charm physics, title PROG.ttl
+  (prcTitle wrapper), kill counter plate PROG.kcg[gun], coins fly to the wallet, #bpScrub, prestige cinematic #prsCin, favourite camos
+  PROG.favC + S.favRand. p171b.js SOUND (SND7): stance footsteps, music duck (ADS / low HP), ear ring S.earRing, rain on roof + room tone
+  S.roomTone, S.uiVol / S.voiceVol, teammate death/spawn cues, results crowd, radio widget #sndRadio. p171c.js ACCESS + PERF (P7J):
+  S.srSens, S.padToggleAds, S.enemyCol, S.hitSize, S.mono, S.lessFlash, HOLD TO SKIP (HSK, S.holdSkip, HSK_OFF; wraps updateHold/laSkip/
+  tzSkip), stick test + button map #p7jPad, camo warm-up, saves skip identical JSON, memory guard, err box COPY ALL + last 3, STARTUP
+  timings in lnReport, remote player extrapolation in netTick (max 0.2 s, untested online). Already there before: locker drag (61),
+  rumble (85), prop culling (92), perf graph (96). Nav cache (95) measured not needed (buildNav ~20-50 ms). 99 faster rejoin not done.
+  p169a: TURN BACK / area names only on MPD_CFG maps outside range/zombies/camp/hh/br. Tests s_p170, s_p171.
 - 1.2.169 TEST (owner: "think of 100 small things to polish the game" -> "do all"; items 1-30 of 100, A maps / B gun feel / C HUD).
   p169a.js LIVING MAPS (S.mapLife, state MPL): wrappers record mapdress pieces (mpdWallAC, acUnit, ventStack, manhole, puddleD, posters,
   wallLamp, MPD_IT table tops; mapdress.js calls mpdDoorHook for doorways) and a loadMap wrapper runs mplBuild: spinning fans, steam,

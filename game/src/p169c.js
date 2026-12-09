@@ -57,7 +57,7 @@ function hcNades() {
 // ---------- 26 compass
 const HC_DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 function hcCompass() {
-  let el = $('hcCmp'); const on = S.compass && G.state === 'playing' && M && M.mode !== 'zomb' && !(typeof IN !== 'undefined' && IN.on);
+  let el = $('hcCmp'); const on = S.compass && G.state === 'playing' && M && M.mode !== 'zomb' && !M.hh && !(typeof IN !== 'undefined' && IN.on);
   if (!on) { if (el) el.style.display = 'none'; return; }
   if (!el) { el = document.createElement('div'); el.id = 'hcCmp'; el.innerHTML = '<div class="hc-strip"></div><div class="hc-mk"></div><div class="hc-c"></div><b class="hc-deg"></b>'; document.body.appendChild(el); }
   el.style.display = '';
@@ -112,8 +112,8 @@ function hcClock(dt) {
 { const _tk = tick; tick = function (dt) { const r = _tk.apply(this, arguments); try { if (!G.noRender) { hcTags(dt); hcNades(); hcCompass(); hcStreak(); } if (G.state !== 'playing' && document.body.classList.contains('hcUrgent')) document.body.classList.remove('hcUrgent'); } catch (e) { reportError(e); } return r; }; }
 (() => { const s = document.createElement('style'); s.textContent = `
 #dmgNums b.bump{animation:hcBump .18s ease-out}@keyframes hcBump{0%{scale:1.35}100%{scale:1}}
-#hcTags{position:fixed;left:0;top:0;pointer-events:none;z-index:5}#hcTags>div{position:absolute;left:0;top:0;margin:-24px 0 0 -40px;width:80px;text-align:center;font:700 11px var(--fb,sans-serif);letter-spacing:1px;text-shadow:0 1px 2px #000}
-#hcTags .hc-m b{display:block;color:#bfe9ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hcTags .hc-m i{display:block;height:3px;margin:2px 14px 0;background:rgba(0,0,0,.55)}#hcTags .hc-m u{display:block;height:100%;background:#7dff9a;text-decoration:none}
+#hcTags{position:fixed;left:0;top:0;pointer-events:none;z-index:5}#hcTags>div{position:absolute;left:0;top:0;margin:-24px 0 0 -70px;width:140px;text-align:center;font:700 11px var(--fb,sans-serif);letter-spacing:1px;text-shadow:0 1px 2px #000}
+#hcTags .hc-m b{display:block;color:#bfe9ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hcTags .hc-m i{display:block;height:3px;margin:2px 44px 0;background:rgba(0,0,0,.55)}#hcTags .hc-m u{display:block;height:100%;background:#7dff9a;text-decoration:none}
 #hcTags .hc-m.dn b{color:#ff8a7a}#hcTags .hc-r b{color:#ffd24a;font-size:10px;letter-spacing:2px}#hcTags .hc-r i{display:none}
 #hcNade{position:fixed;left:0;top:0;pointer-events:none;z-index:8}#hcNade>div{position:absolute;left:0;top:0;margin:-22px 0 0 -22px;width:44px;text-align:center;color:#ffb03a;filter:drop-shadow(0 1px 2px #000)}
 #hcNade svg{width:30px;height:30px}#hcNade b{display:block;font:800 11px var(--fh,sans-serif)}#hcNade .hot{color:#ff4a3a;animation:hcHot .3s infinite alternate}@keyframes hcHot{to{transform-origin:center;opacity:.55}}
