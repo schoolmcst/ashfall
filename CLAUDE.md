@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.173 TEST (owner: "think of 50 more" -> "do all"; items 1-22: A online/social, B gun play, C bots). p175a.js SOCIAL (P75): EMBLEM
+- 1.2.173 PUBLIC (owner said send it) (owner: "think of 50 more" -> "do all"; items 1-22: A online/social, B gun play, C bots). p175a.js SOCIAL (P75): EMBLEM
   PROG.emb {p: 256 chars 0-3, c: 3 colours} (p75EmbOpen #p75Emb editor, USE THE LEAF; p75EmbUrl canvas, p75EmbPack 146 hex for the friend card
   eb / presence x5.eb -> en.p75eb; playerCard + nameHtml wrappers), LOOKING FOR CREW board + FRIEND ACTIVITY (PROG.feed from p75FeedScan of
   PROG.p75snap: mastery camos, prestige, level/10, trophies) in socialHtml via p75SocialExtra; friend cards lf/af/cm/eb (socMyCard wrapper,

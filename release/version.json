@@ -1,15 +1,10 @@
 {
- "version": "1.2.172",
+ "version": "1.2.173",
  "notes": [
-  "BETA: 50 MORE, PARTS 2+3 (modes, maps, progress, menus, sound, look)",
-  "HIGH NOON 1v1 pistol duels, CUSTOM MATCH weather, ONE SHOT KILLS and NO HUD rules",
-  "Map events: freight train, air raid drill, power cut on night maps; S&D FINAL KILLCAM and S&D PRACTICE races",
-  "Zombies story tracker in the pause menu, map records in career stats",
-  "THE PLUG'S TRACK, 6 feat trophies, mastery badges in the kill feed, season recap, first win of the day +2,500 XP",
-  "GIFT A SKIN with one-time codes, collection log, kill milestone banners",
-  "CONTINUE on the TV, pinned modes, settings profiles, screenshot key (F8), patch notes archive with search",
-  "Zombies music that builds each round, distant gunfire, a real-time window in THE BACK ROOM, bodies sink, rain drips and puddles, breath in the snow, heat haze"
+  "BETA: FRIENDS - LOOKING FOR CREW board, 1V1 CHALLENGE a friend, your own EMBLEM (16x16 editor), COMMENDS after a match, READY UP in private lobbies (starts by itself when all are ready), REMATCH vote, FRIEND ACTIVITY",
+  "GUNS - AKIMBO pistols, UNDERBARREL LAUNCHER for rifles (N / LB+RB), BAYONET, DRAGON'S BREATH shells, RIOT SHIELD field upgrade, TACTICAL SPRINT (double-tap sprint), bots spot your LASER, REALISM rule (no ammo count, jams)",
+  "BOTS - smoke before pushing, buddies flank, you can hear them shout RELOADING / HE'S WEAK, NEMESIS bots, they throw your grenades back, they retake lost flags, BOT SKILLS rule (mixed / rising / pick each bot)"
  ],
- "sha256": "6a766eb8a01e525a9fdb90aebc498db8f98bbdbc9a311b7a88e93e39808c65c4",
+ "sha256": "0a336cb30a254a230fb40ed0edd4dac52afe4856b24e9dce359c69e3a7d2d1b3",
  "minApp": "1.0.0"
 }
