@@ -1,9 +1,10 @@
 {
- "version": "1.2.176",
+ "version": "1.2.177",
  "notes": [
-  "BETA: KILLCAM fixed - small KILLED BY card at the bottom with the whole soldier, the killer stands still and aims at where you went down, camera further back, HUD hidden",
-  "BETA: CONTROLLER - tap B to crouch, HOLD B to go prone (a tap no longer drops you prone); B while prone gets you up to a crouch"
+  "BETA: KILLCAM REPLAY - the killcam now replays your death: you see your own soldier, the killer's shots and you going down",
+  "BETA: NEW MODE HOT BOX - 6v6 team deathmatch on three tiny maps, 1.5 s respawns, first to 50 (offline and online)",
+  "BETA: NEW MAPS THE SMOKE SHACK (backyard grow), THE ROLLING TRAY (dispensary rooftop at night), THE DRIVE-THRU (kiosk lot)"
  ],
- "sha256": "9381579fabf8ae3c9b0ca20c36200b2b4d4f957628f3ffead1f57bda9e7dc6ee",
+ "sha256": "df4304b593676b3e91f551bf3b96b15548511aec7d108ae90aaf04610dbdf366",
  "minApp": "1.0.0"
 }

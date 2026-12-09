@@ -152,6 +152,16 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.177 TEST (owner: "make sure the kill cam actually shows your death; make 3 maps like that famous tiny map but each its own design, a mode
+  called HOT BOX"). fix180.js: KILLCAM REPLAY - startDeathCam wrapper takes the last FX180.len (2.4) s of POTG.buf (potg.js recording) and
+  builds your soldier (fx180Ghost: makeEnemy + splApply(splLook()) + your class gun/atts/camo); updateDeathCam wrapper plays it before the
+  old push-in (dc.rp; you move as recorded, the killer at his recorded spot via dc.kcPos, his shots in the last 0.62 s = flashes/tracers/
+  sound, last 0.5 s slow), then fx180Die pushes you into `dying` (ragdoll when S.ragdoll); kcYou hidden while dc.rp. No recording (no
+  frames, noRender tests) = the old killcam. window.FX180_OFF. hotbox.js: modes 'hbx' (offline, creditKill wrapper adds team score) and
+  'ohbx' (online, base 'tdm'), 6v6, respawn 1.5, 50 kills, 5 min; maps HBX_MAPS smokeshack (backyard grow, dusk) / rollingtray (rooftop,
+  night) / drivethru (kiosk lot, noon), all hidden + hbOnly, play +-13.6, arena 18, mirrored north/south; pickMapFor wrapper sends HOT BOX
+  only to them; mvStart/mvWinner wrappers keep online votes on them. s_map's bot sim runs tdm, so on these maps it plays another map
+  (ignore its sim numbers). Test s_hotbox; pictures test/_kcshot.js (walks you before the death now).
 - 1.2.176 PUBLIC (owner said send it) (owner: "fix the kill cam it still looks funny" + "on controller you have to hold down B to prone, I am clicking it to crouch and proning").
   fix179.js (last): the KILLED BY card was thrown to the top as a full-width 4:1 block (pro163c/solplus3 set .kc-card position:relative
   over head.html's absolute) and the killer picture showed only legs: back to a small card at the bottom, picture on its right. Killcam:
