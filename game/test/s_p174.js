@@ -36,7 +36,7 @@ module.exports = async p => {
   // 46 distant gunfire
   const dg = await X(() => { P74B.gunT = 0; P74B.lastGun = null; G.state = 'playing'; p74bGunTick(0.1); return P74B.lastGun; }); check('distant gunfire', dg && dg.d >= 120, dg);
   // 48 bodies sink
-  const bs = await X(() => { const e = enemies.find(x => x.entry && !isFriend(x) && x.hp > 0); damageEnemy(e, 9999, false, new THREE.Vector3(0, 0, -1), false, 'player'); const d = dying[dying.length - 1]; if (!d) return null; const y0 = d.e.group.position.y; d.t = (d.rd ? 14 : 12) - 1.2; const n = P74B.sinks; for (let i = 0; i < 10; i++) updateDying(1 / 30); return { sunk: y0 - (d.e.group ? d.e.group.position.y : y0), n: P74B.sinks - n }; });
+  const bs = await X(() => { const e = enemies.find(x => x.entry && !isFriend(x) && x.hp > 0); e.spawnProt = 0; damageEnemy(e, 9999, false, new THREE.Vector3(0, 0, -1), false, 'player'); const d = dying[dying.length - 1]; if (!d) return null; const y0 = d.e.group.position.y; d.t = (d.rd ? 14 : 12) - 1.2; const n = P74B.sinks; for (let i = 0; i < 10; i++) updateDying(1 / 30); return { sunk: y0 - (d.e.group ? d.e.group.position.y : y0), n: P74B.sinks - n }; });
   check('bodies sink', bs && bs.sunk > 0.05 && bs.n === 1, bs);
   // 49 rain
   await X(() => { GA.forceWx = 'rain'; ambStart(); });

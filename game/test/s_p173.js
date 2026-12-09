@@ -42,7 +42,7 @@ module.exports = async p => {
 
   // in a match: weather rule, one shot, no hud, events
   await startMatch('tdm', { score: 999, time: 10, perTeam: 3, players: 6, custom: true, map, rules: Object.assign({}, { hp: 100, speed: 1, regen: true, streaks: true, nades: true, weap: 'class' }, { wx: 'rain', oneshot: true, nohud: true }) });
-  const mr = await X(() => { const e = enemies.find(x => x.entry && !isFriend(x) && x.hp > 0); const h0 = e.hp; damageEnemy(e, 1, false, new THREE.Vector3(0, 0, -1), false, 'player'); return { wx: GA.forceWx, nohud: document.body.classList.contains('p73nohud'), one: p73Rule('oneshot'), drop: h0 - e.hp, dead: !(e.hp > 0) }; });
+  const mr = await X(() => { const e = enemies.find(x => x.entry && !isFriend(x) && x.hp > 0); e.spawnProt = 0; const h0 = e.hp; damageEnemy(e, 1, false, new THREE.Vector3(0, 0, -1), false, 'player'); return { wx: GA.forceWx, nohud: document.body.classList.contains('p73nohud'), one: p73Rule('oneshot'), drop: h0 - e.hp, dead: !(e.hp > 0) }; });
   check('rules in match', mr.wx === 'rain' && mr.nohud && mr.one && (mr.dead || mr.drop > 50), mr); await shot('nohud_rain');
   await startMatch('tdm', { score: 999, time: 10, perTeam: 3, players: 6, custom: true, map });
   const ev = await X(() => { const nh = document.body.classList.contains('p73nohud'); p73EvStart('train'); const t = P73.ev && P73.ev.k; p73EvEnd(); p73EvStart('siren'); for (let i = 0; i < 20; i++) p73EvTick(0.05); const red = +document.getElementById('p73Red').style.opacity;
