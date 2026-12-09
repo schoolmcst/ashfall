@@ -901,6 +901,7 @@ function updateModeHud(force) {
     if (M.kc || M.dom || M.ru) info = m2HudInfo();
     if (M.inf) info = infHud();
     if (M.gf) info = gfHud();
+    if (M.p76ss || M.hk) info = p76Info();   // SHARPSHOOTER / HOTBOX KING (p176a.js)
     if (M.mode === 'snd' && M.snd) { const sn = M.snd; info = `ROUND ${sn.round} · ${sn.att === M.myTeam ? 'ATTACK' : 'DEFEND'} · ALIVE ${aliveCount(M.myTeam)} v ${aliveCount(1 - M.myTeam)}${sn.bomb ? ' · BOMB AT ' + sn.bomb.n : ''}`; }
   } else {
     const key = M.mode === 'gun' ? e => e.level : e => e.kills;
