@@ -50,10 +50,12 @@ module.exports = async p => {
   check('cook', ck !== null && Math.abs(ck - 1.2) < 0.05, ck);
   await X(() => { G.grenades = 3; G.nadeHold = G.time - 1.0; }); await p.waitForTimeout(250); await shot('cook'); await X(() => { G.nadeHold = null; });
   // 11 lunge
+  await X(() => { for (const e of enemies) e.spawnProt = 0; try { P73.ev = null; P73.evDone = true; } catch (er) {} });
   const lu = await X(() => { const e = enemies.find(x => x.entry && !isFriend(x)); const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); e.group.position.set(P.x + fx * 3.6, P.y, P.z + fz * 3.6); e.goal = null; G.meleeT = 0; G.swapT = 0; G.throwT = 0;
     const x0 = P.x, z0 = P.z; melee(); const L = !!P72B.lunge; for (let i = 0; i < 12; i++) updatePlayer(1 / 60); return { L, moved: Math.hypot(P.x - x0, P.z - z0) }; });
   check('lunge', lu.L && lu.moved > 0.8, lu);
   // 12 ammo box from a kill
+  await X(() => { for (const e of enemies) e.spawnProt = 0; try { P73.ev = null; P73.evDone = true; } catch (er) {} });
   await p.waitForTimeout(400);
   const am = await X(() => { const e = enemies.find(x => x.entry && !isFriend(x) && x.hp > 0); const n0 = P72B.boxes.length; damageEnemy(e, 9999, false, new THREE.Vector3(0, 0, -1), false, 'player'); const n1 = P72B.boxes.length; if (!n1) return { n0, n1 };
     const b = P72B.boxes[n1 - 1]; const w = WEAPONS[G.cur]; w.reserve = 0; P.x = b.g.position.x; P.z = b.g.position.z; P.y = b.g.position.y; G.state = 'playing'; p72BoxTick(0.016); return { n0, n1, res: w.reserve, left: P72B.boxes.length }; });
@@ -70,11 +72,13 @@ module.exports = async p => {
   check('ricochet', rc > 0, rc);
 
   // ---- C
+  await X(() => { for (const e of enemies) e.spawnProt = 0; try { P73.ev = null; P73.evDone = true; } catch (er) {} });
   const bo = await X(() => { p72Pair(); const pairs = enemies.filter(e => e.buddy).length; const e = enemies.find(x => x.buddy && x.hp > 0 && x.buddy.hp > 0 && !isFriend(x)); if (!e) return { pairs };
     const b = e.buddy; b.tgt = null; damageEnemy(e, 9999, false, new THREE.Vector3(0, 0, -1), false, 'player'); return { pairs, trade: b.lkpWho === 'P' }; });
   check('buddy trade', bo.pairs >= 2 && bo.trade, bo);
   const ua = await X(() => { M.teamScore = [M.myTeam === 0 ? 10 : 0, M.myTeam === 0 ? 0 : 10]; P72C.uavT = 0; P72C.uavOn = 0; p72UavTick(0.016); return { on: P72C.uavOn, el: !!document.getElementById('p72Uav') }; });
   check('enemy uav', ua.on > 0 && ua.el, ua); await shot('uav'); await X(() => { P72C.uavOn = 0.01; p72UavTick(0.02); M.teamScore = [0, 0]; });
+  await X(() => { for (const e of enemies) e.spawnProt = 0; try { P73.ev = null; P73.evDone = true; } catch (er) {} });
   const st = await X(() => { P.vx = 8; P.vz = 0; P.onGround = true; P72C.stepT = 0; P72C.lastStep = 0; p72StepTick(0.5); const a = P72C.lastStep; keys[bind('crouch')] = true; P72C.stepT = 0; P72C.lastStep = 0; p72StepTick(0.5); keys[bind('crouch')] = false; return [a, P72C.lastStep]; });
   check('footsteps heard', st[0] === 16 && st[1] === 0, st);
   const ta = await X(() => { const r = Math.random; Math.random = () => 0.1; const e = enemies.find(x => x.entry && x.hp > 0); const a = P72C.taunts; p72Taunt(e); Math.random = r; return P72C.taunts - a; }); check('taunt', ta === 1, ta);
