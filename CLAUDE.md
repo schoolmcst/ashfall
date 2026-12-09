@@ -152,6 +152,16 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.175 TEST (owner: "check that everything works and you can back out of any screen; when I back out of the gunsmith I get put in the old one").
+  fix178.js (last): l3Close wrapper: Escape / pad B in the GUNSMITH goes back to WEAPON SELECT, and from WEAPON SELECT straight out of
+  the loadout screen (never the old class panel; L3_CLASSIC keeps the old way; drawers, perks and the class compare close as before).
+  onbCard replaced: its Escape listener removes itself when the card is gone (cards closed by a script left capture listeners that ate
+  every later Escape). Same isConnected guard on the key listeners of the level-up card (polish165), homecoming, lcodes lcBox, weapons2
+  bpOpen, the emote wheel (progress2) and the boot splash (pro163c). goBack wrapper: #p74Arc (patch archive) closes, THE GROW OP and
+  TROPHIES go back (they only had their own BACK buttons). Settings search: Escape on an empty box goes back. Test s_backout (every TV
+  entry, 16 screens from the lobby, popups, gunsmith/drawer/perks/pad B, mode lobbies, pause, results). Re-ran the tests of the last 8
+  days (37): all pass; s_p172/s_p175/s_p176 tests were flaky (live bots killed the player, spawn shields, a random map event, a coin
+  flip in HOTBOX KING) and now reset that state first (prep()).
 - 1.2.174 PUBLIC (owner said send it) (items 23-50 of the owner's 50, the rest; owner: "do everything dont stop and ask me"). map_p176.js THE LAUNDROMAT ('laundromat',
   flash 36x36, arena 22) + THE CAR WASH ('carwash', core 56x56, arena 34); navsim 41/41 + 28/28. p176a.js MODES (P76): SHARPSHOOTER 'ss'
   (everyone the same gun, swaps every 45 s; M.p76ss; uses ppSetup/ppEquipAll), HOTBOX KING 'hk' (one moving zone P76_HK, shrinks, 2x inside

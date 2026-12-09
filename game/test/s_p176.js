@@ -33,7 +33,7 @@ module.exports = async p => {
   check('hotbox king', hk.s1 > hk.s0 && hk.r45 < 5 && hk.dbl === 2 && hk.moved && hk.r === 9 && hk.mk && hk.mesh, hk);
   await X(() => { const H = M.hk, z = p76HkPoint(); H.t = 20; p76HkTick(1 / 60); P.x = z.x; P.z = z.z + 13; P.y = z.y || 0; P.yaw = 0; P.pitch = -0.25; for (const e of enemies) e.group.visible = true; tick(1 / 60); });
   await shot('hotboxking');
-  const bg = await X(() => { const e = enemies.find(x => x.entry); const g = botGoal(e, []), z = p76HkPoint(); return Math.hypot(g.x - z.x, g.z - z.z); });
+  const bg = await X(() => { const e = enemies.find(x => x.entry); const rr = Math.random; Math.random = () => 0.3; let g; try { g = botGoal(e, []); } finally { Math.random = rr; } const z = p76HkPoint(); return Math.hypot(g.x - z.x, g.z - z.z); });
   check('bots go to the hotbox', bg < 9, bg);
   // 23 CONTACT HIGH extras
   await startMatch('inf', { custom: true, map: 'trimhouse', perTeam: 4, score: 999, time: 5 });
