@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.180 TEST (owner: "make menu pictures for the three hot box maps", then "make them bigger and use the real map shipment's core";
+- 1.2.180 PUBLIC (owner said send it) (owner: "make menu pictures for the three hot box maps", then "make them bigger and use the real map shipment's core";
   told the owner the core is our own container-yard layout, not a copy of that map). hotbox.js: the three maps grew from 28 x 28 to
   40 x 40 m (walls at HBX_R 20.2, play +-19.6, arena 24, spawns z +-18); hbxYard(cols) adds shipping containers round the old middle
   (spawn band rows at z +-16.4 with the spawn gap in the middle, side lanes at x +-16.4, a stacked box, corner boxes). MAPSHOTS now has
