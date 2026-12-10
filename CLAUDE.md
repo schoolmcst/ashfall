@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.182 TEST (owner: "do 10 and 1 but instead of hatches, just some walls in strategic points that you can shoot and break open"). softwall.js
+- 1.2.182 PUBLIC (owner said send it) (owner: "do 10 and 1 but instead of hatches, just some walls in strategic points that you can shoot and break open"). softwall.js
   BREAKABLE WALLS: while a map builds (clearWorld sets SW.rec) a blk wrapper records tall thin ground wall pieces (h >= 2.45, 0.12-1.0
   thick, >= 3 m long, not glass/fence/sign... SW_BAD); a flushBatches wrapper runs swCut first: swCands scans each piece (0.5 m kept at
   the ends, clear 0.55/1.5 m both sides - small clutter swSmall ignored and cleared -, not within 7 m of spawns), scored by distance to
