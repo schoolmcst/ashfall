@@ -1,6 +1,6 @@
 /* ================================================================== THE MENU BOARD (1.2.178): the GAME MODE and PLAYLIST
    screens as one three-column board (owner: "make a game mode menu like this but with our own spin").
-   Left: categories (strains) - PINNED, THE HOUSE BLEND, HOT BOX, PARTY PACK, STREET JOBS, RANKED, SOLO, THE FULL MENU.
+   Left: categories - FEATURED, PINNED, CLASSICS, ASHFALL ORIGINALS, RANKED, SOLO, THE FULL MENU (1.2.179 split).
    Middle: the modes of that category (the old cards, restyled into rows; the old click handlers are kept, so every
    earlier wrapper - p73 HIGH NOON card, p74 pins - still works). Right: the "strain label" for the highlighted mode
    (map picture, badge, description, players, rules, STRENGTH pips PACE / TEAMWORK / CHAOS, your record in it).
@@ -8,26 +8,28 @@
    The layout is built once inside the existing #modes / #playlist panels; mmRefresh runs after every render. */
 var MM = { cat: {}, hi: {}, q: '', key: '' };
 const MM_CATS = [
-  { id: 'pin',   n: 'PINNED',          t: 'YOUR FAVOURITES',            c: '#ffffff' },
-  { id: 'core',  n: 'THE HOUSE BLEND', t: 'THE CLASSICS · ALWAYS ON',  c: '#7dff9a' },
-  { id: 'hbx',   n: 'HOT BOX',         t: 'TINY MAPS · NONSTOP',        c: '#ff8a3d' },
-  { id: 'party', n: 'PARTY PACK',      t: 'SILLY RULES · BIG LAUGHS',   c: '#c48bff' },
-  { id: 'jobs',  n: 'STREET JOBS',     t: 'MISSIONS FOR A CREW',        c: '#4fd1c5' },
+  { id: 'feat',  n: 'FEATURED',          t: 'HOT BOX · EVENTS · WEEKLY', c: '#ff8a3d' },
+  { id: 'pin',   n: 'PINNED',            t: 'YOUR FAVOURITES',            c: '#ffffff' },
+  { id: 'core',  n: 'CLASSICS',          t: 'THE MODES YOU KNOW',         c: '#7dff9a' },
+  { id: 'orig',  n: 'ASHFALL ORIGINALS', t: 'ONLY IN THIS GAME',          c: '#c48bff' },
   { id: 'rnk',   n: 'RANKED',          t: 'EVERY ROUND COUNTS',         c: '#ff5d73' },
   { id: 'solo',  n: 'SOLO',            t: 'JUST YOU',                   c: '#8ab4ff' },
   { id: 'all',   n: 'THE FULL MENU',   t: 'EVERY MODE',                 c: '#b9d8c2' },
 ];
-const MM_OF = { tdm: 'core', ffa: 'core', hp: 'core', dom: 'core', kc: 'core', ctf: 'core', snd: 'core', ru: 'core', gf: 'core',
-  hbx: 'hbx', gun: 'party', oic: 'party', hso: 'party', kf: 'party', ss: 'party', hk: 'party', pp: 'party', ph: 'party', inf: 'party', noon: 'party',
-  plug: 'jobs', heist: 'jobs', grow: 'jobs', surv: 'solo' };
+// CLASSICS = the standard shooter modes (our names for some: TURF WAR = domination, BAGGED UP = kill confirmed, BACK ALLEY = 2v2,
+// CONTACT HIGH = infected); ASHFALL ORIGINALS = modes made for this game; FEATURED = HOT BOX, HIGH NOON, the mode of the week, a live event
+const MM_OF = { tdm: 'core', ffa: 'core', hp: 'core', dom: 'core', kc: 'core', ctf: 'core', snd: 'core', gf: 'core', gun: 'core', oic: 'core',
+  hso: 'core', kf: 'core', ss: 'core', inf: 'core', ph: 'core',
+  ru: 'orig', pp: 'orig', plug: 'orig', heist: 'orig', grow: 'orig', hk: 'orig',
+  hbx: 'feat', noon: 'feat', f_week: 'feat', f_event: 'feat', surv: 'solo' };
 // STRENGTH: pace, teamwork, chaos (1-5 leaves)
 const MM_STR = { tdm: [4, 3, 3], hbx: [5, 2, 5], ffa: [4, 1, 4], gun: [4, 1, 4], hp: [3, 5, 3], ctf: [3, 5, 3], kc: [4, 4, 3], dom: [3, 4, 3],
   ru: [3, 4, 3], pp: [4, 2, 4], ph: [2, 3, 4], oic: [3, 1, 3], hso: [3, 1, 2], kf: [5, 1, 5], plug: [3, 5, 3], heist: [3, 5, 3], grow: [2, 4, 3],
   inf: [4, 3, 5], gf: [2, 5, 2], snd: [2, 5, 2], ss: [4, 2, 4], hk: [4, 3, 4], surv: [3, 1, 4], noon: [2, 1, 2] };
 const MM_NEW = ['hbx'];
-const mmBase = k => { if (k === 'noon') return 'noon'; const d = MODES[k]; if (!d) return k; if (d.online) { const s = k.replace(/^[or]/, ''); return MM_OF[s] || MODES[s] ? s : (d.base || s); } return k; };
-function mmCatOf(k) { if (/^r/.test(k) && MODES[k] && MODES[k].online) return 'rnk'; return MM_OF[mmBase(k)] || 'party'; }
-const mmKey = b => b.dataset.mode || b.dataset.pl || (b.dataset.noon !== undefined ? 'noon' : '');
+const mmBase = k => { if (k === 'noon' || /^f_/.test(k)) return k; const d = MODES[k]; if (!d) return k; if (d.online) { const s = k.replace(/^[or]/, ''); return MM_OF[s] || MODES[s] ? s : (d.base || s); } return k; };
+function mmCatOf(k) { if (/^r/.test(k) && MODES[k] && MODES[k].online) return 'rnk'; return MM_OF[mmBase(k)] || 'orig'; }
+const mmKey = b => b.dataset.mode || b.dataset.pl || (b.dataset.noon !== undefined ? 'noon' : b.dataset.mmf ? 'f_' + b.dataset.mmf : '');
 const mmGrid = id => $(id === 'modes' ? 'modeGrid' : 'plGrid');
 function mmPins() { return Array.isArray(S.pinModes) ? S.pinModes : (S.pinModes = []); }
 function mmIn(cat, k) { if (cat === 'all') return true; if (cat === 'pin') return mmPins().includes(k); return mmCatOf(k) === cat; }
@@ -41,7 +43,10 @@ function mmDress(id) {
     const cols = document.createElement('div'); cols.className = 'mm-cols';
     const cats = document.createElement('div'); cats.className = 'mm-cats';
     const info = document.createElement('div'); info.className = 'mm-info';
-    grid.before(cols); cols.append(cats, grid, info);
+    const mid = document.createElement('div'); mid.className = 'mm-mid';
+    const bulk = document.createElement('div'); bulk.className = 'mm-bulk';
+    grid.before(cols); cols.append(cats, mid, info); mid.append(bulk, grid);
+    bulk.addEventListener('click', e => { const b = e.target.closest('[data-mmbulk]'); if (b) mmBulk(id, b.dataset.mmbulk); });
     const h = pan.querySelector('h2'); const sr = document.createElement('label'); sr.className = 'mm-q';
     sr.innerHTML = `<input type="text" spellcheck="false" placeholder="SEARCH MODES" aria-label="Search modes"><i>/</i>`; h.after(sr);
     const inp = sr.querySelector('input'); inp.oninput = () => { MM.q = inp.value; mmRefresh(id); };
@@ -76,6 +81,7 @@ function mmOpen(id) {
   // land on the category of the selected mode
   const g = mmGrid(id); if (!g) return; MM.q = ''; const inp = $(id).querySelector('.mm-q input'); if (inp) inp.value = '';
   const on = g.querySelector('.on'), k = on ? mmKey(on) : '';
+  if (id === 'playlist') { MM.cat[id] = 'feat'; MM.hi[id] = ''; return; }   // the playlist opens on FEATURED
   MM.cat[id] = k ? (mmPins().includes(k) ? 'pin' : mmCatOf(k)) : 'core'; MM.hi[id] = k;
 }
 function mmRefresh(id) {
@@ -107,6 +113,11 @@ function mmRefresh(id) {
     }
   }
   let em = g.querySelector('.mm-empty'); if (!shown) { if (!em) { em = document.createElement('div'); em.className = 'mm-empty'; g.appendChild(em); } em.textContent = searching ? `NOTHING ON THE MENU MATCHES "${MM.q.trim().toUpperCase()}"` : 'NOTHING HERE YET'; } else if (em) em.remove();
+  // playlist: ADD ALL / REMOVE ALL for the category shown
+  const bulk = pan.querySelector('.mm-bulk');
+  if (bulk) { const L = mmBulkKeys(id, cat), inn = L.filter(k => playlist().includes(k)).length;
+    const bh = id === 'playlist' && L.length > 1 ? `<span><b style="color:${cc.c}">${searching ? 'SEARCH' : cc.n}</b> · ${inn} OF ${L.length} IN YOUR PLAYLIST</span><button class="mini" data-mmbulk="add"${inn === L.length ? ' disabled' : ''}>ADD ALL</button><button class="mini" data-mmbulk="clr"${!inn ? ' disabled' : ''}>REMOVE ALL</button>` : '';
+    if (bulk._h !== bh) { bulk._h = bh; bulk.innerHTML = bh; } bulk.style.display = bh ? '' : 'none'; }
   // hint bar
   const pad = document.body.classList.contains('padnav'), hint = pan.querySelector('.mm-hint');
   const H = pad ? [['A', id === 'modes' ? 'PICK' : 'ADD / REMOVE'], ['B', 'BACK'], ['LB RB', 'CATEGORY']] : [['ENTER', id === 'modes' ? 'PICK' : 'ADD / REMOVE'], ['ESC', 'BACK'], ['Q E', 'CATEGORY'], ['F', 'PIN'], ['/', 'SEARCH']];
@@ -115,7 +126,27 @@ function mmRefresh(id) {
   if (!mmRow(id, MM.hi[id]) || mmRow(id, MM.hi[id]).style.display === 'none') { const f = rows.find(b => b.style.display !== 'none' && b.classList.contains('on')) || rows.find(b => mmKey(b) && b.style.display !== 'none'); MM.hi[id] = f ? mmKey(f) : ''; }
   mmInfo(id);
 }
+function mmBulkKeys(id, cat) { const g = mmGrid(id); return [...g.children].filter(b => b.dataset.pl && b.style.display !== 'none' && MODES[b.dataset.pl]).map(b => b.dataset.pl); }
+function mmBulk(id, how) {
+  const cat = MM.q.trim() ? 'all' : MM.cat[id], keys = mmBulkKeys(id, cat); if (!keys.length) return;
+  let L = playlist().slice();
+  if (how === 'add') { for (const k of keys) if (!L.includes(k)) L.push(k); }
+  else { const keep = L.filter(k => !keys.includes(k)); if (!keep.length) { L = [keys[0]]; try { toast2('YOUR PLAYLIST NEEDS ONE MODE · KEPT ' + shortName(keys[0])); } catch (e) {} } else L = keep; }
+  LOBBY.playlist = L; LOBBY.mode = L[0]; saveLobby(); try { sfx.ui(); } catch (e) {} renderPlaylist();
+}
+// FEATURED extras on the playlist: this week's featured mode (offline, 2x XP) and a live seasonal event
+function mmFeatCards() {
+  const g = $('plGrid'); if (!g) return; const mk = (id, html, fn) => { let b = g.querySelector(`[data-mmf="${id}"]`); if (!b) { b = document.createElement('button'); b.className = 'mode-card pl-card mm-fc'; b.dataset.mmf = id; b.onclick = fn; g.prepend(b); } if (b._h !== html) { b._h = html; b.innerHTML = html; } return b; };
+  try { const ev = typeof evActive === 'function' ? evActive() : null;
+    if (ev) { const b = mk('event', `<i>EVT</i><b>${ev.name}</b><p>${ev.sub}</p><span>SEASONAL EVENT · ON NOW · EVERY MODE COUNTS</span><em>CALENDAR ▸</em>`, () => { try { sfx.ui(); } catch (e) {} if (typeof openEvCal === 'function') openEvCal(); }); b.dataset.mmnote = 'LIVE NOW · PLAY ANY MODE IN YOUR PLAYLIST TO TAKE PART'; b.dataset.mmgo = 'SEE THE EVENTS CALENDAR'; b.dataset.mmsz = 'EVERY MODE'; }
+    else { const o = g.querySelector('[data-mmf="event"]'); if (o) o.remove(); } } catch (e) {}
+  try { if (typeof featNow === 'function') { const f = featNow(), d = MODES[f.mode];
+    const b = mk('week', `<i>WK</i><b>${f.name}</b><p>${f.sub}. A twist on ${d ? d.name : f.mode} for this week only, against bots.</p><span>MODE OF THE WEEK · OFFLINE · 2X XP</span><em>PLAY NOW ▸</em>`, () => { try { featPlay(); } catch (e) { reportError(e); } });
+    b.dataset.mmnote = 'THIS WEEK ONLY · CHANGES EVERY MONDAY'; b.dataset.mmgo = 'PLAY IT NOW'; b.dataset.mmsz = d ? (d.teams ? 'TEAMS' : 'FREE-FOR-ALL') : ''; b.dataset.mmb = f.mode; } } catch (e) {}
+  const n = g.querySelector('[data-noon]'); if (n) { n.dataset.mmnote = 'PLAY IT RIGHT NOW · NOT PART OF THE PLAYLIST'; n.dataset.mmgo = 'PLAY HIGH NOON'; }
+}
 function mmSize(k) {
+  if (/^f_/.test(k)) { const b = mmRow('playlist', k); return b ? b.dataset.mmsz || '' : ''; }
   if (k === 'noon') return '1 V 1';
   const d = MODES[k]; if (!d) return '';
   if (k === 'surv') return 'SOLO';
@@ -135,7 +166,7 @@ function mmLeaves(n, c) { let s = ''; for (let i = 0; i < 5; i++) s += `<i class
 function mmInfo(id) {
   const pan = mmDress(id); if (!pan) return; const info = pan.querySelector('.mm-info'), k = MM.hi[id], b = mmRow(id, k);
   if (!k || !b) { if (info._k !== '') { info._k = ''; info.innerHTML = '<div class="mm-none">PICK A MODE</div>'; } return; }
-  const d = MODES[k], cat = MM_CATS.find(c => c.id === mmCatOf(k)), str = MM_STR[mmBase(k)] || [3, 3, 3];
+  const d = MODES[k], cat = MM_CATS.find(c => c.id === mmCatOf(k)), str = MM_STR[mmBase(k)] || MM_STR[b.dataset.mmb] || [3, 3, 3];
   const name = d ? (d.name.replace(/^ONLINE /, '')) : (b.querySelector('b') || b).textContent;
   const desc = d ? d.desc : (b.querySelector('p') || { textContent: '' }).textContent;
   const rules = d ? modeRules(k) : (b.querySelector('span') || { textContent: '' }).textContent;
@@ -145,10 +176,10 @@ function mmInfo(id) {
   if (info._k === sig) return; const fresh = !info._k || info._k.split('|')[1] !== k; info._k = sig;
   const pic = mmPicFor(k), online = d && d.online;
   const rec = st && (st.played || st.kills) ? `<div class="mm-rec"><span><b>${st.played}</b>PLAYED</span><span><b>${st.wins}</b>WON</span><span><b>${k === 'surv' ? st.best : st.kills}</b>${k === 'surv' ? 'BEST WAVE' : 'KILLS'}</span><span><b>${st.deaths ? (st.kills / st.deaths).toFixed(2) : st.kills}</b>K/D</span></div>`
-    : `<div class="mm-rec mm-fresh">NEVER PLAYED · A FRESH STRAIN FOR YOU</div>`;
-  const go = id === 'modes' ? (chosen ? 'SELECTED · BACK TO THE LOBBY' : 'PICK THIS MODE') : (inPl ? 'IN YOUR PLAYLIST · REMOVE' : 'ADD TO YOUR PLAYLIST');
-  info.innerHTML = `<div class="mm-pic${fresh ? ' mm-in' : ''}" style="--mc:${cat.c}">${pic ? `<img src="${pic}" alt="">` : ''}<div class="mm-lab"><i>${d ? d.icon : '1V1'}</i><span>${cat.n}</span></div>${MM_NEW.includes(mmBase(k)) ? '<em class="mm-nw">NEW</em>' : ''}${mmPins().includes(k) ? '<em class="mm-pn">PINNED</em>' : ''}</div>` +
-    `<div class="mm-body${fresh ? ' mm-in' : ''}"><h3>${name}</h3><div class="mm-tag" style="color:${cat.c}">${online ? (/^r/.test(k) ? 'RANKED · REAL PLAYERS' : 'ONLINE · REAL PLAYERS + BOTS') : 'OFFLINE · VS BOTS'}</div>` +
+    : `<div class="mm-rec mm-fresh">${b.dataset.mmnote || 'NEVER PLAYED · A FRESH STRAIN FOR YOU'}</div>`;
+  const go = b.dataset.mmgo ? b.dataset.mmgo : id === 'modes' ? (chosen ? 'SELECTED · BACK TO THE LOBBY' : 'PICK THIS MODE') : (inPl ? 'IN YOUR PLAYLIST · REMOVE' : 'ADD TO YOUR PLAYLIST');
+  info.innerHTML = `<div class="mm-pic${fresh ? ' mm-in' : ''}" style="--mc:${cat.c}">${pic ? `<img src="${pic}" alt="">` : ''}<div class="mm-lab"><i>${d ? d.icon : (b.querySelector('i') || { textContent: '1V1' }).textContent}</i><span>${cat.n}</span></div>${MM_NEW.includes(mmBase(k)) ? '<em class="mm-nw">NEW</em>' : ''}${mmPins().includes(k) ? '<em class="mm-pn">PINNED</em>' : ''}</div>` +
+    `<div class="mm-body${fresh ? ' mm-in' : ''}"><h3>${name}</h3><div class="mm-tag" style="color:${cat.c}">${online ? (/^r/.test(k) ? 'RANKED · REAL PLAYERS' : 'ONLINE · REAL PLAYERS + BOTS') : k === 'f_event' ? 'SEASONAL EVENT' : 'OFFLINE · VS BOTS'}</div>` +
     `<p>${desc}</p>` +
     `<div class="mm-facts"><div><small>PLAYERS</small><b>${mmSize(k)}</b></div><div><small>RULES</small><b>${rules}</b></div></div>` +
     `<div class="mm-str">${[['PACE', str[0]], ['TEAMWORK', str[1]], ['CHAOS', str[2]]].map(([l, n]) => `<div><small>${l}</small><span>${mmLeaves(n)}</span></div>`).join('')}</div>` +
@@ -161,7 +192,7 @@ function mmInfo(id) {
   try { if (id === 'modes' || id === 'playlist') { if (mmDress(id)) { mmOpen(id); mmRefresh(id); } } } catch (e) { reportError(e); }
   return r;
 }; }
-{ const _rp = renderPlaylist; renderPlaylist = function () { const r = _rp.apply(this, arguments); try { if (curScreen === 'playlist' && $('playlist').querySelector('.panel')._mm) mmRefresh('playlist'); } catch (e) { reportError(e); } return r; }; }
+{ const _rp = renderPlaylist; renderPlaylist = function () { const r = _rp.apply(this, arguments); try { mmFeatCards(); } catch (e) {} try { if (curScreen === 'playlist' && $('playlist').querySelector('.panel')._mm) mmRefresh('playlist'); } catch (e) { reportError(e); } return r; }; }
 { const _mt = menuTab; menuTab = function (d) { if (curScreen === 'modes' || curScreen === 'playlist') { mmCycle(curScreen, d); return; } return _mt.apply(this, arguments); }; }
 window.addEventListener('keydown', e => {
   if (curScreen !== 'modes' && curScreen !== 'playlist') return; const id = curScreen, a = document.activeElement, typing = a && a.tagName === 'INPUT';
@@ -183,6 +214,11 @@ setInterval(() => { try { if ((curScreen === 'modes' || curScreen === 'playlist'
 .mm-q input::placeholder{color:#6f8a77}.mm-q i{font-style:normal;font-size:11px;color:#06140b;background:#c9d8cd;border-radius:9px;padding:1px 7px}
 .mm-q:focus-within{border-color:var(--mc,#7dff9a);box-shadow:0 0 0 1px var(--mc,#7dff9a)}
 .mm-cols{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(0,1fr) minmax(330px,410px);gap:0;border-top:1px solid rgba(140,255,180,.14)}
+.mm-mid{display:flex;flex-direction:column;min-height:0;min-width:0}
+.panel.mm .mm-mid .mm-list{flex:1;min-height:0}
+.mm-bulk{display:flex;align-items:center;gap:8px;padding:10px 14px 0;font-size:11px;letter-spacing:.16em;color:#9fb7a6}
+.mm-bulk span{flex:1}.panel.mm .mm-bulk .mini{font-size:10px;letter-spacing:.16em;padding:6px 12px;width:auto;min-width:0;max-width:none;height:auto;white-space:nowrap;overflow:visible}.mm-bulk .mini[disabled]{opacity:.35;pointer-events:none}
+.panel.mm .mm-list .mode-card.mm-fc>em,.panel.mm .mm-list .mode-card.p73noon>em{color:#ff8a3d}
 .mm-cats{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-right:1px solid rgba(140,255,180,.12);overflow:auto;background:rgba(0,0,0,.25)}
 .mm-cat{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;padding:10px 16px 10px 22px;position:relative;color:#9fb7a6;border-left:3px solid transparent;transition:background .15s,color .15s}
 .mm-cat b{font-size:15px;letter-spacing:.14em;font-weight:700}.mm-cat small{grid-column:1;font-size:10px;letter-spacing:.16em;opacity:.65;margin-top:2px}
