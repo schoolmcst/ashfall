@@ -152,7 +152,13 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.178 TEST (owner sent a picture of a shooter's PLAYLISTS screen: "make a game mode menu like this but with our own spin"; our own
+- 1.2.179 PUBLIC (owner said send it out; includes 1.2.178) (owner: "separate the side game modes original to the game; classic modes in their own playlist
+  you can toggle; a featured playlist with HOT BOX and any seasonal event"; then "move prop hunt and every side mode out of the classics").
+  modemenu.js MM_CATS: FEATURED (hbx, HIGH NOON, f_week = featNow() card -> featPlay, f_event = evActive() card -> openEvCal; mmFeatCards
+  in the renderPlaylist wrapper, keys 'f_*' via data-mmf), PINNED, CLASSICS (tdm ffa snd hp ctf dom kc only), PARTY MODES 'side' (gun oic
+  hso kf ss inf ph gf), ASHFALL ORIGINALS (ru pp plug heist grow hk), RANKED, SOLO, THE FULL MENU. The playlist opens on FEATURED. .mm-bulk
+  bar above the list: ADD ALL / REMOVE ALL (mmBulk; never empties the playlist). s_modemenu covers it.
+- 1.2.178 PUBLIC (owner said send it) (owner sent a picture of a shooter's PLAYLISTS screen: "make a game mode menu like this but with our own spin"; our own
   layout/names). modemenu.js (last): the #modes and #playlist screens become THE MENU BOARD (mmDress builds once inside the old
   panel: .mm-cats | the old #modeGrid / #plGrid as rows | .mm-info). Categories MM_CATS: PINNED (S.pinModes, shared with p74's
   stars; F pins), THE HOUSE BLEND, HOT BOX, PARTY PACK, STREET JOBS, RANKED, SOLO, THE FULL MENU (mmCatOf; online keys map via

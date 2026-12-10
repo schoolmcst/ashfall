@@ -1,10 +1,10 @@
 {
- "version": "1.2.178",
+ "version": "1.2.179",
  "notes": [
-  "BETA: new GAME MODE board - categories on the left (THE HOUSE BLEND, HOT BOX, PARTY PACK, STREET JOBS, RANKED, PINNED), modes in the middle, the mode's strain label on the right",
-  "BETA: STRENGTH ratings (pace, teamwork, chaos), your record in each mode, search, pins (F), Q/E or LB/RB to change category",
-  "BETA: PLAY ONLY THIS NOW from the playlist board"
+  "BETA: the playlist board is split up - FEATURED (HOT BOX, HIGH NOON, the mode of the week, the live event), CLASSICS, PARTY MODES, ASHFALL ORIGINALS, RANKED",
+  "BETA: CLASSICS holds only the full standard modes (team deathmatch, free-for-all, search & destroy, hardpoint, capture the flag, turf war, bagged up)",
+  "BETA: ADD ALL / REMOVE ALL for each playlist"
  ],
- "sha256": "be4cf0a57740ac8c36318f85b964d04f9e4ff2da33a30faceda64354a50d986c",
+ "sha256": "0b1e5c6e36aa743f2a0d863fee0dd07084fc041ff323f80bebe31b413861b631",
  "minApp": "1.0.0"
 }

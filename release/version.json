@@ -1,10 +1,10 @@
 {
- "version": "1.2.177",
+ "version": "1.2.179",
  "notes": [
-  "BETA: KILLCAM REPLAY - the killcam now replays your death: you see your own soldier, the killer's shots and you going down",
-  "BETA: NEW MODE HOT BOX - 6v6 team deathmatch on three tiny maps, 1.5 s respawns, first to 50 (offline and online)",
-  "BETA: NEW MAPS THE SMOKE SHACK (backyard grow), THE ROLLING TRAY (dispensary rooftop at night), THE DRIVE-THRU (kiosk lot)"
+  "BETA: the playlist board is split up - FEATURED (HOT BOX, HIGH NOON, the mode of the week, the live event), CLASSICS, PARTY MODES, ASHFALL ORIGINALS, RANKED",
+  "BETA: CLASSICS holds only the full standard modes (team deathmatch, free-for-all, search & destroy, hardpoint, capture the flag, turf war, bagged up)",
+  "BETA: ADD ALL / REMOVE ALL for each playlist"
  ],
- "sha256": "df4304b593676b3e91f551bf3b96b15548511aec7d108ae90aaf04610dbdf366",
+ "sha256": "0b1e5c6e36aa743f2a0d863fee0dd07084fc041ff323f80bebe31b413861b631",
  "minApp": "1.0.0"
 }
