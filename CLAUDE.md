@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.181 TEST (owner: "make 3 more hot box maps that have lots of lanes of cover and lots of rows or hallways"). hotbox2.js (after hotbox,
+- 1.2.181 PUBLIC (owner said send it) (owner: "make 3 more hot box maps that have lots of lanes of cover and lots of rows or hallways"). hotbox2.js (after hotbox,
   before modemenu) pushes dryroom / nursery / lockup into HBX_MAPS; same frame as the others (40 x 40, HBX_R walls, arena 24, spawns z +-18,
   mirrored). THE DRYING ROOM (barn, night): hbx2Rack full-cover drying racks at x +-3.6/8.4/13.2, z 3.2-7.1 and 8.9-12.8 (gap half way) =
   5 hallways a side, trimming aisle across the middle. THE NURSERY (greenhouse, noon): hbx2Table waist-high rows at z +-4.6/9/13.2, gravel

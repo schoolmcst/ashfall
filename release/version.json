@@ -1,9 +1,9 @@
 {
- "version": "1.2.180",
+ "version": "1.2.181",
  "notes": [
-  "BETA: HOT BOX maps are bigger (40 x 40 m) with a shipping-container yard round each one",
-  "BETA: menu and loading pictures for THE SMOKE SHACK, THE ROLLING TRAY and THE DRIVE-THRU"
+  "BETA: 3 new HOT BOX maps built round lanes and hallways: THE DRYING ROOM (a barn at night with rows of tall drying racks), THE NURSERY (a greenhouse with rows of waist-high grow tables) and THE LOCK-UP (a self-storage yard with 4 m corridors between unit blocks)",
+  "BETA: HOT BOX now rotates through 6 maps"
  ],
- "sha256": "0eae3190934d8a16b5c6deb36a6800e0d591bf49b139df1e0aea9b03ff217764",
+ "sha256": "c434b65a1e6cc3b4c3b14a2e617dc4125145768b902fe99a05617da024968bcd",
  "minApp": "1.0.0"
 }
