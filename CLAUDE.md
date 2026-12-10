@@ -152,6 +152,17 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.182 TEST (owner: "do 10 and 1 but instead of hatches, just some walls in strategic points that you can shoot and break open"). softwall.js
+  BREAKABLE WALLS: while a map builds (clearWorld sets SW.rec) a blk wrapper records tall thin ground wall pieces (h >= 2.45, 0.12-1.0
+  thick, >= 3 m long, not glass/fence/sign... SW_BAD); a flushBatches wrapper runs swCut first: swCands scans each piece (0.5 m kept at
+  the ends, clear 0.55/1.5 m both sides - small clutter swSmall ignored and cleared -, not within 7 m of spawns), scored by distance to
+  objectives/middle; swPick takes 2/4/6 by arena with mirror spots. The piece is rebuilt (left, right, lintel) with a 2 x 2.3 m hole and a
+  wooden frame; a brkBuild wrapper fills each hole with 3 x 3 plaster tiles = BRK kind 'soft' (ids SW_ID 7500 + panel*9 + row*3 + col, so
+  online brkPack/brkApply and brkReset just work; 95 hp, cracked texture under 55%). Two fully broken neighbouring columns rebuild the nav.
+  window.SW_OFF / SW_GET. Not on HOT BOX maps, stackyard, whiteout, smokeout, metro_night (no suitable walls). net.js: a team-mate's hit
+  record applies when M.hc. hardcore.js HARDCORE: modes hctdm/hcsnd/hckc/hcdom + online ohc* (cfg.hardcore = 30 hp; body.hcore hides the
+  HUD incl. crosshair; friendly fire via hcFF around shoot/gbTick (M.myTeam -9); team kill = -100, no credit; MM_CATS 'hc' HARDCORE).
+  Test s_softwall (MAP=..; pictures sw_before/sw_after); _swcount.js lists panels per map.
 - 1.2.181 PUBLIC (owner said send it) (owner: "make 3 more hot box maps that have lots of lanes of cover and lots of rows or hallways"). hotbox2.js (after hotbox,
   before modemenu) pushes dryroom / nursery / lockup into HBX_MAPS; same frame as the others (40 x 40, HBX_R walls, arena 24, spawns z +-18,
   mirrored). THE DRYING ROOM (barn, night): hbx2Rack full-cover drying racks at x +-3.6/8.4/13.2, z 3.2-7.1 and 8.9-12.8 (gap half way) =
