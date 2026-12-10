@@ -1,10 +1,10 @@
 {
- "version": "1.2.177",
+ "version": "1.2.178",
  "notes": [
-  "BETA: KILLCAM REPLAY - the killcam now replays your death: you see your own soldier, the killer's shots and you going down",
-  "BETA: NEW MODE HOT BOX - 6v6 team deathmatch on three tiny maps, 1.5 s respawns, first to 50 (offline and online)",
-  "BETA: NEW MAPS THE SMOKE SHACK (backyard grow), THE ROLLING TRAY (dispensary rooftop at night), THE DRIVE-THRU (kiosk lot)"
+  "BETA: new GAME MODE board - categories on the left (THE HOUSE BLEND, HOT BOX, PARTY PACK, STREET JOBS, RANKED, PINNED), modes in the middle, the mode's strain label on the right",
+  "BETA: STRENGTH ratings (pace, teamwork, chaos), your record in each mode, search, pins (F), Q/E or LB/RB to change category",
+  "BETA: PLAY ONLY THIS NOW from the playlist board"
  ],
- "sha256": "df4304b593676b3e91f551bf3b96b15548511aec7d108ae90aaf04610dbdf366",
+ "sha256": "be4cf0a57740ac8c36318f85b964d04f9e4ff2da33a30faceda64354a50d986c",
  "minApp": "1.0.0"
 }

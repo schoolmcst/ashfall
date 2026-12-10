@@ -152,6 +152,16 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.178 TEST (owner sent a picture of a shooter's PLAYLISTS screen: "make a game mode menu like this but with our own spin"; our own
+  layout/names). modemenu.js (last): the #modes and #playlist screens become THE MENU BOARD (mmDress builds once inside the old
+  panel: .mm-cats | the old #modeGrid / #plGrid as rows | .mm-info). Categories MM_CATS: PINNED (S.pinModes, shared with p74's
+  stars; F pins), THE HOUSE BLEND, HOT BOX, PARTY PACK, STREET JOBS, RANKED, SOLO, THE FULL MENU (mmCatOf; online keys map via
+  mmBase, ohbx -> hbx). The old cards keep their onclick (p73 HIGH NOON, p74 pins still work); rows hidden by style.display.
+  Info = "strain label": map picture (mmPicFor; HOT BOX maps have no MAPSHOTS so no picture), badge, desc, players, rules,
+  STRENGTH pips MM_STR pace/teamwork/chaos, your record careerOf().modes[k], button (pick / add-remove), PLAY ONLY THIS NOW
+  (quickPlay([k]); NET.app only). Search (/), Q/E or LB/RB (menuTab wrapper), hover changes category. Note: renderLobby forces
+  an online playlist mode, so picking on GAME MODE puts the mode at the front of the playlist. Test s_modemenu; pictures
+  test/_mmshot.js. s_backout: the first Escape on results may close the LEVEL UP card (test presses twice).
 - 1.2.177 PUBLIC (owner said send it) (owner: "make sure the kill cam actually shows your death; make 3 maps like that famous tiny map but each its own design, a mode
   called HOT BOX"). fix180.js: KILLCAM REPLAY - startDeathCam wrapper takes the last FX180.len (2.4) s of POTG.buf (potg.js recording) and
   builds your soldier (fx180Ghost: makeEnemy + splApply(splLook()) + your class gun/atts/camo); updateDeathCam wrapper plays it before the

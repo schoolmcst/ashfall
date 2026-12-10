@@ -109,7 +109,7 @@ module.exports = async p => {
   const m3 = await esc(); await esc();
   check('match: pause still works after a popup went away', m3.state === 'paused', m3);
   await X(() => { endMatch(); }); await p.waitForTimeout(3500);
-  const r0 = await st(); const r1 = await esc();
+  const r0 = await st(); let r1 = await esc(); if (r1.scr === 'results') r1 = await esc();   // the first Escape may close the LEVEL UP card
   check('results > back', r1.scr !== 'results', { r0, r1 });
 
   const err = await p.evaluate(() => { const e = document.querySelector('#errBox,.errbox'); return e && e.offsetParent ? e.textContent.slice(0, 300) : ''; });
