@@ -1,7 +1,7 @@
 /* ================================================================== 1.2.177 HOT BOX (owner: "make 3 maps like shipment in cod but the maps be different with their own design
    and make it a mode called HOT BOX")
    HOT BOX ('hbx' offline vs bots, 'ohbx' online) is team deathmatch, 6 v 6, crammed into one of three tiny maps
-   (26 x 26 m of play): fast respawns (1.5 s), first team to 50 kills, 5 minutes. Every map mirrors north / south so
+   (39 x 39 m of play since 1.2.180): fast respawns (1.5 s), first team to 50 kills, 5 minutes. Every map mirrors north / south so
    both teams start even; cover is waist-high in the middle and full-height at the edges.
    THE SMOKE SHACK  - a backyard grow at dusk: the potting shed in the middle (doors east / west, windows north / south),
                       four grow tents, a hot tub, a picnic table, raised beds, a fire pit, string lights, wooden fences.
@@ -76,12 +76,30 @@ function hbxSkyline(cx, cz, r, n, seed) {   // far city blocks with lit windows 
   }
 }
 
+/* 1.2.180 (owner: "make them bigger and use the real map shipment's core"): every map grew from 28 x 28 m to 40 x 40 m.
+   The old map is the middle; round it is a CONTAINER YARD of our own layout (not a copy of any other game's map):
+   rows of shipping containers in the spawn bands and down both sides, lanes between them, a stacked pair in two
+   corners. Mirrored north / south like the rest. HBX_R is the half-size of the walls. */
+const HBX_R = 20.2;
+function hbxYard(cols) {
+  const c = i => cols[i % cols.length];
+  symZ((s, Z) => {
+    container(-10.5, Z(16.4), true, 0, c(0)); container(10.5, Z(16.4), true, 0, c(1));    // the spawn band: two rows, the gap in the middle is the spawn
+    container(s > 0 ? -10.5 : 10.5, Z(16.4), true, 2.6, c(2), { len: 4 });                // one stacked box (a cut-off corner)
+    container(-16.4, Z(8.6), false, 0, c(1)); container(16.4, Z(8.6), false, 0, c(2));     // the side lanes
+    crate(s > 0 ? -5.6 : 5.6, Z(17.2), 1.1); crate(s > 0 ? -5.6 : 5.6, Z(18.3), 0.9); barrelAt(s > 0 ? 5.4 : -5.4, Z(17.8), 'blue');
+    container(s > 0 ? 17.6 : -17.6, Z(17.6), false, 0, c(0), { len: 4 });                // corner box
+  });
+  container(-16.4, 0, false, 0, c(0), { len: 4 }); container(16.4, 0, false, 0, c(1), { len: 4 });   // the middle of each side
+}
+
 /* ---------------------------------------------------------------- THE SMOKE SHACK */
 function buildSmokeShack() {
   buildMap2Materials(); isleMaterials(); hbxMats();
-  floorQuad(0, 0, 40, 40, 0, 'ground', 6);
+  floorQuad(0, 0, 56, 56, 0, 'ground', 8);
   floorQuad(0, 0, 9, 9, 0.006, 'hay', 3);
-  for (const s of [-1, 1]) { fence(-14, s * 14, 14, s * 14, 0, 2.4); fence(s * 14, -14, s * 14, 14, 0, 2.4); blk(0, s * 14.15, 29, 0.3, 2.4, 'wood', { noDraw: true, walk: false }); blk(s * 14.15, 0, 0.3, 29, 2.4, 'wood', { noDraw: true, walk: false }); }
+  for (const s of [-1, 1]) { fence(-20, s * 20, 20, s * 20, 0, 2.6); fence(s * 20, -20, s * 20, 20, 0, 2.6); blk(0, s * 20.15, 41, 0.3, 2.6, 'wood', { noDraw: true, walk: false }); blk(s * 20.15, 0, 0.3, 41, 2.6, 'wood', { noDraw: true, walk: false }); }
+  hbxYard(['paintGreen', 'paintRed', 'paintBlue']);
   // ---- MID: the potting shed (x -2..2, z -2..2): doors east / west, windows north / south, flat roof
   const H = 2.7;
   wkZ(-2, -2, 2, H, 'wood', [[0, 1.3, 0, 2.15]], { t: 0.18 }); wkZ(2, -2, 2, H, 'wood', [[0, 1.3, 0, 2.15]], { t: 0.18 });
@@ -121,32 +139,33 @@ function buildSmokeShack() {
   for (const [x, z] of [[-7.5, 7], [7.5, -7]]) lampLight(x, 2.8, z, 0xffc070, 0.5, 10);
   lampLight(-7.5, 1.4, 0, 0x60e0ff, 0.5, 5);
   // beyond the fence: the neighbours' roofs and trees (looks only)
-  for (let i = 0; i < 6; i++) { const x = -15 + i * 6; blk(x, -21, 5, 5, 4.5 + (i % 3), 'brick', { noCol: true, noRay: true }); blk(x + 3, 21, 5, 5, 4 + ((i + 1) % 3), 'plasterOchre', { noCol: true, noRay: true }); }
+  for (let i = 0; i < 8; i++) { const x = -21 + i * 6; blk(x, -27, 5, 5, 4.5 + (i % 3), 'brick', { noCol: true, noRay: true }); blk(x + 3, 27, 5, 5, 4 + ((i + 1) % 3), 'plasterOchre', { noCol: true, noRay: true }); }
 }
 defineMap({
   id: 'smokeshack', size: 'flash', hidden: true, hbOnly: true, name: 'THE SMOKE SHACK', place: 'A backyard grow, dusk', desc: 'HOT BOX: a potting shed in the middle of a backyard grow, four grow tents, a hot tub, fire pits and raised beds.',
-  play: [-13.5, 13.5, -13.5, 13.5], arena: 18, build: buildSmokeShack,
+  play: [-19.6, 19.6, -19.6, 19.6], arena: 24, build: buildSmokeShack,
   env: { top: 0x2a3a78, horizon: 0xff9a5a, fog: 0.012, sun: [-30, 14, 22], sunCol: 0xffa060, sunI: 1.0, skySun: 0xff9050, hemiSky: 0xa098c0, hemiGround: 0x4a3a28, exposure: 1.2 },
   grass: { count: 0 }, spawnMaxY: 0.5,
   layout: {
-    spawn: [{ x: 0, z: 12 }, { x: 0, z: -12 }],
+    spawn: [{ x: 0, z: 18 }, { x: 0, z: -18 }],
     hp: [{ x: 0, z: 0 }, { x: -7.5, z: 3 }, { x: 7.5, z: -3 }, { x: -9, z: 8 }, { x: 9, z: -8 }],
-    flags: [{ x: 0, z: 12.2 }, { x: 0, z: -12.2 }],
+    flags: [{ x: 0, z: 18.4 }, { x: 0, z: -18.4 }],
     sites: [{ x: -7.5, z: 2.5 }, { x: 7.5, z: -2.5 }].map((p, i) => Object.assign(p, { n: 'AB'[i] })),
   },
   menu: { x: 0, z: 8, r: 8, y: 2 },
-  navPts: [{ x: 0, z: 0 }, { x: -7.5, z: 2.5 }, { x: 7.5, z: -2.5 }, { x: 0, z: 10.5 }, { x: 0, z: -10.5 }, { x: -11.5, z: -9 }, { x: 11.5, z: 9 }],
-  views: [[0, 1.7, 11, 0, 1.3, 0], [-11, 1.7, 0, 0, 1.2, 0], [11, 1.7, 11, 0, 1.2, -4], [0, 1.6, 0, 0, 1.4, 8]],
+  navPts: [{ x: 0, z: 0 }, { x: -7.5, z: 2.5 }, { x: 7.5, z: -2.5 }, { x: 0, z: 17 }, { x: 0, z: -17 }, { x: -18.4, z: 4 }, { x: 18.4, z: -4 }, { x: -11.5, z: -9 }, { x: 11.5, z: 9 }],
+  views: [[0, 3.6, 18.4, 0, 1.2, 0], [-18.6, 6.4, -18.6, 0, 0.6, 0], [18.8, 5.4, 4.5, -4, 0.8, -2], [0, 3.8, -18.4, 0, 1.6, 2]],
 });
 
 /* ---------------------------------------------------------------- THE ROLLING TRAY */
 function buildRollingTray() {
   buildMap2Materials(); isleMaterials(); p176Mats(); hbxMats();
-  floorQuad(0, 0, 30, 30, 0, 'hbxGravel', 5);
-  for (const s of [-1, 1]) floorQuad(s * 6.5, 0, 0.5, 26, 0.006, 'paintYellow', 1);
+  floorQuad(0, 0, 42, 42, 0, 'hbxGravel', 7);
+  for (const s of [-1, 1]) floorQuad(s * 6.5, 0, 0.5, 38, 0.006, 'paintYellow', 1);
   // the parapet round the roof
-  for (const s of [-1, 1]) { blk(0, s * 14.2, 29, 0.5, 1.15, 'concrete', { walk: false }); blk(s * 14.2, 0, 0.5, 29, 1.15, 'concrete', { walk: false }); }
-  for (const s of [-1, 1]) { blk(0, s * 14.2, 29, 0.6, 0.08, 'metal', { y: 1.15, noCol: true }); blk(s * 14.2, 0, 0.6, 29, 0.08, 'metal', { y: 1.15, noCol: true }); }
+  for (const s of [-1, 1]) { blk(0, s * HBX_R, 41, 0.5, 1.15, 'concrete', { walk: false }); blk(s * HBX_R, 0, 0.5, 41, 1.15, 'concrete', { walk: false }); }
+  for (const s of [-1, 1]) { blk(0, s * HBX_R, 41, 0.6, 0.08, 'metal', { y: 1.15, noCol: true }); blk(s * HBX_R, 0, 0.6, 41, 0.08, 'metal', { y: 1.15, noCol: true }); }
+  hbxYard(['paintBlue', 'paintWhite', 'paintRed']);
   // ---- MID: the skylight (raised glass box, waist high) and the two vent rows either side
   blk(0, 0, 3.0, 4.6, 0.95, 'metal', { walk: true });
   B('hbxSky', 2.7, 0.05, 4.3, 0, 0.98, 0, 0, 0, 0, false);
@@ -178,39 +197,40 @@ function buildRollingTray() {
     lampLight(0, 2.6, Z(10), 0xff7ad8, 0.45, 9);
   });
   // the ROLLING TRAY sign on its frame along the east edge (faces the roof and the street)
-  for (const z of [-3.5, 3.5]) { CYL('metal', 0.08, 0.08, 4.4, 6, 14.5, 2.2, z, 0, 0, 0, true); }
-  B('dark', 0.2, 1.8, 8.4, 14.55, 4.2, 0, 0, 0, 0, false);
-  batchAdd('hbxTraySign', new THREE.PlaneGeometry(8, 1.6), mat4(14.43, 4.2, 0, 0, -Math.PI / 2, 0), false);
-  batchAdd('hbxTraySign', new THREE.PlaneGeometry(8, 1.6), mat4(14.67, 4.2, 0, 0, Math.PI / 2, 0), false);
-  lampLight(12.5, 4, 0, 0xff5ad2, 0.8, 12); lampLight(-12, 3, 0, 0x8ac8ff, 0.35, 10);
-  hbxSkyline(0, 0, 34, 16, 0.4);
-  blk(0, 0, 120, 120, 0.1, 'asphalt', { y: -14, noCol: true, noRay: true });   // the street far below
+  for (const z of [-3.5, 3.5]) { CYL('metal', 0.08, 0.08, 4.4, 6, 20.5, 2.2, z, 0, 0, 0, true); }
+  B('dark', 0.2, 1.8, 8.4, 20.55, 4.2, 0, 0, 0, 0, false);
+  batchAdd('hbxTraySign', new THREE.PlaneGeometry(8, 1.6), mat4(20.43, 4.2, 0, 0, -Math.PI / 2, 0), false);
+  batchAdd('hbxTraySign', new THREE.PlaneGeometry(8, 1.6), mat4(20.67, 4.2, 0, 0, Math.PI / 2, 0), false);
+  lampLight(18.5, 4, 0, 0xff5ad2, 0.8, 12); lampLight(-12, 3, 0, 0x8ac8ff, 0.35, 10);
+  hbxSkyline(0, 0, 42, 18, 0.4);
+  blk(0, 0, 140, 140, 0.1, 'asphalt', { y: -14, noCol: true, noRay: true });   // the street far below
 }
 defineMap({
   id: 'rollingtray', size: 'flash', hidden: true, hbOnly: true, name: 'THE ROLLING TRAY', place: 'A dispensary rooftop, night', desc: 'HOT BOX: a city rooftop round a glowing skylight, AC units, a water tank you can walk under and the neon sign.',
-  play: [-13.6, 13.6, -13.6, 13.6], arena: 18, build: buildRollingTray,
+  play: [-19.6, 19.6, -19.6, 19.6], arena: 24, build: buildRollingTray,
   env: { top: 0x060818, horizon: 0x3a2a5a, fog: 0.011, sun: [30, 50, -30], sunCol: 0xa8b8ff, sunI: 0.8, skySun: 0x8a7ad0, hemiSky: 0x6a6aa8, hemiGround: 0x2a2028, exposure: 1.5, grade: { bloom: 0.55 } },
   grass: { count: 0 }, spawnMaxY: 0.5,
   layout: {
-    spawn: [{ x: 0, z: 12 }, { x: 0, z: -12 }],
+    spawn: [{ x: 0, z: 18 }, { x: 0, z: -18 }],
     hp: [{ x: 0, z: 2.8 }, { x: -8.5, z: 3 }, { x: 8.5, z: 0 }, { x: -10, z: -8 }, { x: 10, z: 8 }],
-    flags: [{ x: 0, z: 12.4 }, { x: 0, z: -12.4 }],
+    flags: [{ x: 0, z: 18.4 }, { x: 0, z: -18.4 }],
     sites: [{ x: 8.5, z: 2.5 }, { x: -8.5, z: -2.8 }].map((p, i) => Object.assign(p, { n: 'AB'[i] })),
   },
   menu: { x: 0, z: 8, r: 8, y: 2 },
-  navPts: [{ x: 0, z: 3 }, { x: 8.5, z: 0 }, { x: -8.5, z: 2.6 }, { x: 0, z: 11 }, { x: 0, z: -11 }, { x: -12, z: -8 }, { x: 12, z: 8 }],
-  views: [[0, 1.7, 11.5, 0, 1.3, 0], [-12, 1.7, 7, 8, 1.4, -2], [6, 1.7, -10, -6, 1.3, 6], [10, 1.7, 0, 0, 1.3, 0]],
+  navPts: [{ x: 0, z: 3 }, { x: 8.5, z: 0 }, { x: -8.5, z: 2.6 }, { x: 0, z: 17 }, { x: 0, z: -17 }, { x: -18.4, z: 4 }, { x: 18.4, z: -4 }, { x: -12, z: -8 }, { x: 12, z: 8 }],
+  views: [[0, 3.6, 18.4, 0, 1.2, 0], [-18.6, 6.4, -18.6, 0, 0.6, 0], [18.8, 5.4, 4.5, -4, 0.8, -2], [0, 3.8, -18.4, 0, 1.6, 2]],
 });
 
 /* ---------------------------------------------------------------- THE DRIVE-THRU */
 function buildDriveThru() {
   buildMap2Materials(); isleMaterials(); hbxMats();
-  floorQuad(0, 0, 40, 40, 0, 'asphalt', 6);
+  floorQuad(0, 0, 56, 56, 0, 'asphalt', 8);
   // the drive lane round the kiosk, painted
   for (const s of [-1, 1]) { floorQuad(s * 3.4, 0, 0.18, 14, 0.008, 'paintWhite', 1); floorQuad(s * 8.2, 0, 0.18, 14, 0.008, 'paintWhite', 1); }
   for (let z = -5; z <= 5; z += 2.5) { floorQuad(-5.8, z, 0.6, 1.2, 0.009, 'paintYellow', 1); }
   floorQuad(0, 0, 6.4, 5.4, 0.006, 'concrete', 2);
-  for (const s of [-1, 1]) { blk(0, s * 14.2, 29, 0.5, 2.4, 'brick', { walk: false }); blk(s * 14.2, 0, 0.5, 29, 2.4, 'brick', { walk: false }); }
+  for (const s of [-1, 1]) { blk(0, s * HBX_R, 41, 0.5, 2.4, 'brick', { walk: false }); blk(s * HBX_R, 0, 0.5, 41, 2.4, 'brick', { walk: false }); }
+  hbxYard(['paintRed', 'paintGreen', 'paintWhite']);
   // ---- MID: the order kiosk (x -2..2, z -1.6..1.6): service windows east / west, doors north / south
   const H = 2.9;
   wkZ(-2, -1.6, 1.6, H, 'paintWhite', [[0, 1.6, 0.95, 1.0]], { t: 0.2 }); wkZ(2, -1.6, 1.6, H, 'paintWhite', [[0, 1.6, 0.95, 1.0]], { t: 0.2 });
@@ -252,22 +272,22 @@ function buildDriveThru() {
     lampPost(s > 0 ? -12.8 : 12.8, Z(12.8), 0, 5.5);
   });
   // flat-roofed shops over the walls (looks only)
-  for (let i = 0; i < 5; i++) { const x = -12 + i * 6; blk(x, -18, 5.6, 6, 5 + (i % 2) * 2, i % 2 ? 'plaster' : 'plasterOchre', { noCol: true, noRay: true }); blk(x, 18, 5.6, 6, 4.5 + ((i + 1) % 2) * 2, i % 2 ? 'brick' : 'plasterRose', { noCol: true, noRay: true }); }
-  for (let i = 0; i < 4; i++) { const z = -9 + i * 6; blk(-18, z, 6, 5.6, 4 + (i % 3), 'plaster', { noCol: true, noRay: true }); blk(18, z, 6, 5.6, 4.5 + ((i + 2) % 3), 'plasterOchre', { noCol: true, noRay: true }); }
+  for (let i = 0; i < 7; i++) { const x = -18 + i * 6; blk(x, -24, 5.6, 6, 5 + (i % 2) * 2, i % 2 ? 'plaster' : 'plasterOchre', { noCol: true, noRay: true }); blk(x, 24, 5.6, 6, 4.5 + ((i + 1) % 2) * 2, i % 2 ? 'brick' : 'plasterRose', { noCol: true, noRay: true }); }
+  for (let i = 0; i < 6; i++) { const z = -15 + i * 6; blk(-24, z, 6, 5.6, 4 + (i % 3), 'plaster', { noCol: true, noRay: true }); blk(24, z, 6, 5.6, 4.5 + ((i + 2) % 3), 'plasterOchre', { noCol: true, noRay: true }); }
 }
 defineMap({
   id: 'drivethru', size: 'flash', hidden: true, hbOnly: true, name: 'THE DRIVE-THRU', place: 'A dispensary drive-thru, noon', desc: 'HOT BOX: the order kiosk in the middle, cars queued at both windows, menu boards, planters and a delivery van in the corners.',
-  play: [-13.6, 13.6, -13.6, 13.6], arena: 18, build: buildDriveThru,
+  play: [-19.6, 19.6, -19.6, 19.6], arena: 24, build: buildDriveThru,
   env: { top: 0x3a78d8, horizon: 0xc8e0f0, fog: 0.007, sun: [12, 60, 18], sunCol: 0xfff2d8, sunI: 1.35, skySun: 0xfff0c0, hemiSky: 0xb8d0f0, hemiGround: 0x6a6258, exposure: 1.05 },
   grass: { count: 0 }, spawnMaxY: 0.5,
   layout: {
-    spawn: [{ x: 0, z: 12 }, { x: 0, z: -12 }],
+    spawn: [{ x: 0, z: 18 }, { x: 0, z: -18 }],
     hp: [{ x: 0, z: 0 }, { x: -10, z: 0 }, { x: 10, z: 0 }, { x: -6, z: 9 }, { x: 6, z: -9 }],
-    flags: [{ x: 0, z: 12.6 }, { x: 0, z: -12.6 }],
+    flags: [{ x: 0, z: 18.4 }, { x: 0, z: -18.4 }],
     sites: [{ x: -10, z: 1 }, { x: 10, z: -1 }].map((p, i) => Object.assign(p, { n: 'AB'[i] })),
   },
   menu: { x: 0, z: 8, r: 8, y: 2 },
-  navPts: [{ x: 0, z: 0 }, { x: -10, z: 0 }, { x: 10, z: 0 }, { x: 0, z: 12 }, { x: 0, z: -12 }, { x: -6, z: 9 }, { x: 6, z: -9 }],
-  views: [[0, 1.7, 11, 0, 1.3, 0], [-11, 1.7, -6, 0, 1.3, 2], [10, 1.7, 8, 0, 1.2, -2], [0, 1.6, 0.6, 5.8, 1.2, 0]],
+  navPts: [{ x: 0, z: 0 }, { x: -10, z: 0 }, { x: 10, z: 0 }, { x: 0, z: 17 }, { x: 0, z: -17 }, { x: -18.4, z: 4 }, { x: 18.4, z: -4 }, { x: -6, z: 9 }, { x: 6, z: -9 }],
+  views: [[0, 3.6, 18.4, 0, 1.2, 0], [-18.6, 6.4, -18.6, 0, 0.6, 0], [18.8, 5.4, 4.5, -4, 0.8, -2], [0, 3.8, -18.4, 0, 1.6, 2]],
 });
 window.HBX_GET = () => ({ maps: HBX_MAPS.slice(), modes: ['hbx', 'ohbx'] });

@@ -1,10 +1,9 @@
 {
- "version": "1.2.179",
+ "version": "1.2.180",
  "notes": [
-  "BETA: the playlist board is split up - FEATURED (HOT BOX, HIGH NOON, the mode of the week, the live event), CLASSICS, PARTY MODES, ASHFALL ORIGINALS, RANKED",
-  "BETA: CLASSICS holds only the full standard modes (team deathmatch, free-for-all, search & destroy, hardpoint, capture the flag, turf war, bagged up)",
-  "BETA: ADD ALL / REMOVE ALL for each playlist"
+  "BETA: HOT BOX maps are bigger (40 x 40 m) with a shipping-container yard round each one",
+  "BETA: menu and loading pictures for THE SMOKE SHACK, THE ROLLING TRAY and THE DRIVE-THRU"
  ],
- "sha256": "0b1e5c6e36aa743f2a0d863fee0dd07084fc041ff323f80bebe31b413861b631",
+ "sha256": "0eae3190934d8a16b5c6deb36a6800e0d591bf49b139df1e0aea9b03ff217764",
  "minApp": "1.0.0"
 }
