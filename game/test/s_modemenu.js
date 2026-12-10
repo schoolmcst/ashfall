@@ -2,16 +2,17 @@
 module.exports = async (p) => {
   const X = (f, a) => p.evaluate(([s, a]) => window.GS_EV('(' + s + ')')(a), [f.toString(), a]);
   const out = {}, fails = []; const check = (n, ok, v) => { out[n] = ok ? 'OK' : 'FAIL ' + JSON.stringify(v); if (!ok) fails.push(n); };
-  const center = async sel => { const b = await (await p.$(sel)).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  const center = async sel => { const el = await p.$(sel); const b = el && await el.boundingBox(); if (!b) throw new Error("no box " + sel + " " + JSON.stringify(out)); return [b.x + b.width / 2, b.y + b.height / 2]; };
   await X(() => { document.querySelectorAll('.onb-ov').forEach(o => o.remove()); S.pinModes = []; openLobby(); LOBBY.mode = 'otdm'; openModes(); });
   await p.waitForTimeout(300);
   let st = await X(() => ({ scr: curScreen, cat: MM.cat.modes, cats: [...document.querySelectorAll('#modes .mm-cat')].map(b => b.dataset.mmc), vis: [...document.querySelectorAll('#modeGrid [data-mode]')].filter(b => b.style.display !== 'none').map(b => b.dataset.mode), foc: document.activeElement && document.activeElement.dataset.mode }));
   check('opens on the house blend', st.scr === 'modes' && st.cat === 'core' && st.vis.includes('otdm') && !st.vis.includes('oplug') && st.foc === 'otdm', st);
-  check('categories online', ['feat', 'core', 'orig', 'rnk', 'all'].every(c => st.cats.includes(c)) && !st.cats.includes('solo'), st.cats);
+  check('categories online', ['feat', 'core', 'side', 'orig', 'rnk', 'all'].every(c => st.cats.includes(c)) && !st.cats.includes('solo'), st.cats);
   // hover a category with the real mouse
   let [x, y] = await center('#modes [data-mmc="core"]'); await p.mouse.move(x, y); await p.waitForTimeout(200);
   st = await X(() => ({ cat: MM.cat.modes, vis: [...document.querySelectorAll('#modeGrid [data-mode]')].filter(b => b.style.display !== 'none').map(b => b.dataset.mode) }));
-  check('hover category', st.cat === 'core' && st.vis.includes('okf') && st.vis.includes('osnd') && !st.vis.includes('oplug') && !st.vis.includes('ohbx'), st);
+  check('hover category', st.cat === 'core' && st.vis.includes('osnd') && st.vis.includes('octf') && !st.vis.includes('okf') && !st.vis.includes('oph') && !st.vis.includes('oplug') && !st.vis.includes('ohbx'), st);
+  await p.mouse.move(1100, 600); await X(() => { MM.cat.modes = 'side'; mmRefresh('modes'); });
   await X(() => document.querySelector('#modeGrid [data-mode="okf"]').scrollIntoView({ block: 'center' })); await p.waitForTimeout(150);
   [x, y] = await center('#modeGrid [data-mode="okf"]'); await p.mouse.move(x, y); await p.waitForTimeout(200);
   st = await X(() => ({ hi: MM.hi.modes, h: document.querySelector('#modes .mm-info h3').textContent }));
@@ -25,7 +26,7 @@ module.exports = async (p) => {
   await X(() => menuTab(-1)); const c2 = await X(() => MM.cat.modes);
   check('E / bumpers cycle', c1 !== c0 && c2 === c0, [c0, c1, c2]);
   // click a row = pick it, back to the lobby
-  await X(() => { MM.cat.modes = 'core'; mmRefresh('modes'); });
+  await X(() => { MM.cat.modes = 'side'; mmRefresh('modes'); });
   await X(() => document.querySelector('#modeGrid [data-mode="ogun"]').scrollIntoView({ block: 'center' }));
   [x, y] = await center('#modeGrid [data-mode="ogun"]'); await p.mouse.click(x, y); await p.waitForTimeout(300);
   st = await X(() => ({ scr: curScreen, mode: LOBBY.mode, pl0: playlist()[0] }));

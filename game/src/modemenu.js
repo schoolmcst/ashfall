@@ -11,15 +11,16 @@ const MM_CATS = [
   { id: 'feat',  n: 'FEATURED',          t: 'HOT BOX · EVENTS · WEEKLY', c: '#ff8a3d' },
   { id: 'pin',   n: 'PINNED',            t: 'YOUR FAVOURITES',            c: '#ffffff' },
   { id: 'core',  n: 'CLASSICS',          t: 'THE MODES YOU KNOW',         c: '#7dff9a' },
+  { id: 'side',  n: 'PARTY MODES',       t: 'SIDE MODES · SILLY RULES',   c: '#4fd1c5' },
   { id: 'orig',  n: 'ASHFALL ORIGINALS', t: 'ONLY IN THIS GAME',          c: '#c48bff' },
   { id: 'rnk',   n: 'RANKED',          t: 'EVERY ROUND COUNTS',         c: '#ff5d73' },
   { id: 'solo',  n: 'SOLO',            t: 'JUST YOU',                   c: '#8ab4ff' },
   { id: 'all',   n: 'THE FULL MENU',   t: 'EVERY MODE',                 c: '#b9d8c2' },
 ];
-// CLASSICS = the standard shooter modes (our names for some: TURF WAR = domination, BAGGED UP = kill confirmed, BACK ALLEY = 2v2,
-// CONTACT HIGH = infected); ASHFALL ORIGINALS = modes made for this game; FEATURED = HOT BOX, HIGH NOON, the mode of the week, a live event
-const MM_OF = { tdm: 'core', ffa: 'core', hp: 'core', dom: 'core', kc: 'core', ctf: 'core', snd: 'core', gf: 'core', gun: 'core', oic: 'core',
-  hso: 'core', kf: 'core', ss: 'core', inf: 'core', ph: 'core',
+// CLASSICS = only the full standard modes (TDM, FFA, S&D, HARDPOINT, CTF, TURF WAR = domination, BAGGED UP = kill confirmed);
+// PARTY MODES = the side modes (prop hunt, gun game, one in the chamber, headshots, knives, sharpshooter, CONTACT HIGH, BACK ALLEY 2v2); ASHFALL ORIGINALS = modes made for this game; FEATURED = HOT BOX, HIGH NOON, the mode of the week, a live event
+const MM_OF = { tdm: 'core', ffa: 'core', hp: 'core', dom: 'core', kc: 'core', ctf: 'core', snd: 'core',
+  gf: 'side', gun: 'side', oic: 'side', hso: 'side', kf: 'side', ss: 'side', inf: 'side', ph: 'side',
   ru: 'orig', pp: 'orig', plug: 'orig', heist: 'orig', grow: 'orig', hk: 'orig',
   hbx: 'feat', noon: 'feat', f_week: 'feat', f_event: 'feat', surv: 'solo' };
 // STRENGTH: pace, teamwork, chaos (1-5 leaves)

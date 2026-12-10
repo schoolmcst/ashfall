@@ -14,6 +14,7 @@ module.exports = async (p) => {
   await X(() => { openPlaylist(); });
   await shot('mm_playlist');
   await X(() => { MM.cat.playlist = 'core'; mmRefresh('playlist'); }); await shot('mm_classics');
+  await X(() => { MM.cat.playlist = 'side'; mmRefresh('playlist'); }); await shot('mm_side');
   await p.keyboard.press('Slash'); await p.keyboard.type('chamb'); await shot('mm_search');
   return { cats };
 };
