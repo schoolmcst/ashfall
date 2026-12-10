@@ -2,7 +2,7 @@
 // SHOTS=dir also saves the JPEGs; DRY=1 does not touch mapshots.js
 const fs = require('fs'), path = require('path');
 const V4 = [[0, 3.6, 18.4, 0, 1.2, 0], [-18.6, 6.4, -18.6, 0, 0.6, 0], [18.8, 5.4, 4.5, -4, 0.8, -2], [0, 3.8, -18.4, 0, 1.6, 2]];
-const VIEWS = { smokeshack: V4, rollingtray: V4, drivethru: V4 };
+const VIEWS = { smokeshack: V4, rollingtray: V4, drivethru: V4, dryroom: null, nursery: null, lockup: null };   // null = the map's own views
 module.exports = async p => {
   const file = path.join(__dirname, '..', 'src', 'mapshots.js'), dir = process.env.SHOTS;
   const out = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^[\s\S]*?const MAPSHOTS = /, '').replace(/;\s*$/, ''));
@@ -12,7 +12,7 @@ module.exports = async p => {
       document.querySelectorAll('.onb-ov').forEach(o => o.remove());
       loadMap(id); enemies.forEach(e => { if (e.mesh) e.mesh.visible = false; });
       const r = renderer, res = [];
-      for (const v of views) {
+      for (const v of (views || MAPS[id].views)) {
         const cam = new THREE.PerspectiveCamera(62, 16 / 9, 0.05, 600); cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]);
         cam.layers.mask = camera.layers.mask & ~(1 << 7) | 1; sky.position.copy(cam.position);
         const W = r.domElement.width, H = r.domElement.height; r.setSize(960, 540, false); r.setViewport(0, 0, 960, 540);

@@ -13,11 +13,12 @@ module.exports = async p => {
       hidden: HBX_MAPS.every(m => MAPS[m] && MAPS[m].hidden), ohbase: MODES.ohbx.base, online: MODES.ohbx.online };
   });
   check('modes registered', mp.modes && mp.order && mp.online && mp.ohbase === 'tdm', mp);
-  check('HOT BOX picks only its 3 maps', mp.hb.length === 3 && mp.hb.every(m => ['drivethru', 'rollingtray', 'smokeshack'].includes(m)) && mp.ohb.every(m => ['drivethru', 'rollingtray', 'smokeshack'].includes(m)), mp.hb);
+  const HB6 = ['drivethru', 'dryroom', 'lockup', 'nursery', 'rollingtray', 'smokeshack'];
+  check('HOT BOX picks only its 6 maps', mp.hb.length === 6 && mp.hb.every(m => HB6.includes(m)) && mp.ohb.every(m => HB6.includes(m)), mp.hb);
   check('other modes never get them', mp.leak.length === 0 && mp.tdmSel !== 'drivethru' && mp.hidden, mp);
   check('a picked HOT BOX map is kept', mp.keep === 'drivethru', mp.keep);
   // ---- a match on each map: starts, bots spawn on the map, a kill scores for the team
-  for (const map of ['smokeshack', 'rollingtray', 'drivethru']) {
+  for (const map of ['smokeshack', 'rollingtray', 'drivethru', 'dryroom', 'nursery', 'lockup']) {
     await X(m => { try { leaveGame(); } catch (e) {} startMatch('hbx', { map: m, mapSel: m, score: 50, time: 5, perTeam: 6, custom: true }); }, map);
     for (let i = 0; i < 160; i++) { await p.waitForTimeout(400); if (await X(() => G.state === 'playing' && !(G.holdT > 0))) break; }
     const r = await X(() => {

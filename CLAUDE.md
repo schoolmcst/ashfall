@@ -152,6 +152,14 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.181 TEST (owner: "make 3 more hot box maps that have lots of lanes of cover and lots of rows or hallways"). hotbox2.js (after hotbox,
+  before modemenu) pushes dryroom / nursery / lockup into HBX_MAPS; same frame as the others (40 x 40, HBX_R walls, arena 24, spawns z +-18,
+  mirrored). THE DRYING ROOM (barn, night): hbx2Rack full-cover drying racks at x +-3.6/8.4/13.2, z 3.2-7.1 and 8.9-12.8 (gap half way) =
+  5 hallways a side, trimming aisle across the middle. THE NURSERY (greenhouse, noon): hbx2Table waist-high rows at z +-4.6/9/13.2, gravel
+  crossings x +-8.3, staggered tall shelves, water tank mid, glass walls (collider behind hbx2Pane). THE LOCK-UP (storage, dusk): hbx2Units
+  3 m blocks x 2-7 / 11-16, z 3-7 / 9-13 (2 m alley), 4 m corridors at x 0 / +-9 / +-18, roll-up doors (canvas hbx2Roll), loading hall
+  mid. Bots can mantle onto the unit roofs from dumpsters. _hbxshots.js VIEWS null = the map's own views. s_navsim 25/25, 34/34, 26/26
+  (it is real-time: run it alone, parallel runs cut arrivals); s_hotbox covers all 6.
 - 1.2.180 PUBLIC (owner said send it) (owner: "make menu pictures for the three hot box maps", then "make them bigger and use the real map shipment's core";
   told the owner the core is our own container-yard layout, not a copy of that map). hotbox.js: the three maps grew from 28 x 28 to
   40 x 40 m (walls at HBX_R 20.2, play +-19.6, arena 24, spawns z +-18); hbxYard(cols) adds shipping containers round the old middle
