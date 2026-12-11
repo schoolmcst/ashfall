@@ -3,3 +3,4 @@ app/dist/
 node_modules/
 *.png
 app/dist-test/
+game/test/qa_out/

@@ -152,6 +152,28 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.185 TEST (owner: "spend two hours creating scripts and tests to test the game thoroughly"). THE QA SUITE: tools/qa.sh runs
+  game/test/qa_*.js (JOBS=3 at a time; QUICK=1 shorter; names as args, s_*/mp_* mixed in pass on NO ERRORS; table in
+  game/test/qa_out/report.txt, logs per test; qa_out is gitignored). qa_lib.js = shared helpers (ev in game scope, hook() records
+  every error box/reportError with the current step, sane() NaN checks, check(), done()). Tests: qa_modes (every offline mode
+  played SIM s with random input, results, back to menu; MAPS=1 every map), qa_guns (every gun factory + BUILDS random legal
+  builds: whole mag, hits a dummy, reload, tactical +1, swap, melee, nade), qa_settings (every SCHEMA value in a match + every
+  preset + every settings tab), qa_buttons (crawler: 22 screens, clicks every visible button, QA_SKIP for wipe/quit), qa_saves
+  (bad data in every 'ashfall.*' key: boots + plays; save code round trip), qa_monkey (real keys/mouse mashing in live matches,
+  MIN minutes), qa_pad (fake gamepad: D-pad walks the TV list, A opens, B back, focus kept; match fuzz; START/B), qa_carryover
+  (leave in a special state -> the next match is clean), qa_equip (each equipment / field upgrade / scorestreak must DO its job),
+  qa_economy (random shop/pack/case/equip steps: DZ whole and >= 0, owned ids exist, equips owned, reload keeps totals),
+  qa_soak (N matches back to back: geometries/textures/scene/DOM/intervals/listeners/heap growth), qa_hud (HUD pieces inside
+  the screen and not overlapping at 720p/1080p/ultrawide), qa_bots (every map: bots stuck / fell / left the map / in a wall),
+  qa_lint.js (node only: duplicate top-level functions - the later one replaces the earlier everywhere -, var twice, duplicate
+  ids, setInterval inside functions, localStorage writes outside try). NOTE for tests: s_* tests that only print results
+  do not fail; the qa_* tests assert. Bots have a spawn shield (e.spawnProt): set 0 before damage checks.
+  FIXED (found by the suite): (1) hudtac.js declared tacTick too, which replaced tactical.js's tacTick(dt) in the one scope:
+  DECOY / MOTION SENSOR / TROPHY SYSTEM did nothing from 1.2.139 to 1.2.184 (HUD one is now tachTick). (2) leaving LAST TOKE
+  during the victory dance left BRP.dance running: it took the camera in the NEXT match and then ended it (brpDanceStop in a
+  leaveGame wrapper; done only runs for the same M). Same guard for the bullet cam. (3) prone / slide / mantle carried into
+  the next match (resetGame clears them). (4) LOAD A SAVE removed the old save before writing the new one: a full storage
+  lost both (now restored on failure).
 - 1.2.184 PUBLIC (owner said send it) (owner: "think of small details that other big games have" -> "do all and add a count down in the game before it starts make it
   noticeable"). polish184a.js: COUNTDOWN (matchHold wrapper adds P84.cd.ext 3 s to G.holdT when p84CdWanted: not BR/HH/zombies/camp/range/
   surv; #cdOv big 3-2-1 ring + punch + beeps, GO!; online the class pick closes at 3 s; S.p184Cd; CD_OFF set by run.js/mp_lib unless CD_ON),

@@ -72,9 +72,13 @@ function brpXP(n, why) { try { const before = PROG.xp; PROG.xp = Math.min(XP_AT[
 /* ---------- the victory dance (offline wins) */
 const _brpEnd = endMatch;
 endMatch = function (winner) {
-  if (M && M.br && !M.online && winner === M.me && !BRP.danced && typeof brfStageBuild === 'function') { BRP.danced = true; brpRecord(1); brpDanceStart(() => _brpEnd(winner)); return; }
+  if (M && M.br && !M.online && winner === M.me && !BRP.danced && typeof brfStageBuild === 'function') { BRP.danced = true; brpRecord(1); const m0 = M; brpDanceStart(() => { if (M === m0) _brpEnd(winner); }); return; }
   return _brpEnd.apply(this, arguments);
 };
+// 1.2.185 (found by qa_modes): leaving during the dance left BRP.dance running, so it took over the camera in the NEXT match and
+// then ended that match. Leaving now stops it without calling done.
+function brpDanceStop() { const D = BRP.dance; if (!D) return; BRP.dance = null; try { for (const s of D.puffs) scene.remove(s); if (D.st.g.parent) D.st.g.parent.remove(D.st.g); } catch (e) {} document.body.classList.remove('brcine'); const c = $('brCine'); if (c) c.style.display = 'none'; try { camera.fov = baseFov; camera.updateProjectionMatrix(); } catch (e) {} }
+{ const _lg = leaveGame; leaveGame = function () { brpDanceStop(); return _lg.apply(this, arguments); }; }
 function brpDanceStart(done) {
   try { brfCineEnd(true); } catch (e) {}
   const st = brfStageBuild(), r = cloneSoldier('scout'); if (r.gun) r.gun.visible = false; st.g.add(r.root); r.root.position.set(0, 0, 0.9);

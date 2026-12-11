@@ -314,7 +314,7 @@ function clearWorldState() {
 }
 function resetGame() {
   clearWorldState();
-  Object.assign(P, { x: 0, y: 0, z: 10, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: 0, eye: 1.7, onGround: true, recoilAcc: 0 });
+  Object.assign(P, { x: 0, y: 0, z: 10, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: 0, eye: 1.7, onGround: true, recoilAcc: 0, prone: false, diveT: 0, slideT: 0, mantle: null, noJumpT: 0 });   // 1.2.185 (qa_carryover): prone/slide/mantle no longer carry into the next match
   Object.assign(G, { maxHp: 100, spawnProt: 0, health: 100, lastHit: -99, wave: 0, kills: 0, score: 0, grenades: 3, fireT: 0, reloading: false, swapT: 0, toSpawn: 0, waveActive: false, breakT: 2.5, adsOn: false, ads: 0, kick: 0, shake: 0, shotT: 9 });
   equipClass(activeClass()); G.grenades = EQUIP[G.equip].count; el.slots._cur = -1;
   mouseAds = false; mouseDown = false;

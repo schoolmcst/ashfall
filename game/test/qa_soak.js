@@ -1,0 +1,46 @@
+// QA SOAK: N matches back to back (different modes and maps), each played SIM seconds, ended and left, with a few frames
+// drawn each time. After every match: JS heap, three.js geometries / textures / programs, objects in the scene and the
+// view model, enemies, DOM nodes, and timers/listeners we can count. A steady climb from match to match is a leak.
+// Env: N=8, SIM=20.
+module.exports = async p => {
+  const Q = require('./qa_lib')(p), { ev } = Q;
+  await Q.hook();
+  const N = +(process.env.N || 8), SIM = +(process.env.SIM || 20);
+  const plan = [['tdm', 'docks'], ['ffa', 'town'], ['dom', 'metro'], ['hbx', 'smokeshack'], ['snd', 'killhouse'], ['kc', 'ruins'], ['ctf', 'skyport'], ['tdm', 'docks'], ['ffa', 'town'], ['dom', 'metro'], ['hbx', 'smokeshack'], ['tdm', 'docks']];
+  // count setInterval / setTimeout / listeners created from now on
+  await p.evaluate(() => { const c = window.__QC = { iv: 0, ivLive: new Set(), ls: 0 };
+    const si = window.setInterval, ci = window.clearInterval; window.setInterval = function () { const id = si.apply(this, arguments); c.iv++; c.ivLive.add(id); return id; }; window.clearInterval = function (id) { c.ivLive.delete(id); return ci.apply(this, arguments); };
+    const ae = EventTarget.prototype.addEventListener, re = EventTarget.prototype.removeEventListener; EventTarget.prototype.addEventListener = function () { c.ls++; return ae.apply(this, arguments); }; EventTarget.prototype.removeEventListener = function () { c.ls--; return re.apply(this, arguments); }; });
+  const snap = () => ev(() => { let sc = 0; scene.traverse(() => sc++); let vm = 0; vmScene.traverse(() => vm++); const mem = renderer.info.memory, c = window.__QC;
+    return { heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1, geo: mem.geometries, tex: mem.textures, prog: (renderer.info.programs || []).length, scene: sc, vm, enemies: enemies.length, dom: document.getElementsByTagName('*').length, intervals: c.ivLive.size, listeners: c.ls }; });
+  const rows = [];
+  // one warm-up match so first-time caches (shaders, textures, pictures) are not counted as a leak
+  for (let i = 0; i <= N; i++) {
+    const [mode, map] = plan[i % plan.length];
+    await Q.step('soak ' + i + ' ' + mode + ' ' + map);
+    await ev(([mode, map, SIM]) => { G.noRender = true; startMatch(mode, { map }); G.loadT = 0; G.holdT = Math.min(G.holdT, 0.05);
+      for (let k = 0; k < SIM * 30; k++) { if (G.state === 'paused') G.state = 'playing'; if (k % 40 === 0) { mouseDown = Math.random() < 0.6; keys.KeyW = Math.random() < 0.7; P.yaw += Math.random() - 0.5; } tick(1 / 30); if (M.over) break; }
+      mouseDown = false; keys.KeyW = false; G.noRender = false; for (let k = 0; k < 3; k++) { tick(1 / 30); renderFrame(); } G.noRender = true;
+      if (!M.over) endMatch(M.def.teams ? M.myTeam : M.me); for (let k = 0; k < 60; k++) tick(1 / 30); leaveGame(); showScreen('menu'); G.noRender = false; for (let k = 0; k < 2; k++) { tick(1 / 30); renderFrame(); } G.noRender = true; }, [mode, map, SIM]);
+    await p.waitForTimeout(1800);   // GPU cleanup runs 1.5 s after leaving (p8Free)
+    await ev(() => { if (window.gc) window.gc(); });
+    const s = await snap(); s.i = i; s.mode = mode; rows.push(s); console.log(JSON.stringify(s));
+  }
+  const errs = await Q.errs();
+  Q.check('soak: no errors', !errs.length, errs.slice(0, 3));
+  // growth from match 1 (after the warm-up) to the last, per match
+  const a = rows[1], b = rows[rows.length - 1], n = rows.length - 2;
+  const per = k => +((b[k] - a[k]) / Math.max(1, n)).toFixed(1);
+  const g = { heapMB: per('heapMB'), geo: per('geo'), tex: per('tex'), prog: per('prog'), scene: per('scene'), vm: per('vm'), enemies: b.enemies, dom: per('dom'), intervals: per('intervals'), listeners: per('listeners') };
+  console.log('growth per match', JSON.stringify(g));
+  Q.check('soak: geometries steady', g.geo <= 40, { perMatch: g.geo, first: a.geo, last: b.geo });
+  Q.check('soak: textures steady', g.tex <= 6, { perMatch: g.tex, first: a.tex, last: b.tex });
+  Q.check('soak: scene objects steady', g.scene <= 60, { perMatch: g.scene, first: a.scene, last: b.scene });
+  Q.check('soak: view model steady', g.vm <= 10, { perMatch: g.vm, first: a.vm, last: b.vm });
+  Q.check('soak: no bots left on the menu', b.enemies === 0, b.enemies);
+  Q.check('soak: DOM steady', g.dom <= 60, { perMatch: g.dom, first: a.dom, last: b.dom });
+  Q.check('soak: intervals steady', g.intervals <= 1, { perMatch: g.intervals, first: a.intervals, last: b.intervals });
+  Q.check('soak: listeners steady', g.listeners <= 25, { perMatch: g.listeners, first: a.listeners, last: b.listeners });
+  Q.check('soak: heap steady', a.heapMB < 0 || g.heapMB <= 12, { perMatch: g.heapMB, first: a.heapMB, last: b.heapMB });
+  return Q.done({ rows, growth: g });
+};

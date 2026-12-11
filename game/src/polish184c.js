@@ -227,3 +227,5 @@ body.p84bc::before{content:'';position:fixed;inset:0;z-index:59;pointer-events:n
   document.head.appendChild(st);
 })();
 window.P84C_GET = () => P84C;
+// 1.2.185: leaving while the bullet cam rides never ends the next match (same rule as the LAST TOKE dance)
+{ const _l = leaveGame; leaveGame = function () { if (P84C.bc) { try { scene.remove(P84C.bm); } catch (e) {} P84C.bc = null; document.body.classList.remove('p84bc'); try { viewmodel.visible = true; } catch (e) {} } return _l.apply(this, arguments); }; }

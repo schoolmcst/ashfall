@@ -22,7 +22,7 @@ function tacBuild() {
 const tacSet = (id, v, html) => { const n = $(id); if (!n) return; const c = TACH.k; if (c[id] === v) return; c[id] = v; if (html) n.innerHTML = v; else n.textContent = v; };
 function tacStyle(on) { if (TACH.on === on) return; TACH.on = on; document.body.classList.toggle('tachud', on); }
 // HEALTH + AMMO: every frame, after the original
-{ const _uh = updateHud; updateHud = function () { const r = _uh.apply(this, arguments); try { tacBuild(); tacClean(); const on = tacOn(); tacStyle(on); if (on) tacTick(); } catch (e) { reportError(e); } return r; }; }
+{ const _uh = updateHud; updateHud = function () { const r = _uh.apply(this, arguments); try { tacBuild(); tacClean(); const on = tacOn(); tacStyle(on); if (on) tachTick(); } catch (e) { reportError(e); } return r; }; }
 // 1.2.140 (owner: "fix the other game modes to have a similar hud and remove anything on it like kill streaks that don't apply"):
 // each mode's own HUD piece only hides itself while that mode runs, so after zombies the points / candy stayed up in
 // LAST TOKE, and the LAST TOKE cash line stayed in HORDE or the range. Every frame each piece is shown only in its own mode.
@@ -31,7 +31,9 @@ function tacClean() {
   const rules = [['zHud', zomb], ['mcHud', zomb], ['ltHud', br], ['fuHud', fu], ['stkHud', stk]];
   for (const [id, ok] of rules) { const n = $(id); if (!n) continue; const k = '_tc'; if (!ok) { if (n[k] !== 1) { n[k] = 1; n.style.setProperty('display', 'none', 'important'); } } else if (n[k] === 1) { n[k] = 0; n.style.removeProperty('display'); if (id === 'stkHud') try { stkHud(true); } catch (e) {} } }
 }
-function tacTick() {
+// 1.2.185: was also named tacTick, which replaced tactical.js's tacTick(dt) (one scope): decoys, motion sensors and trophy systems never
+// ticked from 1.2.139 to 1.2.184. Found by qa_lint.js (duplicate top-level functions).
+function tachTick() {
   const hp = Math.max(0, Math.ceil(G.health)), mx = G.maxHp || 100, k = clamp(G.health / mx, 0, 1);
   tacSet('thNum', String(hp)); tacSet('thMax', '/' + mx);
   const f = $('thFill'), col = k > 0.6 ? '#ffffff' : k > 0.3 ? '#ffd23a' : '#ff3b30'; if (f && TACH.k.fill !== k + col) { TACH.k.fill = k + col; f.style.width = (k * 100).toFixed(1) + '%'; f.style.background = col; $('thNum').style.color = k > 0.3 ? '' : '#ff5a4a'; }

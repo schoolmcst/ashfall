@@ -73,8 +73,15 @@ async function lnReadCode(code) {
   return o;
 }
 async function lnLoadSave(o) {
-  for (const k of Object.keys(localStorage)) if (/^ashfall\./.test(k) && k !== 'ashfall.errlog') localStorage.removeItem(k);
-  for (const [k, v] of Object.entries(o.keys)) if (/^ashfall\./.test(k) && typeof v === 'string') localStorage.setItem(k, v);
+  // 1.2.185 (qa_lint): keep a copy of the old save; if storage is full half way, put the old save back instead of losing both
+  const old = {}; for (const k of Object.keys(localStorage)) if (/^ashfall\./.test(k) && k !== 'ashfall.errlog') old[k] = localStorage.getItem(k);
+  try {
+    for (const k of Object.keys(old)) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(o.keys)) if (/^ashfall\./.test(k) && typeof v === 'string') localStorage.setItem(k, v);
+  } catch (e) {
+    try { for (const k of Object.keys(localStorage)) if (/^ashfall\./.test(k) && k !== 'ashfall.errlog') localStorage.removeItem(k); for (const [k, v] of Object.entries(old)) localStorage.setItem(k, v); } catch (er) {}
+    throw new Error('Not enough storage space to load this save. Your old save is kept.');
+  }
   try { if (typeof sbPut === 'function') { SB.bak = Object.assign({}, o.keys); SB.last = ''; await sbPut('local', { t: Date.now(), keys: o.keys }); } } catch (e) {}   // the backup copy too, so it doesn't put the old save back
   setTimeout(() => location.reload(), 400);
 }
