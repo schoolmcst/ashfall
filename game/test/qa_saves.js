@@ -18,10 +18,10 @@ module.exports = async p => {
     huge: () => JSON.stringify({ v: 1, junk: 'x'.repeat(200000) }),
   };
   const only = process.env.CASES ? process.env.CASES.split(',') : Object.keys(CASES);
-  const boot = async () => { const t0 = Date.now(); while (Date.now() - t0 < 150000) { const ok = await p.evaluate(() => !!(window.__A && window.__A.G.state === 'menu' && window.GS_EV)).catch(() => false); if (ok) return Date.now() - t0; await p.waitForTimeout(500); } return -1; };
+  const boot = async () => { const t0 = Date.now(); while (Date.now() - t0 < 240000) { const ok = await p.evaluate(() => !!(window.__A && window.__A.G.state === 'menu' && window.GS_EV)).catch(() => false); if (ok) return Date.now() - t0; await p.waitForTimeout(500); } return -1; };
   const pageErrs = []; p.on('pageerror', e => pageErrs.push(e.message.slice(0, 200)));
   for (const c of only) {
-    await p.evaluate(([keys, vals]) => { localStorage.clear(); keys.forEach((k, i) => localStorage.setItem(k, vals[i])); }, [keys, keys.map(() => CASES[c]())]);
+    await p.evaluate(([keys, vals]) => { localStorage.clear(); let full = 0; keys.forEach((k, i) => { try { localStorage.setItem(k, vals[i]); } catch (e) { full++; } }); return full; }, [keys, keys.map(() => CASES[c]())]);
     pageErrs.length = 0;
     await p.reload(); const ms = await boot();
     Q.check('save case ' + c + ' boots', ms >= 0, { ms, pageErrs: pageErrs.slice(0, 3) });

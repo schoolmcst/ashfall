@@ -13,7 +13,7 @@ module.exports = async p => {
     let res;
     try {
       res = await ev(([m, ROUNDS]) => {
-        try { if (M) leaveGame(); } catch (e) {} G.noRender = true; startMatch('zomb', { map: m }); G.loadT = 0; G.holdT = 0;
+        try { if (M) leaveGame(); } catch (e) {} G.noRender = true; ZL.map = m; startMatch('zomb', { map: m }); G.loadT = 0; G.holdT = 0;
         const out = { map: curMap, rounds: [], pts0: G.points, bad: [] };
         G.health = G.maxHp = 1e6;
         for (let r = 0; r < ROUNDS; r++) {

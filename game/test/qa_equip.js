@@ -9,7 +9,12 @@ module.exports = async p => {
   const setup = () => ev(() => { try { if (M) leaveGame(); } catch (e) {} G.noRender = true; startMatch('tdm', { map: 'docks' }); G.loadT = 0; G.holdT = 0; G.state = 'playing';
     for (let i = 0; i < 20; i++) tick(1 / 30);
     G.health = G.maxHp = 1e6; P.pitch = -0.05;
-    let yaw = 0, best = -1; for (let i = 0; i < 36; i++) { const y = i / 36 * Math.PI * 2; let ok = 0; for (let d = 2; d <= 14; d += 2) if (gridClear(P.x, P.z, P.x - Math.sin(y) * d, P.z - Math.cos(y) * d, P.y + 0.3, P.y + 1.6)) ok = d; else break; if (ok > best) { best = ok; yaw = y; } }
+    // find a spot with a clear 14 m lane (the spawn can face a wall: then the throw bounces away)
+    const R = PLAYRECT; let yaw = 0, best = -1;
+    for (let tries = 0; tries < 60 && best < 14; tries++) {
+      if (tries) { const x = R[0] + 3 + ((tries * 0.618) % 1) * (R[1] - R[0] - 6), z = R[2] + 3 + ((tries * 0.383) % 1) * (R[3] - R[2] - 6), y = groundAt(x, z, 40); if (!(y < 3)) continue; P.x = x; P.z = z; P.y = y; }
+      for (let i = 0; i < 36; i++) { const y = i / 36 * Math.PI * 2; let ok = 0; for (let d = 2; d <= 14; d += 2) if (gridClear(P.x, P.z, P.x - Math.sin(y) * d, P.z - Math.cos(y) * d, P.y + 0.3, P.y + 1.6)) ok = d; else break; if (ok > best) { best = ok; yaw = y; } }
+    }
     P.yaw = yaw; const cx = P.x - Math.sin(yaw) * 9, cz = P.z - Math.cos(yaw) * 9;
     const foes = enemies.filter(e => !isFriend(e) && e.entry);
     foes.forEach((e, i) => { const a = i / foes.length * Math.PI * 2; e.group.position.set(cx + Math.cos(a) * 1.4, groundAt(cx, cz, P.y + 1), cz + Math.sin(a) * 1.4); e.hp = e.maxHp = 5000; e.spawnProt = 0; e.frozen = true; e.tgt = null; });
@@ -58,7 +63,7 @@ module.exports = async p => {
   for (const fu of await ev(() => FU_ORDER.slice())) {
     await setup(); await Q.step('field upgrade ' + fu);
     const r = await ev(fu => { const c = activeClass(); const old = c.fu; c.fu = fu; FU.charge = 1; G.state = 'playing'; fuUse(); for (let i = 0; i < 20; i++) tick(1 / 30);
-      const out = { cover: !!FU.cover, ammo: !!FU.ammo, silence: FU.silenceT > 0, rush: FU.rushT > 0, charge: FU.charge }; c.fu = old; return out; }, fu);
+      const out = { cover: !!FU.cover, ammo: !!FU.ammo, silence: FU.silenceT > 0, rush: FU.rushT > 0, riot: typeof P75B !== 'undefined' && !!P75B.riot, charge: FU.charge }; c.fu = old; return out; }, fu);
     const errs = await Q.errs();
     Q.check('field upgrade ' + fu + ' works', r[fu] === true && r.charge < 0.5, r);
     Q.check('field upgrade ' + fu + ' no errors', !errs.length, errs.slice(0, 2));

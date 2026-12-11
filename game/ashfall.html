@@ -29297,7 +29297,7 @@ const zsDoneEver = key => { try { return localStorage.getItem(key || ZS_TEXT.key
 const zsHas = id => ZS.flags.has(id);
 // story on or off for this game (the lobby's MODE row; in co-op the host's choice counts)
 const zsCoopGuest = () => typeof ZC !== 'undefined' && ZC.on && !zcHost();
-const zsWanted = () => { const m = zsCoopGuest() && ZC.hostLobbyMap ? ZC.hostLobbyMap : ZL.map; if (typeof ZMAPCFG !== 'undefined' && ZMAPCFG[m] && ZMAPCFG[m].classic) return false;   // endless maps have no story
+const zsWanted = () => { const m = zsCoopGuest() && ZC.hostLobbyMap ? ZC.hostLobbyMap : ZL.map; if (typeof ZMAPCFG !== 'undefined' && ((ZMAPCFG[m] && ZMAPCFG[m].classic) || (ZMAPCFG[curMap] && ZMAPCFG[curMap].classic))) return false;   // endless maps have no story (1.2.185: also checks the map really loaded - qa_zombies)
   return (zsCoopGuest() && ZC.hostStory !== undefined) ? ZC.hostStory : ZL.story !== false; };
 const zsFuses = () => ['f1', 'f2', 'f3'].filter(zsHas).length, zsStashes = () => ['st1', 'st2', 'st3'].filter(zsHas).length;
 // which chapter we are on, from what has happened
@@ -29537,6 +29537,7 @@ function zsHud(force) {
   if (!h) { h = document.createElement('div'); h.id = 'zQuest'; ($('hud') || document.body).appendChild(h); const st = document.createElement('style'); st.textContent = `#zQuest{position:absolute;right:28px;top:200px;max-width:300px;text-align:right;pointer-events:none;font:700 12px var(--font,system-ui);letter-spacing:.12em;color:#dfe8d0;text-shadow:0 1px 4px #000;line-height:1.5}#zQuest b{display:block;color:#7adf6a;letter-spacing:.2em;font-size:11px}`; document.head.appendChild(st); }
   if (force === false || ZS.off) { h.innerHTML = ''; return; }
   const c = zsChapterNow(), ch = ZS_CHAPTERS[c];
+  if (!ch) { h.innerHTML = ''; h._h = ''; return; }
   let extra = c === 0 ? ` (${zsFuses()}/3)` : c === 2 ? ` (${zsStashes()}/3)` : '';
   const html = typeof M !== 'undefined' && M && M.mode === 'zomb' ? `<b>${ZS_TEXT.title} · CHAPTER ${c + 1} OF 7</b>${ch.name} · ${ch.goal}${extra}` : '';
   if (force || h._h !== html) { h._h = html; h.innerHTML = html; }
