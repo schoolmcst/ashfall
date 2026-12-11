@@ -136,7 +136,7 @@ function gpFin(D) {
     '  vec3 l0 = l; float vmK = 1.0 - smoothstep(0.3, 0.7, texture2D(maskT, vUv).r);',
     '  float zz = texture2D(dep, vUv).r;',
     '#ifdef AO', '  l *= mix(1.0, texture2D(aoT, vUv).r, 1.0 - smoothstep(60.0, 110.0, zz));', '#endif',
-    '#ifdef SSR', '  { vec4 r = texture2D(ssrT, vUv); l = mix(l, lin(r.rgb), clamp(r.a, 0.0, 0.85)); }', '#endif',
+    '#ifdef SSR', '  { vec4 r = texture2D(ssrT, vUv); l = mix(l, lin(r.rgb), clamp(r.a, 0.0, 0.5)); }', '#endif',
     '#ifdef FOG', '  if (zz < far * 0.9) { vec2 n2 = vUv * 2.0 - 1.0; vec3 rd = camRot * normalize(vec3(n2.x * tanY * asp, n2.y * tanY, -1.0)); float dist = zz / max(-normalize(vec3(n2.x * tanY * asp, n2.y * tanY, -1.0)).z, 0.1); float wy = camPos.y + rd.y * dist, ha = 0.5 * (camPos.y + wy);',
     '    float f = 1.0 - exp(-dist * fogDen * exp(-max(ha - fogH0, 0.0) * fogFall)); f = clamp(f + smoothstep(110.0, 380.0, dist) * hazeK, 0.0, 0.9); l = mix(l, lin(fogCol), f); }', '#endif',
     '#ifdef SHAFTS', '  l += lin(texture2D(shT, vUv).rgb) * shCol * shK;', '#endif',
@@ -211,7 +211,7 @@ postFrame = function (draw) {
     if (face > 0.15 && sp.z < 1) { const su = (GP.su || (GP.su = new THREE.Vector2())).set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5); const a = M.shm.uniforms; a.src.value = POST.rt.texture; a.dep.value = GP.lin.texture; a.sc.value.set(sx, sy); a.sun.value.copy(su); a.far.value = cam.far; a.asp.value = asp; postPass(M.shm, GP.sh);
       const b = M.shr.uniforms; b.src.value = GP.sh.texture; b.sun.value.copy(su); postPass(M.shr, GP.sh2); f.shT.value = GP.sh2.texture; f.shK.value = 0.55 * Math.min(1, (face - 0.15) * 2); f.shCol.value.copy(skyMat.uniforms.sunCol.value); }
     else { f.shK.value = 0; f.shT.value = GP.sh2.texture; } }
-  if (D.SSR) { lib(M.ssr); const s = M.ssr.uniforms; s.src.value = POST.rt.texture; s.sc.value.set(sx, sy); s.camRot.value.setFromMatrix4(cam.matrixWorld); s.k.value = 0.12 + 0.5 * GP.wet; s.far.value = cam.far; postPass(M.ssr, GP.ssr); f.ssrT.value = GP.ssr.texture; }
+  if (D.SSR) { lib(M.ssr); const s = M.ssr.uniforms; s.src.value = POST.rt.texture; s.sc.value.set(sx, sy); s.camRot.value.setFromMatrix4(cam.matrixWorld); s.k.value = 0.06 + 0.3 * GP.wet;   /* 1.2.183: was 0.12 + 0.5 (dry floors mirrored like glass) */ s.far.value = cam.far; postPass(M.ssr, GP.ssr); f.ssrT.value = GP.ssr.texture; }
   if (!(D.DOF && (GP.menuDof > 0.02 || photo))) f.dofK.value = 0;
   else { const d = M.dof.uniforms; d.src.value = POST.rt.texture; d.dep.value = GP.lin.texture; d.sc.value.set(sx, sy); d.px.value.set(1 / GP.dof.width, 1 / GP.dof.height);
     if (photo) { d.focus.value = typeof PHOTO !== 'undefined' && PHOTO.focus ? PHOTO.focus : 8; d.range.value = typeof PHOTO !== 'undefined' && PHOTO.range ? PHOTO.range : 12; d.allb.value = 0; d.maxR.value = 7; f.dofK.value = typeof PHOTO !== 'undefined' && PHOTO.dofOff ? 0 : 1; }

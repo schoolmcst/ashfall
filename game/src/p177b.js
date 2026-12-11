@@ -141,7 +141,7 @@ function p77PileTick() {
 function p77IsNight() { const m = MAPS[curMap] || {}; return !!(m.night || /_night$/.test(curMap || '')); }
 function p77FlashMap() {
   const night = p77IsNight();
-  if (night && !P77B.spot) { const s = new THREE.SpotLight(0xfff1d6, 0, 34, 0.42, 0.55, 1.4); s.castShadow = false; s.name = 'p77spot'; P77B.spot = s; }
+  if (night && !P77B.spot) { const s = new THREE.SpotLight(0xfff1d6, 0, 30, 0.44, 0.85, 2); s.castShadow = false; s.name = 'p77spot'; P77B.spot = s; }
   if (P77B.spot) { if (night) { scene.add(P77B.spot); scene.add(P77B.spot.target); } else { scene.remove(P77B.spot); scene.remove(P77B.spot.target); } }
   for (const b of P77B.beams) b.visible = false;
 }
@@ -168,7 +168,7 @@ function p77FlashTick() {
     if (on && P77B.flashOn && !G.dead) {
       camera.updateMatrixWorld(); _p77v.set(0.18, -0.16, -0.2).applyQuaternion(camera.quaternion).add(camera.position); s.position.copy(_p77v);
       _p77s.set(0, 0, -10).applyQuaternion(camera.quaternion).add(camera.position); s.target.position.copy(_p77s); s.target.updateMatrixWorld();
-      s.intensity = 2.2 + Math.random() * 0.05;
+      s.intensity = 1.05 + Math.random() * 0.03;   // 1.2.183: was 2.2 (white glare on walls / snow up close)
     } else s.intensity = 0;
   }
   let n = 0;

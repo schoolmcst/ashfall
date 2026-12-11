@@ -32,14 +32,14 @@ const hbxMode = md => !!(md && MODES[md] && MODES[md].hbx);
 function hbxMats() {
   if (MAT.hbxTent) return;
   const S = (c, r, m, o) => new THREE.MeshStandardMaterial(Object.assign({ color: C(c), roughness: r, metalness: m || 0 }, o || {}));
-  MAT.hbxTent = S(0x18191b, 0.85); MAT.hbxMylar = S(0xd8dde2, 0.25, 0.75); MAT.hbxZip = S(0x3a3a3a, 0.5, 0.4);
+  MAT.hbxTent = S(0x18191b, 0.85); MAT.hbxMylar = S(0xc8cdd2, 0.42, 0.6); MAT.hbxZip = S(0x3a3a3a, 0.5, 0.4);
   MAT.hbxPlant = S(0x3f8a2e, 0.75); MAT.hbxPlant2 = S(0x2c6a24, 0.8); MAT.hbxPot = S(0x3a2a20, 0.9);
   MAT.hbxGrow = S(0xffd8a0, 0.4, 0, { emissive: C(0xffb050), emissiveIntensity: 1.4 });
   MAT.hbxBulb = S(0xfff0c0, 0.4, 0, { emissive: C(0xffd890), emissiveIntensity: 2.2 });
   MAT.hbxWin = S(0x2a3040, 0.5, 0, { emissive: C(0xffd27a), emissiveIntensity: 0.9 });
   MAT.hbxWinC = S(0x20283a, 0.5, 0, { emissive: C(0x8ac8ff), emissiveIntensity: 0.6 });
-  MAT.hbxTub = S(0x6a4a32, 0.7); MAT.hbxWater = S(0x3ac8d8, 0.08, 0.1, { emissive: C(0x1a90a8), emissiveIntensity: 0.6 });
-  MAT.hbxGravel = S(0x6e6a64, 0.98); MAT.hbxAC = S(0xb8bcc0, 0.45, 0.5); MAT.hbxSky = S(0x9ad0ff, 0.05, 0.2, { emissive: C(0x4a8ac8), emissiveIntensity: 0.5, transparent: true, opacity: 0.75 });
+  MAT.hbxTub = S(0x6a4a32, 0.7); MAT.hbxWater = S(0x3ac8d8, 0.15, 0.1, { emissive: C(0x1a90a8), emissiveIntensity: 0.6 });
+  MAT.hbxGravel = S(0x6e6a64, 0.98); MAT.hbxAC = S(0xb0b4b8, 0.6, 0.35); MAT.hbxSky = S(0x9ad0ff, 0.05, 0.2, { emissive: C(0x4a8ac8), emissiveIntensity: 0.5, transparent: true, opacity: 0.75 });
   MAT.hbxCouch = S(0x5a2a5a, 0.95); MAT.hbxCushion = S(0x2ab07a, 0.95);
   MAT.hbxShackSign = neonMat('THE SMOKE SHACK', '#7dff9a', 'est. 4:20 · members only', '#0a140c', 1024, 256);
   MAT.hbxTraySign = neonMat('ROLLING TRAY', '#ff5ad2', 'dispensary · open til 2am', '#14061a', 1024, 256);
@@ -208,7 +208,7 @@ function buildRollingTray() {
 defineMap({
   id: 'rollingtray', size: 'flash', hidden: true, hbOnly: true, name: 'THE ROLLING TRAY', place: 'A dispensary rooftop, night', desc: 'HOT BOX: a city rooftop round a glowing skylight, AC units, a water tank you can walk under and the neon sign.',
   play: [-19.6, 19.6, -19.6, 19.6], arena: 24, build: buildRollingTray,
-  env: { top: 0x060818, horizon: 0x3a2a5a, fog: 0.011, sun: [30, 50, -30], sunCol: 0xa8b8ff, sunI: 0.8, skySun: 0x8a7ad0, hemiSky: 0x6a6aa8, hemiGround: 0x2a2028, exposure: 1.5, grade: { bloom: 0.55 } },
+  env: { top: 0x060818, horizon: 0x3a2a5a, fog: 0.011, sun: [30, 50, -30], sunCol: 0xa8b8ff, sunI: 0.8, skySun: 0x8a7ad0, hemiSky: 0x6a6aa8, hemiGround: 0x2a2028, exposure: 1.25, grade: { bloom: 0.36, th: 0.9 } },
   grass: { count: 0 }, spawnMaxY: 0.5,
   layout: {
     spawn: [{ x: 0, z: 18 }, { x: 0, z: -18 }],

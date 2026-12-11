@@ -24,10 +24,10 @@ function hbx2Mats() {
   MAT.hbx2RollG = new THREE.MeshStandardMaterial({ map: roll, color: C(0x5ad07a), roughness: 0.55, metalness: 0.35 });
   MAT.hbx2Dry = S(0x6a7a3a, 0.9); MAT.hbx2Dry2 = S(0x8a8a4a, 0.9);       // hanging plants drying (olive / straw)
   MAT.hbx2Soil = S(0x3a2a1e, 0.98);
-  MAT.hbx2Pane = S(0xcfe8f0, 0.05, 0.1, { transparent: true, opacity: 0.28, depthWrite: false });
-  MAT.hbx2Frame = S(0xe8ece8, 0.5, 0.3);
-  MAT.hbx2Strip = S(0xfff6e0, 0.3, 0, { emissive: C(0xfff0c8), emissiveIntensity: 1.8 });
-  MAT.hbx2Purple = S(0xe0a0ff, 0.3, 0, { emissive: C(0xc060ff), emissiveIntensity: 1.6 });
+  MAT.hbx2Pane = S(0xcfe8f0, 0.15, 0.1, { transparent: true, opacity: 0.28, depthWrite: false });
+  MAT.hbx2Frame = S(0xb4b8b4, 0.7, 0.15);   // 1.2.183: was white 0.5/0.3 (blown out in the noon sun)
+  MAT.hbx2Strip = S(0xfff6e0, 0.3, 0, { emissive: C(0xfff0c8), emissiveIntensity: 1.0 });
+  MAT.hbx2Purple = S(0xe0a0ff, 0.3, 0, { emissive: C(0xc060ff), emissiveIntensity: 1.0 });
   MAT.hbx2DrySign = neonMat('THE DRYING ROOM', '#ffb04a', 'hang · dry · cure · trim', '#140c04', 1024, 256);
   MAT.hbx2NurSign = neonMat('THE NURSERY', '#7dff9a', 'clones · seedlings · mothers', '#06140a', 1024, 256);
   MAT.hbx2LockSign = neonMat('THE LOCK-UP', '#5ad2ff', 'self storage · 24 hr · no questions', '#04101a', 1024, 256);
@@ -40,7 +40,7 @@ function hbx2Rack(x, za, zb) {
   const L = zb - za, cz = (za + zb) / 2;
   blk(x, cz, 0.7, L, 2.5, 'wood', { walk: false, noDraw: true });
   for (const sx of [-0.3, 0.3]) for (const z of [za + 0.06, zb - 0.06]) B('wood', 0.1, 2.6, 0.1, x + sx, 1.3, z, 0, 0, 0, false);
-  for (const y of [0.55, 1.4, 2.25]) { B('planks', 0.7, 0.06, L, x, y, cz, 0, 0, 0, false); B('dark', 0.66, 0.04, L - 0.1, x, y + 0.04, cz, 0, 0, 0, false); }
+  for (const y of [0.55, 1.4, 2.25]) { B('wood', 0.7, 0.06, L, x, y, cz, 0, 0, 0, false); B('dark', 0.66, 0.04, L - 0.1, x, y + 0.04, cz, 0, 0, 0, false); }
   B('cloth1', 0.04, 1.9, L - 0.2, x, 1.4, cz, 0, 0, 0, false);              // the mesh down the middle
   for (let z = za + 0.35, i = 0; z < zb - 0.2; z += 0.55, i++) for (const sx of [-1, 1]) {
     const hy = 2.18 - (i % 3) * 0.12;                                       // buds hanging upside down off the top rail
@@ -51,7 +51,7 @@ function hbx2Rack(x, za, zb) {
 function buildDryRoom() {
   buildMap2Materials(); isleMaterials(); hbxMats(); hbx2Mats();
   floorQuad(0, 0, 56, 56, 0, 'ground', 8);
-  floorQuad(0, 0, 40, 40, 0.004, 'planks', 10);
+  floorQuad(0, 0, 40, 40, 0.004, 'wood', 10);   // 1.2.183: was 'planks' (no such material -> unlit white)
   floorQuad(0, 0, 40, 5.4, 0.008, 'hay', 6);                                // straw down the middle aisle
   // the barn walls (planks, 3.4 m), the rafters overhead (looks only) and gaps of night sky
   for (const s of [-1, 1]) { blk(0, s * HBX_R, 41, 0.5, 3.4, 'wood', { walk: false }); blk(s * HBX_R, 0, 0.5, 41, 3.4, 'wood', { walk: false }); }
@@ -91,9 +91,9 @@ function buildDryRoom() {
   CYL('metal', 3, 3, 12, 16, -26, 6, 14, 0, 0, 0, false); CYL('metal', 3.1, 3.1, 0.6, 16, -26, 12.2, 14, 0, 0, 0, false);
 }
 defineMap({
-  id: 'dryroom', size: 'flash', hidden: true, hbOnly: true, name: 'THE DRYING ROOM', place: 'A barn, night', desc: 'HOT BOX: rows of tall drying racks make five hallways each side of a straw-covered trimming aisle. Gaps half way down every rack.',
+  id: 'dryroom', size: 'flash', hidden: true, hbOnly: true, indoor: true, name: 'THE DRYING ROOM', place: 'A barn, night', desc: 'HOT BOX: rows of tall drying racks make five hallways each side of a straw-covered trimming aisle. Gaps half way down every rack.',
   play: [-19.6, 19.6, -19.6, 19.6], arena: 24, build: buildDryRoom,
-  env: { top: 0x070a18, horizon: 0x2a2440, fog: 0.014, sun: [24, 40, -18], sunCol: 0x9ab0ff, sunI: 0.55, skySun: 0x7a80c0, hemiSky: 0x6a6a98, hemiGround: 0x3a2a1a, exposure: 1.6, grade: { bloom: 0.5 } },
+  env: { top: 0x070a18, horizon: 0x2a2440, fog: 0.014, sun: [24, 40, -18], sunCol: 0x9ab0ff, sunI: 0.55, skySun: 0x7a80c0, hemiSky: 0x6a6a98, hemiGround: 0x3a2a1a, exposure: 1.2, grade: { bloom: 0.32, th: 0.92 } },
   grass: { count: 0 }, spawnMaxY: 0.5,
   layout: {
     spawn: [{ x: 0, z: 18 }, { x: 0, z: -18 }],
@@ -168,7 +168,7 @@ function buildNursery() {
   for (let i = 0; i < 10; i++) for (const s of [-1, 1]) { const z = -18 + i * 4; CYL('hbxPlant2', 0.1, 1.4, 4, 7, s * (25 + (i % 3)), 2.4, z, 0, 0, 0, false); }
 }
 defineMap({
-  id: 'nursery', size: 'flash', hidden: true, hbOnly: true, name: 'THE NURSERY', place: 'A greenhouse, noon', desc: 'HOT BOX: rows of waist-high grow tables, tall shelves in the aisles and a water tank in the middle of a glass greenhouse.',
+  id: 'nursery', size: 'flash', hidden: true, hbOnly: true, indoor: true, name: 'THE NURSERY', place: 'A greenhouse, noon', desc: 'HOT BOX: rows of waist-high grow tables, tall shelves in the aisles and a water tank in the middle of a glass greenhouse.',
   play: [-19.6, 19.6, -19.6, 19.6], arena: 24, build: buildNursery,
   env: { top: 0x3a78d8, horizon: 0xcfe6f0, fog: 0.008, sun: [-18, 60, 12], sunCol: 0xfff2d8, sunI: 1.25, skySun: 0xfff0c0, hemiSky: 0xb8d8f0, hemiGround: 0x5a6a48, exposure: 1.05 },
   grass: { count: 0 }, spawnMaxY: 0.5,
