@@ -152,6 +152,23 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.184 TEST (owner: "think of small details that other big games have" -> "do all and add a count down in the game before it starts make it
+  noticeable"). polish184a.js: COUNTDOWN (matchHold wrapper adds P84.cd.ext 3 s to G.holdT when p84CdWanted: not BR/HH/zombies/camp/range/
+  surv; #cdOv big 3-2-1 ring + punch + beeps, GO!; online the class pick closes at 3 s; S.p184Cd; CD_OFF set by run.js/mp_lib unless CD_ON),
+  round-start voice P84_VOICE via mnuSay after GO, ONE IN THE CHAMBER (finishReload wrapper: tactical reload = magSize+1), MAG DROP (clone
+  of u.mag into the world at 30% of the reload, clank by gfSurf), GUN DIP at team-mates < 7 m (shoot refused while P84.dip > 0.5), RAISE
+  after spawn/GO/mantle, MOUNT (ADS, still, a ledge 0.9-1.5 m in 0.95 m: recoil x0.55, #p84Mount), WET GUN (AMB.kind rain without a roof
+  or BRI.swim: glossy + drops on the gun), YOUR LEGS + SHADOW (fx180Ghost body at P, colourWrite-off materials = shadow only, looking
+  down < -0.55 shows legs with the torso scaled away; S.p184Body), mantle hands + flash arm (meshes on vmCamera), out of breath after a
+  3 s sprint, pain grunts. polish184b.js: smoke FLOWS (p84bFlood over gridClear, c.cells; smokeBlocks uses the cells) + bullet HOLES
+  (q.hole), blasts push smoke; SHOOT LIGHTS (GL.lamps kind 2 + dark socket, MPL.hangs bulbs), ceiling DUST on blasts under a roof,
+  GLASS SHARDS (p77Break wrapper, InstancedMesh 900) + crunch steps botsHear, GRASS BENDS (grassMesh shader uniform p84Push),
+  casings land on upper floors / roll down slopes and steps. polish184c.js: SPOTTED red diamonds on the radar for 2 s after you hit
+  someone (+ bot mates botRemember), ROOM CALLOUTS #p84Call (bot mates' tgt -> MPL_AREAS name, 7 s), n WATCHING #p84Watch (online x5.sw
+  via p75Pres/p75Read wrappers; offline dead mates in no-respawn modes; P84_WATCH forces), SNIPER GLINT outside BR (brfgGlintTick),
+  LAST TOKE PICK-UP COMPARE #p84Cmp (BRL.near gun vs held), SEASONAL BACK ROOM (P84C.force halloween/spring/summer/autumn; Dec-Feb none,
+  XM keeps December), LOBBY INSPECT idle (RL_IDLE 'inspect'), BULLET CAM (offline match-ending sr/mr kill from 30 m+: endMatch deferred,
+  tick frozen while the camera rides the bullet; S.p184Bc; BC_OFF in tests). Gun noise on the minimap was already in drawRadar. Test s_p184.
 - 1.2.183 PUBLIC (owner said send it) (owner: "I loaded into one of the hotbox maps and everything was way too shiny; shiny is good but it shouldn't glare").
   Found with test/_glare.js (MAPS, MODE, PRESET, TAG, SHOTS: in-match pictures; blown-out share measured from the PNGs): THE DRYING ROOM
   used batch key 'planks' for its floor and shelf boards - no MAT.planks, so three drew them unlit white (~23% of the screen blown out) ->
