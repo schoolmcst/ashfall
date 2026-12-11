@@ -1,9 +1,11 @@
 {
- "version": "1.2.183",
+ "version": "1.2.184",
  "notes": [
-  "BETA: Less glare. THE DRYING ROOM floor and shelves were drawn unlit bright white (a missing material); fixed, and its exposure + bloom brought down. THE ROLLING TRAY less bloom",
-  "BETA: No snow or rain inside THE DRYING ROOM and THE NURSERY. Floor reflections are softer on every map (dry and wet), shiny props on the HOT BOX maps are less mirror-like, and the night-map flashlight no longer whites out walls up close"
+  "BETA: a big 3-2-1-GO COUNTDOWN before every match, with the mode called out",
+  "BETA: one in the chamber, the old mag drops out, your gun dips at team-mates, mount on ledges, rain on your gun, see your legs and shadow",
+  "BETA: bullets punch holes in smoke and smoke flows through rooms, shoot out lights, ceiling dust, glass crunches underfoot, grass bends",
+  "BETA: spotted enemies on the minimap, room callouts, WATCHING count, sniper glint, LAST TOKE pick-up compare, seasonal back room, BULLET CAM"
  ],
- "sha256": "02af63facaf0569c5ce7123e26e85e662a327743cf797d169ac5940c83c3fe26",
+ "sha256": "f708e926e870be6354a22a610f117b2dafb830402ae154450241e8b3dc6f8593",
  "minApp": "1.0.0"
 }
