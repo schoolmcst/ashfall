@@ -152,6 +152,29 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.186 TEST (owner: "think of more small details that big games have" -> "do all"; 30 items). polish186a.js (P86, gun feel + HUD):
+  gear rattle while running (p86Rattle; heavier cat = louder; botsHear ~6-8 m), last 5 rounds = orange tracers (own pool P86.tracers),
+  PARTIAL RELOAD (reload cut off at >= 62% still fills: p86ReloadTick, #p9Rc says MAG IN), nadeAimShow wrapper shows nadeRing (S.p186Ring),
+  prone muzzle dust, HELMET POP on headshot kills (P86.helmets pool of 6, bounces), KILL TAGS WALLBANG / NO-SCOPE / THROUGH SMOKE / MID-AIR /
+  COLLATERAL / LONGSHOT n M (onKill wrapper -> p86AddTags merges into the feed .ft and the popup small; +25 for the special ones), fallen
+  team-mate skulls on the radar 5 s (drawRadar wrapper), hit marker kinds #p86Hm brk/veh/arm (brkHit / vhDamage / BR armour while
+  P86.inShoot), LENS DIRT #p86Dirt (explode within 10 m), SUPPRESSION #p86Sup (nmMiss wrapper computes the miss distance; S.p186Sup),
+  HOLD RING #p86Hold (reads #ihold width, "NN%" in G.interactTxt, or P86.grabK). polish186b.js (P86B, world): while loadMap builds
+  (P86B.rec) wrappers record cars (placeProp 'car' / blk key 'car') and vending / vendingPair; CAR ALARMS (p86bAlarm: 8 s, sprite lights,
+  bots within 30 m get an lkp there), FIRE EXTINGUISHERS (p86bExtinguishers: up to 6 on tall thin ground walls, hashed spots, not
+  hbOnly/brOnly; the body mesh is in wallMeshes with userData.p86ext; a hit or blast -> smkCloud 'hotbox' tinted white, life 10;
+  startMatch puts them back; window.P86_NOEXT), vending glass + rolling cans (pool 14), water splash + ring (MAT.water), bright DENT
+  decal on shiny metal (swaps the last decal's material), CLOUD SHADOWS (multiply plane over PLAYRECT, not night/indoor/terrain maps;
+  P86_NOCLOUD), far muzzle flashes on night maps (botShoot wrapper, > 30 m), ambient dog / gust + leaves / gate creak every 20-42 s
+  outdoors. polish186c.js (P86C, sound + flow): at() wrapper marks o.occ when gridClear says a wall is between (S.p186Muffle);
+  outNode wrapper adds a low-pass for occ (650), low health < 25 (1300) and 2.4 s after death (420); low-health breathing; death hum +
+  heartbeat; YOUR CALLOUTS p86cSay (speechSynthesis, S.p186Vox) on reload / last mag / grenade / kills; FINAL KILL SLOW MOTION
+  (endMatch wrapper defers when a player kill was < 0.5 s ago and the bullet cam will not play; tick runs at x0.25 for 1.4 s REAL time;
+  any key skips; S.p186Slo; SLO_OFF set by run.js / mp_lib unless SLO_ON); TAKE THEIR GUN (offline MP modes only, p86cGrabOk; drops
+  last 20 s; hold USE 0.5 s within 1.7 m -> equipClass with that gun in p (or s for pistols), keeps grenades + the other gun's ammo;
+  #p86Grab; S.p186Grab); flashlight on -> bots in its cone with sight botRemember you; REVENGE (P86C.nem from G.killer.entry) / SAVIOUR
+  (botShoot wrapper marks e._p86sv when it shoots a team-mate) +50; MATCH POINT pulse while P10.mp; deaths by killer gun class
+  PROG.p86d -> ptTips wrapper "You die most to shotguns ...". Test s_p186 (MAP=, SHOTS=dir p186_*).
 - 1.2.185 PUBLIC (owner said send it) (owner: "spend two hours creating scripts and tests to test the game thoroughly"). THE QA SUITE: tools/qa.sh runs
   game/test/qa_*.js (JOBS=3 at a time; QUICK=1 shorter; names as args, s_*/mp_* mixed in pass on NO ERRORS; table in
   game/test/qa_out/report.txt, logs per test; qa_out is gitignored). qa_lib.js = shared helpers (ev in game scope, hook() records
