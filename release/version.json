@@ -1,9 +1,9 @@
 {
- "version": "1.2.182",
+ "version": "1.2.183",
  "notes": [
-  "BETA: BREAKABLE WALLS - plaster patches in walls at key spots on most multiplayer maps. Shoot them or blow them up to open new lines and paths",
-  "BETA: HARDCORE playlist - TDM, S&D, Kill Confirmed and Domination with 30 health, no HUD and friendly fire (team kills cost 100 score)"
+  "BETA: Less glare. THE DRYING ROOM floor and shelves were drawn unlit bright white (a missing material); fixed, and its exposure + bloom brought down. THE ROLLING TRAY less bloom",
+  "BETA: No snow or rain inside THE DRYING ROOM and THE NURSERY. Floor reflections are softer on every map (dry and wet), shiny props on the HOT BOX maps are less mirror-like, and the night-map flashlight no longer whites out walls up close"
  ],
- "sha256": "37ae512a86e97bc157159c4e886dbc0c7563ec489f4a03459ce4146018951601",
+ "sha256": "02af63facaf0569c5ce7123e26e85e662a327743cf797d169ac5940c83c3fe26",
  "minApp": "1.0.0"
 }

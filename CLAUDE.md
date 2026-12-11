@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.183 TEST (owner: "I loaded into one of the hotbox maps and everything was way too shiny; shiny is good but it shouldn't glare").
+- 1.2.183 PUBLIC (owner said send it) (owner: "I loaded into one of the hotbox maps and everything was way too shiny; shiny is good but it shouldn't glare").
   Found with test/_glare.js (MAPS, MODE, PRESET, TAG, SHOTS: in-match pictures; blown-out share measured from the PNGs): THE DRYING ROOM
   used batch key 'planks' for its floor and shelf boards - no MAT.planks, so three drew them unlit white (~23% of the screen blown out) ->
   'wood'; its exposure 1.6 + grade bloom 0.5 -> 1.2 / bloom 0.32 th 0.92; rollingtray 1.5 / 0.55 -> 1.25 / 0.36 th 0.9. dryroom + nursery
