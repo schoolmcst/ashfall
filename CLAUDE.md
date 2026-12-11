@@ -178,9 +178,12 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   (6) LAST TOKE #mqLeft overlapped the minimap's bottom (top 150 -> 174). Also qa_layout (every map's spawns/objectives:
   in the play area, on the ground, not in a wall, reachable from both spawns) and qa_zombies (every ZMAPCFG map, rounds,
   points, box). Note: metro site B's centre is 5 cm from a parked car (half the plant circle is free; left as is).
-  Tests set ZL.map with startMatch('zomb', {map}) (the story follows ZL.map). OPEN (qa_soak PLAN=tdm:docks N=7): the same
-  match 7 times grows ~21 geometries, ~47 scene objects and ~14 MB heap a match (no gc() in the test) - look for what
-  stays in the scene after leaveGame. qa_guns: shotgun / launcher dummy hits vary headless (notes, not failures). Full QUICK pass ~25 min with JOBS=3.
+  Tests set ZL.map with startMatch('zomb', {map}) (the story follows ZL.map). MEMORY CHECK (owner: "fix the memory leak"): the OPEN soak note was a test mistake, not a leak. docks / town / metro / ruins / killhouse are hidden
+  maps, so startMatch(mode, {map:'docks'}) loads a RANDOM map each time (pickMapFor) and the numbers compared different maps; and there was
+  no gc(). run.js now starts Chromium with --js-flags=--expose-gc and qa_soak calls window.gc() before each snapshot, uses visible maps by
+  default and fails if PLAN names a hidden one. Measured: 7 x tdm spire = heap 118 -> 110 MB, geometries 786 -> 769, scene/textures/
+  listeners flat; a 4-map rotation x 3 comes back to the same numbers on each visit. Leftover finders: test/_leakwho.js (hooks scene.add,
+  prints which code added what survives), _leakscene.js (scene children by kind), _leakdom.js (DOM per parent). qa_guns: shotgun / launcher dummy hits vary headless (notes, not failures). Full QUICK pass ~25 min with JOBS=3.
 - 1.2.184 PUBLIC (owner said send it) (owner: "think of small details that other big games have" -> "do all and add a count down in the game before it starts make it
   noticeable"). polish184a.js: COUNTDOWN (matchHold wrapper adds P84.cd.ext 3 s to G.holdT when p84CdWanted: not BR/HH/zombies/camp/range/
   surv; #cdOv big 3-2-1 ring + punch + beeps, GO!; online the class pick closes at 3 s; S.p184Cd; CD_OFF set by run.js/mp_lib unless CD_ON),

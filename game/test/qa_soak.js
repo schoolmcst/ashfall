@@ -1,12 +1,16 @@
 // QA SOAK: N matches back to back (different modes and maps), each played SIM seconds, ended and left, with a few frames
 // drawn each time. After every match: JS heap, three.js geometries / textures / programs, objects in the scene and the
 // view model, enemies, DOM nodes, and timers/listeners we can count. A steady climb from match to match is a leak.
-// Env: N=8, SIM=20.
+// Env: N=8, SIM=20, PLAN=mode:map,... Use maps that are NOT hidden (docks, town, metro, ruins... are hidden: startMatch then
+// loads a random map every time and the numbers compare different maps). run.js starts Chromium with --expose-gc, so window.gc()
+// runs before each snapshot; without it the heap number is just where the garbage collector happened to be.
 module.exports = async p => {
   const Q = require('./qa_lib')(p), { ev } = Q;
   await Q.hook();
   const N = +(process.env.N || 8), SIM = +(process.env.SIM || 20);
-  const plan = process.env.PLAN ? process.env.PLAN.split(',').map(x => x.split(':')) : [['tdm', 'docks'], ['ffa', 'town'], ['dom', 'metro'], ['hbx', 'smokeshack'], ['snd', 'killhouse'], ['kc', 'ruins'], ['ctf', 'skyport'], ['tdm', 'docks'], ['ffa', 'town'], ['dom', 'metro'], ['hbx', 'smokeshack'], ['tdm', 'docks']];
+  const plan0 = process.env.PLAN ? process.env.PLAN.split(',').map(x => x.split(':')) : null, plan = plan0 || [['tdm', 'spire'], ['ffa', 'dustwater'], ['dom', 'skyport'], ['hbx', 'smokeshack'], ['snd', 'whiteout'], ['kc', 'stackyard'], ['ctf', 'dispensary'], ['tdm', 'spire'], ['ffa', 'dustwater'], ['dom', 'skyport'], ['hbx', 'smokeshack'], ['tdm', 'spire']];
+  const hid = await ev(pl => pl.filter(([m, id]) => !MAPS[id] || (MAPS[id].hidden && !MAPS[id].hbOnly)).map(x => x[1]), plan);
+  Q.check('soak: plan uses maps that load as asked', !hid.length, hid);
   // count setInterval / setTimeout / listeners created from now on
   await p.evaluate(() => { const c = window.__QC = { iv: 0, ivLive: new Set(), ls: 0 };
     const si = window.setInterval, ci = window.clearInterval; window.setInterval = function () { const id = si.apply(this, arguments); c.iv++; c.ivLive.add(id); return id; }; window.clearInterval = function (id) { c.ivLive.delete(id); return ci.apply(this, arguments); };

@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
   const scen = process.argv[2], hash = process.argv[3] || '#debug';
   const html = fs.readFileSync(process.env.GAME || require('path').join(__dirname, '..', 'ashfall.html'), 'utf8');
   const three = fs.readFileSync(process.env.THREE || require('path').join(__dirname, '..', '..', 'tools', 'three.min.js'), 'utf8');
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] });
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = [];
   if (!process.env.INTRO) await p.addInitScript(() => { window.BR_SKIPINTRO = 1; window.MD_NOINTRO = 1; if (!window.TZ_ON) window.TZ_OFF = 1; if (!window.FLY_ON) window.FLY_OFF = 1; if (!window.LA_ON) window.LA_OFF = 1; if (!window.PRO_ON) window.PRO_OFF = 1; if (!window.CD_ON) window.CD_OFF = 1; window.BC_OFF = 1; });   // LAST TOKE warm-up and bong intro off unless INTRO=1
