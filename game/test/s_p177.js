@@ -46,6 +46,7 @@ module.exports = async p => {
 
   // 47 glass + 48 casings (town has upstairs windows)
   await startMatch('tdm', { custom: true, map: 'town', perTeam: 1, score: 999, time: 10 });
+  await X(() => { if (curMap !== 'town') loadMap('town'); });   // the custom match sometimes picks another map
   const gl = await X(() => {
     const B = P77B, n = B.pane.length, i = 0, pn = B.pane[i], b0 = boxes.indexOf(pn.box) >= 0;
     // stand in front of the pane and shoot it
