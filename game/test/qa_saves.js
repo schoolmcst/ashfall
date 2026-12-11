@@ -41,8 +41,9 @@ module.exports = async p => {
   const rt = await ev(async () => { PROG.xp = 123456; PROG.dz = 7777; saveProg(); const code = await lnMakeCode(); sessionStorage.setItem('qa', code); return { len: code.length }; });
   await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (/^ashfall\./.test(k)) localStorage.removeItem(k); }); await p.reload(); await boot(); await Q.hook();
   const wiped = await ev(() => ({ xp: PROG.xp, dz: PROG.dz }));
+  const nav = p.waitForNavigation({ timeout: 90000 }).catch(() => null);   // LOAD A SAVE reloads the page
   await ev(async () => { const o = await lnReadCode(sessionStorage.getItem('qa')); await lnLoadSave(o); }).catch(() => {});
-  await p.waitForTimeout(1500); await boot(); await Q.hook();
+  await nav; await p.waitForTimeout(500); await boot(); await Q.hook();
   const now = await ev(() => ({ xp: PROG.xp, dz: PROG.dz }));
   Q.check('save code round trip', wiped.xp !== 123456 && now.xp === 123456 && now.dz === 7777, { rt, wiped, now });
   return Q.done({ keys: keys.length });

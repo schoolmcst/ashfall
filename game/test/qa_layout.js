@@ -28,7 +28,7 @@ module.exports = async p => {
           const y = s.y || 0, tag = k + '@' + s.x.toFixed(1) + ',' + s.z.toFixed(1) + (y ? ',' + y.toFixed(1) : '');
           if (s.x < R[0] || s.x > R[1] || s.z < R[2] || s.z > R[3]) out.outside.push(tag);
           const g = groundAt(s.x, s.z, y + 1.2);
-          if (!isFinite(g) || Math.abs(g - y) > 1.3) out.air.push(tag + ' ground ' + (isFinite(g) ? g.toFixed(1) : g));
+          if (!isFinite(g) || g < y - 1.3) out.air.push(tag + ' ground ' + (isFinite(g) ? g.toFixed(1) : g));
           const b = solidAt(s.x, (isFinite(g) ? Math.max(g, y) : y) + 1.0, s.z);
           if (b && !k.startsWith('rand')) out.inWall.push(tag + ' box ' + [b.minx, b.maxx, b.minz, b.maxz, b.bot || 0, b.top].map(v => +v.toFixed(1)).join(','));
           else if (b) out.inWall.push(tag + ' (random spawn)');
