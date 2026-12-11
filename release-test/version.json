@@ -1,11 +1,11 @@
 {
- "version": "1.2.184",
+ "version": "1.2.185",
  "notes": [
-  "BETA: a big 3-2-1-GO COUNTDOWN before every match, with the mode called out",
-  "BETA: one in the chamber, the old mag drops out, your gun dips at team-mates, mount on ledges, rain on your gun, see your legs and shadow",
-  "BETA: bullets punch holes in smoke and smoke flows through rooms, shoot out lights, ceiling dust, glass crunches underfoot, grass bends",
-  "BETA: spotted enemies on the minimap, room callouts, WATCHING count, sniper glint, LAST TOKE pick-up compare, seasonal back room, BULLET CAM"
+  "BETA: QA pass - DECOY, MOTION SENSOR and TROPHY SYSTEM work again",
+  "BETA: leaving LAST TOKE during the victory dance no longer ends your next match",
+  "BETA: prone/slide/mantle no longer carry into the next match; ENDLESS zombies story fix",
+  "BETA: LOAD A SAVE keeps your old save if storage is full; LAST TOKE players-left line moved off the minimap"
  ],
- "sha256": "f708e926e870be6354a22a610f117b2dafb830402ae154450241e8b3dc6f8593",
+ "sha256": "fbf4325f9188b799e8ade27b5479d55ff34cfdfa92c1bc5a79fc68ca86edfc58",
  "minApp": "1.0.0"
 }

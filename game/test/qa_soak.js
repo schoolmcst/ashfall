@@ -6,13 +6,13 @@ module.exports = async p => {
   const Q = require('./qa_lib')(p), { ev } = Q;
   await Q.hook();
   const N = +(process.env.N || 8), SIM = +(process.env.SIM || 20);
-  const plan = [['tdm', 'docks'], ['ffa', 'town'], ['dom', 'metro'], ['hbx', 'smokeshack'], ['snd', 'killhouse'], ['kc', 'ruins'], ['ctf', 'skyport'], ['tdm', 'docks'], ['ffa', 'town'], ['dom', 'metro'], ['hbx', 'smokeshack'], ['tdm', 'docks']];
+  const plan = process.env.PLAN ? process.env.PLAN.split(',').map(x => x.split(':')) : [['tdm', 'docks'], ['ffa', 'town'], ['dom', 'metro'], ['hbx', 'smokeshack'], ['snd', 'killhouse'], ['kc', 'ruins'], ['ctf', 'skyport'], ['tdm', 'docks'], ['ffa', 'town'], ['dom', 'metro'], ['hbx', 'smokeshack'], ['tdm', 'docks']];
   // count setInterval / setTimeout / listeners created from now on
   await p.evaluate(() => { const c = window.__QC = { iv: 0, ivLive: new Set(), ls: 0 };
     const si = window.setInterval, ci = window.clearInterval; window.setInterval = function () { const id = si.apply(this, arguments); c.iv++; c.ivLive.add(id); return id; }; window.clearInterval = function (id) { c.ivLive.delete(id); return ci.apply(this, arguments); };
     const ae = EventTarget.prototype.addEventListener, re = EventTarget.prototype.removeEventListener; EventTarget.prototype.addEventListener = function () { c.ls++; return ae.apply(this, arguments); }; EventTarget.prototype.removeEventListener = function () { c.ls--; return re.apply(this, arguments); }; });
   const snap = () => ev(() => { let sc = 0; scene.traverse(() => sc++); let vm = 0; vmScene.traverse(() => vm++); const mem = renderer.info.memory, c = window.__QC;
-    return { heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1, geo: mem.geometries, tex: mem.textures, prog: (renderer.info.programs || []).length, scene: sc, vm, enemies: enemies.length, dom: document.getElementsByTagName('*').length, intervals: c.ivLive.size, listeners: c.ls }; });
+    return { heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1, geo: mem.geometries, tex: mem.textures, prog: (renderer.info.programs || []).length, scene: sc, vm, enemies: enemies.length, dom: document.getElementsByTagName('*').length, intervals: c.ivLive.size, listeners: c.ls, top: (() => { const t = {}; for (const o of scene.children) { const k = (o.name || o.type) + (o.children.length ? '+' : ''); t[k] = (t[k] || 0) + 1 + (o.children.length > 0 ? 0 : 0); } return t; })() }; });
   const rows = [];
   // one warm-up match so first-time caches (shaders, textures, pictures) are not counted as a leak
   for (let i = 0; i <= N; i++) {
@@ -29,7 +29,8 @@ module.exports = async p => {
   const errs = await Q.errs();
   Q.check('soak: no errors', !errs.length, errs.slice(0, 3));
   // growth from match 1 (after the warm-up) to the last, per match
-  const a = rows[1], b = rows[rows.length - 1], n = rows.length - 2;
+  // compare the last match with the first one after the warm-up on the SAME map (maps differ a lot in size)
+  const b = rows[rows.length - 1], ai = rows.findIndex((r, i) => i >= 1 && r.mode === b.mode && plan[i % plan.length][1] === plan[(rows.length - 1) % plan.length][1]), a = rows[ai >= 1 && ai < rows.length - 1 ? ai : 1], n = Math.max(1, rows.length - 1 - (ai >= 1 && ai < rows.length - 1 ? ai : 1));
   const per = k => +((b[k] - a[k]) / Math.max(1, n)).toFixed(1);
   // the heap moves with garbage collection (no gc() here): compare the median of the first 3 and the last 3 matches
   const med = l => l.slice().sort((x, y) => x - y)[(l.length / 2) | 0], hs = rows.slice(1).map(r => r.heapMB);
