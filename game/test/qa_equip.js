@@ -31,9 +31,12 @@ module.exports = async p => {
   console.log('equipment', kinds.join(' '));
   for (const k of kinds) {
     await Q.step('equip ' + k);
-    await setup();
-    const a = await foeState(); let r; try { r = await throwAt(k); } catch (e) { r = { ex: e.message }; } const b = await foeState(); const errs = await Q.errs();
-    const dmg = a.hp - b.hp, eff = dmg > 0 || b.stun > 0 || r.smoke > 0 || r.tac > 0 || b.dead > a.dead;
+    let a, b, r, errs = [], dmg = 0, eff = false;
+    for (let attempt = 0; attempt < 3 && !eff; attempt++) {   // a throw can still catch a lamp post or a rail: try a fresh spot up to 3 times
+      await setup();
+      a = await foeState(); try { r = await throwAt(k); } catch (e) { r = { ex: e.message }; } b = await foeState(); errs = errs.concat(await Q.errs());
+      dmg = a.hp - b.hp; eff = dmg > 0 || b.stun > 0 || r.smoke > 0 || r.tac > 0 || b.dead > a.dead;
+    }
     const brOnly = await ev(k => !!EQUIP[k].brOnly || !!EQUIP[k].hidden, k);
     Q.check('equipment ' + k + ' does something', eff || brOnly, { dmg: Math.round(dmg), stun: b.stun, smoke: r.smoke, tac: r.tac, used: r.left < 3, brOnly, ex: r.ex });
     Q.check('equipment ' + k + ' no errors', !errs.length && !r.ex, errs.slice(0, 2));

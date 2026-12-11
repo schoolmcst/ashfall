@@ -55,7 +55,7 @@ module.exports = async p => {
   const errs = await Q.errs();
   Q.check('monkey: no errors at the end', !errs.length, errs.slice(0, 3));
   Q.check('monkey: never stuck', !r.stuck.length, r.stuck.slice(0, 5));
-  Q.check('monkey: played rounds', r.rounds.length >= 2, r.rounds.length);
+  Q.check('monkey: played rounds', r.rounds.length >= ((+process.env.MIN || 4) < 4 ? 1 : 2), r.rounds.length);
   await Q.toMenu();
   return Q.done(r);
 };

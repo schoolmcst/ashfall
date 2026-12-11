@@ -26,7 +26,7 @@ module.exports = async p => {
             const sk = Object.keys(slots).sort(() => Math.random() - 0.5).slice(0, 5); for (const s of sk) { const l = slots[s]; ATTS[id][s] = l[(Math.random() * l.length) | 0].id; } out.parts = Object.values(ATTS[id]); }
           equipClass({ p: prim ? id : 'marc', s: prim ? 'sidearm' : id, e: 'frag', k: 'none', factory: !b });
           if (!prim) switchWeapon(1);
-          G.state = 'playing'; M.over = false; M.t = 0; G.health = G.maxHp = 1e6;   // the match clock never runs out during the test
+          G.state = 'playing'; M.over = false; M.t = 0; G.health = G.maxHp = 1e6; if (M.teamScore) M.teamScore = [0, 0]; for (const en of M.entries) en.kills = 0;   // the match clock / score limit never ends it during the test
  G.swapT = 0; G.fireT = 0; G.reloading = false; G.holdT = 0;
           // a dummy 8 m in front, the rest far away
           const foes = enemies.filter(e => !isFriend(e) && e.entry);

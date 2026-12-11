@@ -8,7 +8,7 @@ const MQ = { chunks: [], glows: [], ffa: {}, left: -1, top10: false, top3: false
  text-shadow:0 0 2px #fff,3px 3px 0 rgba(120,0,0,.55),-2px 1px 0 rgba(255,255,255,.25);opacity:0;pointer-events:none;z-index:40;letter-spacing:-6px;filter:url(#mqChalk)}
 #mqRound.on{animation:mqRnd 3.4s ease-out forwards}
 @keyframes mqRnd{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4) rotate(-6deg)}12%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-3deg)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(.9) rotate(-3deg)}}
-#mqLeft{position:fixed;right:24px;top:150px;font:800 15px var(--fh,sans-serif);color:#fff;background:rgba(0,0,0,.55);border-left:3px solid #ff5a3a;padding:5px 12px;pointer-events:none;z-index:31;display:none}
+#mqLeft{position:fixed;right:24px;top:174px;font:800 15px var(--fh,sans-serif);color:#fff;background:rgba(0,0,0,.55);border-left:3px solid #ff5a3a;padding:5px 12px;pointer-events:none;z-index:31;display:none}
 #mqLeft b{font-size:26px;margin-right:6px}#mqLeft.pop{animation:mqPop .45s}
 @keyframes mqPop{0%{transform:scale(1.35);background:rgba(255,90,58,.7)}100%{transform:scale(1)}}
 #mqHh{position:fixed;left:calc(50% + 236px);top:56px;width:64px;height:64px;pointer-events:none;z-index:31;display:none}

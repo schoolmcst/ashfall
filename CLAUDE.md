@@ -173,7 +173,12 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   during the victory dance left BRP.dance running: it took the camera in the NEXT match and then ended it (brpDanceStop in a
   leaveGame wrapper; done only runs for the same M). Same guard for the bullet cam. (3) prone / slide / mantle carried into
   the next match (resetGame clears them). (4) LOAD A SAVE removed the old save before writing the new one: a full storage
-  lost both (now restored on failure).
+  lost both (now restored on failure). (5) zsWanted read only the lobby map: a zombies match on THE HOTBOX (ENDLESS, no
+  chapters) after a story map built the story and zsHud threw (ZS_CHAPTERS[c] undefined); it checks curMap too + zsHud guard.
+  (6) LAST TOKE #mqLeft overlapped the minimap's bottom (top 150 -> 174). Also qa_layout (every map's spawns/objectives:
+  in the play area, on the ground, not in a wall, reachable from both spawns) and qa_zombies (every ZMAPCFG map, rounds,
+  points, box). Note: metro site B's centre is 5 cm from a parked car (half the plant circle is free; left as is).
+  Tests set ZL.map with startMatch('zomb', {map}) (the story follows ZL.map). Full QUICK pass ~25 min with JOBS=3.
 - 1.2.184 PUBLIC (owner said send it) (owner: "think of small details that other big games have" -> "do all and add a count down in the game before it starts make it
   noticeable"). polish184a.js: COUNTDOWN (matchHold wrapper adds P84.cd.ext 3 s to G.holdT when p84CdWanted: not BR/HH/zombies/camp/range/
   surv; #cdOv big 3-2-1 ring + punch + beeps, GO!; online the class pick closes at 3 s; S.p184Cd; CD_OFF set by run.js/mp_lib unless CD_ON),

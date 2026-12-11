@@ -23,6 +23,8 @@ module.exports = async p => {
         const ov = [];
         for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
           const a = bs[i], c = bs[j]; if (a.e.contains(c.e) || c.e.contains(a.e)) continue;
+          const layer = q => q.b.w > 0.6 * W || q.b.h > 0.6 * H || /^(banner|msg)$/.test(q.b.id);   // full-screen layers and the centred pop-up text lines
+          if (layer(a) || layer(c)) continue;
           const ix = Math.min(a.b.x + a.b.w, c.b.x + c.b.w) - Math.max(a.b.x, c.b.x), iy = Math.min(a.b.y + a.b.h, c.b.y + c.b.h) - Math.max(a.b.y, c.b.y);
           if (ix > 6 && iy > 6 && ix * iy > 0.15 * Math.min(a.b.w * a.b.h, c.b.w * c.b.h)) ov.push(a.b.id + ' x ' + c.b.id + ' (' + ix + 'x' + iy + ')');
         }

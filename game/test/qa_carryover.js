@@ -43,12 +43,12 @@ module.exports = async p => {
         leaveGame(); showScreen('menu'); window.CD_OFF = 1;
         for (let i = 0; i < 30; i++) tick(1 / 30);   // a moment on the menu
         startMatch('tdm', { map: 'killhouse' }); G.loadT = 0; G.holdT = Math.min(G.holdT || 0, 0.05);
-        const m0 = M; let endedAt = -1;
-        for (let i = 0; i < 360; i++) { if (G.state === 'paused') G.state = 'playing'; tick(1 / 30); if (M !== m0 || M.over) { endedAt = i; break; } }
+        const m0 = M; let endedAt = -1; const max0 = G.maxHp; G.health = G.maxHp = 1e6;   // the live bots must not kill us (a death cam would look like a leftover)
+        for (let i = 0; i < 360; i++) { if (G.state === 'paused') G.state = 'playing'; G.health = 1e6; tick(1 / 30); if (M !== m0 || M.over) { endedAt = i; break; } }
         const hud = document.getElementById('hud');
         return { during, endedAt, state: G.state, fov: +camera.fov.toFixed(1), baseFov: +baseFov.toFixed(1), body: [...document.body.classList].filter(c => /cine|bc|kc|dead|spec|down|ph|z|hh|over|photo|fly/i.test(c)),
           prone: !!P.prone, slide: P.slideT > 0, mantle: !!P.mantle, downed: !!G.downed, driving: !!(typeof VH !== 'undefined' && VH.me), reloading: !!G.reloading, scoped: !!G.scoped,
-          hud: hud ? getComputedStyle(hud).display !== 'none' && getComputedStyle(hud).visibility !== 'hidden' : null, hp: G.health, max: G.maxHp, mode: M.mode, zomb: typeof Z !== 'undefined' && !!Z.on, hh: !!M.hh, br: !!M.br };
+          hud: hud ? getComputedStyle(hud).display !== 'none' && getComputedStyle(hud).visibility !== 'hidden' : null, hp: G.health, max: max0, mode: M.mode, zomb: typeof Z !== 'undefined' && !!Z.on, hh: !!M.hh, br: !!M.br };
       }, [mode, setup.toString()]);
     } catch (e) { res = { ex: e.message.slice(0, 300) }; }
     const errs = await Q.errs();

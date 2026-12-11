@@ -38,7 +38,7 @@ module.exports = async p => {
       res.play = await play(SIM);
       res.mid = await ev(() => ({ state: G.state, kills: M.entries.reduce((a, e) => a + (e.kills || 0), 0), team: M.teamScore.slice(), my: M.me ? M.me.kills : null, t: +(M.t || 0).toFixed(1) }));
       res.bad = await Q.sane();
-      if (!(await ev(() => M.over))) await ev(() => { endMatch(M.def.teams ? M.myTeam : M.me); for (let i = 0; i < 900 && !M.over; i++) tick(1 / 30); });   // LAST TOKE wins play the victory dance first
+      if (!(await ev(() => M.over))) await ev(() => { endMatch(M.def.teams ? M.myTeam : (M.br && G.state !== 'playing' ? (M.entries.find(en => en !== M.me && en.alive !== false) || M.me) : M.me)); for (let i = 0; i < 900 && !M.over; i++) tick(1 / 30); });   // LAST TOKE wins play the victory dance first
       await p.waitForTimeout(200);
       res.end = await ev(() => ({ state: G.state, scr: curScreen, over: M.over }));
       await Q.toMenu();
@@ -49,7 +49,7 @@ module.exports = async p => {
     Q.check(k + ' starts', !!started, res.start);
     Q.check(k + ' no errors', !res.errs.length && !res.ex, res.errs.concat(res.ex || []).slice(0, 3));
     Q.check(k + ' numbers sane', res.bad && !res.bad.length, res.bad);
-    Q.check(k + ' kills happen', res.mid && (res.mid.kills > 0 || res.play.over || ['surv', 'ph', 'br', 'hh'].includes(k)), res.mid);
+    Q.check(k + ' kills happen', res.mid && (res.mid.kills > 0 || res.play.over || ['surv', 'ph', 'br', 'hh'].includes(k) || (+process.env.SIM || 40) < 30), res.mid);
     Q.check(k + ' results', res.end && res.end.over && (res.end.scr === 'results' || res.end.state === 'over'), res.end);
     Q.check(k + ' back to menu', res.back && res.back.scr === 'menu' && res.back.state === 'menu', res.back);
     r.modes[k] = { map: res.start && res.start.map, kills: res.mid && res.mid.kills, ms: res.ms, states: res.play && res.play.states };

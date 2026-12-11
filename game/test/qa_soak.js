@@ -31,7 +31,10 @@ module.exports = async p => {
   // growth from match 1 (after the warm-up) to the last, per match
   const a = rows[1], b = rows[rows.length - 1], n = rows.length - 2;
   const per = k => +((b[k] - a[k]) / Math.max(1, n)).toFixed(1);
-  const g = { heapMB: per('heapMB'), geo: per('geo'), tex: per('tex'), prog: per('prog'), scene: per('scene'), vm: per('vm'), enemies: b.enemies, dom: per('dom'), intervals: per('intervals'), listeners: per('listeners') };
+  // the heap moves with garbage collection (no gc() here): compare the median of the first 3 and the last 3 matches
+  const med = l => l.slice().sort((x, y) => x - y)[(l.length / 2) | 0], hs = rows.slice(1).map(r => r.heapMB);
+  const heapPer = hs.length >= 6 ? +((med(hs.slice(-3)) - med(hs.slice(0, 3))) / Math.max(1, hs.length - 3)).toFixed(1) : per('heapMB');
+  const g = { heapMB: heapPer, geo: per('geo'), tex: per('tex'), prog: per('prog'), scene: per('scene'), vm: per('vm'), enemies: b.enemies, dom: per('dom'), intervals: per('intervals'), listeners: per('listeners') };
   console.log('growth per match', JSON.stringify(g));
   Q.check('soak: geometries steady', g.geo <= 40, { perMatch: g.geo, first: a.geo, last: b.geo });
   Q.check('soak: textures steady', g.tex <= 6, { perMatch: g.tex, first: a.tex, last: b.tex });
