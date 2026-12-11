@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.185 TEST (owner: "spend two hours creating scripts and tests to test the game thoroughly"). THE QA SUITE: tools/qa.sh runs
+- 1.2.185 PUBLIC (owner said send it) (owner: "spend two hours creating scripts and tests to test the game thoroughly"). THE QA SUITE: tools/qa.sh runs
   game/test/qa_*.js (JOBS=3 at a time; QUICK=1 shorter; names as args, s_*/mp_* mixed in pass on NO ERRORS; table in
   game/test/qa_out/report.txt, logs per test; qa_out is gitignored). qa_lib.js = shared helpers (ev in game scope, hook() records
   every error box/reportError with the current step, sane() NaN checks, check(), done()). Tests: qa_modes (every offline mode
