@@ -50305,7 +50305,7 @@ function p86bAlarm(c) {
 function p86bAlarmTick(dt) {
   for (let i = P86B.alarms.length - 1; i >= 0; i--) {
     const c = P86B.alarms[i]; c.alarm -= dt; c.ph += dt; c.beep -= dt;
-    const on = c.alarm > 0 && (c.ph % 0.7) < 0.35;
+    const on = c.alarm > 0 && (P86B.lightsOn || (c.ph % 0.7) < 0.35);
     if (c.lights) for (const l of c.lights) l.material.opacity = on ? 0.95 : 0;
     if (c.beep <= 0 && c.alarm > 0) { c.beep = 0.35; const o = at(c.x, c.z, 22); try { tone(on ? 980 : 720, 0.3, 0.09, 'square', on ? 760 : 940, o); } catch (e) {} }
     if (c.alarm <= 0) { if (c.lights) for (const l of c.lights) l.material.opacity = 0; P86B.alarms.splice(i, 1); }
