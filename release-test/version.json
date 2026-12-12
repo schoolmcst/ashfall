@@ -1,11 +1,13 @@
 {
- "version": "1.2.188",
+ "version": "1.2.189",
  "notes": [
-  "BETA: 30 more small details - pistol slide-stop click, red dots glow in the dark and wash out in the sun, scope shadow drifts as you move, laser beams show in smoke/rain/dust, hot barrels hiss in the rain, OUT OF AMMO quick-draw to your other gun, blast stagger, soft bumping into team-mates, slide sparks/dust by surface, bots push doors open, flashed bots cover their eyes and fire blind, team-mates wave back at your pings",
-  "BETA: height arrows on damage markers, SHOWN ON RADAR tag, map intro stamp (place, local time, weather), kill tags BUZZER BEATER / COMEBACK / FROM THE GRAVE, names when you aim at someone, team-mates under fire on the minimap, hanging lamps swing when shot, trees shed leaves, blasts knock cans and bottles over, wet footprints from puddles, dust swirls around you, moths and crickets on night maps, far sniper crack, body falls, gear rustle, controller rumble per gun, team-mates react to your streaks",
-  "BETA: GLASS PHYSICS - windows crack first (a hole and a spiderweb), break on the third hit or one big round; real shards fly, spin, bounce, tinkle and settle; jagged pieces drop out of the frame",
-  "BETA: WATER PHYSICS - ripples that spread and stop at the shore, splashes made of real droplets, blasts throw a water column, wading slows you and leaves a wake, grenades sink, cans float and drift; GRAPHICS settings GLASS PHYSICS / WATER PHYSICS"
+  "BETA: SAND, SNOW AND MUD - footsteps, slides and tyres dig in, bullets kick up pits, grenades blow craters that slump, grains fly and land",
+  "BETA: you sink a little in craters; sand and deep snow slow you; shots into bare ground now hit it",
+  "BETA: DEBRIS - wall chips and rubble bounce and settle, blasts throw paper and leaves, snow falls off trees",
+  "BETA: WATER - wade into the harbour and the creek, bodies and casings sink, you drip after wading, the island river has a current",
+  "BETA: snow ground looks like snow again (it showed a concrete photo)",
+  "BETA: settings GRAPHICS > SAND & SNOW PHYSICS and DEBRIS PHYSICS"
  ],
- "sha256": "686e7c8b85f000808731e73d49cc183f0de69912e427a439df4bd49d803c0895",
+ "sha256": "1617106eca98db65c07cf1725b11f38caff9ed36d4bfc88d582edc55be58de5e",
  "minApp": "1.0.0"
 }
