@@ -152,6 +152,28 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.190 TEST (owner: "fix the mud and hay textures too and fix some of the weather is dropping inside. make it so every prop can be broken except concrete
+  and things that cant be shot. fix the bots ... body twisting. make the effects better like the crater a grenade leaves. and add everything into old maps").
+  BOTS: optdraw (far, every 3rd frame) and optmore (off-screen) skip the inner animEnemy and now set e._anSk; the outer wrappers (p172c, polish187a,
+  polish188a, polish189b) used `+=` on bones animEnemy never resets and kept adding while skipped (torso z grew to 1.6 rad); they return when e._anSk.
+  Dive / wade sink move rig.hips, not rig.root (= e.group: the whole bot sank). gfxchar sets hips/torso z absolutely. solreal blade smaller. test/_botpose.js.
+  polish190a.js (P90): MAT.mud / graveMud -> the ground scan; MAT.hay / deadGrass / bark -> drawn canvas textures (were TEX.concrete = the wall photo).
+  WEATHER: p90Roof(x,z) reads gfxmat's GM.roof height map; ambTick wrapper moves AMB drops under a roof back above it, ltStormFx wrapper hides LT.rain under
+  roofs, ambPick wrapper returns '' on indoor maps even with GA.forceWx. CRATERS: explode wrapper p90Crater (skipped > 1.3 m above ground or over water):
+  soft ground -> p90Burn writes t.burn on P89 tiles (p89Draw darkens soot); flat hard ground -> canvas pit decal (bump map, cracks, soot streaks; pool 14,
+  95 s) + rim rubble InstancedMesh in the ground colour (p89bTexCol); otherwise a scorch decal at the real ground; wall scorch from 8 rays; smoulder smoke
+  + embers 8-11 s. fx.js's y-0 scorch is suppressed (addDecal wrapper while explosionFx runs).
+  polish190b.js (P90B) EVERY PROP BREAKS: loadMap -> clearWorld wrapper records batchAdd entries, rayAdd entries, boxes.push / wallMeshes.push (instance
+  overrides while recording) with st = inside structure (wall slab stairs ramp rail building container jersey carWreck tree floorQuad skyline deck canopy
+  flatRoof palm stashBld stashHall). flushBatches wrapper (runs swCut first) -> p90bExtract: small non-structure colliders (<= 2.6 x 2.6 x 2.5) unioned
+  when touching (<= 3.2 m), dropped if something stands on them, pieces inside go with them; kept only with drawn + bullet pieces and < 25% hard
+  material (P90B_HARD: concrete brick terracotta stone plaster tile glass lights screens car barrel tank ...) and not at P86B cars/vending or P87B
+  leaks/TVs. Sorted ids P90B_ID 10000+ (BRK kind 'prop', online via bk). Drawn per 32 m cell + material with vertex ranges (collapse on break),
+  bullet meshes per ray chunk with a triangle -> prop table and a custom raycast that returns u.proxy (userData.brk). hp 60-480 by size, metal x2.2,
+  soft x0.7; blasts R*0.6. Break: fragments (pool 90, prop material, bounce + settle), dust/splinters/sparks, decals + MPL.react on it hidden, nav
+  rebuilt 1.5 s later (ARENA <= 70). brkReset restores. Off in Prop Hunt / zombies / campaign / HORDE; not on zombiesOnly / hhOnly / crewhouse /
+  edit_map / homestead / funfair; window.P90B_OFF. P90B.stat / P90B.why (reject counts). Counts: spire 67, town_night 216, docks_night 248, blackwell 667,
+  carwash 20, ruins_night 3 (mostly concrete + barrels). Test s_p190 (PART=a,b, PMAPS=..., SHOTS=dir p190_*).
 - 1.2.189 PUBLIC (owner said send it) (owner: "send it then I want you to add in more physics, like sand, water, etc."). polish189a.js (P89) SOFT GROUND: sand /
   snow / dirt / mud (p89Kind: 1 m cells, a down ray on flat ground meshes p89Floors - keys sand / snow / ground|mud|dirt.. (mud on wet maps or
   rain) / terrain by height; only bare ground, not box tops) is a height field in 8 m tiles of 96 x 96 cells (max 28, oldest dropped),
