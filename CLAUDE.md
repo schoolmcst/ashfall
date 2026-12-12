@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.188 TEST (owner: "think of more small details that big games have" -> "do all then add in glass and water physics"). polish188a.js (P88): pistol
+- 1.2.188 PUBLIC (owner said send it) (owner: "think of more small details that big games have" -> "do all then add in glass and water physics"). polish188a.js (P88): pistol
   slide-stop click (the lock-back was already in game1.js), red dots p88Light (night/indoor/facing the sun -> AV.dotTop opacity/scale), #p88Ss scope
   shadow inside #scope, laser beams p88Beams (additive cylinders when p88Murky: rain/snow/dust outdoors, indoor dust, SMK.clouds on the line; bots
   with atts.underbarrel 'laser' too), p88Hiss (rain + GFL.heat), p88QuickDraw (empty + firing -> next gun with ammo, OUT OF AMMO), blast stagger
