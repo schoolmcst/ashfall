@@ -51609,8 +51609,9 @@ function p88BotDoors(d) {
 /* ---------- 11 FLASHED BOTS + 12 HAND SIGNALS (poses) */
 { const _ae = animEnemy; animEnemy = function (e, dt, sp) {
     _ae.apply(this, arguments);
-    try { const r = e.rig; if (!r || e.zombie || e.dog || e._anSk) return;
+    try { const r = e.rig; if (!r || e.zombie || e.dog) return;
       const fl = e.stunT > 0 && e.hp > 0 ? 1 : 0; e.p88fk = (e.p88fk || 0) + (fl - (e.p88fk || 0)) * Math.min(1, dt * 8);
+      if (e._anSk) return;   // 1.2.190: no pose on frames the animation was skipped (it would pile up)
       if (e.p88fk > 0.02) { const k = e.p88fk; if (r.armL) r.armL.rotation.x -= 1.5 * k; if (r.elL) r.elL.rotation.x -= 1.2 * k; if (r.head) { r.head.rotation.x += 0.35 * k; r.head.rotation.y += Math.sin(NOW * 9 + (e.phase0 || 0)) * 0.25 * k; } if (r.torso) r.torso.rotation.x += 0.18 * k; }
       if (e.p88sig > 0) { e.p88sig -= dt; const k = Math.sin(clamp(1 - e.p88sig / 1.3, 0, 1) * Math.PI); if (r.armL) { r.armL.rotation.x -= 2.4 * k; r.armL.rotation.z -= 0.3 * k; } if (r.elL) r.elL.rotation.x -= 0.4 * k; if (r.head) r.head.rotation.x += Math.sin(k * Math.PI * 2) * 0.22 * k; }
     } catch (er) {}
