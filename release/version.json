@@ -1,8 +1,8 @@
 {
- "version": "1.2.186",
+ "version": "1.2.187",
  "notes": [
-  "BETA: 30 small details - helmets pop off, car alarms, fire extinguishers you can shoot, rolling cans, water splashes, last-rounds tracers, kill tags (WALLBANG, NO-SCOPE, MID-AIR, COLLATERAL, LONGSHOT 40 M), REVENGE + SAVIOUR, take a fallen enemy's gun, final kill slow motion, muffled sound through walls, your own callouts, suppression + lens dirt, hold rings, personal tips"
+  "BETA: 30 more small details - fire mode switch (K: AUTO / SEMI), shell-by-shell shotgun reloads, slide snap on empty reloads, heavier guns swing more, kick doors open, ammo screens on some guns, bots dive from grenades, check bodies and fall back hurt, FIRST BLOOD + LEAD TAKEN / LOST + time calls, grenade arc warns TOO CLOSE, match stats in the pause menu, shoot tyres flat, leaking barrels, TVs burst into static, radios you can shoot off, rats, wall dust, lights flicker after blasts, idle warning online"
  ],
- "sha256": "47d3cf131c0f7ae2274265a19b7dc5e93e854c054a7ac1b82ba817a01a1eb07e",
+ "sha256": "f603e6977cf91a5274ee11984ad7c30c32bad0fa285e559b2c2e8516f7484f87",
  "minApp": "1.0.0"
 }

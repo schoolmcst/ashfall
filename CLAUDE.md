@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.187 TEST (owner: "think of more small details that big games have" -> "do all"; 30 more). polish187a.js (P87): FIRE MODE bind 'firemode' KeyK
+- 1.2.187 PUBLIC (owner said send it) (owner: "think of more small details that big games have" -> "do all"; 30 more). polish187a.js (P87): FIRE MODE bind 'firemode' KeyK
   (P87.semi set of gun ids, p87FireApply flips w.auto with w._p87a; ar/smg/lmg only; #p87Fm AUTO/SEMI tag left of the ammo block), empty-reload
   slide snap at 86% (animateViewmodel wrapper), weight sway P87_WT by cat, heavier landing dip, SHELL BY SHELL for tube shotguns (startReload
   wrapper sets reloadDur, p87ShellTick adds shells, firing cancels; #p87Sh; S.p187Shell), gun AMMO SCREEN on ar/smg with p87Hash(id)%2===0
