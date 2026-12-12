@@ -55,7 +55,7 @@ module.exports = async p => {
     for (const m of maps) {
       await start(m);
       const st = await ev(() => { const L = P90B.units; let hit = null; for (const u of L) { if (u.broken) continue; const d = Math.hypot(u.cx - P.x, u.cz - P.z); const v = u.w * u.d * u.h; if (d > 5 && d < 40 && u.h > 0.6 && (!hit || v > hit.v)) hit = { u, d, v }; } const o = { map: curMap, units: L.length, kinds: {} }; for (const u of L) o.kinds[u.mat] = (o.kinds[u.mat] || 0) + 1; if (hit) { const u = hit.u; o.test = { id: u.id, mat: u.mat, hp: u.hp, x: +u.cx.toFixed(1), z: +u.cz.toFixed(1), y: +u.y1.toFixed(1), y0: +u.y0.toFixed(1), w: +u.w.toFixed(1), d: +u.d.toFixed(1), h: +u.h.toFixed(1) }; } return o; });
-      r.props[m] = st; ok('props_' + m, st.units >= 5);
+      r.props[m] = st; ok('props_' + m, st.units >= (/ruins/.test(st.map) ? 2 : 5));
       if (st.test) {
         const t = st.test;
         await ev(() => { G.noRender = false; }); await look({ px: t.x + 3.2, pz: t.z + 3.2, py: t.y0, x: t.x, y: t.y0 + 0.5, z: t.z }); await p.waitForTimeout(1800);

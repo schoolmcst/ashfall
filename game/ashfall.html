@@ -53002,12 +53002,12 @@ function p90bExtract() {
   for (const q of P90B.rays) { if (q.st) continue; const bb = p90bEntBox(q.e.g, q.e.m); const i = inside(bb, 0.07); if (i >= 0) groups[i].rays.push(q); }
   for (const q of P90B.wms) { if (q.st || !q.m || !q.m.geometry) continue; q.m.updateMatrixWorld(true); const bb = p90bEntBox(q.m.geometry, q.m.matrixWorld); const i = inside(bb, 0.07); if (i >= 0) groups[i].wms.push(q.m); }
   // 4 keep the real breakable ones
-  const units = [];
+  const units = []; const why = P90B.why = { noEnt: 0, noRay: 0, hard: 0, near: 0, hardKeys: {} };
   for (const g of groups) {
-    if (!g.ents.length || (!g.rays.length && !g.wms.length)) continue;   // nothing drawn, or bullets pass through it
+    if (!g.ents.length) { why.noEnt++; continue; } if (!g.rays.length && !g.wms.length) { why.noRay++; continue; }   // nothing drawn, or bullets pass through it
     let tot = 0, hard = 0, best = '', bv = 0; for (const k in g.vol) { tot += g.vol[k]; if (P90B_HARD.test(k)) hard += g.vol[k]; else if (g.vol[k] > bv) { bv = g.vol[k]; best = k; } }
-    if (!best || hard > tot * 0.25) continue;
-    if (P86B_NEAR(g.a)) continue;
+    if (!best || hard > tot * 0.25) { why.hard++; for (const k in g.vol) if (P90B_HARD.test(k)) why.hardKeys[k] = (why.hardKeys[k] || 0) + 1; continue; }
+    if (P86B_NEAR(g.a)) { why.near++; continue; }
     const a = g.a, w = a[3] - a[0], d = a[5] - a[2], h = a[4] - a[1], V = w * d * h, mk = P90B_METAL.test(best) ? 2.2 : P90B_SOFT.test(best) ? 0.7 : 1;
     const hp = Math.round(clamp(60 + V * 170, 60, 480) * mk);
     units.push({ kind: 'prop', id: 0, a, x: (a[0] + a[3]) / 2, z: (a[2] + a[5]) / 2, cx: (a[0] + a[3]) / 2, cz: (a[2] + a[5]) / 2, y0: a[1], y1: a[4], w, d, h, hp, max: hp, mat: best, metal: mk > 1, soft: mk < 1, bx: g.bx, ents: g.ents, rays: g.rays, wms: g.wms, vis: [], rtr: [], broken: false, hid: [] });
