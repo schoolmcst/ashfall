@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.189 TEST (owner: "send it then I want you to add in more physics, like sand, water, etc."). polish189a.js (P89) SOFT GROUND: sand /
+- 1.2.189 PUBLIC (owner said send it) (owner: "send it then I want you to add in more physics, like sand, water, etc."). polish189a.js (P89) SOFT GROUND: sand /
   snow / dirt / mud (p89Kind: 1 m cells, a down ray on flat ground meshes p89Floors - keys sand / snow / ground|mud|dirt.. (mud on wet maps or
   rain) / terrain by height; only bare ground, not box tops) is a height field in 8 m tiles of 96 x 96 cells (max 28, oldest dropped),
   drawn as a see-through skin (alpha + darkening from depth and slope; only the changed patch is re-uploaded, normals from height
