@@ -102,13 +102,14 @@ function p89Mark(t, q0, q1, r0, r1) { t.dirty = true; const R = t.rect; if (!R) 
 function p89Draw(t) {
   const fresh = !t.mesh; p89Mesh(t); if (!t.mesh) return; const N = P89.N, W = N + 1, h = t.h, b = t.base, g = t.mesh.geometry, pos = g.attributes.position, sa = g.attributes.sa, nor = g.attributes.normal, c = P89.T / N, snow = t.kind === 'snow';
   const R = fresh || !t.rect ? [0, N, 0, N] : t.rect, q0 = Math.max(0, R[0] - 1), q1 = Math.min(N, R[1] + 1), r0 = Math.max(0, R[2] - 1), r1 = Math.min(N, R[3] + 1);
-  const pa = pos.array, aa = sa.array, na = nor.array;
+  const pa = pos.array, aa = sa.array, na = nor.array; const bu = t.burn;
   for (let r = r0; r <= r1; r++) for (let q = q0; q <= q1; q++) { const i = r * W + q, v = h[i]; pa[i * 3 + 1] = b[i] + v + 0.012;
     const ql = q > 0 ? i - 1 : i, qr = q < N ? i + 1 : i, rd = r > 0 ? i - W : i, ru = r < N ? i + W : i;
     const dx = (b[qr] + h[qr] - b[ql] - h[ql]) / ((qr - ql) * c || c), dz = (b[ru] + h[ru] - b[rd] - h[rd]) / (((ru - rd) / W) * c || c), nl = 1 / Math.sqrt(dx * dx + 1 + dz * dz);
     na[i * 3] = -dx * nl; na[i * 3 + 1] = nl; na[i * 3 + 2] = -dz * nl;
     const sl = (Math.abs(h[qr] - h[ql]) + Math.abs(h[ru] - h[rd])) / c;
-    aa[i * 2] = t.soft[i] ? Math.min(0.92, (v < 0 ? -v : v * 0.35) * (snow ? 12 : 22) + sl * 1.2) : 0; aa[i * 2 + 1] = v < 0 ? Math.min(snow ? 0.3 : 0.45, -v * (snow ? 3.5 : 7)) : 0; }
+    aa[i * 2] = t.soft[i] ? Math.min(0.92, (v < 0 ? -v : v * 0.35) * (snow ? 12 : 22) + sl * 1.2) : 0; aa[i * 2 + 1] = v < 0 ? Math.min(snow ? 0.3 : 0.45, -v * (snow ? 3.5 : 7)) : 0;
+    if (bu && bu[i] > 0.01 && t.soft[i]) { aa[i * 2] = Math.max(aa[i * 2], bu[i] * 0.9); aa[i * 2 + 1] = Math.max(aa[i * 2 + 1], bu[i] * 0.8); } }   // 1.2.190 blast soot (polish190a.js p90Burn)
   const o = r0 * W, n = (r1 - r0 + 1) * W;
   pos.updateRange.offset = o * 3; pos.updateRange.count = n * 3; nor.updateRange.offset = o * 3; nor.updateRange.count = n * 3; sa.updateRange.offset = o * 2; sa.updateRange.count = n * 2;
   if (fresh) { pos.updateRange.count = nor.updateRange.count = sa.updateRange.count = -1; pos.updateRange.offset = nor.updateRange.offset = sa.updateRange.offset = 0; }

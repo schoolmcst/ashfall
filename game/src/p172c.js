@@ -139,7 +139,7 @@ function p72AdaptSkill() {
 }; }
 { const _ae = animEnemy; animEnemy = function (e, dt, sp) {
   _ae(e, dt, sp);
-  const r = e.rig; if (!r) return;
+  const r = e.rig; if (!r || e._anSk) return;
   if (e.p72snap > 0) { e.p72snap -= dt; const k = Math.sin(clamp(e.p72snap / 0.28, 0, 1) * Math.PI); if (r.head) r.head.rotation.x -= 0.6 * k; if (r.torso) r.torso.rotation.x -= 0.15 * k; }
   if (e.p72arm > 0) { e.p72arm -= dt; const k = e.p72arm / 0.3; if (r.torso) r.torso.rotation.y += 0.35 * k; }
   if (e.p72limp > 0) { e.p72limp -= dt; const k = Math.min(1, e.p72limp); if (r.hips) { r.hips.position.y -= Math.abs(Math.sin(e.phase || 0)) * 0.07 * k; r.hips.rotation.z = Math.sin(e.phase || 0) * 0.12 * k; } }

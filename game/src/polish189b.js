@@ -153,8 +153,8 @@ function p89bFloor(x, z, y) { const g = groundAt(x, z, y); const s = p89bSink(x,
     return r; }; }
 { const _a = animEnemy; animEnemy = function (e) {
     const r = _a.apply(this, arguments);
-    try { if (e && e.rig && e.rig.root && e.group && !e.dog) { const p = e.group.position; const s = (S.p189Debris !== false && e.hp > 0 && Math.abs(p.x - P.x) < 60 && Math.abs(p.z - P.z) < 60) ? p89bSink(p.x, p.z, p.y) : 0;
-        const was = e._p89s || 0; const k = s > was ? Math.min(s, was + 0.05) : Math.max(s, was - 0.06); if (k || was) { e.rig.root.position.y = -k; e._p89s = k; }
+    try { if (e && e.rig && e.rig.hips && e.group && !e.dog && !e._anSk) { const p = e.group.position; const s = (S.p189Debris !== false && e.hp > 0 && Math.abs(p.x - P.x) < 60 && Math.abs(p.z - P.z) < 60) ? p89bSink(p.x, p.z, p.y) : 0;
+        const was = e._p89s || 0; const k = s > was ? Math.min(s, was + 0.05) : Math.max(s, was - 0.06); if (k || was) { e.rig.hips.position.y -= k; e._p89s = k; }   /* 1.2.190: the hips, not rig.root (rig.root IS the bot's group: setting it moved the bot itself) */
         if (k > 0.3 && Math.abs(p.x - P.x) < 16 && Math.abs(p.z - P.z) < 16) { const mv = Math.hypot(p.x - (e._p89wx === undefined ? p.x : e._p89wx), p.z - (e._p89wz === undefined ? p.z : e._p89wz)); e._p89wx = p.x; e._p89wz = p.z;
           if (mv > 0.02 && (e._p89wt = (e._p89wt || 0) - 1) <= 0) { e._p89wt = 8; try { p88cGrid(); p88cImpulse(p.x, p.z, 0.22, 0.4); } catch (er) {} } } } } catch (er) {}
     return r; }; }

@@ -169,11 +169,11 @@ if (typeof SQV_LINES !== 'undefined') Object.assign(SQV_LINES, {
 });
 { const _ae = animEnemy; animEnemy = function (e, dt, sp) {
     _ae.apply(this, arguments);
-    try { const r = e.rig; if (!r || !r.torso || e.zombie || e.dog) return;
+    try { const r = e.rig; if (!r || !r.torso || e.zombie || e.dog || e._anSk) return;
       const hurt = e.retreat && e.hp > 0 && e.hp < (e.maxHp || 100) * 0.4 && e.tgt;
       e.p87hk = (e.p87hk || 0) + ((hurt ? 1 : 0) - (e.p87hk || 0)) * Math.min(1, dt * 5);
-      if (e.p87hk > 0.02) { r.torso.rotation.x += 0.2 * e.p87hk; r.torso.rotation.z += 0.16 * e.p87hk; if (r.head) r.head.rotation.x -= 0.1 * e.p87hk; }
-      if (e.p87dive > 0) { const k = Math.sin(clamp(e.p87dive / 0.7, 0, 1) * Math.PI); r.torso.rotation.x += 0.75 * k; if (r.root) r.root.position.y -= 0.35 * k; }
+      if (e.p87hk > 0.02) { r.torso.rotation.x += 0.2 * e.p87hk; r.torso.rotation.z += 0.12 * e.p87hk; if (r.head) r.head.rotation.x -= 0.1 * e.p87hk; }
+      if (e.p87dive > 0) { const k = Math.sin(clamp(e.p87dive / 0.7, 0, 1) * Math.PI); r.torso.rotation.x += 0.75 * k; if (r.hips) r.hips.position.y -= 0.35 * k;   /* 1.2.190: was r.root (= the bot's group): it sank the bot into the ground */ }
       if (e.p87alertT > 0 && r.head) r.head.rotation.y += Math.sin(M.t * 3.2 + (e.phase0 || 0)) * 0.45 * Math.min(1, e.p87alertT);
     } catch (er) {}
   }; }

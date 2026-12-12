@@ -57,7 +57,7 @@ function srSeat(e) {
   const run = pistol ? 0 : clamp(((e.spd || 0) - 3.2) / 1.4, 0, 1) * (1 - a) * (e.reloadT > 0 ? 0 : 1);
   const sw = e.swapT > 0 ? Math.sin(clamp(e.swapT / 0.6, 0, 1) * Math.PI) : 0, wall = clamp(e.wallK || 0, 0, 1) * (1 - sw), kick = clamp((e.flashT || 0) / 0.06, 0, 1) * (pistol ? 1 : 0.6);
   // blade the body into the gun (support shoulder forward), more when aiming
-  if (!e.srNoBlade) { const bl = 1 - 0.6 * run; r.torso.rotation.y += (pistol ? 0.04 * a : 0.16 + 0.22 * a) * bl; r.head.rotation.y -= (pistol ? 0 : 0.14 + 0.2 * a) * bl; }
+  if (!e.srNoBlade) { const bl = 1 - 0.6 * run; r.torso.rotation.y += (pistol ? 0.04 * a : 0.07 + 0.11 * a) * bl; r.head.rotation.y -= (pistol ? 0 : 0.07 + 0.12 * a) * bl;   /* 1.2.190: was 0.16 + 0.22 a: with the base 0.18 a the upper body twisted ~37 deg off the legs */ }
   // forward / up of the body (root space) in torso space
   r.root.updateMatrixWorld(true);
   _srM.copy(r.torso.matrixWorld).invert(); _srM2.multiplyMatrices(_srM, r.root.matrixWorld);

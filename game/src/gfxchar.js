@@ -41,7 +41,8 @@ const _gcAnim = animEnemy;
 animEnemy = function (e, dt, sp) {
   const r = _gcAnim.apply(this, arguments); const g = e.rig; if (!g || !g.hips) return r;
   try {
-    if (sp < 0.3 && !(e.crouchK > 0.3)) { const t = NOW * 0.55 + (e.phase0 || 0); g.hips.rotation.z = Math.sin(t) * 0.025; g.torso.rotation.z = -Math.sin(t) * 0.02; g.head.rotation.z = Math.sin(t * 0.7) * 0.03; } else { g.hips.rotation.z *= 0.9; g.torso.rotation.z *= 0.9; }
+    if (sp < 0.3 && !(e.crouchK > 0.3)) { const t = NOW * 0.55 + (e.phase0 || 0); e._gcHz = Math.sin(t) * 0.025; e._gcTz = -Math.sin(t) * 0.02; g.head.rotation.z = Math.sin(t * 0.7) * 0.03; } else { e._gcHz = (e._gcHz || 0) * 0.9; e._gcTz = (e._gcTz || 0) * 0.9; }
+    g.hips.rotation.z = e._gcHz || 0; g.torso.rotation.z = e._gcTz || 0;   // 1.2.190: absolute every frame (a wrapper's += used to pile up into a sideways lean)
     if (!gcHi() || e.zombie || e.hhMob || e.dog) return r;
     if (!e.gcEyes && g.head) { if (!GC.eyeGeo) { const a = new THREE.SphereGeometry(0.0065, 6, 4), b2 = a.clone(); a.translate(-0.034, 0, 0); b2.translate(0.034, 0, 0); GC.eyeGeo = gmMerge ? gmMerge([a, b2]) : a; GC.eyeMat = new THREE.MeshStandardMaterial({ color: 0x14100c, roughness: 0.2 }); }
       const m = new THREE.Mesh(GC.eyeGeo, GC.eyeMat); m.position.set(0, -0.012, 0.106); g.head.add(m); e.gcEyes = m; e.gcBlink = rnd(1, 4); }
