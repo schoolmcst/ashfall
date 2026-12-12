@@ -152,6 +152,23 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.187 TEST (owner: "think of more small details that big games have" -> "do all"; 30 more). polish187a.js (P87): FIRE MODE bind 'firemode' KeyK
+  (P87.semi set of gun ids, p87FireApply flips w.auto with w._p87a; ar/smg/lmg only; #p87Fm AUTO/SEMI tag left of the ammo block), empty-reload
+  slide snap at 86% (animateViewmodel wrapper), weight sway P87_WT by cat, heavier landing dip, SHELL BY SHELL for tube shotguns (startReload
+  wrapper sets reloadDur, p87ShellTick adds shells, firing cancels; #p87Sh; S.p187Shell), gun AMMO SCREEN on ar/smg with p87Hash(id)%2===0
+  (canvas plane on the gun's left, S.p187Disp), sprint/slide FOV eases (updatePlayer wrapper replaces the instant +5), GRASS cells from
+  grassMesh (P87.grass; slows 12%, rustle, bots hear running 7 m), KICK DOORS (MPL.doors, sprint > 6.2 m/s or melee), bots: hurt pose +
+  faster heal when backing off, bodies alert team-mates (P87.bodies -> lkp), flee / dive from live frag/semtex/molotov, SQV_LINES p87*,
+  "Covering!" on your reload, HARD LANDING (v >= 8.5: dust, scorch decal, botsHear). polish187b.js (P87B): while a map builds records leaks
+  (barrelAt non-explosive / mpdWaterTank / ibcTote) and 'screen' batches (P87B.tv; screens next to P86B.vend are vending glass and dropped);
+  hitEffects wrapper (P86.inShoot): TYRES on P86B.cars corners (air jets), LEAKS (drop pool with gravity, max 6 holes), TVs (static canvas
+  then a cracked black plane; offset th/2), RADIOS on MPL.rec.tops (max 2, in wallMeshes, square-wave tune within 26 m, S.p187Radio),
+  WALL DUST (S.p187Dust); explode wrapper p87bBlast: lamps flicker (P87B.flick), < 8 m 15% p84bBreakLamp, MPL.hangs swing; RATS (pool 4 at wall
+  feet 7-20 m away, flee from steps/shots/flashlight, P87_NORATS). polish187c.js (P87C): grenade arc bounce rings + red TOO CLOSE (#p87cNear;
+  nadeStep wrapper counts ground bounces by vy sign), announcer p87cAnn (speechSynthesis, S.p187Ann): FIRST BLOOD (+50), LEAD TAKEN/LOST/
+  TIED, TWO MINUTES / THIRTY SECONDS (p10Left), LAST ENEMY radar pulse after 20 s in no-respawn modes, #p87cPs THIS MATCH stats in the pause
+  menu (bottom right), quiet zips for suppressed bots, team-mate "Reloading!", helmet ping / vest puff on hits, online IDLE warning
+  (window.P87_IDLE || 60 s, then 15 s, toMenu). Test s_p187 (MAP=, SHOTS=dir p187_*): ALL OK on spire + carwash.
 - 1.2.186 PUBLIC (owner said send it) (owner: "think of more small details that big games have" -> "do all"; 30 items). polish186a.js (P86, gun feel + HUD):
   gear rattle while running (p86Rattle; heavier cat = louder; botsHear ~6-8 m), last 5 rounds = orange tracers (own pool P86.tracers),
   PARTIAL RELOAD (reload cut off at >= 62% still fills: p86ReloadTick, #p9Rc says MAG IN), nadeAimShow wrapper shows nadeRing (S.p186Ring),
