@@ -152,6 +152,26 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.189 TEST (owner: "send it then I want you to add in more physics, like sand, water, etc."). polish189a.js (P89) SOFT GROUND: sand /
+  snow / dirt / mud (p89Kind: 1 m cells, a down ray on flat ground meshes p89Floors - keys sand / snow / ground|mud|dirt.. (mud on wet maps or
+  rain) / terrain by height; only bare ground, not box tops) is a height field in 8 m tiles of 96 x 96 cells (max 28, oldest dropped),
+  drawn as a see-through skin (alpha + darkening from depth and slope; only the changed patch is re-uploaded, normals from height
+  differences). Footsteps (you + bots within 26 m) dent it, slides plough grooves, hard landings, bullet pits (shots into bare ground
+  now HIT: an invisible catcher plane / the terrain is pushed into wallMeshes only during shoot), blast craters (steep profile), body
+  prints, golf cart / bike tyre tracks, grenades thud in and stop. Sand FLOWS: p89Slump moves material past the angle of repose
+  (P89_K rep = rise per metre; sand 0.65, dirt 1.0, mud 1.6, snow 1.7). Grains InstancedMesh 700 fly and land back into the field.
+  You sink a little in craters (camera), sand / deep snow slow you, wind streaks on sand/snow, step sounds per ground. Replaces gfxfx's
+  flat footprint decals while on. FIX: MAT.snow shared TEX.concrete, so with the scanned photos the snow on whiteout / winter island
+  showed the grey concrete-wall photo: p89SnowFix gives it a drawn snow texture. NOTE: tests swap every Poly Haven scan for
+  test/fx/diff.jpg (looks like brick); for true pictures download the scans and run with PHCACHE=<dir>.
+  polish189b.js (P89B): RUBBLE (InstancedMesh 360 chips from bullet hits on walls - colour = material colour x texture average
+  p89bTexCol - and blasts near walls / hard ground; bounce, settle, sink in water, 18 s), LITTER (paper or leaves from blasts in the
+  open, flutter down, lie flat, drift on water), blasts shake snow / leaves off P88B.trees, bodies sinking with bubbles, casings plop,
+  dripping + wet prints + wet gun after wading, STASH ISLAND river CURRENT (p89bCurrent along STASH_RIVER; pushes you, grenades,
+  floating sticks). WADE IN: on blackwater / ridgeline the water lies 0.7-0.8 m under the walkable floor (nobody ever waded in 1.2.188):
+  p89bSink -> camera lowered (P89B.sinkP) and bots' rig.root lowered (animEnemy wrapper) so you stand in it; movement/nav unchanged;
+  p88cWade sees the real depth. Settings GRAPHICS SAND & SNOW PHYSICS (S.p189Sand), DEBRIS PHYSICS (S.p189Debris). Test s_p189
+  (SHOTS=dir p189_*, PHCACHE for real textures; also measures cost: 12 bots + you walking on sand ~0.04 ms/frame here).
 - 1.2.188 PUBLIC (owner said send it) (owner: "think of more small details that big games have" -> "do all then add in glass and water physics"). polish188a.js (P88): pistol
   slide-stop click (the lock-back was already in game1.js), red dots p88Light (night/indoor/facing the sun -> AV.dotTop opacity/scale), #p88Ss scope
   shadow inside #scope, laser beams p88Beams (additive cylinders when p88Murky: rain/snow/dust outdoors, indoor dust, SMK.clouds on the line; bots
