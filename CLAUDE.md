@@ -152,6 +152,29 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.188 TEST (owner: "think of more small details that big games have" -> "do all then add in glass and water physics"). polish188a.js (P88): pistol
+  slide-stop click (the lock-back was already in game1.js), red dots p88Light (night/indoor/facing the sun -> AV.dotTop opacity/scale), #p88Ss scope
+  shadow inside #scope, laser beams p88Beams (additive cylinders when p88Murky: rain/snow/dust outdoors, indoor dust, SMK.clouds on the line; bots
+  with atts.underbarrel 'laser' too), p88Hiss (rain + GFL.heat), p88QuickDraw (empty + firing -> next gun with ammo, OUT OF AMMO), blast stagger
+  (explode wrapper -> P88.stag, updatePlayer wrapper), p88Bump (friendly bots < 0.72 m), p88Slide sparks/dust by gfSurf, p88BotDoors (MPL.doors),
+  flashed bots (animEnemy wrapper cover-eyes pose e.p88fk, p88Blind tracers without damage), pingAdd wrapper: nearest idle mate waves (e.p88sig).
+  polish188b.js (P88B): damage-arc height chevrons (P6 arcs p88up/p88dn), #p88Rad SHOWN ON RADAR (left of the minimap) + rumble per gun cat P88_RUM,
+  map stamp #p88St when the hold ends (p88bClock: hashes must use >>> - a >> gave "17:-9"), onKill tags BUZZER BEATER / FROM THE GRAVE / COMEBACK +
+  team-mate streak lines p88s3/5/8, #p88Nm names under the crosshair, team-mates under fire = red cones on the radar (botShoot wrapper) + far
+  sniper crack, p88bShotWorld (MPL.hangs swing, P88B.trees recorded from placeProp/blk -> leaves), blasts topple MPL.react, wet prints from
+  MPL.puddles (P88B.wet is a Map), GA.dust pushed, moths + crickets on night maps, body-fall thuds (damageEnemy wrapper r === true), p88bCloth.
+  polish188c.js (P88C): GLASS - p77ShotGlass replaced: light guns crack a pane first (canvas overlay per pane, max 16, P88C.crack), the 3rd hit or a
+  sg/sr/mr/lmg/la round breaks it; p77Break wrapper -> p88cShatter: InstancedMesh pool of 240 shards (fly with the shot or away from the blast,
+  spin, bounce + tinkle, settle flat; sink in water) + jagged frame pieces that drop after 0.5-3.5 s; brkReset clears. WATER - meshes drawn with
+  MAT.water/sea/bayWater/tideWater/shipSea (P88C.wm); p88cWaterY = down ray on them, cached per 0.5 m, NaN when a box top or the TOP MAP is
+  0.05-1.6 m above (p88cTopMap: one ortho render at load with a height ShaderMaterial as scene.overrideMaterial, water / transparent / blended
+  (the p86clouds multiply plane covered the whole map) / skinned / huge meshes hidden, read back to P88C.top). Ripples: 96 x 96 wave grid over
+  24 m following the camera, masked to one water level, 30 Hz; drawn as a see-through skin (alpha from slope). Impulses from bullets
+  (hitEffects), blasts (explode: column of droplets + plume), wading (p88cWade slows you, slosh steps), bots wading, rain, grenades (slow + sink),
+  shards; droplets InstancedMesh 260 with gravity; cans in MPL.react float and drift. Settings GRAPHICS GLASS PHYSICS (S.p188Glass) / WATER PHYSICS
+  (S.p188Water). Maps with panes: blackwell 82, town_night 32, docks_night 25, whiteout 24...; water: blackwater, dustwater, ridgeline, docks_night,
+  town_night. Test s_p188 (MAP=blackwell for glass, WMAP=blackwater; SHOTS=dir p188_*). Run real-time tests one at a time (two at once made
+  s_p186's prone check miss).
 - 1.2.187 PUBLIC (owner said send it) (owner: "think of more small details that big games have" -> "do all"; 30 more). polish187a.js (P87): FIRE MODE bind 'firemode' KeyK
   (P87.semi set of gun ids, p87FireApply flips w.auto with w._p87a; ar/smg/lmg only; #p87Fm AUTO/SEMI tag left of the ammo block), empty-reload
   slide snap at 86% (animateViewmodel wrapper), weight sway P87_WT by cat, heavier landing dip, SHELL BY SHELL for tube shotguns (startReload
