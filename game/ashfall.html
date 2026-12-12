@@ -52940,7 +52940,7 @@ window.P90_GET = () => P90;
 'use strict';
 var P90B = { want: false, rec: false, st: 0, ents: [], rays: [], bxs: [], wms: [], units: [], meshes: [], rmeshes: [], frags: [], fragI: 0, navT: 0, inBlast: 0, stat: {}, n: { brk: 0, frag: 0, hit: 0 } };
 const P90B_ID = 10000, P90B_CELL = 32;
-const P90B_HARD = /concrete|brick|stone|asphalt|rock|cobble|marble|granite|ground|^sand$|snow|mud|dirt|grass|terrain|road|pave|kerb|curb|plaster|tile|cliff|gravel|water|sea|glass|pane|window|neon|light|lamp|bulb|screen|sky|leaf|emis|glow|facade|^car|vend|barrel|ibc|tank|signal|bark|sw[A-Z]|mpdPoster|mpdGraf|mpdGrime|fire|flame|ember/i;
+const P90B_HARD = /concrete|brick|terracotta|clay|adobe|mason|cinder|breeze|lane|train|^ice$|stone|asphalt|rock|cobble|marble|granite|ground|^sand$|snow|mud|dirt|grass|terrain|road|pave|kerb|curb|plaster|tile|cliff|gravel|water|sea|glass|pane|window|neon|light|lamp|bulb|screen|sky|leaf|emis|glow|facade|^car|vend|barrel|ibc|tank|signal|bark|sw[A-Z]|mpdPoster|mpdGraf|mpdGrime|fire|flame|ember/i;
 const P90B_METAL = /metal|steel|iron|chrome|alu|paint|dark|panel|rust|tin/i;
 const P90B_SOFT = /cloth|fabric|hay|card|paper|foam|mattress|sofa|cush|bag|tarp|plastic/i;
 function p90bMapOk(map) {
@@ -52993,7 +52993,9 @@ function p90bExtract() {
   if (!groups.length) return;
   // spatial lookup of groups
   const GG = new Map(); groups.forEach((g, i) => { g.ents = []; g.rays = []; g.wms = []; g.vol = {}; for (let x = Math.floor(g.a[0] / 2); x <= Math.floor(g.a[3] / 2); x++) for (let z = Math.floor(g.a[2] / 2); z <= Math.floor(g.a[5] / 2); z++) { const k = x * 100000 + z; let L = GG.get(k); if (!L) GG.set(k, L = []); L.push(i); } });
-  const inside = (bb, e) => { for (const i of (GG.get(gk((bb[0] + bb[3]) / 2, (bb[2] + bb[5]) / 2)) || [])) { const a = groups[i].a; if (bb[0] >= a[0] - e && bb[3] <= a[3] + e && bb[2] >= a[2] - e && bb[5] <= a[5] + e && bb[1] >= a[1] - e && bb[4] <= a[4] + e) return i; } return -1; };
+  const inside = (bb, e) => { const cx = (bb[0] + bb[3]) / 2, cy = (bb[1] + bb[4]) / 2, cz = (bb[2] + bb[5]) / 2; for (const i of (GG.get(gk(cx, cz)) || [])) { const a = groups[i].a; if (bb[0] >= a[0] - e && bb[3] <= a[3] + e && bb[2] >= a[2] - e && bb[5] <= a[5] + e && bb[1] >= a[1] - e && bb[4] <= a[4] + e) return i;
+      // models (placeProp) are often a bit bigger than their collider: centre inside and not much bigger
+      const L = 0.35; if (cx > a[0] && cx < a[3] && cz > a[2] && cz < a[5] && cy > a[1] - 0.1 && cy < a[4] + 0.2 && bb[0] >= a[0] - L && bb[3] <= a[3] + L && bb[2] >= a[2] - L && bb[5] <= a[5] + L && bb[1] >= a[1] - L && bb[4] <= a[4] + L) return i; } return -1; };
   // 3 the pieces inside each prop
   for (const q of P90B.ents) { if (q.st) continue; const e = q.e, g = e.g; if (!g || !g.attributes || !g.attributes.position) continue; const bb = p90bEntBox(g, e.m === IDENT ? null : e.m); const i = inside(bb, 0.07); if (i < 0) continue;
     groups[i].ents.push(q); const v = Math.max(1e-4, (bb[3] - bb[0]) * (bb[4] - bb[1]) * (bb[5] - bb[2])); groups[i].vol[q.key] = (groups[i].vol[q.key] || 0) + v; }

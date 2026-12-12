@@ -60,10 +60,10 @@ module.exports = async p => {
         const t = st.test;
         await ev(() => { G.noRender = false; }); await look({ px: t.x + 3.2, pz: t.z + 3.2, py: t.y0, x: t.x, y: t.y0 + 0.5, z: t.z }); await p.waitForTimeout(1800);
         if (m === maps[0] || m === 'docks') await shot('prop_before_' + m);
-        const res = await ev(id => { const u = P90B.units.find(u => u.id === id); for (let i = 0; i < 40 && !u.broken; i++) brkHit(u.id, 40); const boxIn = boxes.includes(u.box); const hitIn = wallMeshes.includes(u.hit); return { dead: !!u.broken, boxIn, hitIn, frags: P90B.n.frag }; }, t.id);
+        const res = await ev(id => { const u = P90B.units.find(u => u.id === id); for (let i = 0; i < 40 && !u.broken; i++) brkHit(u.id, 40); const boxIn = u.bx.every(b => boxes.includes(b)); const hitIn = wallMeshes.includes(u.hit); return { dead: !!u.broken, boxIn, hitIn, frags: P90B.n.frag }; }, t.id);
         ok('break_' + m, res.dead && !res.boxIn && !res.hitIn); st.res = res;
         if (m === maps[0] || m === 'docks') { await p.waitForTimeout(500); await shot('prop_break_' + m); await p.waitForTimeout(1800); await shot('prop_after_' + m); }
-        const rs = await ev(id => { brkReset(); const u = P90B.units.find(u => u.id === id); return { dead: !!u.broken, boxIn: boxes.includes(u.box) }; }, t.id);
+        const rs = await ev(id => { brkReset(); const u = P90B.units.find(u => u.id === id); return { dead: !!u.broken, boxIn: u.bx.every(b => boxes.includes(b)) }; }, t.id);
         ok('reset_' + m, !rs.dead && rs.boxIn);
       }
     }
