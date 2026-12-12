@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.186 TEST (owner: "think of more small details that big games have" -> "do all"; 30 items). polish186a.js (P86, gun feel + HUD):
+- 1.2.186 PUBLIC (owner said send it) (owner: "think of more small details that big games have" -> "do all"; 30 items). polish186a.js (P86, gun feel + HUD):
   gear rattle while running (p86Rattle; heavier cat = louder; botsHear ~6-8 m), last 5 rounds = orange tracers (own pool P86.tracers),
   PARTIAL RELOAD (reload cut off at >= 62% still fills: p86ReloadTick, #p9Rc says MAG IN), nadeAimShow wrapper shows nadeRing (S.p186Ring),
   prone muzzle dust, HELMET POP on headshot kills (P86.helmets pool of 6, bounces), KILL TAGS WALLBANG / NO-SCOPE / THROUGH SMOKE / MID-AIR /
