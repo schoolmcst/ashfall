@@ -152,6 +152,10 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.191 TEST (owner: "do it" = make barrels break too): polish190b.js p90bBarrelOf(a) = a P87B.leak barrel (r < 0.4, not a box)
+  inside the prop; its barrel_* keys are not counted as hard, P86B_NEAR(a, skip) skips it, hp 170, metal. Break: p90bSpill (48 drops from
+  p87bDrop, splash ring, dark oil / grey water puddle decal, glug) and the leak leaves P87B.leak (brkReset puts it back). Explosive red
+  barrels (addExplosiveBarrel) are unchanged. s_p190 part b checks a barrel (pictures p190_barrel_*).
 - 1.2.190 PUBLIC (owner said send it) (owner: "fix the mud and hay textures too and fix some of the weather is dropping inside. make it so every prop can be broken except concrete
   and things that cant be shot. fix the bots ... body twisting. make the effects better like the crater a grenade leaves. and add everything into old maps").
   BOTS: optdraw (far, every 3rd frame) and optmore (off-screen) skip the inner animEnemy and now set e._anSk; the outer wrappers (p172c, polish187a,

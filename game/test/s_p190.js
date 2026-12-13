@@ -66,6 +66,16 @@ module.exports = async p => {
         const rs = await ev(id => { brkReset(); const u = P90B.units.find(u => u.id === id); return { dead: !!u.broken, boxIn: u.bx.every(b => boxes.includes(b)) }; }, t.id);
         ok('reset_' + m, !rs.dead && rs.boxIn);
       }
+      // plain barrels burst and spill
+      const bs = await ev(() => { const L = P90B.units.filter(u => u.leak); let best = null; for (const u of L) { const d = Math.hypot(u.cx - P.x, u.cz - P.z); if (!best || d < best.d) best = { id: u.id, d, x: u.cx, z: u.cz, y0: u.y0, kind: u.leak.kind }; } return { n: L.length, best }; });
+      st.barrels = bs.n;
+      if (bs.best && !r.barrel) {
+        const b = bs.best; await ev(() => { G.noRender = false; }); await look({ px: b.x + 2.4, pz: b.z + 2.4, py: b.y0, x: b.x, y: b.y0 + 0.4, z: b.z }); await p.waitForTimeout(1500); await shot('barrel_before');
+        const res = await ev(id => { const u = P90B.units.find(u => u.id === id); const n0 = P87B.leak.length; for (let i = 0; i < 20 && !u.broken; i++) brkHit(u.id, 40); return { dead: u.broken, leakGone: P87B.leak.indexOf(u.leak) < 0 && P87B.leak.length === n0 - 1, spill: P90B.n.spill || 0, drops: P87B.drops.filter(d => d.on).length }; }, b.id);
+        await p.waitForTimeout(250); await shot('barrel_burst'); await p.waitForTimeout(2200); await shot('barrel_after');
+        const rs = await ev(id => { brkReset(); const u = P90B.units.find(u => u.id === id); return { dead: u.broken, leakBack: P87B.leak.indexOf(u.leak) >= 0 }; }, b.id);
+        r.barrel = Object.assign({ map: m, kind: b.kind }, res, rs); ok('barrel', res.dead && res.leakGone && res.spill > 0 && res.drops > 10 && !rs.dead && rs.leakBack);
+      }
     }
     // concrete is never a prop
     r.noHard = await ev(() => P90B.units.filter(u => /concrete|brick|stone|asphalt|rock/.test(u.mat)).length); ok('nohard', r.noHard === 0);

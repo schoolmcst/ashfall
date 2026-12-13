@@ -1,12 +1,8 @@
 {
- "version": "1.2.190",
+ "version": "1.2.191",
  "notes": [
-  "BETA: Every prop breaks now - crates, tables, shelves, chairs, bins, beds and cabinets smash into pieces when shot or blown up (concrete, brick, glass and cars stay solid); everything comes back next match",
-  "BETA: Better grenade craters - a cracked sooty pit with broken chunks on concrete, black soot in sand and snow, scorched walls and smoke that lingers",
-  "BETA: Rain and snow no longer fall inside buildings",
-  "BETA: Mud, hay, dry grass and tree bark have their own textures (they showed the concrete wall picture)",
-  "BETA: Fixed bots twisting, leaning over and sinking into the floor"
+  "BETA: Barrels now burst when you shoot or blast them - the pieces fly and the oil or water gushes out into a puddle. Explosive red barrels still explode. They come back next match."
  ],
- "sha256": "b4dcb7f478e4af65001d59e972bbeccaa7bcf30f9b61d569cb52751f42e21af1",
+ "sha256": "d7af7ec86a113dec30969305c1c69140ad7872ef925013821212e7285011b1c1",
  "minApp": "1.0.0"
 }
