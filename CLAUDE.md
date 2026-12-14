@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.191 TEST (owner: "do it" = make barrels break too): polish190b.js p90bBarrelOf(a) = a P87B.leak barrel (r < 0.4, not a box)
+- 1.2.191 PUBLIC (owner said send it) (owner: "do it" = make barrels break too): polish190b.js p90bBarrelOf(a) = a P87B.leak barrel (r < 0.4, not a box)
   inside the prop; its barrel_* keys are not counted as hard, P86B_NEAR(a, skip) skips it, hp 170, metal. Break: p90bSpill (48 drops from
   p87bDrop, splash ring, dark oil / grey water puddle decal, glug) and the leak leaves P87B.leak (brkReset puts it back). Explosive red
   barrels (addExplosiveBarrel) are unchanged. s_p190 part b checks a barrel (pictures p190_barrel_*).
