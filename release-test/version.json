@@ -1,9 +1,9 @@
 {
- "version": "1.2.192",
+ "version": "1.2.193",
  "notes": [
-  "BETA: Every map has a lot more cover and is far less open - new hallways, roofed lanes, small rooms and walls with shooting windows break up the long sightlines, and most of each map is now indoors or under cover.",
+  "BETA: Every map has a lot more cover and is far less open - new hallways, roofed lanes, small rooms and walls with shooting windows break up the long sightlines, and about half or more of each map is now indoors or under a roof.",
   "BETA: Bare spots got waist-high cover (low walls, crates, barriers, sandbags). Everything is mirrored so both teams get the same, and spawns and objectives stay clear."
  ],
- "sha256": "06ac41fb55079b21a0a325b25f71af8aa7f7f4844d771d5984b91f0f131cd40c",
+ "sha256": "b12c408d025c9a612fd017874b7952df4180e51f0a64ec661a4cf23d88c15801",
  "minApp": "1.0.0"
 }

@@ -152,12 +152,12 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.192 TEST (owner: "go through every map, more than enough cover, more indoors than outdoors, a lot of maps are too open, hallways / lanes for
+- 1.2.192 + 1.2.193 TEST (1.2.193 = the final tune; owner: "go through every map, more than enough cover, more indoors than outdoors, a lot of maps are too open, hallways / lanes for
   natural gun fighting"). mapcover.js (before mapdress in build.sh; wraps the raw build of the 20 rotation maps in MCV_CFG, so mapdress dresses the new
   walls too). 0.5 m raster of the boxes (heights from each cell's floor; huge walkable blocks 2.6-5.2 m high, area > 400 = ground: metro's streets),
   mean 8-ray sightline per 2 m spot; greedy from the most open spot: HALL (roofed 3.2 m corridor along the long view, doorway + window each side),
   ROOM (6.6 / 5.2 m, two doors two windows), WALL (2.8 m with a window, across the view), then COVERED LANES (roof on posts grown over open ground
-  up to 16 x 16 / 170 m2, until ~62% of open ground has a roof; sides facing open ground get a wall with doorways every ~4.5 m unless mcvCuts (2D
+  up to 16 x 16 / 170 m2, roof 3.6 m or 1.7 m over the tallest thing under it (max 3.5 m tall, roof <= 5.2), until ~62% of open ground has a roof; sides facing open ground get a wall with doorways every ~4.5 m unless mcvCuts (2D
   flood from spawn 0) says it seals something; posts need 1.5 m clear), then waist-high COVER where nothing is within 4 m. Rules: 1.2 m gap to
   everything, off spawns 11 m (canopies 9), hp 5.5, flags 5, sites 5.5, 2 m round stairs/ramps (R.no), flat floor, MPD_CFG gnd (blackwater water);
   copied to the mirror (z flip / x flip / half turn, whichever matches the map best). No Math.random. Roofs of ours carry b.mcv. window.MCV_OFF

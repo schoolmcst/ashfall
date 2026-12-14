@@ -8126,8 +8126,8 @@ function mcvBuild(kind, x, z, alongX, H, y, th, h, ceil = 99) {
 }
 
 // a roof on posts over [x0, x1, z0, z1]; a wall with doorways and windows on any side that faces open ground
-function mcvCanopy(R, r, y, th, h) {
-  const [x0, x1, z0, z1] = r, [wk, rk] = th, top = y + 3.6, roofK = MCV_ROOF[rk] || rk;
+function mcvCanopy(R, r, y, th, h, rh = 3.6) {
+  const [x0, x1, z0, z1] = r, [wk, rk] = th, top = y + rh, roofK = MCV_ROOF[rk] || rk;
   slab((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0 + 0.3, z1 - z0 + 0.3, top, roofK, 0.22); boxes[boxes.length - 1].mcv = 1;   // (mcv: a roof of ours)
   const fo = { y: top - 0.5, noCol: true, noRay: true }, W = x1 - x0 + 0.3, D = z1 - z0 + 0.3, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;   // a trim band round the edge
   blk(cx, z0 - 0.15, W, 0.14, 0.3, 'metal', fo); blk(cx, z1 + 0.15, W, 0.14, 0.3, 'metal', fo); blk(x0 - 0.15, cz, 0.14, D, 0.3, 'metal', fo); blk(x1 + 0.15, cz, 0.14, D, 0.3, 'metal', fo);
@@ -8147,13 +8147,13 @@ function mcvCanopy(R, r, y, th, h) {
       if (holes.filter(o => o.b === 0).length < 2) holes[holes.length - 1] = { at: holes[holes.length - 1].at, w: 1.6, b: 0, h: 2.35 };
       const cells = []; for (let t = 0; t <= L; t += 0.25) { if (holes.some(o => o.b === 0 && Math.abs(t - o.at) < o.w / 2 - 0.3)) continue; const px = ax + (bx - ax) * t / L, pz = az + (bz - az) * t / L;
         for (const e of [-0.13, 0.13]) cells.push(Math.floor((pz + nz * e - R.z0) / MCV_R) * R.nx + Math.floor((px + nx * e - R.x0) / MCV_R)); }
-      if (!mcvCuts(R, cells)) { wall(ax, az, bx, bz, 3.35, wk, { y, t: 0.25, holes }); walls++; for (const c of cells) R.blk[c] = 1; return; }
+      if (!mcvCuts(R, cells)) { wall(ax, az, bx, bz, rh - 0.25, wk, { y, t: 0.25, holes }); walls++; for (const c of cells) R.blk[c] = 1; return; }
     }
     {   // posts along it
       const np = Math.max(1, Math.round(L / 5));
       for (let i = 0; i <= np; i++) { const px = ax + (bx - ax) * i / np - nx * 0.15 + (sd === 'n' || sd === 's' ? (i === 0 ? 0.15 : i === np ? -0.15 : 0) : 0), pz = az + (bz - az) * i / np - nz * 0.15 + (sd === 'w' || sd === 'e' ? (i === 0 ? 0.15 : i === np ? -0.15 : 0) : 0);
         let ok = true; for (let a = -1.5; a <= 1.5 && ok; a += 0.5) for (let b = -1.5; b <= 1.5; b += 0.5) if (!free(px + a, pz + b)) { ok = false; break; }   // 1.5 m clear round a post: it never pinches a gap
-        if (ok) { blk(px, pz, 0.22, 0.22, 3.36, 'metal', { y, walk: false }); R.blk[Math.floor((pz - R.z0) / MCV_R) * R.nx + Math.floor((px - R.x0) / MCV_R)] = 1; } }
+        if (ok) { blk(px, pz, 0.22, 0.22, rh - 0.24, 'metal', { y, walk: false }); R.blk[Math.floor((pz - R.z0) / MCV_R) * R.nx + Math.floor((px - R.x0) / MCV_R)] = 1; } }
     }
   });
 }
@@ -8216,17 +8216,17 @@ function mapCover(id) {
   const ckeep = []; for (const p of L.spawn || []) ckeep.push([p.x, p.z, 9]);
   const canFit = (x0, x1, z0, z1) => {
     const P = PLAYRECT; if (x0 < P[0] + 0.5 || x1 > P[1] - 0.5 || z0 < P[2] + 0.5 || z1 > P[3] - 0.5 || !mpdFree(ckeep, x0, x1, z0, z1)) return false;
-    let fl = -1, open = 0, n = 0;
+    let fl = -1, open = 0, n = 0, hm = 0;
     for (let j = Math.floor((z0 - R.z0) / MCV_R); j <= Math.floor((z1 - R.z0) / MCV_R); j++) for (let i = Math.floor((x0 - R.x0) / MCV_R); i <= Math.floor((x1 - R.x0) / MCV_R); i++) {
       if (i < 0 || j < 0 || i >= R.nx || j >= R.nz) return false;
       const c = j * R.nx + i; if (R.ceil[c] < 99 || R.can[c] || R.no[c]) return false;
       const f = R.fl[c]; if (fl < 0) fl = f; else if (Math.abs(f - fl) > 0.3) return false;
-      if (R.hi[c] > fl + 3.05 || R.wt[c] > fl + 1.0) return false;   // something pokes through the roof / no head room on top of it
+      if (R.hi[c] > fl + 3.5 || R.wt[c] > fl + 1.0) return false; if (R.hi[c] > hm) hm = R.hi[c];   // something pokes through the roof / no head room on top of it
       n++; if (!R.blk[c]) open++;
     }
     if (open < n * 0.6) return false;
     for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1], [(x0 + x1) / 2, (z0 + z1) / 2]]) if (!gnd(x, z)) return false;
-    return { y: Math.max(0, fl) };
+    const y = Math.max(0, fl); return { y, rh: Math.min(5.2, Math.max(3.6, hm - y + 1.7)) };   // the roof clears what is under it by 1.7 m
   };
   R.can = new Uint8Array(R.nx * R.nz);
   const grow = p => {
@@ -8243,7 +8243,7 @@ function mapCover(id) {
       if (ov) { if (Math.abs(mr[0] - r[0]) + Math.abs(mr[2] - r[2]) > 0.5) return false; mr = null; }   // its own mirror: once
       else { m = canFit(...mr); if (!m) return false; } }
     const n0 = boxes.length, h = furnHash(Math.abs(r[0]), Math.abs(r[2]), 13);
-    mcvCanopy(R, r, f.y, th, h); if (mr) mcvCanopy(R, mr, m.y, th, h);
+    const rh = Math.max(f.rh, m ? m.rh : 0); mcvCanopy(R, r, f.y, th, h, rh); if (mr) mcvCanopy(R, mr, m.y, th, h, rh);
     for (let i = n0; i < boxes.length; i++) mcvMark(R, boxes[i]);
     for (const q of mr ? [r, mr] : [r]) { st.list.push(['canopy', ...q]); for (let j = Math.floor((q[2] - R.z0) / MCV_R); j <= Math.floor((q[3] - R.z0) / MCV_R); j++) for (let i = Math.floor((q[0] - R.x0) / MCV_R); i <= Math.floor((q[1] - R.x0) / MCV_R); i++) if (i >= 0 && j >= 0 && i < R.nx && j < R.nz) R.can[j * R.nx + i] = 1; }
     st.canopy += mr ? 2 : 1; return true;
@@ -10878,10 +10878,10 @@ function statsTab(d) { const t = ['OVERVIEW', 'WEAPONS', 'MODES']; statTab = t[(
 /* generated by tools/mknews.py: patch history for the NEWS panel (newest first) */
 const NEWS = [
 {
-"v": "1.2.192",
+"v": "1.2.193",
 "d": "2026-12-14",
 "n": [
-"BETA: Every map has a lot more cover and is far less open - new hallways, roofed lanes, small rooms and walls with shooting windows break up the long sightlines, and most of each map is now indoors or under cover.",
+"BETA: Every map has a lot more cover and is far less open - new hallways, roofed lanes, small rooms and walls with shooting windows break up the long sightlines, and about half or more of each map is now indoors or under a roof.",
 "BETA: Bare spots got waist-high cover (low walls, crates, barriers, sandbags). Everything is mirrored so both teams get the same, and spawns and objectives stay clear."
 ]
 },
