@@ -1,8 +1,9 @@
 {
- "version": "1.2.191",
+ "version": "1.2.192",
  "notes": [
-  "BETA: Barrels now burst when you shoot or blast them - the pieces fly and the oil or water gushes out into a puddle. Explosive red barrels still explode. They come back next match."
+  "BETA: Every map has a lot more cover and is far less open - new hallways, roofed lanes, small rooms and walls with shooting windows break up the long sightlines, and most of each map is now indoors or under cover.",
+  "BETA: Bare spots got waist-high cover (low walls, crates, barriers, sandbags). Everything is mirrored so both teams get the same, and spawns and objectives stay clear."
  ],
- "sha256": "d7af7ec86a113dec30969305c1c69140ad7872ef925013821212e7285011b1c1",
+ "sha256": "06ac41fb55079b21a0a325b25f71af8aa7f7f4844d771d5984b91f0f131cd40c",
  "minApp": "1.0.0"
 }

@@ -152,6 +152,19 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.192 TEST (owner: "go through every map, more than enough cover, more indoors than outdoors, a lot of maps are too open, hallways / lanes for
+  natural gun fighting"). mapcover.js (before mapdress in build.sh; wraps the raw build of the 20 rotation maps in MCV_CFG, so mapdress dresses the new
+  walls too). 0.5 m raster of the boxes (heights from each cell's floor; huge walkable blocks 2.6-5.2 m high, area > 400 = ground: metro's streets),
+  mean 8-ray sightline per 2 m spot; greedy from the most open spot: HALL (roofed 3.2 m corridor along the long view, doorway + window each side),
+  ROOM (6.6 / 5.2 m, two doors two windows), WALL (2.8 m with a window, across the view), then COVERED LANES (roof on posts grown over open ground
+  up to 16 x 16 / 170 m2, until ~62% of open ground has a roof; sides facing open ground get a wall with doorways every ~4.5 m unless mcvCuts (2D
+  flood from spawn 0) says it seals something; posts need 1.5 m clear), then waist-high COVER where nothing is within 4 m. Rules: 1.2 m gap to
+  everything, off spawns 11 m (canopies 9), hp 5.5, flags 5, sites 5.5, 2 m round stairs/ramps (R.no), flat floor, MPD_CFG gnd (blackwater water);
+  copied to the mirror (z flip / x flip / half turn, whichever matches the map best). No Math.random. Roofs of ours carry b.mcv. window.MCV_OFF
+  (run.js MCVOFF=1) = old maps; MCV_STAT[id] {hall, room, wall, cover, canopy, before/after sight, in0/in1, list}. Measured (reachable ground):
+  indoor share e.g. spire 12 -> 46%, ridgeline 3 -> 51, greenhouse 13 -> 55, metro_night 26 -> 54, carwash 0 -> 48; long (> 30 m) sightlines spire 57 -> 33%,
+  blackwater 41 -> 25, metro 37 -> 21. Nothing walkable is cut off (test/_mcvreach.js; one 0.5 m nook on docks_night). Tools: _openness.js (indoor /
+  sight / long lanes / bare per map), _mcvplan.js (plan pictures, SHOTS), _mcvstat.js, _mcvreach.js. qa_layout, qa_bots, s_navsim fine.
 - 1.2.191 PUBLIC (owner said send it) (owner: "do it" = make barrels break too): polish190b.js p90bBarrelOf(a) = a P87B.leak barrel (r < 0.4, not a box)
   inside the prop; its barrel_* keys are not counted as hard, P86B_NEAR(a, skip) skips it, hp 170, metal. Break: p90bSpill (48 drops from
   p87bDrop, splash ring, dark oil / grey water puddle decal, glug) and the leak leaves P87B.leak (brkReset puts it back). Explosive red
