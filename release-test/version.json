@@ -1,8 +1,8 @@
 {
- "version": "1.2.197",
+ "version": "1.2.198",
  "notes": [
-  "BETA: GUN MARKINGS - every detailed gun now carries real-looking engravings: ASHFALL ARMS maker stamp with the leaf on the receiver, a second stamp on the other side, white SAFE / SEMI / AUTO selector letters, a serial number, round-count marks on the magazine and the calibre on the barrel. Look at them in the gunsmith or with INSPECT."
+  "BETA: OPTICS + HANDS - scope and sight glass is coated: clear when you aim through it, a dark green-purple sheen with reflections from the side. Scopes have real rubber eyecups and flip-open lens covers. Your gloves are rebuilt: rounded palms, fingers with three joints, knuckle pads, a velcro cuff and a fabric weave."
  ],
- "sha256": "a4f88133ad30482de69b83cd37d357782078bab83d016ae403076163d3151d76",
+ "sha256": "671fe2f8ab4452e928b9a14261c2a7c41583ac93acea515561d7185318837a16",
  "minApp": "1.0.0"
 }

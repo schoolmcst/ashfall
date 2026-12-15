@@ -65,7 +65,18 @@ def scope(gid, y, L, ob, oc=0.019, r=0.0152, overlay_rings=True, prism=False):
         return g.save()
     zf, zr = -L * 0.5, L * 0.5
     g.lathe('metal', [(zr, oc), (zr - 0.05, oc), (zr - 0.07, r), (zf + 0.08, r), (zf + 0.06, ob), (zf, ob)], y=y, seg=28)
-    g.lathe('rubber', [(zr + 0.004, oc + 0.001), (zr - 0.008, oc + 0.001)], y=y, seg=28)
+    if HQ2:   # 1.2.198: a real rubber eyecup (thick wall, flared lip) + flip-open covers hinged to the side
+        g.lathe('rubber', [(zr - 0.008, oc + 0.0012), (zr + 0.004, oc + 0.0022), (zr + 0.016, oc + 0.0036), (zr + 0.0195, oc + 0.0034),
+                           (zr + 0.0195, oc + 0.0012), (zr + 0.017, oc + 0.0004), (zr + 0.003, oc - 0.0006)], y=y, seg=28, cap=False)
+        for i in range(4): g.lathe('rubber', [(zr - 0.004 + i * 0.0042, oc + 0.0024 + i * 0.0003), (zr - 0.0025 + i * 0.0042, oc + 0.0024 + i * 0.0003)], y=y, seg=28, cap=False)
+        for (zc, R, sd, dz) in ((zf - 0.003, ob + 0.0015, -1, -1), (zr + 0.0195, oc + 0.0036, 1, 1)):
+            cx = sd * (2 * R + 0.004)
+            g.lathe('poly', [(zc + 0.0055 * dz, R + 0.0014), (zc + 0.0005 * dz, R + 0.0014), (zc - 0.0005 * dz, R + 0.0004)], x=cx, y=y, seg=26)
+            g.lathe('poly', [(zc - 0.0004 * dz, R - 0.003), (zc - 0.0012 * dz, R - 0.003)], x=cx, y=y, seg=22)
+            g.box('poly', (0.006, 0.007, 0.006), (sd * (R + 0.0025), y, zc + 0.002 * dz), 0.001)
+            g.ycyl('steel', 0.0018, 0.009, (sd * (R + 0.0025), y, zc + 0.002 * dz))
+            g.box('poly', (0.005, 0.004, 0.003), (cx + sd * (R + 0.002), y, zc + 0.003 * dz), 0.0008)   # thumb tab
+    else: g.lathe('rubber', [(zr + 0.004, oc + 0.001), (zr - 0.008, oc + 0.001)], y=y, seg=28)
     g.lathe('metal', [(-0.012, r + 0.004), (0.012, r + 0.004)], y=y, seg=24)                     # turret saddle
     turrets(g, 0.0, y, r + 0.004)
     rings(g, (zr - 0.085, zf + 0.09), y, r, y)

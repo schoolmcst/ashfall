@@ -152,6 +152,13 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.198 TEST (G5 + G8 of the owner's "do all"): optics.js (after gunmarks): optPatchLens patches VM.lens (an armoryMats wrapper) before
+  tonemapping_fragment (r128 has NO output_fragment chunk): dark tinted glass (color 0x1a2a30), fresnel opacity + purple/green multicoat; head-on
+  stays near-clear. atts.py scope() HQ2: thick flared rubber eyecup with ribs + flip-open covers hinged to the sides (objective left, eyepiece right).
+  hands.js (last): makeHandR / makeHandL / pistolLeftHand replaced with the same placements: HB() = hndRound rounded boxes (exact normals) and
+  long thin boxes split into 3 tapered finger joints; knuckle pads + velcro cuff in VM.glovePad (colour = glove x 0.55: VM colours are LINEAR);
+  fabric weave chained onto VM.glove's existing onBeforeCompile (pbr fresnel rim). window.OPT_OFF / HND_OFF. Pictures: test/_optshot.js
+  (ATTS, OPTOFF=1 = before), _gunstudio.js HANDS=1 keeps the gloves.
 - 1.2.197 TEST (G3 of the owner's "do all"): GUN MARKINGS. hqlib.py place_marks (in save2) finds flat spots per gun in game coords with BVH rays
   from each side (15 x 9 sample grid within 0.7 mm, facing out, allowed materials, no other part in front): stamp (left), stampR, sel (metal, over
   the grip), serial (metal), mag (mag part), brl (steel/metal near the muzzle); exported as marks [kind, x, y, z, side, w, h, part] -> HQ2_INDEX mk.
