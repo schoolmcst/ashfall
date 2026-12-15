@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.192 + 1.2.193 TEST (1.2.193 = the final tune; owner: "go through every map, more than enough cover, more indoors than outdoors, a lot of maps are too open, hallways / lanes for
+- 1.2.192 + 1.2.193 PUBLIC (owner said send it) (1.2.193 = the final tune; owner: "go through every map, more than enough cover, more indoors than outdoors, a lot of maps are too open, hallways / lanes for
   natural gun fighting"). mapcover.js (before mapdress in build.sh; wraps the raw build of the 20 rotation maps in MCV_CFG, so mapdress dresses the new
   walls too). 0.5 m raster of the boxes (heights from each cell's floor; huge walkable blocks 2.6-5.2 m high, area > 400 = ground: metro's streets),
   mean 8-ray sightline per 2 m spot; greedy from the most open spot: HALL (roofed 3.2 m corridor along the long view, doorway + window each side),
