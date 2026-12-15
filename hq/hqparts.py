@@ -153,3 +153,24 @@ def ar15(g, hg_end=-0.33, muzzle=-0.465, stock='m4', fsb=True, hg='quad', mag=30
         g.prof('rubber', [(0.27, 0.032), (0.284, 0.032), (0.286, -0.094), (0.272, -0.094)], 0.036, bevel=0.003)
     stanag(g, (0, -0.04, -0.094), n=mag)
     return 0.0375
+
+
+# ---------------------------------------------------------------- photo-traced helpers (one-to-one refits)
+def pl_at(pl, t):
+    """point at fraction t (by length) along a polyline of (z, y)"""
+    seg = [math.dist(pl[i], pl[i + 1]) for i in range(len(pl) - 1)]; L = sum(seg) * min(max(t, 0), 1)
+    for i, s in enumerate(seg):
+        if L <= s or i == len(seg) - 1:
+            k = L / s if s else 0; a, b = pl[i], pl[i + 1]
+            return (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)
+        L -= s
+def rib_between(g, m, edgeA, edgeB, f, t0, t1, w, thick, n=14, x=0.0, bevel=0.0006):
+    """a pressed rib that runs between two traced edges (e.g. a curved magazine's front and back) at fraction f"""
+    c = []
+    for k in range(n + 1):
+        t = t0 + (t1 - t0) * k / n; a = pl_at(edgeA, t); b = pl_at(edgeB, t)
+        c.append((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, b[0] - a[0], b[1] - a[1]))
+    up, dn = [], []
+    for z, y, dz, dy in c:
+        l = math.hypot(dz, dy) or 1; up.append((z + dz / l * w / 2, y + dy / l * w / 2)); dn.append((z - dz / l * w / 2, y - dy / l * w / 2))
+    return g.prof(m, up + dn[::-1], thick, x=x, bevel=bevel)

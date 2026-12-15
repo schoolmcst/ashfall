@@ -152,6 +152,14 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.200 TEST (owner: "do it with all guns ... every detail ... the rear grip is the same"). KV-47 = milled AK-47 type II traced from
+  File:AK-47_type_II_noBG.png (FLIP=1 ATHR=250, 870 mm, muzzle z -0.545 - was 0.615 -, railY 0.047): exact grip, lightening cuts, rivets, leaf
+  sight, gas tube vents, cleaning rod, butt trap. HAILSTORM = RPK from File:7.62mm_light_machine_gun_RPK.png (FLIP=1 ROT=-10.4 ATHR=200
+  ERASE=1095,300,1230,687 = the bipod, 1040 mm, len 0.734): club-foot stock, ribbed cover, left-only trunnion plates, folded bipod; keeps a
+  real-size 75-round drum (armory says 75). New tools (env FLIP/ROT/CROP/ERASE/ATHR on all): hq/refgrid.py <photo> <mm> <muzzle z> <out> [z0,z1]
+  (game-coordinate grid on the photo, GP px/mm), hq/refruns.py (mask y runs per z), hq/reftrace.py name:z0,z1,y0,y1[:eps] (cv2 outline -> (z,y)
+  list; pip opencv-python-headless). Pick the muzzle z so the photo's grip lands on ours (keeps hand_r). hqparts rib_between (ribs along a curved
+  mag). Commons downloads fail often (429): retry with long sleeps. Next guns in the same way.
 - 1.2.199 TEST (owner: "look at real gun schematics and model it one to one"). hq/refcmp.py <gun id|json> <photo> <real length mm> <out.png>:
   lays the HQ2 side silhouette (hq/out2, /16000 = metres) over a side-on photo scaled to the real length, lined up at the muzzle (red photo only,
   cyan ours only, grey both) and prints top/bottom edge differences every 25 mm. Commons API rate-limits this address (429 / search busy);

@@ -4,7 +4,7 @@
 #   outline is exactly the real length. Ours: hq/out2/<id>.json, all parts at their pivots. Both are lined up at
 #   the muzzle and the bore height there. Red = only the photo, cyan = only ours, grey = both.
 #   Also prints the top / bottom edge difference (mm) every 25 mm from the muzzle.
-import json, sys
+import json, sys, os
 import numpy as np
 from PIL import Image, ImageDraw
 PX = 2.0  # px per mm
@@ -28,11 +28,26 @@ def ours(gid):
     return np.array(img) > 0
 
 def ref(path, L, trimL=0, trimR=0):
-    im = np.asarray(Image.open(path).convert('RGB')).astype(int)
-    bg = np.median(np.concatenate([im[0], im[-1], im[:, 0], im[:, -1]]), axis=0)
-    m = np.abs(im - bg).sum(2) > 60
+    src = Image.open(path)
+    if os.environ.get('FLIP'): src = src.transpose(Image.FLIP_LEFT_RIGHT)
+    if os.environ.get('ROT'):    # degrees counter-clockwise, after FLIP (level a tilted photo)
+        src = src.convert('RGBA').rotate(float(os.environ['ROT']), Image.BICUBIC, expand=True)
+    if os.environ.get('CROP'):   # x0,y0,x1,y1 in source pixels after FLIP (pick one gun out of a group photo)
+        src = src.crop(tuple(map(int, os.environ['CROP'].split(','))))
+    if src.mode in ('RGBA', 'LA', 'P') and np.asarray(src.convert('RGBA'))[..., 3].min() < 128:
+        m = np.asarray(src.convert('RGBA'))[..., 3] > int(os.environ.get('ATHR', 128))
+    else:
+        im = np.asarray(src.convert('RGB')).astype(int)
+        bg = np.median(np.concatenate([im[0], im[-1], im[:, 0], im[:, -1]]), axis=0)
+        m = np.abs(im - bg).sum(2) > int(os.environ.get('THR', 60))
+    for r in filter(None, os.environ.get('ERASE', '').split(';')):   # x0,y0,x1,y1 boxes (after FLIP/ROT/CROP) to blank out (bipods, hands...)
+        x0, y0, x1, y1 = map(int, r.split(',')); m[y0:y1, x0:x1] = False
     ys, xs = np.nonzero(m); m = m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    if src.mode in ('RGBA', 'LA', 'P'):   # alpha photos: put the gun on white (hidden pixels hold junk colours)
+        ra = src.convert('RGBA'); wb = Image.new('RGB', ra.size, 'white'); wb.paste(ra, mask=Image.fromarray(((np.asarray(ra)[..., 3] > int(os.environ.get('ATHR', 128))) * 255).astype(np.uint8))); src = wb
+    rgb = src.convert('RGB').crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
     s = L * PX / m.shape[1]
+    global PHOTO; PHOTO = rgb.resize((int(m.shape[1] * s), int(m.shape[0] * s)), Image.LANCZOS)
     out = Image.fromarray((m * 255).astype(np.uint8)).resize((int(m.shape[1] * s), int(m.shape[0] * s)), Image.BILINEAR)
     m = np.array(out) > 127
     if trimL or trimR: m[:, :int(trimL * PX)] = 0; m[:, m.shape[1] - int(trimR * PX):] = 0
@@ -63,7 +78,14 @@ if __name__ == '__main__':
     im = Image.fromarray(C); dr = ImageDraw.Draw(im)
     for mm in range(0, int(W / PX), 50):
         x = W - 20 - mm * PX; dr.line([(x, H - 12), (x, H - 4 if mm % 100 else H)], fill=(0, 0, 0))
-    im.save(outp)
+    # second panel: the real photo with our outline drawn over it
+    P = np.zeros((H, W, 3), np.uint8) + 255; ph = np.asarray(PHOTO)
+    dx, dy = W - 20 - ax, oy - int(ay); P[dy:dy + ph.shape[0], dx:dx + ph.shape[1]] = ph
+    e = b & ~(np.roll(b, 1, 0) & np.roll(b, -1, 0) & np.roll(b, 1, 1) & np.roll(b, -1, 1))
+    e = e | np.roll(e, 1, 0) | np.roll(e, 1, 1)
+    P[e] = (0, 230, 255)
+    both = Image.new('RGB', (W, H * 2 + 10), 'white'); both.paste(im, (0, 0)); both.paste(Image.fromarray(P), (0, H + 10))
+    both.save(outp)
     print('photo L %.0f H %.0f | ours L %.0f H %.0f mm' % (A.shape[1] / PX, A.shape[0] / PX, B.shape[1] / PX, B.shape[0] / PX))
     print(' from muzzle mm: top diff / bottom diff (ours - photo, + = ours lower)')
     for mm in range(0, int(W / PX) - 20, 25):
