@@ -262,6 +262,7 @@ class Gun:
         print('HQ', self.id, 'tris', tris)
         return tris
 
+WN_KEEP = 0.0 if os.environ.get('WN') == '0' else 0.45
 def corner_normals(me, angle=math.radians(34)):
     by_vert = {}
     for p in me.polygons:
@@ -270,9 +271,13 @@ def corner_normals(me, angle=math.radians(34)):
     for p in me.polygons:
         pn = p.normal
         for li, vi in zip(p.loop_indices, p.vertices):
+            # weighted normals (AAA hard-surface trick): the biggest faces at a corner decide its normal, so flat panels
+            # shade dead flat and the thin bevel strips carry the whole bend as a crisp highlight
+            qs = [q for q in by_vert[vi] if q.normal.dot(pn) >= cosA]
+            amax = max((q.area for q in qs), default=0.0)
             acc = Vector((0, 0, 0))
-            for q in by_vert[vi]:
-                if q.normal.dot(pn) >= cosA: acc += q.normal * max(q.area, 1e-12)
+            for q in qs:
+                if q.area >= amax * WN_KEEP: acc += q.normal * max(q.area, 1e-12)
             out[li] = acc.normalized() if acc.length > 1e-12 else pn.copy()
     return out
 

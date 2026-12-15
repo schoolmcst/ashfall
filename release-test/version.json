@@ -1,8 +1,9 @@
 {
- "version": "1.2.195",
+ "version": "1.2.196",
  "notes": [
-  "BETA: REAL SCANNED GUN SURFACES - photo-scanned textures (Poly Haven, CC0) on every gun: real rosewood grain on wooden stocks and handguards, real scratches and rubs on the metal, a leather-like grain on polymer grips"
+  "BETA: GUN LIT BY THE WORLD - the gun in your hands now takes its light from the real sun (turn round and it moves across the gun), goes dark in shade and indoors, and its metal reflects the room, street or sky you are actually standing in (setting GRAPHICS > GUN LIGHTING)",
+  "BETA: CRISPER GUN EDGES - every gun re-shaded the way big games do hard-surface models: flat panels stay flat and the edges catch a clean thin highlight"
  ],
- "sha256": "83fabf68efcee29c02ea20719ff44e59fa08fef9a8a9abc9076b8c5e32f40f1f",
+ "sha256": "1e87576362ae68ad62b57e6425e0ad3ae76cf28ec7c2d81c4060e06ddd910dbd",
  "minApp": "1.0.0"
 }

@@ -152,6 +152,12 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.196 TEST (owner: "do all" of the 8 gun ideas: weighted normals, world lighting, baked maps + engravings, rounder shapes, optics, hands,
+  photo-traced outlines (Wikimedia Commons allowed in the ashfall environment), Poly Haven guns). hqlib.py corner_normals = WEIGHTED NORMALS (faces
+  >= WN_KEEP 0.45 of the biggest face at a corner decide it; WN=0 env = old). gunlight.js (after gunhq2): vmSun from the real sun in camera space,
+  gltShade ray toward the sun over wallMeshes (invisible ray-chunk meshes count) 5/s -> sun x0.12 in shade, GL.indoor / GL.night scale vmHemi,
+  hemi colours copied; 'live' = a 96 px CubeCamera capture at the eye -> PMREM -> vmScene.environment (spawn, moved 5 m, >= 4 s apart; loadMap
+  resets). S.gunLight auto/live/basic/off (auto = basic on low presets). window.GLT_GET. Pictures test/_gunlight.js (GLON, MAP, TAG, SHOTS).
 - 1.2.195 TEST (owner: "use more resources on the internet to make it even better"): gunscan.js (before gunhq2 in build.sh) embeds two
   512 px JPGs made by hq/gunscan.py from Poly Haven CC0 scans (hq/gunscan_w.jpg = Rosewood Veneer1 colour; gunscan_d.jpg = R rosewood
   height, G Green Metal Rust roughness (scratches/rubs), B Leather White height (polymer grain)). gunhq2.js GV2_SCAN per kind runs after
