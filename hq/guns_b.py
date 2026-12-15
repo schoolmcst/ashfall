@@ -10,20 +10,20 @@ def m16a4():
     g = Gun('gale'); ry = ar15(g, hg_end=-0.4, muzzle=-0.66, stock='a2', fsb=True, hg='quad')
     g.use('irons'); g.prof('metal', [(0.03, ry), (0.0, ry), (0.004, ry + 0.012), (0.012, ry + 0.036), (0.022, ry + 0.036), (0.03, ry + 0.012)], 0.02, bevel=0.0012)
     g.xcyl('metal', 0.006, 0.004, (0, 0.077, 0.017)); g.xcyl('poly', 0.0018, 0.005, (0, 0.077, 0.017)); g.use('body')
-    g.anch = std_anch(hand_r=[0, -0.084, 0.044], hand_l=[0, -0.004, -0.29], len=0.715, sightY=0.077, underY=BORE - 0.034, underZ=-0.32, laser=[0.036, BORE, -0.34])
+    g.anch = std_anch(hand_r=[0, -0.084, 0.058], hand_l=[0, -0.004, -0.29], len=0.715, sightY=0.077, underY=BORE - 0.034, underZ=-0.32, laser=[0.036, BORE, -0.34])
     return g.save()
 
 def mk18():
     g = Gun('striker'); ry = ar15(g, hg_end=-0.33, muzzle=-0.37, stock='m4', fsb=False, hg='quad')
     buis(g, 0.018, -0.315, ry)
-    g.anch = std_anch(hand_r=[0, -0.084, 0.044], hand_l=[0, -0.004, -0.25], len=0.425, sightY=ry + 0.034, underY=BORE - 0.034, underZ=-0.26, laser=[0.036, BORE, -0.28])
+    g.anch = std_anch(hand_r=[0, -0.084, 0.058], hand_l=[0, -0.004, -0.25], len=0.425, sightY=ry + 0.034, underY=BORE - 0.034, underZ=-0.26, laser=[0.036, BORE, -0.28])
     return g.save()
 
 def m110():
     g = Gun('sentinel'); ry = ar15(g, hg_end=-0.43, muzzle=-0.66, stock='prs', fsb=False, hg='mlok', mag=20, tan=True)
     g.lathe('metal', [(-0.66, 0.0105), (-0.665, 0.0115), (-0.715, 0.0115), (-0.72, 0.0095)], y=BORE, seg=18)   # longer flash hider
     buis(g, 0.018, -0.415, ry)
-    g.anch = std_anch(hand_r=[0, -0.084, 0.044], hand_l=[0, -0.002, -0.3], len=0.72, sightY=ry + 0.034, underY=BORE - 0.024, underZ=-0.33, laser=[0.03, BORE, -0.36], magStyle='short')
+    g.anch = std_anch(hand_r=[0, -0.084, 0.058], hand_l=[0, -0.002, -0.3], len=0.72, sightY=ry + 0.034, underY=BORE - 0.024, underZ=-0.33, laser=[0.03, BORE, -0.36], magStyle='short')
     return g.save()
 
 def asval():
@@ -105,7 +105,7 @@ def scarh():
     for i in range(4): g.box('steel', (0.027, 0.002, 0.06), (0, py - 0.02 - i * 0.022, pz - 0.003), 0)
     g.prof('poly', [(pz + 0.028, py - 0.108), (pz - 0.044, py - 0.102), (pz - 0.046, py - 0.112), (pz + 0.03, py - 0.118)], 0.03, bevel=0.0015)
     g.use('body')
-    g.anch = std_anch(hand_r=[0, -0.084, 0.044], hand_l=[0, -0.008, -0.27], len=0.62, sightY=0.0725, railY=0.0385, opticZ=-0.06, barrelR=0.01, underY=-0.012, underZ=-0.3, laser=[0.026, BORE, -0.32], stockZ=0.05, stockY=0.01)
+    g.anch = std_anch(hand_r=[0, -0.084, 0.058], hand_l=[0, -0.008, -0.27], len=0.62, sightY=0.0725, railY=0.0385, opticZ=-0.06, barrelR=0.01, underY=-0.012, underZ=-0.3, laser=[0.026, BORE, -0.32], stockZ=0.05, stockY=0.01)
     return g.save()
 
 def mk14():
@@ -130,7 +130,7 @@ def mk14():
     g.prof('steel', [(pz + z, py + y) for z, y in [(0.034, 0.006), (-0.034, 0.006), (-0.05, -0.1), (0.018, -0.106)]], 0.026, bevel=0.002)
     g.prof('poly', [(pz + 0.02, py - 0.104), (pz - 0.054, py - 0.096), (pz - 0.056, py - 0.106), (pz + 0.022, py - 0.114)], 0.03, bevel=0.0015)
     g.use('body')
-    g.anch = std_anch(hand_r=[0, -0.084, 0.044], hand_l=[0, -0.016, -0.3], len=0.705, sightY=0.0665, railY=0.0325, opticZ=-0.07, barrelR=0.01, underY=-0.026, underZ=-0.33, laser=[0.03, -0.002, -0.35], stockZ=0.07, stockY=0.0, magStyle='short', magDir=[0, -1, 0.1])
+    g.anch = std_anch(hand_r=[0, -0.084, 0.058], hand_l=[0, -0.016, -0.3], len=0.705, sightY=0.0665, railY=0.0325, opticZ=-0.07, barrelR=0.01, underY=-0.026, underZ=-0.33, laser=[0.03, -0.002, -0.35], stockZ=0.07, stockY=0.0, magStyle='short', magDir=[0, -1, 0.1])
     return g.save()
 
 res = {}

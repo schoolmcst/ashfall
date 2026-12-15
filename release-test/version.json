@@ -1,8 +1,8 @@
 {
- "version": "1.2.198",
+ "version": "1.2.199",
  "notes": [
-  "BETA: OPTICS + HANDS - scope and sight glass is coated: clear when you aim through it, a dark green-purple sheen with reflections from the side. Scopes have real rubber eyecups and flip-open lens covers. Your gloves are rebuilt: rounded palms, fingers with three joints, knuckle pads, a velcro cuff and a fabric weave."
+  "BETA: The M4A1 is rebuilt one to one from a real side-on photo and its published size: barrel, front sight, grip angle, stock and magazine all now match the real gun (838 mm long). The M16A4, MK18 and M110 share the corrected grip and magazines."
  ],
- "sha256": "671fe2f8ab4452e928b9a14261c2a7c41583ac93acea515561d7185318837a16",
+ "sha256": "95e39b93a5d23ddc12e7443bb8f78d40d36271c35b25472e08893a72bc0dc313",
  "minApp": "1.0.0"
 }

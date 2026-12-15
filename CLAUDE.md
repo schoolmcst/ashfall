@@ -152,6 +152,15 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.199 TEST (owner: "look at real gun schematics and model it one to one"). hq/refcmp.py <gun id|json> <photo> <real length mm> <out.png>:
+  lays the HQ2 side silhouette (hq/out2, /16000 = metres) over a side-on photo scaled to the real length, lined up at the muzzle (red photo only,
+  cyan ours only, grey both) and prints top/bottom edge differences every 25 mm. Commons API rate-limits this address (429 / search busy);
+  upload.wikimedia.org works when you compute the path (md5 of the file name: /wikipedia/commons/a/ab/Name). M4A1 (marc) fitted to
+  File:M4A1_ACOG.jpg (US Army, public domain): barrel +22 mm (muzzle -0.487, len 0.542), A-frame front sight 8 mm back (post z -0.36),
+  stock 10 mm longer and deeper, A2 grip raked (hqparts ar_lower: z += (-y - 0.03) * 0.26 in HQ2; hand_r z 0.058 on marc/gale/striker/
+  sentinel), USGI magazine bodies 128 / 97 mm (stanag L) with less curve; side ribs only within the body. Now 838 mm = the real M4A1.
+  Our sizes vs real (before): M249 -15%, M240B -21%, M82 -25%, MP7 -35%, Mk14 +12%, P90 +12%, Glock +15%, AK +9% (scratchpad dims2.py idea:
+  bounding box of out2 parts at their pivots).
 - 1.2.198 TEST (G5 + G8 of the owner's "do all"): optics.js (after gunmarks): optPatchLens patches VM.lens (an armoryMats wrapper) before
   tonemapping_fragment (r128 has NO output_fragment chunk): dark tinted glass (color 0x1a2a30), fresnel opacity + purple/green multicoat; head-on
   stays near-clear. atts.py scope() HQ2: thick flared rubber eyecup with ribs + flip-open covers hinged to the sides (objective left, eyepiece right).
