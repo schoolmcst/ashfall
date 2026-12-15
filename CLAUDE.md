@@ -152,6 +152,19 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.194 TEST (owner: "use whatever you can to make the gun models as real as possible and extremely detailed"). BLENDER RUNS HERE NOW (headless pip bpy 5.0
+  in a Python 3.11 venv: /opt/bpyenv/.venv; HOME=/opt/hqhome with Documents/ashfall/hq linked to the repo's hq/; a fresh container must set this up again with
+  uv). HQ2=1 builds the high-detail versions: hqlib.py qseg/qbs (more segments), fillet/spline, g.cutting()/g.cut/g.slots (EXACT boolean cuts; cutters are
+  'cut__' parts, never exported), rail2 (real picatinny teeth, side 2 = under), g.bore + autobore (drills every muzzle on the bore line), socket screws;
+  hqparts.py HQ2 branches (AR lower/upper, grips, magwell, birdcage slots, M-LOK cuts, stanag top round); hqdetail.py DETAIL[gun id](g) runs in save()
+  for the rest (g.find(mat, point) picks the piece to cut; round_z/round_x cartridges, mag_top, flutes, holes_ring, pins, screws). save2 exports hq/out2/<id>.json
+  (gitignored) with per-vertex gw = [occlusion, convex, concave, 0]; hq/hqpack2.py packs them into game/src/hqdata2.js (HQ2_INDEX + one gzip base64 blob,
+  ~5.3 MB js, 525k tris for 32 guns + attachments). gunhq2.js (last in build.sh) decodes it at boot (DecompressionStream), hq2For(id) gives geometries;
+  armory.js hqPart/hqGun/hasHQ and attach.js hqAtt use them when present (else the old HQDATA). Materials: metal/steel use VM.metalStd/steelStd (pbr.js
+  setGunShader skips userData.gv2), gv2Patch adds edge wear (screen-space curvature x baked convexity), cavity dirt, AO and procedural grain per kind (GV2 uniforms
+  wear/dirt/on); camos patched as 'camo'. Bots keep the old light meshes (HQ2.lod while botGunVisual builds). window.HQ2_OFF (run.js HQ2OFF=1) = old guns.
+  Rebuild: HQ2=1 run each hq/guns_*.py + atts.py through the bpy venv, then python3 hq/hqpack2.py. Pictures: test/_gunstudio.js (GUNS, TAG, CAMO, FP=1; views
+  side/close/front/rear). three defines r1 as a macro: never name GLSL locals r1/r2.
 - 1.2.192 + 1.2.193 PUBLIC (owner said send it) (1.2.193 = the final tune; owner: "go through every map, more than enough cover, more indoors than outdoors, a lot of maps are too open, hallways / lanes for
   natural gun fighting"). mapcover.js (before mapdress in build.sh; wraps the raw build of the 20 rotation maps in MCV_CFG, so mapdress dresses the new
   walls too). 0.5 m raster of the boxes (heights from each cell's floor; huge walkable blocks 2.6-5.2 m high, area > 400 = ground: metro's streets),

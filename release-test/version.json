@@ -1,9 +1,9 @@
 {
- "version": "1.2.193",
+ "version": "1.2.194",
  "notes": [
-  "BETA: Every map has a lot more cover and is far less open - new hallways, roofed lanes, small rooms and walls with shooting windows break up the long sightlines, and about half or more of each map is now indoors or under a roof.",
-  "BETA: Bare spots got waist-high cover (low walls, crates, barriers, sandbags). Everything is mirrored so both teams get the same, and spawns and objectives stay clear."
+  "BETA: GUNS REMADE IN HIGH DETAIL - every gun and attachment rebuilt with 3-6x the detail: real rail teeth, cut ejection ports, drilled muzzles and brakes, slotted flash hiders, slide serrations, socket screws and pins, fluted sniper barrels, vented suppressors, rounds showing in the magazines (and through the clear AUG and P90 mags), revolver chambers with case heads",
+  "BETA: NEW GUN SURFACES - worn edges, grime in the corners and fine grain on metal, polymer and wood (camos too); bots keep the lighter models so matches run the same"
  ],
- "sha256": "b12c408d025c9a612fd017874b7952df4180e51f0a64ec661a4cf23d88c15801",
+ "sha256": "0e8c8a2ed35cac2574c3c4760ba0a9ce48137d83dee6523637dcec251abbea5a",
  "minApp": "1.0.0"
 }

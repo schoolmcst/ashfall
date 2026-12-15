@@ -4,3 +4,6 @@ node_modules/
 *.png
 app/dist-test/
 game/test/qa_out/
+hq/out/
+hq/previews/
+hq/out2/

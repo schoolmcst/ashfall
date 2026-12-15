@@ -31,6 +31,42 @@ def mat(k):
 
 def g2b(x, y, z): return Vector((x, -z, y))
 
+# HQ2 (1.2.194): higher quality build + export with baked AO / edge data. Old scripts run unchanged.
+HQ2 = bool(globals().get('HQ2', os.environ.get('HQ2')))
+OUT2 = os.path.join(HQ, 'out2')
+os.makedirs(OUT2, exist_ok=True)
+def qseg(n): return -n if n < 0 else (min(72, int(n * 2.2)) if HQ2 else n)
+def qbs(segs): return max(segs + 1, 3) if HQ2 else segs
+
+def fillet(pts, r=0.003, n=4):
+    """round the corners of a closed 2D polygon. r: radius for every corner, or a list per point (0 = sharp)"""
+    out = []; N = len(pts)
+    for i in range(N):
+        rr = r[i] if isinstance(r, (list, tuple)) else r
+        p0, p1, p2 = Vector(pts[i - 1]), Vector(pts[i]), Vector(pts[(i + 1) % N])
+        a, b = (p0 - p1), (p2 - p1)
+        la, lb = a.length, b.length
+        if rr <= 0 or la < 1e-9 or lb < 1e-9: out.append(tuple(p1)); continue
+        a.normalize(); b.normalize()
+        ang = math.acos(max(-1, min(1, a.dot(b))))
+        if ang < 1e-3 or ang > math.pi - 1e-3: out.append(tuple(p1)); continue
+        d = min(rr / math.tan(ang / 2), la * 0.45, lb * 0.45)
+        s0, s1 = p1 + a * d, p1 + b * d
+        for k in range(n + 1):     # quadratic bezier through the corner
+            t = k / n; q = s0 * (1 - t) ** 2 + p1 * 2 * t * (1 - t) + s1 * t * t
+            out.append((q.x, q.y))
+    return out
+def spline(ctrl, n=6):
+    """Catmull-Rom through open control points (z, y)"""
+    P = [Vector(c) for c in ctrl]; out = []
+    for i in range(len(P) - 1):
+        p0, p1, p2, p3 = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
+        for k in range(n):
+            t = k / n; t2, t3 = t * t, t * t * t
+            q = 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
+            out.append((q.x, q.y))
+    out.append(tuple(P[-1])); return out
+
 class Gun:
     """Collects parts. Each object is named part__mat__n. Parts other than 'body' are exported relative to their pivot."""
     def __init__(self, gid):
@@ -47,10 +83,29 @@ class Gun:
         o.data.materials.append(mat(m))
         if loc is not None: o.location = loc
         if rot is not None: o.rotation_euler = rot
+        if getattr(self, '_cutq', None) is not None:
+            o.name = 'cut__x__%d' % self.n; self._cutq.append(o); self.col.objects.link(o); o.hide_render = True; o.display_type = 'WIRE'; return o
         if bevel > 0:
-            md = o.modifiers.new('bv', 'BEVEL'); md.width = bevel; md.segments = segs; md.limit_method = 'ANGLE'; md.angle_limit = math.radians(angle); md.harden_normals = False
+            md = o.modifiers.new('bv', 'BEVEL'); md.width = bevel; md.segments = -segs if segs < 0 else qbs(segs); md.limit_method = 'ANGLE'; md.angle_limit = math.radians(angle); md.harden_normals = False
         self.col.objects.link(o)
         return o
+
+    # ---------------- HQ2: boolean cuts. with g.cutting(): ... builds cutters; g.cut(target, cutters) subtracts them
+    def cutting(self):
+        g = self
+        class _C:
+            def __enter__(s): g._cutq = []; return g._cutq
+            def __exit__(s, *a): s.q = g._cutq; g._cutq = None
+        return _C()
+    def cut(self, target, cutters):
+        for c in cutters:
+            md = target.modifiers.new('cut', 'BOOLEAN'); md.operation = 'DIFFERENCE'; md.solver = 'EXACT'; md.object = c
+        # booleans first, bevel last
+        bv = target.modifiers.get('bv')
+        if bv:
+            w, sg, ang = bv.width, bv.segments, bv.angle_limit; target.modifiers.remove(bv)
+            md = target.modifiers.new('bv', 'BEVEL'); md.width = w; md.segments = sg; md.limit_method = 'ANGLE'; md.angle_limit = ang
+        return target
 
     # ---------------- primitives
     def prof(self, m, pts, thick, x=0.0, bevel=0.0015, segs=3, angle=35):
@@ -87,7 +142,7 @@ class Gun:
         return self.add(me, m, bevel, 2, 40, loc=g2b(cx, cy, cz), rot=(rx, -rz, ry))
     def lathe(self, m, zr, x=0.0, y=0.0, seg=24, bevel=0.0, cap=True):
         """revolve (z, r) pairs around an axis parallel to game z through (x, y)"""
-        me = bpy.data.meshes.new('l'); bm = bmesh.new()
+        me = bpy.data.meshes.new('l'); bm = bmesh.new(); seg = qseg(seg)
         rings = []
         for z, r in zr:
             ring = []
@@ -108,13 +163,13 @@ class Gun:
         return self.lathe(m, [(z0, r), (z1, r if r1 is None else r1)], x, y, seg)
     def xcyl(self, m, r, length, center, seg=12):
         """pin / screw head lying across x"""
-        cx, cy, cz = center
+        cx, cy, cz = center; seg = qseg(seg)
         me = bpy.data.meshes.new('c'); bm = bmesh.new()
         bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=length)
         bm.to_mesh(me); bm.free()
         return self.add(me, m, 0, loc=g2b(cx, cy, cz), rot=(0, math.pi / 2, 0))
     def ycyl(self, m, r, length, center, seg=14, r2=None):
-        cx, cy, cz = center
+        cx, cy, cz = center; seg = qseg(seg)
         me = bpy.data.meshes.new('c'); bm = bmesh.new()
         bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r if r2 is None else r2, depth=length)
         bm.to_mesh(me); bm.free()
@@ -124,6 +179,7 @@ class Gun:
     def rail(self, z0, z1, y, w=0.0212, m='metal', x=0.0, side=0):
         """picatinny rail: base + cross slots. side: 0 top, 1 right, -1 left (rotated)"""
         L = z0 - z1
+        if HQ2: return self.rail2(z0, z1, y, w, m, x, side)
         if side == 0:
             self.prism(m, [(-w / 2, 0), (w / 2, 0), (w / 2 + 0.002, 0.004), (w / 2 - 0.001, 0.0085), (-w / 2 + 0.001, 0.0085), (-w / 2 - 0.002, 0.004)], z1, z0, 0.0004, 1, x=x, y=y)
             n = int(L / 0.01)
@@ -135,17 +191,66 @@ class Gun:
             n = int(L / 0.01)
             for i in range(n):
                 self.box('poly', (0.003, w + 0.004, 0.0045), (x + s * 0.0072, y, z0 - 0.005 - i * 0.01), 0)
+    def rail2(self, z0, z1, y, w, m, x, side):
+        """HQ2 picatinny: a base up to the slot floor plus real teeth (10 mm pitch, 5.3 mm slots), spine groove on top"""
+        L = z0 - z1; n = max(1, int(L / 0.01)); pad = (L - n * 0.01) / 2
+        def P(pts):   # (across, up) -> (x, y) for this side (2 = under, teeth down)
+            if side == 0: return [(a, u) for a, u in pts]
+            if side == 2: return [(a, -u) for a, u in pts]
+            return [(side * u, a) for a, u in pts]
+        hw = w / 2
+        base = [(-hw, 0), (hw, 0), (hw + 0.0012, 0.0022), (hw - 0.0004, 0.0046), (-hw + 0.0004, 0.0046), (-hw - 0.0012, 0.0022)]
+        tooth = [(-hw, 0.004), (hw, 0.004), (hw + 0.0022, 0.0052), (hw + 0.0006, 0.0072), (hw - 0.0012, 0.0094), (-hw + 0.0012, 0.0094), (-hw - 0.0006, 0.0072), (-hw - 0.0022, 0.0052)]
+        sx, sy = (x, y)
+        self.prism(m, P(base), z1, z0, 0.0004, -1, x=sx, y=sy)
+        for i in range(n):
+            za = z0 - pad - i * 0.01 - 0.0024; zb = za - 0.0052
+            self.prism(m, P(tooth), zb, za, 0.00035, -1, x=sx, y=sy)
+        return None
+    def bore(self, target, z, r, depth=0.03, x=0.0, y=0.0):
+        """drill a muzzle bore into target (z = muzzle face, the hole goes toward +z)"""
+        with self.cutting() as q: self.lathe('poly', [(z - 0.003, r), (z + depth, r)], x=x, y=y, seg=16)
+        self._bored = getattr(self, '_bored', []) + [target]
+        return self.cut(target, q)
+    def autobore(self):
+        """drill the muzzle of every gun: whatever body piece sits on the bore line at the muzzle gets a hole"""
+        A = self.anch; L = A['len']; y = A.get('muzzleY', 0.0); r = max(0.0022, min(0.0075, A.get('barrelR', 0.008) * 0.5))
+        bored = getattr(self, '_bored', [])
+        hit = []
+        for o in list(self.col.objects):
+            part = o.name.split('__')[0]
+            if part != 'body' or o in bored or o.type != 'MESH': continue
+            bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+            xs = [v.x for v in bb]; zs = [v.z for v in bb]; ys = [-v.y for v in bb]   # game z = -blender y
+            if min(xs) < -r and max(xs) > r and min(zs) < y - r and max(zs) > y + r and min(ys) <= -L + 0.012 and max(ys) > -L - 0.004:
+                hit.append(o)
+        for o in hit: self.bore(o, -L - 0.004, r, 0.035, y=y)
+    def slots(self, target, fn):
+        """cut whatever fn(g) builds out of target"""
+        with self.cutting() as q: fn(self)
+        return self.cut(target, q)
     def screw(self, x, y, z, r=0.0022, m='steel'):
+        if HQ2:   # domed head with a hex socket
+            s = 1 if x >= 0 else -1
+            h = self.xcyl(m, r, 0.0016, (x, y, z), 10)
+            with self.cutting() as q:
+                self.xcyl('poly', r * 0.42, 0.003, (x + s * 0.0012, y, z), -6)
+            self.cut(h, q); return h
         self.xcyl(m, r, 0.0016, (x, y, z), 10)
 
     # ---------------- export
     def save(self, preview=None):
         if preview is None: preview = globals().get('PREVIEW', False)
         data = {'parts': {}, 'pivots': self.pivots, 'anch': self.anch}
+        if HQ2 and '_hq2_detail' in globals(): _hq2_detail(self)
+        if HQ2 and self.anch.get('len') and not self.id.startswith('att_'): self.autobore()
         dg = bpy.context.evaluated_depsgraph_get()
         groups = {}
         for o in self.col.objects:
-            part, m, _ = o.name.split('__'); groups.setdefault((part, m), []).append(o)
+            part, m, _ = o.name.split('__')
+            if part == 'cut': continue
+            groups.setdefault((part, m), []).append(o)
+        if HQ2: return save2(self, groups, dg, preview)
         tris = 0
         for (part, m), objs in groups.items():
             piv = self.pivots.get(part, [0, 0, 0])
@@ -221,3 +326,81 @@ def render_preview(gun):
     sc.render.filepath = os.path.join(PREV, gun.id + '_34.png')
     bpy.ops.render.render(write_still=True)
     for o in [cam] + lights: bpy.data.objects.remove(o, do_unlink=True)
+
+
+# ================================================================== HQ2 export: AO + convex/concave edge data per vertex
+from mathutils.bvhtree import BVHTree
+def _dirs(n=24):
+    out = []; ga = math.pi * (3 - math.sqrt(5))
+    for i in range(n):
+        z = 1 - (i + 0.5) / n; r = math.sqrt(max(0, 1 - z * z)); a = i * ga
+        out.append(Vector((math.cos(a) * r, math.sin(a) * r, z)))
+    return out
+_HEMI = _dirs(28)
+def save2(gun, groups, dg, preview):
+    import time; t0 = time.time()
+    # one BVH over every visible piece (world space) for occlusion
+    verts, polys = [], []
+    meshes = {}
+    for (part, m), objs in groups.items():
+        for o in objs:
+            oe = o.evaluated_get(dg); me = oe.to_mesh(); mw = o.matrix_world.copy()
+            me.calc_loop_triangles(); meshes[o.name] = (me, mw, oe)
+            if m == 'lens': continue
+            b = len(verts); verts.extend(mw @ v.co for v in me.vertices)
+            polys.extend(tuple(b + i for i in t.vertices) for t in me.loop_triangles)
+    bvh = BVHTree.FromPolygons(verts, polys, epsilon=0.0)
+    data = {'parts': {}, 'pivots': gun.pivots, 'anch': gun.anch, 'v': 2}
+    tris = 0
+    for (part, m), objs in groups.items():
+        piv = gun.pivots.get(part, [0, 0, 0]); px, py, pz = piv
+        pos, nor, gw, idx, lut = [], [], [], [], {}
+        for o in objs:
+            me, mw, oe = meshes[o.name]; mn = mw.to_3x3()
+            cn = corner_normals(me)
+            # convexity per vertex from its neighbours (bevel bands light up), in metres-independent units
+            nb = {}
+            for e in me.edges:
+                a, b = e.vertices; nb.setdefault(a, []).append(b); nb.setdefault(b, []).append(a)
+            cv = {}
+            for v in me.vertices:
+                ns = nb.get(v.index, ()); 
+                if not ns: cv[v.index] = 0.0; continue
+                acc = 0.0
+                for u in ns:
+                    d = v.co - me.vertices[u].co; L = d.length
+                    if L > 1e-7: acc += v.normal.dot(d) / L
+                cv[v.index] = acc / len(ns)
+            aoc = {}
+            for t in me.loop_triangles:
+                for li, vi in zip(t.loops, t.vertices):
+                    w = mw @ me.vertices[vi].co; n = (mn @ cn[li]).normalized()
+                    gp = (round((w.x - px) * 16000), round((w.z - py) * 16000), round((-w.y - pz) * 16000))
+                    gn = (round(n.x * 127), round(n.z * 127), round(-n.y * 127))
+                    key = gp + gn; k = lut.get(key)
+                    if k is None:
+                        ak = (vi, gn)
+                        if ak not in aoc:
+                            # hemisphere occlusion within 3 cm
+                            t1 = n.orthogonal().normalized(); t2 = n.cross(t1)
+                            org = w + n * 0.0004; hit = 0.0; tot = 0.0
+                            for d in _HEMI:
+                                rd = (t1 * d.x + t2 * d.y + n * d.z).normalized(); wgt = d.z
+                                loc, nn, ii, dist = bvh.ray_cast(org, rd, 0.03)
+                                if loc is not None: hit += wgt * (1 - dist / 0.03) ** 0.5
+                                tot += wgt
+                            aoc[ak] = 1 - hit / tot
+                        ao = aoc[ak]; c = cv[vi]
+                        k = len(pos) // 3; lut[key] = k; pos.extend(gp); nor.extend(gn)
+                        gw.extend((int(max(0, min(255, (1 - ao) * 255))), int(max(0, min(255, c * 900))), int(max(0, min(255, -c * 900))), 0))
+                    idx.append(k)
+        for o in objs: meshes[o.name][2].to_mesh_clear()
+        tris += len(idx) // 3
+        data['parts'].setdefault(part, {})[m] = {'p': pos, 'n': nor, 'g': gw, 'i': idx}
+    data['tris'] = tris
+    with open(os.path.join(OUT2, gun.id + '.json'), 'w') as fh: json.dump(data, fh, separators=(',', ':'))
+    print('HQ2', gun.id, 'tris', tris, 'sec %.1f' % (time.time() - t0))
+    return tris
+
+# HQ2 per-gun detail pass
+if HQ2: exec(open(os.path.join(HQ, 'hqdetail.py')).read(), globals())

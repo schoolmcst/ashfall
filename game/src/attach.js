@@ -246,8 +246,10 @@ const IRON_IDS = new Set(['irons', 'irons_p', 'bead', 'sirons']);
 // Blender-made attachment meshes (HQDATA['att_*']), built once and cloned (clones share geometry)
 const ATT_HQ = {};
 function hqAtt(name) {
-  if (typeof HQDATA === 'undefined' || !HQDATA['att_' + name]) return null;
-  if (!ATT_HQ[name]) { armoryMats(); const H = HQDATA['att_' + name], grp = new THREE.Group(); for (const p in H.parts) grp.add(hqPart(H.parts[p])); ATT_HQ[name] = grp; }
+  const H2 = hq2For('att_' + name);
+  if (!H2 && (typeof HQDATA === 'undefined' || !HQDATA['att_' + name])) return null;
+  if (H2 && ATT_HQ[name] && !ATT_HQ[name].userData.gv2) delete ATT_HQ[name];
+  if (!ATT_HQ[name]) { armoryMats(); const H = H2 || HQDATA['att_' + name], grp = new THREE.Group(); for (const p in H.parts) grp.add(hqPart(H.parts[p])); if (H2) grp.userData.gv2 = 1; ATT_HQ[name] = grp; }
   const c = ATT_HQ[name].clone(); c.name = 'att_' + name; c.traverse(o => { if (o.isMesh && o.material === VM.dot) o.visible = false; }); return c;
 }
 function buildAttachmentVisuals(wi) { const w = WEAPONS[wi]; attachVisuals(gunObjs[wi], w.def, w.factory, w.len, null); }

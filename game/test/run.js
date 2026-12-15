@@ -15,6 +15,7 @@ const fs = require('fs'), path = require('path');
   if (process.env.NAVT) await p.addInitScript(v => { window.NAVT = JSON.parse(v); }, process.env.NAVT);
   if (process.env.MPDOFF) await p.addInitScript(() => { window.MPD_OFF = 1; });
   if (process.env.MCVOFF) await p.addInitScript(() => { window.MCV_OFF = 1; });
+  if (process.env.HQ2OFF) await p.addInitScript(() => { window.HQ2_OFF = 1; });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); if (m.text().startsWith('T:')) console.log(m.text()); });
   await p.route('**/*', r => {

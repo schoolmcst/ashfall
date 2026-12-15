@@ -133,7 +133,7 @@ function setGunShader(on) {
   if (!VM.metalStd) return;
   const pairs = [[VM.metal, VM.metalStd], [VM.steel, VM.steelStd]];
   for (const g of gunObjs) g.traverse(o => {
-    if (!o.isMesh) return;
+    if (!o.isMesh || o.userData.gv2) return;
     for (const [a, b] of pairs) { if (o.material === a || o.material === b) { o.material = on ? a : b; break; } }
   });
 }

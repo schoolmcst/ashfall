@@ -355,10 +355,11 @@ const BLENDER_ANCH = {
 let blenderGuns = null;
 const gunCache = {};
 // Blender-modelled realistic guns (hqdata.js): parts with pivots + anchors for hands, sights and attachments
-const hasHQ = def => typeof HQDATA !== 'undefined' && !!HQDATA[def.id];
+const hasHQ = def => (typeof HQDATA !== 'undefined' && !!HQDATA[def.id]) || !!hq2For(def.id);
 function hqPart(src) {
   const grp = new THREE.Group();
   for (const mk in src) {
+    if (src[mk] && src[mk].isBufferGeometry) { const m = new THREE.Mesh(src[mk], gv2Mat(mk)); m.castShadow = true; m.receiveShadow = true; m.userData.gv2 = 1; grp.add(m); continue; }   // 1.2.194 HQ2 (gunhq2.js)
     const d = unpackMesh(src[mk]), geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(d.n, 3));
@@ -371,7 +372,7 @@ function hqPart(src) {
   return grp;
 }
 function hqGun(def) {
-  const H = HQDATA[def.id], A = H.anch, g = new THREE.Group(), parts = {};
+  const H = hq2For(def.id) || HQDATA[def.id], A = H.anch, g = new THREE.Group(), parts = {};
   for (const part in H.parts) {
     const mesh = hqPart(H.parts[part]); mesh.name = part + '_mesh';
     if (part === 'body') { g.add(mesh); continue; }

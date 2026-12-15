@@ -7,15 +7,39 @@ BORE = 0.012
 def ar_lower(g, m='metal', grip='poly'):
     # lower receiver: magwell, trigger housing, buffer tower
     g.prof(m, [(0.062, 0.0), (0.062, -0.016), (0.05, -0.03), (0.012, -0.03), (-0.005, -0.036), (-0.058, -0.036), (-0.062, -0.058), (-0.128, -0.058), (-0.13, -0.036), (-0.14, -0.028), (-0.142, 0.0)], 0.022, bevel=0.0018)
-    g.prof(m, [(-0.06, -0.034), (-0.064, -0.06), (-0.126, -0.06), (-0.128, -0.034)], 0.026, bevel=0.002)      # flared magwell
+    g._flare = g.prof(m, [(-0.06, -0.034), (-0.064, -0.06), (-0.126, -0.06), (-0.128, -0.034)], 0.026, bevel=0.002)      # flared magwell
     g.prof(m, [(-0.052, -0.034), (-0.056, -0.05), (0.004, -0.05), (0.012, -0.036), (0.004, -0.041), (-0.046, -0.044), (-0.046, -0.036)], 0.007, bevel=0.0008)   # trigger guard
     g.prof('steel', [(-0.02, -0.03), (-0.022, -0.045), (-0.018, -0.046), (-0.014, -0.032)], 0.004, bevel=0.0004)  # trigger
-    g.prof(grip, [(0.008, -0.03), (0.046, -0.03), (0.052, -0.04), (0.071, -0.112), (0.064, -0.122), (0.042, -0.124), (0.036, -0.112), (0.03, -0.094), (0.024, -0.09), (0.03, -0.082), (0.02, -0.07), (0.012, -0.052), (0.004, -0.04)], 0.026, bevel=0.003, segs=3)   # A2 grip
+    if HQ2:   # A2 grip: smooth outline, thick rounded sides, palm swell
+        gp = spline([(0.004, -0.04), (0.008, -0.03), (0.046, -0.03), (0.053, -0.042), (0.062, -0.075), (0.071, -0.108), (0.066, -0.121), (0.05, -0.125), (0.04, -0.12), (0.034, -0.104), (0.031, -0.095), (0.025, -0.089), (0.03, -0.081), (0.02, -0.068), (0.012, -0.052)], 3)
+        g.prof(grip, gp[:-1], 0.026, bevel=0.0065, segs=4, angle=30)
+    else:
+        g.prof(grip, [(0.008, -0.03), (0.046, -0.03), (0.052, -0.04), (0.071, -0.112), (0.064, -0.122), (0.042, -0.124), (0.036, -0.112), (0.03, -0.094), (0.024, -0.09), (0.03, -0.082), (0.02, -0.07), (0.012, -0.052), (0.004, -0.04)], 0.026, bevel=0.003, segs=3)   # A2 grip
     for i in range(4): g.box(grip, (0.028, 0.0018, 0.004), (0, -0.07 - i * 0.011, 0.047 + i * 0.0035), 0, rx=0.32)
     g.xcyl('steel', 0.0032, 0.024, (0, -0.012, -0.128)); g.xcyl('steel', 0.0032, 0.024, (0, -0.012, 0.045))   # takedown pins
     g.prof('steel', [(-0.004, -0.008), (0.006, -0.012), (0.004, -0.016), (-0.006, -0.012)], 0.003, x=-0.012, bevel=0.0003)  # selector
     g.xcyl('steel', 0.004, 0.003, (-0.0125, -0.01, 0.0))
     g.box('steel', (0.004, 0.014, 0.02), (0.0125, -0.02, -0.07), 0.0005)   # mag release / bolt catch
+    if HQ2: ar_lower2(g, m, grip)
+def ar_lower2(g, m, grip):
+    # magwell mouth: hollow flare so the magazine sits in a real opening
+    g.slots(g._flare, lambda g: g.box('poly', (0.0222, 0.02, 0.064), (0, -0.064, -0.094), 0))
+    # raised fence round the mag release (right) and the bolt catch paddle (left)
+    g.prof(m, [(-0.058, -0.012), (-0.058, -0.03), (-0.082, -0.03), (-0.082, -0.012)], 0.0016, x=0.0118, bevel=0.0005)
+    g.xcyl('steel', 0.0045, 0.0026, (0.0128, -0.021, -0.07), 18)
+    g.prof('steel', [(-0.112, -0.004), (-0.104, -0.004), (-0.1, -0.022), (-0.108, -0.03), (-0.116, -0.024)], 0.0022, x=-0.0123, bevel=0.0004)
+    for k, yy in enumerate((-0.026, -0.022, -0.018)): g.box('steel', (0.0008, 0.0012, 0.006), (-0.0136, yy, -0.108), 0.0001)   # paddle grip ribs
+    # pin heads proud of the receiver, with detent dimples; trigger + hammer pins
+    for z, y in ((-0.128, -0.012), (0.045, -0.012), (-0.022, -0.02), (-0.004, -0.008)):
+        for sx in (-1, 1):
+            h = g.xcyl('steel', 0.0034 if z in (-0.128, 0.045) else 0.0024, 0.0012, (sx * 0.0114, y, z), 16)
+            if z in (-0.128, 0.045): g.slots(h, lambda g, sx=sx, y=y, z=z: g.xcyl('poly', 0.0012, 0.002, (sx * 0.012, y, z), -8))
+    # selector markings (engraved dots) on the left
+    for zz, yy in ((-0.003, -0.0005), (0.006, -0.009), (-0.004, -0.019)):
+        g.xcyl('steel', 0.0009, 0.0004, (-0.0112, yy, zz), -8)
+    # receiver extension end plate + QD cup
+    g.lathe('steel', [(0.062, 0.017), (0.065, 0.017)], y=0.006, seg=24)
+    g.xcyl('steel', 0.0055, 0.004, (-0.017, 0.006, 0.064), 20)
 def ar_upper(g, z0=0.042, z1=-0.142, m='metal'):
     g.prism(m, [(-0.011, -0.001), (0.011, -0.001), (0.0115, 0.022), (0.009, 0.029), (-0.009, 0.029), (-0.0115, 0.022)], z1, z0, 0.0012)
     g.prism(m, [(-0.0125, 0.0), (0.0125, 0.0), (0.0125, 0.012), (-0.0125, 0.012)], z1 + 0.06, z0 - 0.005, 0.0015)   # wider lower half
@@ -25,6 +49,17 @@ def ar_upper(g, z0=0.042, z1=-0.142, m='metal'):
     g.lathe('steel', [(0.018, 0.0055), (0.004, 0.0055), (0.002, 0.0048)], x=0.015, y=0.02, seg=14)        # forward assist
     g.prism('poly', [(-0.004, 0.0), (0.004, 0.0), (0.004, 0.006), (-0.004, 0.006)], 0.03, z0 + 0.012, 0.0008, y=0.022)   # charging handle shaft
     g.prism('poly', [(-0.016, 0.0), (0.016, 0.0), (0.014, 0.007), (-0.014, 0.007)], z0 + 0.004, z0 + 0.014, 0.001, y=0.021)  # T-handle
+    if HQ2:
+        # brass deflector behind the port, dust cover hinge rod + latch bump, port opening edge
+        g.prof(m, [(-0.012, 0.012), (-0.0, 0.012), (-0.0, 0.028), (-0.006, 0.028)], 0.0065, x=0.0125, bevel=0.0012)
+        g.tube('steel', 0.0011, -0.025, -0.08, x=0.0135, y=0.0025, seg=10)
+        g.box('steel', (0.0016, 0.004, 0.006), (0.0142, 0.012, -0.072), 0.0004)
+        for i in range(3): g.box('steel', (0.0006, 0.0012, 0.036), (0.0138, 0.007 + i * 0.004, -0.052), 0.0001)
+        # forward assist: serrated button face + housing
+        g.lathe(m, [(0.0, 0.0072), (-0.022, 0.0072), (-0.024, 0.006)], x=0.016, y=0.016, seg=16)
+        for k in range(8):
+            a = k / 8 * math.tau; g.box('steel', (0.0011, 0.0011, 0.0012), (0.015 + math.cos(a) * 0.0035, 0.02 + math.sin(a) * 0.0035, 0.0185), 0)
+        g.box('steel', (0.004, 0.003, 0.008), (-0.0155, 0.024, z0 + 0.009), 0.0005)     # charging handle latch
 def stanag(g, piv, n=30, m='metal'):
     g.use('mag', piv); px, py, pz = piv
     L = 0.145 if n == 30 else 0.11
@@ -33,14 +68,32 @@ def stanag(g, piv, n=30, m='metal'):
     g.prof(m, [(pz + z, py + y) for z, y in pts], 0.0215, x=0, bevel=0.0018)
     for i in range(6): g.box(m, (0.0228, 0.002, 0.052), (0, py - 0.02 - i * 0.02, pz - 0.003 - i * 0.0012), 0, rx=0.0)
     g.prof('poly', [(pz + 0.024, py - L - 0.002), (pz - 0.046, py - L - 0.006), (pz - 0.048, py - L - 0.016), (pz + 0.026, py - L - 0.012)], 0.026, bevel=0.0018)  # baseplate
+    if HQ2:
+        for sx in (-1, 1): g.prof(m, [(pz + 0.026, py + 0.006), (pz - 0.022, py + 0.006), (pz - 0.018, py + 0.011), (pz + 0.022, py + 0.011)], 0.0028, x=sx * 0.0085, bevel=0.0006)
+        cy = py + 0.0105
+        g.lathe('brass', [(pz + 0.028, 0.0045), (pz - 0.008, 0.0049), (pz - 0.014, 0.0042), (pz - 0.018, 0.0031), (pz - 0.024, 0.0029)], y=cy, x=0.0, seg=18)
+        g.lathe('brass', [(pz + 0.029, 0.0046), (pz + 0.026, 0.0046), (pz + 0.0255, 0.0038), (pz + 0.0245, 0.0045)], y=cy, seg=18)
+        g.lathe('steel', [(pz - 0.024, 0.0029), (pz - 0.034, 0.0024), (pz - 0.04, 0.0012), (pz - 0.042, 0.0002)], y=cy, seg=14)
+        # spine + stamped stop dimples on the sides
+        for sx in (-1, 1):
+            for k in range(3): g.xcyl(m, 0.0016, 0.0012, (sx * 0.0108, py - 0.03 - k * 0.032, pz + 0.012 - k * 0.002), -10)
     g.use('body')
 def birdcage(g, z0, y=BORE):
-    g.lathe('metal', [(z0, 0.0105), (z0 - 0.006, 0.0105), (z0 - 0.006, 0.0115), (z0 - 0.055, 0.0115), (z0 - 0.055, 0.0095)], y=y, seg=20)
+    b = g.lathe('metal', [(z0, 0.0105), (z0 - 0.006, 0.0105), (z0 - 0.006, 0.0115), (z0 - 0.055, 0.0115), (z0 - 0.055, 0.0095)], y=y, seg=20)
+    if HQ2:
+        def cutters(g):
+            g.lathe('poly', [(z0 - 0.058, 0.0072), (z0 - 0.004, 0.0072)], y=y, seg=24)
+            for k in range(5):
+                a = math.pi / 2 + (k - 2) * 0.8
+                g.box('poly', (0.0034, 0.01, 0.03), (math.cos(a) * 0.0105, y + math.sin(a) * 0.0105, z0 - 0.034), 0, rz=a - math.pi / 2)
+        g.slots(b, cutters); return b
     for k in range(5):
         a = k / 5 * math.tau + 0.6
         g.box('poly', (0.0035, 0.0035, 0.03), (math.cos(a) * 0.0108, y + math.sin(a) * 0.0108, z0 - 0.03), 0, rz=a)
 def barrel(g, z0, z1, r=0.0075, y=BORE, m='metal'):
-    g.lathe(m, [(z0, r + 0.003), (z0 - 0.02, r + 0.003), (z0 - 0.022, r), (z1 + 0.04, r), (z1 + 0.03, r - 0.0012), (z1, r - 0.0012)], y=y, seg=18)
+    b = g.lathe(m, [(z0, r + 0.003), (z0 - 0.02, r + 0.003), (z0 - 0.022, r), (z1 + 0.04, r), (z1 + 0.03, r - 0.0012), (z1, r - 0.0012)], y=y, seg=18)
+    if HQ2: g.bore(b, z1, max(0.0024, r * 0.42), 0.03, y=y)
+    return b
 
 
 def buis(g, zr, zf, ry):
@@ -63,9 +116,15 @@ def ar15(g, hg_end=-0.33, muzzle=-0.465, stock='m4', fsb=True, hg='quad', mag=30
         g.prism('metal', [(-0.0106, 0), (0.0106, 0), (0.0106, -0.008), (-0.0106, -0.008)], hg_end + 0.01, -0.15, 0.0004, y=BORE - 0.026)
     else:   # slim round M-LOK handguard with slots and a full top rail
         ring = [(math.cos(a / 12 * math.tau) * 0.0225, math.sin(a / 12 * math.tau) * 0.024) for a in range(12)]
-        g.prism('tan' if tan else 'metal', ring, hg_end, -0.143, 0.001, y=BORE + 0.002)
+        hgo = g.prism('tan' if tan else 'metal', ring, hg_end, -0.143, 0.001, y=BORE + 0.002)
         g.rail(-0.143, hg_end, BORE + 0.026, m='metal')
         n = int((-0.15 - hg_end) / 0.04)
+        if HQ2:
+            def ml(g):
+                for i in range(n):
+                    for sx in (-1, 1): g.box('poly', (0.008, 0.0075, 0.026), (sx * 0.0225, BORE - 0.002, -0.165 - i * 0.04), 0.0)
+                    g.box('poly', (0.0075, 0.008, 0.026), (0, BORE - 0.024, -0.165 - i * 0.04), 0.0)
+            g.slots(hgo, ml); n = 0
         for i in range(n):
             for sx in (-1, 1): g.box('poly', (0.003, 0.008, 0.026), (sx * 0.0222, BORE - 0.002, -0.165 - i * 0.04), 0)
             g.box('poly', (0.008, 0.003, 0.026), (0, BORE - 0.022, -0.165 - i * 0.04), 0)
