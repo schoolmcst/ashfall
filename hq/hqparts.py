@@ -10,13 +10,11 @@ def ar_lower(g, m='metal', grip='poly'):
     g._flare = g.prof(m, [(-0.06, -0.034), (-0.064, -0.06), (-0.126, -0.06), (-0.128, -0.034)], 0.026, bevel=0.002)      # flared magwell
     g.prof(m, [(-0.052, -0.034), (-0.056, -0.05), (0.004, -0.05), (0.012, -0.036), (0.004, -0.041), (-0.046, -0.044), (-0.046, -0.036)], 0.007, bevel=0.0008)   # trigger guard
     g.prof('steel', [(-0.02, -0.03), (-0.022, -0.045), (-0.018, -0.046), (-0.014, -0.032)], 0.004, bevel=0.0004)  # trigger
-    if HQ2:   # A2 grip: smooth outline, thick rounded sides, palm swell
-        # rake matched to a real A2 grip in a side-on photo (bottom 25 mm further back)
-        gp = spline([(z + max(0, -y - 0.03) * 0.26, y) for z, y in [(0.004, -0.04), (0.008, -0.03), (0.046, -0.03), (0.053, -0.042), (0.062, -0.075), (0.071, -0.108), (0.066, -0.121), (0.05, -0.125), (0.04, -0.12), (0.034, -0.104), (0.031, -0.095), (0.025, -0.089), (0.03, -0.081), (0.02, -0.068), (0.012, -0.052)]], 3)
-        g.prof(grip, gp[:-1], 0.026, bevel=0.0065, segs=4, angle=30)
+    if HQ2:   # A2 grip: lofted with a real rounded section (a2_grip)
+        a2_grip(g, grip)
     else:
         g.prof(grip, [(0.008, -0.03), (0.046, -0.03), (0.052, -0.04), (0.071, -0.112), (0.064, -0.122), (0.042, -0.124), (0.036, -0.112), (0.03, -0.094), (0.024, -0.09), (0.03, -0.082), (0.02, -0.07), (0.012, -0.052), (0.004, -0.04)], 0.026, bevel=0.003, segs=3)   # A2 grip
-    for i in range(4): g.box(grip, (0.028, 0.0018, 0.004), (0, -0.07 - i * 0.011, 0.047 + i * 0.0035 + (0.04 + i * 0.011) * (0.26 if HQ2 else 0)), 0, rx=0.32 + (0.25 if HQ2 else 0))
+        for i in range(4): g.box(grip, (0.028, 0.0018, 0.004), (0, -0.07 - i * 0.011, 0.047 + i * 0.0035), 0, rx=0.32)
     g.xcyl('steel', 0.0032, 0.024, (0, -0.012, -0.128)); g.xcyl('steel', 0.0032, 0.024, (0, -0.012, 0.045))   # takedown pins
     g.prof('steel', [(-0.004, -0.008), (0.006, -0.012), (0.004, -0.016), (-0.006, -0.012)], 0.003, x=-0.012, bevel=0.0003)  # selector
     g.xcyl('steel', 0.004, 0.003, (-0.0125, -0.01, 0.0))
@@ -205,3 +203,63 @@ def a2_carry(g, z0=-0.108, z1=0.034, ry=0.0375, eye=0.077):
         for z in (z0 + 0.008, z0 + 0.052): g.screw(0.009, ry + 0.012, z, 0.0022)
     else:
         g.xcyl('metal', 0.0095, 0.0135, (0, ry + 0.017, z1 - 0.017))
+
+# ============================================================== lofted pistol grips (real rounded cross-section)
+def grip_loft(g, m, O, ang, L, depth, front, width, ytop, checker=None, cavity=0.0, du=0.0012, nr=96, sq=2.6, gap=0.0):
+    """Pistol grip as a loft of rounded slices along its axis.
+    O = (z, y) top of the front strap, ang = rake from vertical (deg, bottom goes back), L = length along the axis,
+    depth(u) / front(u) / width(u): fore-aft depth, front strap offset (+ = scooped in, - = swell), width, u = 0..L.
+    Slice points above ytop are clamped to ytop (flat top against the receiver). checker = (u0, u1, pitch, depth)
+    presses a diamond checker pattern into both side panels. cavity = depth of the open hole in the bottom."""
+    a = math.radians(ang); ax, ay = math.sin(a), -math.cos(a); px, py = math.cos(a), math.sin(a)
+    def ring(u, k=1.0, dz=0.0):
+        fu = front(u); F = (O[0] + ax * u + px * fu, O[1] + ay * u + py * fu); D = depth(u) - fu; W = width(u)   # back strap = depth(u) from the axis, not from the bumps
+        c = (F[0] + px * D / 2, F[1] + py * D / 2); pts = []
+        for i in range(nr):
+            t = 2 * math.pi * i / nr; ct, st = math.cos(t), math.sin(t)
+            s = math.copysign(abs(ct) ** (2 / sq), ct); x = math.copysign(abs(st) ** (2 / sq), st)
+            zz = c[0] + px * s * D / 2 * k + ax * dz; yy = c[1] + py * s * D / 2 * k + ay * dz
+            xx = x * W / 2 * k
+            if checker and k == 1.0 and checker[0] <= u <= checker[1] and abs(st) > 0.55 and abs(s) < 0.8:
+                u0, u1, pit, dep = checker
+                v = s * D / 2; q1 = (u + v) / pit; q2 = (u - v) / pit
+                tri = lambda q: abs(q - round(q)) * 2
+                h = min(tri(q1), tri(q2))
+                edge = min(1.0, (u - u0) / 0.004, (u1 - u) / 0.004, (abs(st) - 0.55) / 0.12, (0.8 - abs(s)) / 0.1)
+                xx -= math.copysign(dep * (1 - h) * max(0.0, edge), xx)
+            pts.append((xx, min(yy, ytop), zz))
+        return pts
+    rings = []; n = max(2, int(L / du)); us = [L * i / n for i in range(n + 1)]
+    for u in us: rings.append(ring(u))
+    # rounded bottom edge, then the lip of the hollow and up into it
+    for k, dz in ((0.985, 0.0016), (0.94, 0.0028), (0.86, 0.0033)): rings.append(ring(L, k, dz))
+    if cavity > 0:
+        for k, dz in ((0.74, 0.0031), (0.70, 0.0015), (0.68, -cavity * 0.5), (0.66, -cavity)): rings.append(ring(L, k, dz))
+    me = bpy.data.meshes.new('grip'); bm = bmesh.new()
+    vs = [[bm.verts.new(g2b(x, y, z)) for x, y, z in r] for r in rings]
+    for j in range(len(vs) - 1):
+        for i in range(nr):
+            i2 = (i + 1) % nr
+            try: bm.faces.new((vs[j][i], vs[j][i2], vs[j + 1][i2], vs[j + 1][i]))
+            except ValueError: pass
+    bm.faces.new(vs[0][::-1]); bm.faces.new(vs[-1])
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.00002)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free()
+    o = g.add(me, m)
+    for p in o.data.polygons: p.use_smooth = True
+    return o
+def bump(u, c, w, h): return h * math.exp(-((u - c) / w) ** 2)
+def a2_grip(g, grip='poly'):
+    """A2 pistol grip: 25 deg rake, ~29 mm wide, oval section, finger swell between middle and ring finger,
+    shallow palm swell on the back strap, checkered side panels, open bottom with the grip screw inside."""
+    L = 0.0985
+    depth = lambda u: 0.0455 - 0.006 * min(1, u / 0.09) + bump(u, 0.05, 0.022, 0.0022) - bump(u, 0.0, 0.008, 0.0) + bump(u, 0.0, 0.006, 0.004)
+    front = lambda u: bump(u, 0.026, 0.0085, 0.0032) - bump(u, 0.047, 0.0075, 0.0052) + bump(u, 0.069, 0.010, 0.0026) + bump(u, L, 0.005, 0.0015)
+    width = lambda u: 0.0262 + 0.0032 * min(1, u / 0.03) - 0.0012 * max(0, (u - 0.07) / 0.03)
+    o = grip_loft(g, grip, (0.0095, -0.0322), 25, L, depth, front, width, -0.0303, checker=(0.016, 0.088, 0.0034, 0.0008), cavity=0.018)
+    a = math.radians(25); ax, ay = math.sin(a), -math.cos(a); px, py = math.cos(a), math.sin(a)
+    # grip screw head up inside the hollow
+    cz = 0.0095 + ax * (L - 0.016) + px * 0.0195; cy = -0.0322 + ay * (L - 0.016) + py * 0.0195
+    s = g.ycyl('steel', 0.0032, 0.003, (0, cy, cz), 14); s.rotation_euler[0] = -a
+    return o

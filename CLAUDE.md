@@ -152,6 +152,11 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.202 TEST (owner: "the handle on the back next to the trigger doesn't look right"): the AR grip was a flat 26 mm plank traced from a 501 px photo.
+  hqparts.py grip_loft(g, m, O, ang, L, depth(u), front(u), width(u), ytop, checker, cavity) = a pistol grip lofted from rounded superellipse
+  slices along its rake axis (front(u) bumps the front strap only; depth(u) is the back strap from the axis; slices clamped flat at ytop;
+  diamond checker pressed into the side panels; hollow bottom). a2_grip (25 deg, 29 mm, finger swell at u 0.047) replaces the prof grip in
+  ar_lower (HQ2): marc, striker, gale, sentinel. _gunstudio.js GRIP=1 adds close grip views (gs_<tag>_<gun>_grip/grip2). Reuse grip_loft for other grips.
 - 1.2.201 TEST: AR family from the M4A1 fit (guns_a.py m4_body(g, muzzle, lug, carry, hg_end, stock); mk18 + m16a4 moved there from guns_b).
   STRIKER = Mk18 Mod 0 (10.3 in: muzzle -0.380, len 0.435, same carbine gas/front sight) with an A2 CARRY HANDLE (hqparts a2_carry) in its own
   part 'carry': armory hqGun userData.carry, attach.js shows it only with rifle irons, ironEye returns anch carryEye (0.077) and skips the drawn

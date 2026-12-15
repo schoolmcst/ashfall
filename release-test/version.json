@@ -1,8 +1,8 @@
 {
- "version": "1.2.201",
+ "version": "1.2.202",
  "notes": [
-  "BETA: GUNS ONE TO ONE, part 3 - the MK18 CQBR and the M16A4 (GALE) are built on the exact M4A1 receiver: CQBR with a 10.3 in barrel and an A2 CARRY HANDLE you aim through with iron sights (it comes off when you mount an optic), M16A4 with a 20 in barrel, rifle-length rail and front sight and the A2 fixed stock (1003 mm)"
+  "BETA: the AR pistol grip (M4, CQBR, M16, M110) remade as a real A2 grip: rounded oval section, 25 degree rake, finger swell, palm swell, checkered sides, hollow bottom with the grip screw"
  ],
- "sha256": "407bc963a7d3298f40fb82f6e3f2e2eda7b6a362788b74b0fa86413dd6efa3d8",
+ "sha256": "e28fb358f95c12f88d6475f87239704194e6684d08ea8c52bfe37ad934de2120",
  "minApp": "1.0.0"
 }

@@ -6,8 +6,8 @@ module.exports = async p => {
   await p.evaluate(() => { for (const o of document.querySelectorAll('.onb-ov,#hcSplash,.app-notes')) o.remove(); });
   if (process.env.SCAN === '0') await p.evaluate(() => { window.GV2_GET().scan.value = 0; });
   else await p.waitForFunction(() => window.GV2_GET && window.GV2_GET().scan.value === 1, null, { timeout: 20000 });
-  const hands = !!process.env.HANDS;
-  const r = await p.evaluate(async ({ guns, camo, fp, left, hands }) => { const A = window.__A, T = THREE, R = A.renderer, shots = [], W = 1600, H = 800;
+  const hands = !!process.env.HANDS, grip = !!process.env.GRIP;
+  const r = await p.evaluate(async ({ guns, camo, fp, left, hands, grip }) => { const A = window.__A, T = THREE, R = A.renderer, shots = [], W = 1600, H = 800;
     const sc = new T.Scene();
     { const es = new T.Scene(), box = new T.Mesh(new T.BoxGeometry(10, 10, 10), new T.MeshBasicMaterial({ color: 0x15171b, side: T.BackSide })); es.add(box);
       const soft = (w, h, x, y, z, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
@@ -31,6 +31,7 @@ module.exports = async p => {
       at([0, -0.01, -0.03], Math.max(0.28, L * 0.62), 1.05, 0.28); shots.push([gun + '_close', grab()]);
       at([0, 0.0, -L * 0.82], Math.max(0.22, L * 0.42), 0.55, 0.2); shots.push([gun + '_front', grab()]);
       at([0, -0.03, 0.08], Math.max(0.22, L * 0.45), 2.3, 0.3); shots.push([gun + '_rear', grab()]);
+      if (grip) { const hr = (g.userData.anch && g.userData.anch.hand_r) || [0, -0.08, 0.06]; at([0, hr[1] - 0.01, hr[2] - 0.02], 0.3, Math.PI / 2, 0); shots.push([gun + '_grip', grab()]); at([0, hr[1] - 0.01, hr[2] - 0.02], 0.3, 2.2, -0.25); shots.push([gun + '_grip2', grab()]); }
       if (left) { at([0, -0.01, -0.04], Math.max(0.26, L * 0.55), -1.2, 0.2); shots.push([gun + '_lclose', grab()]); }
       sc.remove(holder); }
     if (fp) { A.startGame(); A.G.breakT = 1e9; A.G.health = 1e9; await new Promise(r => setTimeout(r, 300)); A.renderer.setSize(1280, 720, false); A.camera.aspect = 16 / 9; A.camera.updateProjectionMatrix();
@@ -38,7 +39,7 @@ module.exports = async p => {
       for (const gun of guns) { A.equipClass({ p: gun, s: 'sidearm', e: 'frag', k: 'none' }); A.G.swapT = 0; await new Promise(r => setTimeout(r, 60));
         A.P.yaw = 0.6; A.P.pitch = -0.05; for (let i = 0; i < 12; i++) { A.tickL(0.016); A.renderFrame(); }
         shots.push([gun + '_fp', A.renderer.domElement.toDataURL('image/jpeg', 0.9)]); } }
-    return shots; }, { guns, camo, fp, left, hands });
+    return shots; }, { guns, camo, fp, left, hands, grip });
   r.forEach(([k, u]) => fs.writeFileSync(path.join(out, `gs_${tag}_${k}.jpg`), Buffer.from(u.split(',')[1], 'base64')));
   console.log(r.map(x => x[0]).join(' '));
 };
