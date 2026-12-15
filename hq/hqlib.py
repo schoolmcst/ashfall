@@ -403,9 +403,82 @@ def save2(gun, groups, dg, preview):
         tris += len(idx) // 3
         data['parts'].setdefault(part, {})[m] = {'p': pos, 'n': nor, 'g': gw, 'i': idx}
     data['tris'] = tris
+    if gun.anch.get('len') and not gun.id.startswith('att_'):
+        try: data['marks'] = place_marks(gun, groups, meshes)
+        except Exception as e: print('MARKS FAIL', gun.id, e)
     with open(os.path.join(OUT2, gun.id + '.json'), 'w') as fh: json.dump(data, fh, separators=(',', ':'))
-    print('HQ2', gun.id, 'tris', tris, 'sec %.1f' % (time.time() - t0))
+    print('HQ2', gun.id, 'marks', len(data.get('marks', [])) , 'tris', tris, 'sec %.1f' % (time.time() - t0))
     return tris
+
+# 1.2.197 MARKINGS: find flat spots for engravings (maker stamp, serial, selector letters, mag round marks, barrel text).
+# Everything here is in GAME coordinates (x right, y up, -z forward); the game projects canvas text onto the mesh at runtime.
+MARK_OK = {'metal', 'steel', 'poly', 'tan', 'od', 'grey'}
+def place_marks(gun, groups, _meshes):
+    dg = bpy.context.evaluated_depsgraph_get()
+    bv = {}
+    for (part, m), objs in groups.items():
+        if part in ('irons', 'cut') or m == 'lens': continue
+        V, P, M = bv.setdefault(part, ([], [], []))
+        for o in objs:
+            oe = o.evaluated_get(dg); me = oe.to_mesh(); mw = o.matrix_world; me.calc_loop_triangles()
+            b = len(V); V.extend(Vector(((mw @ v.co).x, (mw @ v.co).z, -(mw @ v.co).y)) for v in me.vertices)
+            for t in me.loop_triangles: P.append(tuple(b + i for i in t.vertices)); M.append(m)
+            oe.to_mesh_clear()
+    trees = {p: (BVHTree.FromPolygons(V, P, epsilon=0.0), M) for p, (V, P, M) in bv.items() if P}
+    A = gun.anch; L = A['len']; hr = A.get('hand_r', [0, -0.08, 0.05]); hl = A.get('hand_l') or [0, -0.01, -L * 0.45]
+    my = A.get('muzzleY', 0.0); ry = A.get('railY', my + 0.02)
+    def hit(tree, mats, side, y, z, want):
+        o = Vector((side * 0.4, y, z)); dv = Vector((-side, 0, 0))
+        loc, n, i, d = tree.ray_cast(o, dv, 0.8)
+        if loc is None or n.x * side < 0.86 or mats[i] not in want: return None
+        for t2, _m2 in trees.values():
+            if t2 is tree: continue
+            l2, n2, i2, d2 = t2.ray_cast(o, dv, d - 0.0004)
+            if l2 is not None: return None
+        return loc.x
+    def find(part, side, y0, y1, z0, z1, sizes, want=MARK_OK, py=None, pz=None, tol=0.0007, step=0.003):
+        if part not in trees: return None
+        tree, mats = trees[part]
+        py = (y0 + y1) / 2 if py is None else py; pz = (z0 + z1) / 2 if pz is None else pz
+        for (w, h) in sizes:
+            best = None
+            y = y0
+            while y <= y1 + 1e-9:
+                z = z0
+                while z <= z1 + 1e-9:
+                    x0 = hit(tree, mats, side, y, z, want)
+                    if x0 is not None:
+                        ok = True
+                        for fy in (-0.6, -0.3, 0, 0.3, 0.6):
+                            for fz in (-0.56, -0.42, -0.28, -0.14, 0, 0.14, 0.28, 0.42, 0.56):
+                                x = hit(tree, mats, side, y + fy * h, z + fz * w, want)
+                                if x is None or abs(x - x0) > tol: ok = False; break
+                            if not ok: break
+                        if ok:
+                            sc = ((y - py) / 0.02) ** 2 + ((z - pz) / 0.05) ** 2
+                            if best is None or sc < best[0]: best = (sc, x0, y, z)
+                    z += step
+                y += step
+            if best:
+                piv = gun.pivots.get(part, [0, 0, 0])
+                return [round(best[1] - piv[0], 5), round(best[2] - piv[1], 5), round(best[3] - piv[2], 5), side, w, h, part]
+        return None
+    out = []
+    def add(kind, r):
+        if r: out.append([kind] + r)
+    zr0 = min(hl[2] + 0.02, hr[2] - 0.05); zr1 = hr[2] + 0.04
+    big = [(0.07, 0.016), (0.055, 0.013), (0.042, 0.011), (0.032, 0.009), (0.024, 0.007)]
+    rp = 'slide' if 'slide' in trees else 'body'
+    yA = hr[1] + 0.02; yB = max(ry, my) + 0.01
+    add('stamp', find(rp, -1, yA, yB, zr0 - 0.06, zr1, big, py=(yA + yB) / 2 + 0.005, pz=(zr0 + zr1) / 2 - 0.02))
+    add('stampR', find(rp, 1, yA, yB, zr0 - 0.06, zr1, big[1:], py=(yA + yB) / 2 + 0.005, pz=(zr0 + zr1) / 2 - 0.02))
+    add('sel', find('body', -1, hr[1] + 0.025, hr[1] + 0.075, hr[2] - 0.07, hr[2] + 0.02, [(0.024, 0.013), (0.018, 0.01), (0.014, 0.008)], want={'metal', 'grey', 'steel'}, py=hr[1] + 0.045, pz=hr[2] - 0.025))
+    add('serial', find('body', -1, hr[1] - 0.01, hr[1] + 0.04, zr0 - 0.08, hr[2] - 0.01, [(0.03, 0.0055), (0.022, 0.0045), (0.016, 0.0038)], want={'metal', 'grey', 'steel'}, py=hr[1] + 0.012, pz=hr[2] - 0.06))
+    if 'mag' in trees:
+        piv = gun.pivots.get('mag', [0, 0, 0])
+        add('mag', find('mag', -1, piv[1] - 0.17, piv[1] - 0.02, piv[2] - 0.06, piv[2] + 0.06, [(0.012, 0.06), (0.01, 0.045), (0.008, 0.032), (0.007, 0.022)], py=piv[1] - 0.07, pz=piv[2], tol=0.0012))
+    add('brl', find('body', -1, my - 0.004, my + 0.004, -L + 0.03, -L * 0.55, [(0.05, 0.0042), (0.036, 0.0036), (0.026, 0.003)], want={'steel', 'metal'}, py=my, pz=-L * 0.8, tol=0.0009, step=0.002))
+    return out
 
 # HQ2 per-gun detail pass
 if HQ2: exec(open(os.path.join(HQ, 'hqdetail.py')).read(), globals())

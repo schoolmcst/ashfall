@@ -24,7 +24,7 @@ function hq2For(id) {
       geo.setAttribute('gw', new THREE.BufferAttribute(new Uint8Array(B, ow, nv * 4), 4, true));
       geo.setIndex(new THREE.BufferAttribute(W === 4 ? new Uint32Array(B.slice(oi, oi + ni * 4)) : new Uint16Array(B.slice(oi, oi + ni * 2)), 1));
       geo.computeBoundingSphere(); parts[part][mk] = geo; } }
-  return (HQ2.geo[id] = { parts, pivots: src.pivots, anch: src.anch });
+  return (HQ2.geo[id] = { parts, pivots: src.pivots, anch: src.anch, mk: src.mk || null });
 }
 // the material for a Blender material key: the shared VM ones (camos and settings keep working), standard PBR for the metals
 const GV2_KIND = { metal: 'metal', steel: 'steel', poly: 'poly', tan: 'poly', od: 'poly', grey: 'metal', wood: 'wood', rubber: 'rubber', brass: 'steel' };

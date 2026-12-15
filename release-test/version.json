@@ -1,9 +1,8 @@
 {
- "version": "1.2.196",
+ "version": "1.2.197",
  "notes": [
-  "BETA: GUN LIT BY THE WORLD - the gun in your hands now takes its light from the real sun (turn round and it moves across the gun), goes dark in shade and indoors, and its metal reflects the room, street or sky you are actually standing in (setting GRAPHICS > GUN LIGHTING)",
-  "BETA: CRISPER GUN EDGES - every gun re-shaded the way big games do hard-surface models: flat panels stay flat and the edges catch a clean thin highlight"
+  "BETA: GUN MARKINGS - every detailed gun now carries real-looking engravings: ASHFALL ARMS maker stamp with the leaf on the receiver, a second stamp on the other side, white SAFE / SEMI / AUTO selector letters, a serial number, round-count marks on the magazine and the calibre on the barrel. Look at them in the gunsmith or with INSPECT."
  ],
- "sha256": "1e87576362ae68ad62b57e6425e0ad3ae76cf28ec7c2d81c4060e06ddd910dbd",
+ "sha256": "a4f88133ad30482de69b83cd37d357782078bab83d016ae403076163d3151d76",
  "minApp": "1.0.0"
 }

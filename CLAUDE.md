@@ -152,6 +152,14 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.197 TEST (G3 of the owner's "do all"): GUN MARKINGS. hqlib.py place_marks (in save2) finds flat spots per gun in game coords with BVH rays
+  from each side (15 x 9 sample grid within 0.7 mm, facing out, allowed materials, no other part in front): stamp (left), stampR, sel (metal, over
+  the grip), serial (metal), mag (mag part), brl (steel/metal near the muzzle); exported as marks [kind, x, y, z, side, w, h, part] -> HQ2_INDEX mk.
+  gunmarks.js (last in build.sh) wraps hqGun: gmkCanvas draws the text (ASHFALL ARMS + leaf, name + calibre from def.desc via gmkCal, STASH VALLEY
+  WORKS / BATCH 420, SAFE/SEMI/AUTO white paint only for ar/smg/lmg/mr, SN AF<hash>, n RD + ticks), gmkGeo copies the part's facing triangles in the box
+  as a decal mesh (uv by side, 4 px clear canvas border + clamp), added under '<part>_mesh' (moves with the mag). Materials transparent (camo skips them).
+  window.GMK_OFF / GMK_GET. A real UV unwrap + baked atlas was not done: the per-vertex bake + triplanar scans already cover that look. Pictures:
+  _gunstudio.js LEFT=1 (left side + left close views).
 - 1.2.196 TEST (owner: "do all" of the 8 gun ideas: weighted normals, world lighting, baked maps + engravings, rounder shapes, optics, hands,
   photo-traced outlines (Wikimedia Commons allowed in the ashfall environment), Poly Haven guns). hqlib.py corner_normals = WEIGHTED NORMALS (faces
   >= WN_KEEP 0.45 of the biggest face at a corner decide it; WN=0 env = old). gunlight.js (after gunhq2): vmSun from the real sun in camera space,

@@ -21,6 +21,7 @@ for f in sorted(glob.glob(os.path.join(src, '*.json'))):
                 put(bytes(w)), put(struct.pack('<%d%s' % (len(i), 'I' if W == 4 else 'H'), *i))]
             tris += len(i) // 3
     index[gid] = {'parts': parts, 'pivots': d.get('pivots', {}), 'anch': d.get('anch', {})}
+    if d.get('marks'): index[gid]['mk'] = d['marks']
 raw = blob.getvalue(); gz = gzip.compress(raw, 9)
 js = ('/* ================================================================== HQ2 weapon meshes (1.2.194): Blender, hq/guns_*.py with HQ2=1; packed by hq/hqpack2.py */\n'
       'const HQ2_INDEX = ' + json.dumps(index, separators=(',', ':')) + ';\nconst HQ2_BLOB = "' + base64.b64encode(gz).decode() + '";\n')

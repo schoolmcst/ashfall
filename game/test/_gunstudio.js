@@ -1,12 +1,12 @@
 // gun studio pictures: side-on + a close 3/4 of the receiver on a grey backdrop, plus the gun in first person.
-// GUNS=marc,kv47 CAMO=<id> TAG=before FP=1 SHOTS=dir
+// GUNS=marc,kv47 CAMO=<id> TAG=before FP=1 LEFT=1 (left side views) SHOTS=dir
 const fs = require('fs'), path = require('path');
 module.exports = async p => {
-  const out = process.env.SHOTS || '/tmp', guns = (process.env.GUNS || 'marc').split(','), camo = process.env.CAMO || null, tag = process.env.TAG || 'x', fp = !!process.env.FP;
+  const out = process.env.SHOTS || '/tmp', guns = (process.env.GUNS || 'marc').split(','), camo = process.env.CAMO || null, tag = process.env.TAG || 'x', fp = !!process.env.FP, left = !!process.env.LEFT;
   await p.evaluate(() => { for (const o of document.querySelectorAll('.onb-ov,#hcSplash,.app-notes')) o.remove(); });
   if (process.env.SCAN === '0') await p.evaluate(() => { window.GV2_GET().scan.value = 0; });
   else await p.waitForFunction(() => window.GV2_GET && window.GV2_GET().scan.value === 1, null, { timeout: 20000 });
-  const r = await p.evaluate(async ({ guns, camo, fp }) => { const A = window.__A, T = THREE, R = A.renderer, shots = [], W = 1600, H = 800;
+  const r = await p.evaluate(async ({ guns, camo, fp, left }) => { const A = window.__A, T = THREE, R = A.renderer, shots = [], W = 1600, H = 800;
     const sc = new T.Scene();
     { const es = new T.Scene(), box = new T.Mesh(new T.BoxGeometry(10, 10, 10), new T.MeshBasicMaterial({ color: 0x15171b, side: T.BackSide })); es.add(box);
       const soft = (w, h, x, y, z, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
@@ -23,19 +23,21 @@ module.exports = async p => {
       const c = box.getCenter(new T.Vector3()), sz = box.getSize(new T.Vector3()); g.position.sub(c); holder.rotation.set(0.05, -Math.PI / 2, 0.0);
       const size = Math.max(sz.z, sz.y * 2); cam.fov = 22; cam.updateProjectionMatrix(); cam.position.set(0, 0.0, size * 1.12); cam.lookAt(0, 0, 0); holder.updateMatrixWorld(true);
       shots.push([gun + '_side', grab()]);
+      if (left) { holder.rotation.set(0.05, Math.PI / 2, 0); holder.updateMatrixWorld(true); const b2 = new T.Box3(); g.traverse(o => { if (o.isMesh && o.visible && !(o.material && o.material.blending === T.AdditiveBlending)) b2.expandByObject(o); }); holder.position.sub(b2.getCenter(new T.Vector3())); holder.updateMatrixWorld(true); shots.push([gun + '_left', grab()]); holder.position.set(0, 0, 0); }
       const at = (lp, dist, yaw, pitch) => { holder.rotation.set(0, 0, 0); holder.updateMatrixWorld(true); const p = g.localToWorld(new T.Vector3(...lp));
         cam.fov = 30; cam.updateProjectionMatrix(); cam.position.set(p.x + Math.sin(yaw) * Math.cos(pitch) * dist, p.y + Math.sin(pitch) * dist, p.z + Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(p); };
       const L = g.userData.len || 0.5;
       at([0, -0.01, -0.03], Math.max(0.28, L * 0.62), 1.05, 0.28); shots.push([gun + '_close', grab()]);
       at([0, 0.0, -L * 0.82], Math.max(0.22, L * 0.42), 0.55, 0.2); shots.push([gun + '_front', grab()]);
       at([0, -0.03, 0.08], Math.max(0.22, L * 0.45), 2.3, 0.3); shots.push([gun + '_rear', grab()]);
+      if (left) { at([0, -0.01, -0.04], Math.max(0.26, L * 0.55), -1.2, 0.2); shots.push([gun + '_lclose', grab()]); }
       sc.remove(holder); }
     if (fp) { A.startGame(); A.G.breakT = 1e9; A.G.health = 1e9; await new Promise(r => setTimeout(r, 300)); A.renderer.setSize(1280, 720, false); A.camera.aspect = 16 / 9; A.camera.updateProjectionMatrix();
       for (const e of A.enemies) e.group && (e.group.visible = false);
       for (const gun of guns) { A.equipClass({ p: gun, s: 'sidearm', e: 'frag', k: 'none' }); A.G.swapT = 0; await new Promise(r => setTimeout(r, 60));
         A.P.yaw = 0.6; A.P.pitch = -0.05; for (let i = 0; i < 12; i++) { A.tickL(0.016); A.renderFrame(); }
         shots.push([gun + '_fp', A.renderer.domElement.toDataURL('image/jpeg', 0.9)]); } }
-    return shots; }, { guns, camo, fp });
+    return shots; }, { guns, camo, fp, left });
   r.forEach(([k, u]) => fs.writeFileSync(path.join(out, `gs_${tag}_${k}.jpg`), Buffer.from(u.split(',')[1], 'base64')));
   console.log(r.map(x => x[0]).join(' '));
 };
