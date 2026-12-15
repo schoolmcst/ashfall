@@ -239,19 +239,7 @@ def _saw(g):
     g.lathe('steel', [(-0.2, 0.0145 * s), (-0.218, 0.0145 * s)], y=BORE, seg=24)      # barrel lock collar
     knurl_ring(g, g.find('steel', (0, BORE + 0.0145 * s, -0.21)), -0.209, BORE, 0.0145 * s, 30, L=0.016)
 
-# ---------------------------------------------------------------- RPK: AK receiver details
-@D('hailstorm')
-def _rpk(g):
-    def akcuts(g):
-        g.box('poly', (0.006, 0.012, 0.058), (0.0118, 0.009, -0.058), 0)
-        for sx in (-1, 1): g.xcyl('poly', 0.0065, 0.0026, (sx * 0.0118, -0.014, -0.105), 20)
-    cut_into(g, 'metal', (0.0, -0.01, -0.1), akcuts)
-    g.prof('steel', [(-0.04, 0.003), (0.02, 0.003), (0.02, 0.014), (-0.04, 0.014)], 0.0016, x=0.0128, bevel=0.0003)
-    for z in (-0.125, -0.115):
-        for sx in (-1, 1): g.xcyl('steel', 0.0021, 0.0012, (sx * 0.0121, -0.004, z), 12)
-    for i in range(4): g.box('metal', (0.0205, 0.0014, 0.004), (0, 0.0296, -0.11 + i * 0.05), 0.0004)
-    g.xcyl('steel', 0.0028, 0.008, (0.017, 0.008, 0.0), 16)
-    holes_ring(g, g.find('metal', (0, -0.124, -0.115), 'mag'), -0.115, -0.124, 0.07, 18, 0.0018, depth=0.004) if False else None
+# RPK (hailstorm): all detail is in its photo-traced builder now (guns_c.py)
 
 # ---------------------------------------------------------------- bolt guns: fluted barrels, real brake ports, bolt knobs
 def _sniper_barrel(g, z0, z1, y=0.012):

@@ -174,3 +174,34 @@ def rib_between(g, m, edgeA, edgeB, f, t0, t1, w, thick, n=14, x=0.0, bevel=0.00
     for z, y, dz, dy in c:
         l = math.hypot(dz, dy) or 1; up.append((z + dz / l * w / 2, y + dy / l * w / 2)); dn.append((z - dz / l * w / 2, y - dy / l * w / 2))
     return g.prof(m, up + dn[::-1], thick, x=x, bevel=bevel)
+def a2_carry(g, z0=-0.108, z1=0.034, ry=0.0375, eye=0.077):
+    """detachable A2 carry handle on a flat-top rail: rail clamp, open grip window, rear sight base with two protective ears and a
+    thin aperture ring on a stem between them (open round the ring, so the view from the game's ADS eye is not blocked), elevation
+    drum, windage knob (right) and the clamp thumb screw (left). Aperture centre at `eye` (same as the A2 BUIS)."""
+    top = 0.0855; eb = eye - 0.012; bt = eye - 0.0065   # ear tops, ear base, handle bar top (the bar runs under the sight line)
+    h = g.prof('metal', fillet([(z0, ry), (z1, ry), (z1, eb), (z1 - 0.03, eb), (z1 - 0.032, bt), (z0 + 0.016, bt),
+                                (z0 + 0.004, bt - 0.005), (z0, ry + 0.012)], 0.003, 3), 0.0175, bevel=0.0012)
+    g.prof('metal', fillet([(z1 - 0.002, ry + 0.008), (z1 - 0.032, ry + 0.008), (z1 - 0.032, eb + 0.002), (z1 - 0.002, eb + 0.002)], 0.002, 2), 0.026, bevel=0.0008)   # sight base
+    for sx in (-1, 1):   # protective ears
+        g.prof('metal', fillet([(z1 - 0.004, eb), (z1 - 0.03, eb), (z1 - 0.026, top + 0.0015), (z1 - 0.008, top + 0.0015)], 0.002, 2), 0.0038, x=sx * 0.0111, bevel=0.0006)
+    zs = z1 - 0.017
+    g.prof('steel', [(zs + 0.0015, eb), (zs - 0.0015, eb), (zs - 0.0015, eye - 0.0058), (zs + 0.0015, eye - 0.0058)], 0.003, bevel=0.0003)   # aperture stem
+    g.lathe('steel', [(zs + 0.0012, 0.0040), (zs + 0.0012, 0.0058), (zs - 0.0012, 0.0058), (zs - 0.0012, 0.0040), (zs + 0.0012, 0.0040)], y=eye, seg=28, cap=False)   # aperture ring
+    if HQ2:
+        def win(g):
+            g.prof('poly', fillet([(z0 + 0.016, ry + 0.007), (z1 - 0.038, ry + 0.007), (z1 - 0.038, bt - 0.0105), (z0 + 0.02, bt - 0.0105)], 0.005, 4), 0.03)
+        g.slots(h, win)
+        # rail clamp cross bolts
+        for z in (z0 + 0.012, z1 - 0.014): g.xcyl('steel', 0.0022, 0.0215, (0, ry + 0.003, z), 12)
+        # elevation drum (knurled) under the aperture, windage knob on the right, clamp screw knob on the left
+        d = g.xcyl('metal', 0.0095, 0.0135, (0, ry + 0.017, z1 - 0.017), 32)
+        g.slots(d, lambda g: [g.box('poly', (0.016, 0.0012, 0.0016), (0, ry + 0.017 + math.sin(a) * 0.0096, z1 - 0.017 + math.cos(a) * 0.0096), 0, rx=-a) for a in [i / 20 * math.tau for i in range(20)]])
+        k = g.xcyl('metal', 0.0052, 0.006, (0.0155, eb - 0.004, z1 - 0.017), 24)
+        g.slots(k, lambda g: [g.box('poly', (0.008, 0.0008, 0.0012), (0.0155, eb - 0.004 + math.sin(a) * 0.0053, z1 - 0.017 + math.cos(a) * 0.0053), 0, rx=-a) for a in [i / 14 * math.tau for i in range(14)]])
+        g.xcyl('steel', 0.0012, 0.003, (0.0195, eb - 0.004, z1 - 0.017), 10)
+        t = g.xcyl('metal', 0.0085, 0.0065, (-0.0118, ry + 0.007, z0 + 0.03), 32)
+        g.slots(t, lambda g: [g.box('poly', (0.009, 0.0012, 0.0016), (-0.0118, ry + 0.007 + math.sin(a) * 0.0086, z0 + 0.03 + math.cos(a) * 0.0086), 0, rx=-a) for a in [i / 18 * math.tau for i in range(18)]])
+        g.xcyl('steel', 0.003, 0.004, (-0.016, ry + 0.007, z0 + 0.03), 16)
+        for z in (z0 + 0.008, z0 + 0.052): g.screw(0.009, ry + 0.012, z, 0.0022)
+    else:
+        g.xcyl('metal', 0.0095, 0.0135, (0, ry + 0.017, z1 - 0.017))

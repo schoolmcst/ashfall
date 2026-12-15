@@ -161,7 +161,7 @@ function sightInfo(g) {
   }
   // no front sight in the irons part (it is part of the body, e.g. on the gas block): find the tallest thing up front
   let bodyFront = -1, body = -1, bodyNear = -1; const bodyObj = g.children[0], camZ = -(u.adsZ || -0.3) - 0.04;
-  const skip = new Set([u.irons, u.ironsFront, u.att, u.handL, u.handR, u.flash, u.mag, ...(u.stockOptic || [])].filter(Boolean));
+  const skip = new Set([u.irons, u.ironsFront, u.carry, u.att, u.handL, u.handR, u.flash, u.mag, ...(u.stockOptic || [])].filter(Boolean));
   for (const ch of g.children) if (!skip.has(ch) && ch.name !== 'attachments' && !/hand|arm|flash|mag/i.test(ch.name || '')) scan(ch, p => { if (p.z < -len * 0.3 && p.z > -len * 0.95) bodyFront = Math.max(bodyFront, p.y); if (p.z > frontZ + 0.03 && p.z < 0.3) body = Math.max(body, p.y); if (p.z >= 0.3 && p.z < camZ) bodyNear = Math.max(bodyNear, p.y); });
   const tip = frontTop > 0 ? frontTop : bodyFront > (u.railY || 0) + 0.01 ? bodyFront : top > 0 ? top : (u.sightY || 0.06) + 0.004;
   // the iron sight line: a little over the receiver so nothing on the gun blocks the view; a tall front post built into
@@ -176,10 +176,11 @@ function sightInfo(g) {
 function ironEye(u, optic) {
   const si = u.sightInfo; if (!si) return u.sightY;
   if (optic === 'bead') return Math.max(si.body, si.bodyFront, si.bodyNear) + 0.0065;
+  if (u.carry && u.carryEye && (optic === 'irons' || optic === 'sirons')) return u.carryEye;   // 1.2.201 A2 carry handle: its own aperture
   return si.E;   // the front post tip sits just under the centre
 }
 // red dot / holo / reflex: the dot sits in the middle of the optic's window, never below it, and just above the front post
-const coEyeFor = (u, op) => Math.max(ironEye(u, 'irons') + 0.0028, (u.railY || 0) + OPTIC_H[op]);
+const coEyeFor = (u, op) => Math.max((u.sightInfo ? u.sightInfo.E : u.sightY) + 0.0028, (u.railY || 0) + OPTIC_H[op]);
 function sightFor(def, u, optic) {
   if (u.sightInfo && IRON_IDS.has(optic)) return ironEye(u, optic);
   if (u.sightInfo && COWITNESS.has(optic)) return coEyeFor(u, optic);
@@ -276,6 +277,7 @@ function attachVisuals(g, def, factory, wlen, ovr) {
   const rifleIrons = (op === 'irons' || op === 'sirons' || op === 'irons_p') && !u.pistol;
   if (u.irons) u.irons.visible = false;
   if (u.ironsFront) u.ironsFront.visible = false;
+  if (u.carry) u.carry.visible = rifleIrons;   // the carry handle comes off for any optic
   // barrels
   const tip = -(base + barrelExtra);
   if (barrelExtra) { tubeZ(br * 0.95, barrelExtra + 0.02, M.dark, 0, my, -base + 0.01); if (def.blender === 'rifle') add(new THREE.BoxGeometry(0.06, 0.06, 0.1), M.poly, 0, 0.004, -0.6); }
@@ -363,8 +365,8 @@ function attachVisuals(g, def, factory, wlen, ovr) {
   const si = u.sightInfo;
   if (rifleIrons && si) {
     const eye = ironEye(u, op);
-    if (!si.bodyPost) frontSight(eye - 0.0006, si.frontZ);
-    rearSight(eye, Math.max(si.rearZ, si.frontZ + 0.2));
+    if (!si.bodyPost && !u.carry) frontSight(eye - 0.0006, si.frontZ);
+    if (!u.carry) rearSight(eye, Math.max(si.rearZ, si.frontZ + 0.2));
   }
   // pistols: a square-notch rear and a front post with a fibre dot, tops level with the sight line
   if (op === 'irons_p' && u.pistol && si) {

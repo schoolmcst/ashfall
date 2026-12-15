@@ -152,6 +152,13 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.201 TEST: AR family from the M4A1 fit (guns_a.py m4_body(g, muzzle, lug, carry, hg_end, stock); mk18 + m16a4 moved there from guns_b).
+  STRIKER = Mk18 Mod 0 (10.3 in: muzzle -0.380, len 0.435, same carbine gas/front sight) with an A2 CARRY HANDLE (hqparts a2_carry) in its own
+  part 'carry': armory hqGun userData.carry, attach.js shows it only with rifle irons, ironEye returns anch carryEye (0.077) and skips the drawn
+  rear/front sights; coEyeFor uses sightInfo.E. The handle bar stays under the sight line (bar top eye - 0.0065; the eye is ~25 cm behind the
+  tower, so the rear is two ears + a thin ring, not a solid tower). File:CQBR-alone.png is squashed (low res), so the CQBR follows real specs.
+  GALE = M16A4 (20 in: muzzle -0.627, len 0.682, hg_end -0.463 rifle gas, frontPostZ -0.493, A2 stock to 0.3215 = 1003 mm). s_ads.js now
+  uses GS_EV startMatch and waits for the loading screen. upload.wikimedia.org answered 429 to everything from this container for hours.
 - 1.2.200 TEST (owner: "do it with all guns ... every detail ... the rear grip is the same"). KV-47 = milled AK-47 type II traced from
   File:AK-47_type_II_noBG.png (FLIP=1 ATHR=250, 870 mm, muzzle z -0.545 - was 0.615 -, railY 0.047): exact grip, lightening cuts, rivets, leaf
   sight, gas tube vents, cleaning rod, butt trap. HAILSTORM = RPK from File:7.62mm_light_machine_gun_RPK.png (FLIP=1 ROT=-10.4 ATHR=200

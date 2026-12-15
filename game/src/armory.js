@@ -392,7 +392,7 @@ function hqGun(def) {
   const bb = new THREE.Box3().setFromObject(g.children[0]); const hipBack = Math.max(0, bb.max.z - 0.24);
   g.userData = Object.assign({}, A, {
     mag, magBase: mag ? mag.position.clone() : null, magDir: new THREE.Vector3(md[0], md[1], md[2]).normalize(), magReach: A.magReach || 0.15,
-    handL, handLBase: handL ? handL.position.clone() : null, irons: parts.irons || null, slide: parts.slide || null, pump: parts.pump || null,
+    handL, handLBase: handL ? handL.position.clone() : null, irons: parts.irons || null, carry: parts.carry || null, slide: parts.slide || null, pump: parts.pump || null,
     bolt: parts.bolt || null, boltZ: parts.bolt ? parts.bolt.position.z : 0, lever: parts.lever || null, cyl: parts.cyl || null, cylSpin: !!A.cylSpin,
     brk: parts.brk || null, rocket: parts.rocket || null, magStyle: A.magStyle || 'straight', hq: true, hipBack,
   });

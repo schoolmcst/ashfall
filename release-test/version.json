@@ -1,8 +1,8 @@
 {
- "version": "1.2.200",
+ "version": "1.2.201",
  "notes": [
-  "BETA: GUNS ONE TO ONE, part 2 - the KV-47 is now a true milled AK-47 (870 mm, real pistol grip, lightening cuts, rivets, rear sight leaf, gas tube vents, cleaning rod, butt trap) and the HAILSTORM a true RPK (1040 mm, club-foot stock, ribbed dust cover, bipod, real-size 75-round drum), both traced from real side-on photos"
+  "BETA: GUNS ONE TO ONE, part 3 - the MK18 CQBR and the M16A4 (GALE) are built on the exact M4A1 receiver: CQBR with a 10.3 in barrel and an A2 CARRY HANDLE you aim through with iron sights (it comes off when you mount an optic), M16A4 with a 20 in barrel, rifle-length rail and front sight and the A2 fixed stock (1003 mm)"
  ],
- "sha256": "ad57deadccd89cfac4a9dfc1e1e54be4d970a7fb61a073ed72905278aa4728cd",
+ "sha256": "407bc963a7d3298f40fb82f6e3f2e2eda7b6a362788b74b0fa86413dd6efa3d8",
  "minApp": "1.0.0"
 }

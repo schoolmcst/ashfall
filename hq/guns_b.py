@@ -6,19 +6,6 @@ def std_anch(**k):
     a = dict(muzzleY=BORE, railY=0.0375, opticZ=-0.06, adsZ=-0.3, barrelR=0.0085, stockZ=0.06, stockY=0.006, magDir=[0, -1, 0], magReach=0.18, magStyle='straight')
     a.update(k); return a
 
-def m16a4():
-    g = Gun('gale'); ry = ar15(g, hg_end=-0.4, muzzle=-0.66, stock='a2', fsb=True, hg='quad')
-    g.use('irons'); g.prof('metal', [(0.03, ry), (0.0, ry), (0.004, ry + 0.012), (0.012, ry + 0.036), (0.022, ry + 0.036), (0.03, ry + 0.012)], 0.02, bevel=0.0012)
-    g.xcyl('metal', 0.006, 0.004, (0, 0.077, 0.017)); g.xcyl('poly', 0.0018, 0.005, (0, 0.077, 0.017)); g.use('body')
-    g.anch = std_anch(hand_r=[0, -0.084, 0.058], hand_l=[0, -0.004, -0.29], len=0.715, sightY=0.077, underY=BORE - 0.034, underZ=-0.32, laser=[0.036, BORE, -0.34])
-    return g.save()
-
-def mk18():
-    g = Gun('striker'); ry = ar15(g, hg_end=-0.33, muzzle=-0.37, stock='m4', fsb=False, hg='quad')
-    buis(g, 0.018, -0.315, ry)
-    g.anch = std_anch(hand_r=[0, -0.084, 0.058], hand_l=[0, -0.004, -0.25], len=0.425, sightY=ry + 0.034, underY=BORE - 0.034, underZ=-0.26, laser=[0.036, BORE, -0.28])
-    return g.save()
-
 def m110():
     g = Gun('sentinel'); ry = ar15(g, hg_end=-0.43, muzzle=-0.66, stock='prs', fsb=False, hg='mlok', mag=20, tan=True)
     g.lathe('metal', [(-0.66, 0.0105), (-0.665, 0.0115), (-0.715, 0.0115), (-0.72, 0.0095)], y=BORE, seg=18)   # longer flash hider
@@ -134,7 +121,9 @@ def mk14():
     return g.save()
 
 res = {}
-for f in (m16a4, mk18, asval, aug, scarh, m110, mk14):
+WHICH = globals().get('ONLY', None)
+for f in (asval, aug, scarh, m110, mk14):
+    if WHICH and f.__name__ not in WHICH: continue
     try: res[f.__name__] = f()
     except Exception as e:
         import traceback; traceback.print_exc(); res[f.__name__] = 'ERR ' + str(e)
