@@ -152,6 +152,12 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.203 TEST: KESTREL = FN P90 traced from a Commons side-on photo ($S/ref/kestrel_dl.png, FLIP=1, 500 mm, muzzle z -0.26; refcmp overlay
+  almost all grey). guns_c.p90: shell prof with the traced holes cut (fhole / thole), wider stock section, receiver band, barrel housing,
+  ring-sight arch (optic trace + holes) with a sight body + glass, side rails, slotted flash hider (solid lathe + slots + bore: a closed-loop
+  lathe with cap=False is not manifold and an EXACT boolean empties it), clear mag z -0.17..0.068 with 2 x 25 rounds across. hand_r moved to the
+  column between the holes [0,-0.05,-0.062], hand_l on the front hook, railY 0.1088 (top of the sight). Its hqdetail block was removed.
+  guns_c.py honours ONLY now (function names, e.g. p90).
 - 1.2.202 TEST (owner: "the handle on the back next to the trigger doesn't look right"): the AR grip was a flat 26 mm plank traced from a 501 px photo.
   hqparts.py grip_loft(g, m, O, ang, L, depth(u), front(u), width(u), ytop, checker, cavity) = a pistol grip lofted from rounded superellipse
   slices along its rake axis (front(u) bumps the front strap only; depth(u) is the back strap from the axis; slices clamped flat at ytop;

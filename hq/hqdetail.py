@@ -176,20 +176,7 @@ def _mac(g):
             for i in range(10): g.lathe('poly', [(-0.214 - i * 0.0035, 0.0132), (-0.2155 - i * 0.0035, 0.0132), (-0.2155 - i * 0.0035, 0.0112), (-0.214 - i * 0.0035, 0.0112)], y=BORE + 0.004, seg=18) if False else g.box('poly', (0.03, 0.0016, 0.0016), (0, BORE + 0.004 + 0.0118, -0.215 - i * 0.0035), 0)
         g.slots(bl, thr)
 
-# ---------------------------------------------------------------- P90: rows of rounds across the clear top magazine
-@D('kestrel')
-def _p90(g):
-    for o in list(g.col.objects):
-        if o.name.startswith('mag__brass'): bpy.data.objects.remove(o, do_unlink=True)
-    g.use('mag')
-    for row in range(2):
-        for i in range(18):
-            z = 0.035 - i * 0.0108
-            round_x(g, -0.017 + row * 0.0, 0.0365 + row * 0.0065, z + row * 0.0054, 0.0028, 0.03)
-    g.use('body')
-    g.prof('steel', [(0.04, 0.006), (0.04, -0.008), (0.03, -0.012), (0.03, 0.006)], 0.006, x=0.026, bevel=0.0006)   # charging handle
-    screws(g, [(-0.02, 0.1), (-0.07, 0.18)], 0.0262, 0.0024)
-    cut_into(g, 'tan', (0, -0.08, 0.06), lambda g: g.box('poly', (0.006, 0.002, 0.03), (0, -0.098, 0.1), 0) if False else g.box('poly', (0.054, 0.0035, 0.004), (0, -0.07, 0.19), 0))
+# P90 (kestrel): all detail is in guns_c.p90 (1.2.203, traced from a photo)
 
 # ---------------------------------------------------------------- UMP / MP7
 @D('bulwark')
