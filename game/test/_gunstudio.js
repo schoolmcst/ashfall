@@ -4,6 +4,8 @@ const fs = require('fs'), path = require('path');
 module.exports = async p => {
   const out = process.env.SHOTS || '/tmp', guns = (process.env.GUNS || 'marc').split(','), camo = process.env.CAMO || null, tag = process.env.TAG || 'x', fp = !!process.env.FP;
   await p.evaluate(() => { for (const o of document.querySelectorAll('.onb-ov,#hcSplash,.app-notes')) o.remove(); });
+  if (process.env.SCAN === '0') await p.evaluate(() => { window.GV2_GET().scan.value = 0; });
+  else await p.waitForFunction(() => window.GV2_GET && window.GV2_GET().scan.value === 1, null, { timeout: 20000 });
   const r = await p.evaluate(async ({ guns, camo, fp }) => { const A = window.__A, T = THREE, R = A.renderer, shots = [], W = 1600, H = 800;
     const sc = new T.Scene();
     { const es = new T.Scene(), box = new T.Mesh(new T.BoxGeometry(10, 10, 10), new T.MeshBasicMaterial({ color: 0x15171b, side: T.BackSide })); es.add(box);

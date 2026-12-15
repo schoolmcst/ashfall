@@ -152,6 +152,12 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.195 TEST (owner: "use more resources on the internet to make it even better"): gunscan.js (before gunhq2 in build.sh) embeds two
+  512 px JPGs made by hq/gunscan.py from Poly Haven CC0 scans (hq/gunscan_w.jpg = Rosewood Veneer1 colour; gunscan_d.jpg = R rosewood
+  height, G Green Metal Rust roughness (scratches/rubs), B Leather White height (polymer grain)). gunhq2.js GV2_SCAN per kind runs after
+  GV2_SURF: triplanar in object space (vGn), tiles ~15 cm metal / 30 cm poly / 60 cm wood; wood keeps the material's own tint. GV2.scan
+  uniform (0 until the images decode; window.GSCAN_OFF), window.GV2_GET. _gunstudio.js SCAN=0 = before pictures. Poly Haven also has
+  two CC0 photoreal gun models (bolt_action_rifle_7_62, service_pistol) + stick_grenade / ammo_box: offered, not used yet.
 - 1.2.194 TEST (owner: "use whatever you can to make the gun models as real as possible and extremely detailed"). BLENDER RUNS HERE NOW (headless pip bpy 5.0
   in a Python 3.11 venv: /opt/bpyenv/.venv; HOME=/opt/hqhome with Documents/ashfall/hq linked to the repo's hq/; a fresh container must set this up again with
   uv). HQ2=1 builds the high-detail versions: hqlib.py qseg/qbs (more segments), fillet/spline, g.cutting()/g.cut/g.slots (EXACT boolean cuts; cutters are

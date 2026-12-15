@@ -1,9 +1,8 @@
 {
- "version": "1.2.194",
+ "version": "1.2.195",
  "notes": [
-  "BETA: GUNS REMADE IN HIGH DETAIL - every gun and attachment rebuilt with 3-6x the detail: real rail teeth, cut ejection ports, drilled muzzles and brakes, slotted flash hiders, slide serrations, socket screws and pins, fluted sniper barrels, vented suppressors, rounds showing in the magazines (and through the clear AUG and P90 mags), revolver chambers with case heads",
-  "BETA: NEW GUN SURFACES - worn edges, grime in the corners and fine grain on metal, polymer and wood (camos too); bots keep the lighter models so matches run the same"
+  "BETA: REAL SCANNED GUN SURFACES - photo-scanned textures (Poly Haven, CC0) on every gun: real rosewood grain on wooden stocks and handguards, real scratches and rubs on the metal, a leather-like grain on polymer grips"
  ],
- "sha256": "0e8c8a2ed35cac2574c3c4760ba0a9ce48137d83dee6523637dcec251abbea5a",
+ "sha256": "83fabf68efcee29c02ea20719ff44e59fa08fef9a8a9abc9076b8c5e32f40f1f",
  "minApp": "1.0.0"
 }

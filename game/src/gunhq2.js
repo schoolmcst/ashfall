@@ -39,6 +39,7 @@ float gvH(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x 
 float gvN(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(gvH(i), gvH(i + vec3(1, 0, 0)), f.x), mix(gvH(i + vec3(0, 1, 0)), gvH(i + vec3(1, 1, 0)), f.x), f.y),
              mix(mix(gvH(i + vec3(0, 0, 1)), gvH(i + vec3(1, 0, 1)), f.x), mix(gvH(i + vec3(0, 1, 1)), gvH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+vec4 gvTri(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.yz) * w.x + texture2D(t, p.xz) * w.y + texture2D(t, p.xy) * w.z; }
 float gvF(vec3 p) { return gvN(p) * 0.5 + gvN(p * 2.03 + 3.1) * 0.25 + gvN(p * 4.07 + 7.7) * 0.125; }
 vec3 gvBump(vec3 N, float h) { vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float hx = dFdx(h), hy = dFdy(h);
   vec3 gvR1 = cross(dpy, N), gvR2 = cross(N, dpx); float det = dot(dpx, gvR1); vec3 g = sign(det) * (hx * gvR1 + hy * gvR2); return normalize(abs(det) * N - g); }
@@ -74,16 +75,37 @@ const GV2_SURF = {
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.51, 0.52), wr); roughnessFactor = mix(roughnessFactor, 0.26, wr); metalnessFactor = mix(metalnessFactor, 1.0, wr);
     gvHt = gr * 0.00005;`,
 };
-const GV2 = { wear: { value: 1 }, dirt: { value: 1 }, on: { value: 1 } };
+const GV2_SCAN = {
+  metal: `vec4 sd = gvTri(gvTexD, gvP * 6.5, gvW); roughnessFactor = clamp(roughnessFactor + (sd.g - 0.5) * 0.26, 0.16, 0.95); diffuseColor.rgb *= 0.95 + 0.1 * sd.g; gvHt += (1.0 - sd.g) * 0.00005;`,
+  steel: `vec4 sd = gvTri(gvTexD, gvP * 9.0, gvW); roughnessFactor = clamp(roughnessFactor + (sd.g - 0.5) * 0.22, 0.1, 0.9);`,
+  poly: `vec4 sd = gvTri(gvTexD, gvP * 3.2, gvW); diffuseColor.rgb *= 0.94 + 0.12 * sd.b; roughnessFactor = clamp(roughnessFactor + (0.5 - sd.b) * 0.18, 0.3, 0.97); gvHt = gvHt * 0.85 + sd.b * 0.00012;`,
+  rubber: `vec4 sd = gvTri(gvTexD, gvP * 5.0, gvW); gvHt = gvHt * 0.85 + sd.b * 0.00012; roughnessFactor = clamp(roughnessFactor + (0.5 - sd.b) * 0.1, 0.6, 1.0);`,
+  wood: `vec3 wc = gvTri(gvTexW, gvP * vec3(1.6, 1.6, 0.9), gvW).rgb; vec4 sd = gvTri(gvTexD, gvP * vec3(1.6, 1.6, 0.9), gvW);
+    vec3 wb = gvBase.rgb / max(dot(gvBase.rgb, vec3(0.333)), 0.02); float wl = dot(wc, vec3(0.333)) / 0.2;
+    diffuseColor.rgb = mix(diffuseColor.rgb, gvBase.rgb * mix(vec3(1.0), wc / max(dot(wc, vec3(0.333)), 0.02), 0.55) * clamp(wl, 0.45, 1.7), 0.85);
+    roughnessFactor = clamp(roughnessFactor - 0.08 + (0.5 - sd.r) * 0.12, 0.28, 0.9); gvHt = sd.r * 0.00012;`,
+  camo: `vec4 sd = gvTri(gvTexD, gvP * 6.5, gvW); roughnessFactor = clamp(roughnessFactor + (sd.g - 0.5) * 0.2, 0.05, 0.95);`,
+};
+const GV2 = { wear: { value: 1 }, dirt: { value: 1 }, on: { value: 1 }, scan: { value: 0 }, texW: { value: null }, texD: { value: null } };
+// scanned surfaces (gunscan.js, Poly Haven CC0): rosewood colour + height, scratched metal roughness, leather-grain polymer
+(function () { try {
+  const blank = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); blank.needsUpdate = true;
+  GV2.texW.value = GV2.texD.value = blank;
+  if (typeof GSCAN_W === 'undefined' || window.GSCAN_OFF) return;
+  let n = 0; const mk = (src, srgb, k) => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.encoding = THREE.sRGBEncoding; t.needsUpdate = true;
+    GV2[k].value = t; if (++n === 2) GV2.scan.value = 1; }; im.src = src; };
+  mk(GSCAN_W, true, 'texW'); mk(GSCAN_D, false, 'texD');
+} catch (e) {} })();
 function gv2Patch(mat, kind) {
   if (!mat || mat.userData.gv2k || !mat.isMeshStandardMaterial || !GV2_SURF[kind]) return;
   mat.userData.gv2k = kind;
   const prev = mat.onBeforeCompile, pk = mat.customProgramCacheKey;
   mat.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(mat, sh, r);
-    sh.uniforms.gvWear = GV2.wear; sh.uniforms.gvDirt = GV2.dirt; sh.uniforms.gvOn = GV2.on;
-    sh.vertexShader = 'attribute vec4 gw;\nvarying vec4 vGw;\nvarying vec3 vGp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGw = gw; vGp = position;');
-    sh.fragmentShader = 'uniform float gvWear; uniform float gvDirt; uniform float gvOn;\nvarying vec4 vGw;\nvarying vec3 vGp;\n' +
+    sh.uniforms.gvWear = GV2.wear; sh.uniforms.gvDirt = GV2.dirt; sh.uniforms.gvOn = GV2.on; sh.uniforms.gvScan = GV2.scan; sh.uniforms.gvTexW = GV2.texW; sh.uniforms.gvTexD = GV2.texD;
+    sh.vertexShader = 'attribute vec4 gw;\nvarying vec4 vGw;\nvarying vec3 vGp;\nvarying vec3 vGn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGw = gw; vGp = position; vGn = normal;');
+    sh.fragmentShader = 'uniform float gvWear; uniform float gvDirt; uniform float gvOn; uniform float gvScan; uniform sampler2D gvTexW; uniform sampler2D gvTexD;\nvarying vec4 vGw;\nvarying vec3 vGp;\nvarying vec3 vGn;\n' +
       sh.fragmentShader
         .replace('void main() {', GV2_GLSL + '\nvoid main() {')
         .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
@@ -94,6 +116,8 @@ function gv2Patch(mat, kind) {
   if (gvK > 0.5) {
     vec4 gvBase = vec4(diffuseColor.rgb, roughnessFactor);
     ${GV2_SURF[kind]}
+    if (gvScan > 0.5) { vec3 gvW = pow(abs(normalize(vGn)), vec3(4.0)); gvW /= (gvW.x + gvW.y + gvW.z);
+      ${GV2_SCAN[kind] || ''} }
     float dirt = gvDirt * clamp(gvCav * 1.6 + gvOcc * 0.9, 0.0, 1.0) * (0.55 + 0.6 * gvF(gvP * 70.0));
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.39, 0.34) + vec3(0.012, 0.01, 0.007), dirt * 0.75);
     roughnessFactor = mix(roughnessFactor, 0.92, dirt * 0.6);
@@ -116,4 +140,4 @@ applyCamo = function (g, id) {
 // bots carry the light meshes (12 of them at once): HQ2.lod while their gun is built
 const _gvBotGun = botGunVisual;
 botGunVisual = function () { HQ2.lod++; try { return _gvBotGun.apply(this, arguments); } finally { HQ2.lod--; } };
-window.HQ2_GET = () => HQ2;
+window.HQ2_GET = () => HQ2; window.GV2_GET = () => GV2;
