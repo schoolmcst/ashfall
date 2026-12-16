@@ -1,21 +1,7 @@
 // zombies co-op: three pages, real WebRTC, local signalling stand-in. SHOTS=dir node mp_zomb.js
-const { chromium } = require('/home/claude/.npm-global/lib/node_modules/playwright');
-const fs = require('fs');
+const { mpPages } = require('./mp_lib.js');
 (async () => {
-  const PORT = 39555; await require('./sigserver.js')(PORT);
-  const html = fs.readFileSync(require('path').join(__dirname, '..', 'ashfall.html'), 'utf8'), three = fs.readFileSync(require('path').join(__dirname, '..', '..', 'tools', 'three.min.js'), 'utf8');
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-features=WebRtcHideLocalIpsWithMdns'] });
-  const initFn = port => {
-    for (const t of ['blur', 'visibilitychange']) { window.addEventListener(t, e => e.stopImmediatePropagation(), true); document.addEventListener(t, e => e.stopImmediatePropagation(), true); }
-    const W = window.WebSocket; window.WebSocket = function (u, p) { return new W(String(u).replace('wss://0.peerjs.com:443', 'ws://127.0.0.1:' + port), p); }; window.WebSocket.prototype = W.prototype; Object.assign(window.WebSocket, { OPEN: 1, CLOSED: 3 });
-    const lan = []; window.ASHFALL_APP = { version: '1.0.0', lan: { announce: g => { window.__ann = g; }, games: () => lan } };
-  };
-  const browsers = [b];
-  const route = r => { const u = r.request().url(); if (u.includes('three')) return r.fulfill({ body: three, contentType: 'application/javascript' }); if (u.startsWith('http://game.test/')) return r.fulfill({ body: html, contentType: 'text/html' }); return r.abort(); };
-  const errs = [], pages = [];
-  for (let i = 0; i < 3; i++) { const bb = i === 0 ? b : await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-features=WebRtcHideLocalIpsWithMdns'] }); browsers.push(bb);
-    const ctx = await bb.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.addInitScript(initFn, PORT); await ctx.route('**/*', route); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(i + ' PAGEERR ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|net::/.test(m.text())) errs.push(i + ' CONSOLE ' + m.text()); }); await p.goto('http://game.test/index.html#debug'); pages.push(p); }
-  for (const p of pages) await p.waitForFunction(() => window.__A && window.__A.G.state === 'menu', null, { timeout: 120000 });
+  const { pages, errs, close } = await mpPages(3, 39555);
   const [A, B, C] = pages, ev = (p, f, a) => p.evaluate(f, a);
   const OUT = process.env.SHOTS || '.';
   const shot = async (p, n) => { await ev(p, () => { window.__A.G.noRender = false; const s = document.getElementById('hcSplash'); if (s) s.remove(); }); await p.waitForTimeout(700); await p.screenshot({ path: OUT + '/' + n + '.png', timeout: 60000 }).catch(() => console.log('SHOT FAILED ' + n)); await ev(p, () => { window.__A.G.noRender = true; }); };
@@ -85,6 +71,9 @@ const fs = require('fs');
   const sh1 = await ev(A, () => { const R = [...window.__A.ZC.rem.values()].find(r => r.n === 'CHARLIE'); return R ? R.sh : -1; });
   console.log('SHARED', JSON.stringify({ seenOnC: seen, after, shotsSeenByHost: [sh0, sh1] }));
   console.log('DOORS2', JSON.stringify(await ev(C, () => ({ open: window.__A.ZD.list.filter(o => o.open).map(o => o.d.name), n: window.__A.ZD.list.length, inGame: window.__A.ZC.inGame, gid: window.__A.ZC.gid, hzd: (() => { for (const R of window.__A.ZC.rem.values()) if (R.ho) return [R.pr.zd, R.pr.gid]; })() }))));
+  // CHARLIE joined late: wait until it sees BRAVO
+  for (let i = 0; i < 30 && !(await ev(C, () => [...window.__A.ZC.rem.values()].some(r => r.n === 'BRAVO'))); i++) await A.waitForTimeout(500);
+  console.log('C SEES', JSON.stringify(await ev(C, () => [...window.__A.ZC.rem.values()].map(r => [r.n, r.inGame, r.x]))));
   // pictures: C looks at B, zombies around
   await ev(C, () => { const A_ = window.__A, P = A_.P, R = [...A_.ZC.rem.values()].find(r => r.n === 'BRAVO'); if (R) { P.x = R.x + 4; P.z = R.z + 2; P.y = R.y; P.yaw = Math.atan2(-(R.x - P.x), -(R.z - P.z)); P.pitch = -0.05; } });
   await A.waitForTimeout(1500); await shot(C, 'zc_mates');
@@ -93,6 +82,8 @@ const fs = require('fs');
   await A.waitForTimeout(1500);
   const sDown = [await st(B), await st(C)];
   await shot(B, 'zc_down');
+  const seenB = []; for (let i = 0; i < 30; i++) { const r = await ev(C, () => [...window.__A.ZC.rem.values()].map(r => r.n + (r.dn ? ':dn' : ''))); seenB.push(r.join('/')); if (r.some(n => /^BRAVO/.test(n))) break; await A.waitForTimeout(500); }
+  console.log('C SEES AFTER DOWN', JSON.stringify(seenB));
   await ev(C, () => { const A_ = window.__A, P = A_.P, R = [...A_.ZC.rem.values()].find(r => r.n === 'BRAVO'); P.x = R.x + 1; P.z = R.z; P.y = R.y; P.yaw = Math.atan2(-(R.x - P.x), -(R.z - P.z)); P.pitch = -0.6; A_.G.state = 'playing'; });
   await ev(C, () => { window.__A.ZC.revNeed = 0.6; }); await C.bringToFront(); await C.keyboard.down('KeyE');
   await A.waitForTimeout(1200); const dRev = await ev(C, () => ({ st: window.__A.G.state, revT: window.__A.ZC.revT, pr: document.getElementById('zPrompt').textContent, R: [...window.__A.ZC.rem.values()].map(R => [R.n, R.x, R.z, R.inGame, R.a, R.dn]), P: [window.__A.P.x, window.__A.P.z] })); console.log('DREV', JSON.stringify(dRev)); await shot(C, 'zc_revive');
@@ -115,5 +106,5 @@ const fs = require('fs');
   await shot(B, 'zc_over');
   console.log(JSON.stringify({ lob, roster, s1, shoot, s2, sDown, sRev, sMig, sOver }, null, 1));
   console.log(errs.length ? 'ERRORS:\n' + errs.slice(0, 20).join('\n') : 'NO ERRORS');
-  for (const x of browsers) await x.close().catch(() => {}); process.exit(0);
+  await close(); process.exit(0);
 })();

@@ -1,11 +1,8 @@
 {
- "version": "1.2.208",
+ "version": "1.2.209",
  "notes": [
-  "BETA: SIDEARM is a one-to-one Glock 17 Gen 4 traced from a photo (right height, round finger-groove grip, real slide serrations, rail, mag catch, slide stop)",
-  "BETA: STINGER (Glock 18) gets the same frame plus its selector, compensator slots and a raked 33-round mag",
-  "BETA: MAGNUM is a real Colt Python (fluted swing-out cylinder with rounds, vent rib, full-length shroud, checkered target grips with the medallion)",
-  "BETA: DEADEYE is a real Desert Eagle .50 (polygonal barrel with rail, short slide with angled serrations, ambi safety, wraparound grip)"
+  "BETA: LAST TOKE DUOS / SQUADS online: a downed player no longer gets up by themselves when a squadmate just stands next to them; the squadmate has to hold USE"
  ],
- "sha256": "ef50746431e4520936d0dd6a5b111866f5cd87c2db2e1fe15974c25624de05a4",
+ "sha256": "ebfc5a98ec5cdca89b6702fedeb001db8e1fde9cce194261e57ef9650d5731f0",
  "minApp": "1.0.0"
 }

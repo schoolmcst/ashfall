@@ -46,7 +46,8 @@ function sqUpdate(dt) {
     else {
       G.bleed -= dt; const allDown = !sqStanding(M.myTeam, 'player');
       if (G.bleed <= 0 || allDown) { G.downed = false; G.health = 0; G.killer = G.killer || 'cloud'; try { die(); } catch (e) {} }
-      else { const helper = enemies.find(e => e.team === M.myTeam && !e.downed && e.entry && e.entry.alive !== false && Math.hypot(e.group.position.x - P.x, e.group.position.z - P.z) < 1.8);
+      // (only bots on this machine: another player standing next to me revives me by holding USE, which comes as rv in presence)
+      else { const helper = enemies.find(e => !e.net && e.team === M.myTeam && !e.downed && e.entry && e.entry.alive !== false && Math.hypot(e.group.position.x - P.x, e.group.position.z - P.z) < 1.8);
         if (helper) { helper.revT = (helper.revT || 0) + dt; if (helper.revT >= SQ_REVIVE) { helper.revT = 0; sqPlayerUp(); } } }
       try { G.interactTxt = `DOWNED · ${Math.ceil(Math.max(0, G.bleed))} s · ${allDown ? 'NO ONE LEFT TO HELP' : 'WAIT FOR A SQUADMATE'}`; showMsg(G.interactTxt); } catch (e) {}
     }

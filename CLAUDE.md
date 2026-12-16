@@ -109,11 +109,10 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   call netObjApply): a joining hunter sat on a frozen 20 s blindfold, BR joiners never saw the cloud or crates. Fixed.
   partyRedirect (party.js): a party leader starting an offline mode with friends in the party takes everyone into the
   online version (quickPlay(only)). Squad hits from squadmates are ignored on the receiving side too.
-- REAL MULTIPLAYER TESTS WORK HERE NOW: test/mp_lib.js (N browsers, WebRTC, the local sigserver). Chromium needs
+- REAL MULTIPLAYER TESTS WORK HERE NOW (1.2.209: all of them, see above): test/mp_lib.js (N browsers, WebRTC, the local sigserver). Chromium needs
   --disable-features=LocalNetworkAccessChecks (else ws://127.0.0.1 is blocked) and --no-proxy-server; the page is served
   as http://localhost:39990. mp_allmodes.js runs every online mode with 2 players (join, see, state sync, a kill);
   mp_ph.js (Prop Hunt timers through a swap), mp_partyfollow.js (party follows into quick play, out, and from a tile).
-  The old mp_*.js / app_*.js tests still use game.test and fail to connect until moved onto mp_lib.js.
 - 1.2.83 TEST (batch 1 of the owner's 60-item list): modes6.js ONE IN THE CHAMBER (oic/ooic) and HEADSHOTS ONLY (hso/ohso);
   rejoin.js (REJOIN tile from a saved slot when you drop out; stand-in bots take a leaver's name/team/score, rjJoined gives
   it back; own counts are NET.k/NET.d); social.js INVITE (socInvite sits in a friend's inbox with inv:1 -> JOIN toast);
@@ -152,6 +151,16 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.209 TEST: OLD MULTIPLAYER TESTS MOVED ONTO mp_lib.js (every mp_*.js, app_lobby.js and mp2.js now connect; mp.js is the claude.ai
+  room mock and needs no signalling). mp_lib: mpPages(n, port, {args, ctx}) finds Playwright/Chromium itself (CHROME env overrides),
+  mpJoin(pages, mode) = everyone through the lobby, countdown and class pick -> {H, C}, mpChecks() = PASS/FAIL lines + exit code.
+  New two-player tests: mp_watch (WATCH a friend: spectator never spawns, camera follows, not in the host's match, can join for
+  real after), mp_phnet (online Prop Hunt played: roles, blindfold, disguise reaches the hunter with one prop hitbox, miss cost,
+  kill over the network, scores, swap), mp_sqnet (online duos on one squad: no friendly fire, down not death, revive by holding
+  USE travels as rv, bleed-out). FIXED (found by mp_sqnet): squads.js sqUpdate counted another PLAYER's avatar (e.net) next to a
+  downed player as a helper bot, so you got up by yourself when a squadmate stood near you (no USE). Notes: online M.me.score is
+  NET.k * 100 every tick (net.js), so revive/tag bonus score never shows online; in this container the end screen stalls a page
+  for seconds and links can drop (mp_vote waits up to 20 s for the joiner). Old tests that only print JSON still "pass" on NO ERRORS.
 - 1.2.208 TEST: pistols one to one. SIDEARM = Glock 17 Gen 4 (guns_a glock, traced with reftrace from File:Glock_17_(transparent_background).jpg FLIP=1
   CROP=570,170,1465,790, 202 mm, muzzle -0.146; trace y + DY 0.012 = game y; was 23 mm too tall): frame prof from the trace with the guard hole cut,
   grip_trace (19 deg, finger grooves), slide with top chamfer cuts + 9 serrations, irons, mag body inside the grip (keep it inside the grip_trace
