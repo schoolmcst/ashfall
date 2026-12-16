@@ -1,11 +1,10 @@
 {
- "version": "1.2.211",
+ "version": "1.2.212",
  "notes": [
-  "BETA: every piece of utility is now a real model at real size: frag (M67 type), stun (M84 type hex tube with ports), smoke / hotbox / skunk cans (M18 type), sticky charge, decoy, motion sensor, trophy system, throwing knife and the molotov bottle",
-  "BETA: grenades lose their pin when you pull it and the spoon flies off when thrown; they lie on their side on the ground",
-  "BETA: you now see the grenade or gadget in your hand while you hold the throw",
-  "BETA: the trophy system's head turns on its base; the sensor and decoy blink their lights"
+  "BETA: PIN PULL: when you hold a grenade your left hand comes up, hooks the ring and pulls the pin out with a ping, then drops away holding it",
+  "BETA: the molotov: your left hand flicks a lighter and the rag catches before you throw",
+  "BETA: letting go swings the grenade forward over your shoulder"
  ],
- "sha256": "7005294f323e842c1d21c914b3523f8407e9ea6fb3083c5577c8335798fb8771",
+ "sha256": "54d2f0cedf2589832ac38dde55d94f055c49568f532cfbeb2a66e77b4cccbce0",
  "minApp": "1.0.0"
 }

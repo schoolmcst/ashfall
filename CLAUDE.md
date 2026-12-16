@@ -152,6 +152,11 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.212 TEST (owner: "do the pin animation"). utilhq.js utHeldTick/utHeldBuild/utLeftTick: the held item is rebuilt each hold (pin in place);
+  UT.pullT = seconds since it came up (window.UT_T overrides for pictures). A makeHandL (scale 0.75, rotation 0.9/-0.9/0 so the sleeve leaves
+  bottom-left) reaches the ring 0-0.2 s (UT_FINGER = finger tip offset), hooks, at 0.26 L.attach(pin) + ping (tone/burst), pulls to 0.42, drops
+  away with the pin to 0.75. Molotov (no pin): the hand holds a lighter (box + wheel + flame), flicks at 0.26, the rag flame UT.ragFlame at 0.34.
+  Release = UT.thr throw swing 0.16 s (forward, up, wrist roll) then hidden. Pictures: $S/_pin.js (KINDS, TIMES, SHOTS -> pin_<kind>_<t>.png).
 - 1.2.211 TEST (owner: "send it then do the same to the utility as well" = one-to-one models for the equipment). hq/utility.py (bpy venv, HQ2=1
   $S/runhq.sh hq/utility.py [fn,...]; then hqpack2.py) builds u_frag (M67 63.5 mm egg, band, label ring = anch label [y0,y1,r]), u_stun (M84 hex tube,
   24 ports, 2 pins), u_m18 (63.5 x 114 mm can; hotbox / skunk / healsmoke / puppet use it with their own top/band/label colours), u_semtex, u_decoy,

@@ -169,23 +169,80 @@ if (typeof tacTick === 'function') {
 // ---------------------------------------------------------------- in your hand while you hold the grenade button
 function utHeldTick(dt) {
   const want = utOn() && G.state === 'playing' && G.nadeHold != null && G.time - G.nadeHold > 0.12 && G.grenades > 0 && UT_MODEL[G.equip] && typeof vmCamera !== 'undefined';
-  UT.heldT = clamp(UT.heldT + (want ? dt : -dt) * 6, 0, 1);
-  if (!want && UT.heldT <= 0) { if (UT.held) UT.held.visible = false; return; }
-  if (!UT.held || UT.heldK !== G.equip) {
-    if (UT.held) { UT.held.parent && UT.held.parent.remove(UT.held); UT.held = null; }
-    const o = utMake(G.equip); if (!o) return; UT.heldK = G.equip;
-    const pin = utPart(o, 'pin'); if (pin) pin.visible = false;   // pulled
-    const H = UT_HOLD[G.equip] || UT_HOLD.frag, g = new THREE.Group();
-    o.rotation.set(H.rx || 0, H.ry === undefined ? -Math.PI / 2 : H.ry, 0); o.position.set(0, H.y || 0, H.z || 0);   // the spoon against the palm
-    g.add(o);
-    try { const h = makeHandR(-0.009, 0, 0); const q = 0.75 + 0.25 * H.sx; h.scale.set(q, q, q); h.position.set(0.012, -0.028 - (H.hy || 0), 0.03); g.add(h); } catch (e) {}
-    g.traverse(m => { if (m.isMesh) { m.castShadow = false; m.frustumCulled = false; } });
-    UT.held = g; vmCamera.add(g);
+  if (want) { UT.thr = 0; UT.heldT = clamp(UT.heldT + dt * 6, 0, 1); UT.pullT = window.UT_T != null ? window.UT_T : (UT.pullT || 0) + Math.min(dt, 0.05); if (window.UT_T != null) UT.heldT = 1; }
+  else if (UT.held && UT.held.visible && UT.heldT > 0.3 && !UT.thr && G.state === 'playing') UT.thr = 0.0001;   // let go = throw swing
+  if (!want) {
+    if (UT.thr > 0) { UT.thr += dt; if (UT.thr > 0.16) { UT.thr = 0; UT.heldT = 0; } }
+    else UT.heldT = clamp(UT.heldT - dt * 6, 0, 1);
   }
-  const k = UT.heldT, e = k * k * (3 - 2 * k);
-  UT.held.visible = k > 0.01;
-  UT.held.position.set(0.11, -0.1 - (1 - e) * 0.16 + Math.sin(NOW * 1.8) * 0.002, -0.34);
-  UT.held.rotation.set(0.12, -0.3, 0.12);
+  if (!want && UT.heldT <= 0) { if (UT.held) { UT.held.parent && UT.held.parent.remove(UT.held); UT.held = null; } if (UT.lh) { UT.lh.parent && UT.lh.parent.remove(UT.lh); UT.lh = null; } UT.pullT = 0; return; }
+  if (!UT.held || UT.heldK !== G.equip) utHeldBuild();
+  const k = UT.heldT, e = k * k * (3 - 2 * k), H = UT.held;
+  H.visible = k > 0.01;
+  // right hand: up into view, a small twist away while the pin comes out, then the throw swing forward over the shoulder
+  const t = UT.pullT || 0, tw = utBump(t, 0.2, 0.32, 0.5) * 0.12;
+  H.position.set(0.11, -0.1 - (1 - e) * 0.16 + Math.sin(NOW * 1.8) * 0.002, -0.34);
+  H.rotation.set(0.12, -0.3 - tw, 0.12 + tw * 0.6);
+  if (UT.thr > 0) { const q = UT.thr / 0.16, s2 = q * q; H.position.x -= 0.05 * q; H.position.y += 0.11 * Math.sin(q * Math.PI * 0.8); H.position.z -= 0.28 * s2; H.rotation.x -= 1.1 * q; }
+  utLeftTick(t);
+}
+const utBump = (t, a, b, c) => t < a ? 0 : t < b ? (t - a) / (b - a) : t < c ? 1 - (t - b) / (c - b) : 0;
+const utEase = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+function utHeldBuild() {
+  if (UT.held) { UT.held.parent && UT.held.parent.remove(UT.held); UT.held = null; }
+  if (UT.lh) { UT.lh.parent && UT.lh.parent.remove(UT.lh); UT.lh = null; }
+  const o = utMake(G.equip); if (!o) return; UT.heldK = G.equip; UT.pin = utPart(o, 'pin'); UT.pinOut = 0; UT.lit = 0; UT.item = o;
+  const H = UT_HOLD[G.equip] || UT_HOLD.frag, g = new THREE.Group();
+  o.rotation.set(H.rx || 0, H.ry === undefined ? -Math.PI / 2 : H.ry, 0); o.position.set(0, H.y || 0, H.z || 0);   // the spoon against the palm
+  g.add(o);
+  try { const h = makeHandR(-0.009, 0, 0); const q = 0.75 + 0.25 * H.sx; h.scale.set(q, q, q); h.position.set(0.012, -0.028 - (H.hy || 0), 0.03); g.add(h); } catch (e) {}
+  g.traverse(m => { if (m.isMesh) { m.castShadow = false; m.frustumCulled = false; } });
+  UT.held = g; vmCamera.add(g);
+  // the left hand: pulls the pin, or flicks a lighter for the molotov
+  UT.lhKind = UT.pin ? 'pin' : G.equip === 'molotov' ? 'lighter' : null;
+  if (UT.lhKind) {
+    const L = new THREE.Group(), hand = makeHandL(0, 0, 0, 1); hand.scale.setScalar(0.75); L.add(hand);
+    if (UT.lhKind === 'lighter') {   // a plastic lighter in the fingers, its flame
+      const lt = new THREE.Group(), bm = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x2f8a3a).convertSRGBToLinear(), roughness: 0.35 }), mm = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, metalness: 0.9, roughness: 0.35 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.06, 0.012), bm); lt.add(body);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.012, 0.011), mm); cap.position.y = 0.036; lt.add(cap);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.008, 12), mm); wheel.rotation.z = Math.PI / 2; wheel.position.set(0, 0.045, 0.002); lt.add(wheel);
+      const f = utFlame(); f.scale.set(0.018, 0.034, 1); f.position.set(0, 0.044, 0); f.visible = false; lt.add(f); UT.ltFlame = f;
+      lt.position.set(0.032, 0.012, -0.03); L.add(lt);
+    }
+    L.traverse(m => { if (m.isMesh) { m.castShadow = false; m.frustumCulled = false; } });
+    L.visible = false; vmCamera.add(L); UT.lh = L;
+  }
+}
+// left hand timeline (seconds since the item came up): reach 0-0.2, hook 0.2-0.26, pull 0.26-0.42, drop away 0.42-0.75
+const UT_FINGER = new THREE.Vector3(0.036 * 0.75, 0.0, -0.03 * 0.75);
+function utLeftTick(t) {
+  const L = UT.lh; if (!L) return;
+  if (UT.thr > 0 || t > 0.8) { L.visible = false; return; }
+  L.visible = true;
+  // where the ring (or the rag) is, in camera space
+  const H = UT.held; H.updateMatrixWorld(true); vmCamera.updateMatrixWorld(true);
+  const tgt = new THREE.Vector3();
+  if (UT.lhKind === 'pin') { if (!UT.pinOut) { UT.pin.updateMatrixWorld(true); UT.pin.localToWorld(tgt.set(0.026, -0.0012, 0)); vmCamera.worldToLocal(tgt); UT.tgt = tgt.clone(); } else tgt.copy(UT.tgt); }
+  else { UT.item.localToWorld(tgt.set(0, 0.168, 0)); vmCamera.worldToLocal(tgt); UT.tgt = tgt.clone(); }
+  const away = new THREE.Vector3(-0.17, -0.24, 0.08), pull = UT.lhKind === 'pin' ? new THREE.Vector3(-0.085, -0.015, 0.05) : new THREE.Vector3(-0.03, 0.0, 0.0);
+  const hook = UT.lhKind === 'pin' ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(-0.012, -0.05, 0.005);   // the lighter flame goes under the rag
+  const pos = tgt.clone().add(hook);
+  if (t < 0.2) pos.addScaledVector(away, 1 - utEase(t / 0.2));
+  else if (t >= 0.26) { pos.addScaledVector(pull, utEase((t - 0.26) / 0.16)); if (t > 0.42) pos.addScaledVector(away, utEase((t - 0.42) / 0.33)); }
+  L.rotation.set(0.9, -0.9, 0.0 + (t > 0.26 && t < 0.42 ? -0.3 * utEase((t - 0.26) / 0.16) : 0));
+  L.updateMatrix(); const off = UT_FINGER.clone().applyEuler(L.rotation);
+  L.position.copy(pos).sub(off);
+  if (t >= 0.26 && !UT.pinOut) {   // the pin comes out: it rides on the finger from here
+    UT.pinOut = 1;
+    if (UT.lhKind === 'pin') { L.updateMatrixWorld(true); L.attach(UT.pin); try { tone(3150, 0.07, 0.05, 'triangle', 2600); tone(4700, 0.05, 0.025, 'sine'); burst(0.05, 5200, 0.05, 'highpass'); } catch (e) {} }
+    else { if (UT.ltFlame) UT.ltFlame.visible = true; try { burst(0.04, 6000, 0.06, 'highpass'); tone(900, 0.05, 0.02, 'square', 500); } catch (e) {} }
+  }
+  if (UT.lhKind === 'lighter' && t > 0.34 && !UT.lit) {   // the rag catches
+    UT.lit = 1; const f = utFlame(); f.position.set(0, 0.163, 0); UT.item.add(f); UT.ragFlame = f; try { burst(0.25, 900, 0.08, 'lowpass'); } catch (e) {}
+  }
+  if (UT.ltFlame && t > 0.44) UT.ltFlame.visible = false;
+  if (UT.ragFlame) { const q = 0.8 + Math.random() * 0.4; UT.ragFlame.scale.set(0.04 * q, 0.08 * q, 1); }
 }
 // how each item sits in the right hand (sx widens the fist round it, y moves the item so the grip point is in the palm)
 const UT_HOLD = { frag: { sx: 2.0 }, semtex: { sx: 1.75 }, stun: { sx: 1.45, y: 0.012 }, hotbox: { sx: 2.0, y: 0.012 }, skunk: { sx: 2.0, y: 0.012 }, healsmoke: { sx: 2.0, y: 0.012 },
@@ -200,5 +257,5 @@ if (typeof animateViewmodel === 'function') {
   };
 }
 // clean up between matches
-if (typeof resetGame === 'function') { const _utRG = resetGame; resetGame = function () { for (const q of UT.spoons) scene.remove(q.s); UT.spoons.length = 0; UT.heldT = 0; if (UT.held) UT.held.visible = false; return _utRG.apply(this, arguments); }; }
+if (typeof resetGame === 'function') { const _utRG = resetGame; resetGame = function () { for (const q of UT.spoons) scene.remove(q.s); UT.spoons.length = 0; UT.heldT = 0; UT.thr = 0; UT.pullT = 0; if (UT.held) UT.held.visible = false; if (UT.lh) UT.lh.visible = false; return _utRG.apply(this, arguments); }; }
 window.UT_GET = () => UT; window.UT_MAKE = k => utMake(k);
