@@ -269,7 +269,7 @@ def _m82(g):
     g.use('mag'); mag_top(g, -0.036, -0.1, r=0.0085, L=0.13, lips=0.0145, fwd=0.04); g.use('body')
 
 # ---------------------------------------------------------------- lever action / pumps / coach
-@D('longhorn')
+@D('__none4')
 def _marlin(g):
     cut_into(g, 'steel', (0.011, 0.0, -0.09), lambda g: g.box('poly', (0.004, 0.012, 0.03), (0.0122, -0.008, -0.11), 0))
     g.prof('steel', [(-0.1, -0.003), (-0.13, -0.003), (-0.13, -0.013), (-0.1, -0.013)], 0.0014, x=0.0124, bevel=0.0002)   # gate spring cover
@@ -278,7 +278,7 @@ def _marlin(g):
     g.lathe('steel', [(-0.555, 0.0092), (-0.562, 0.0092), (-0.564, 0.0075)], y=BORE - 0.018, seg=18)
     g.xcyl('steel', 0.0018, 0.03, (0, BORE - 0.006, -0.555), 10)
     g.lathe('steel', [(-0.19, 0.0125), (-0.198, 0.0125)], y=BORE + 0.004, seg=20)
-@D('breacher')
+@D('__none5')
 def _870(g):
     for o in list(g.col.objects):
         if o.name.startswith('body__steel') and o.dimensions.x < 0.002 and o.dimensions.y > 0.05: bpy.data.objects.remove(o, do_unlink=True)

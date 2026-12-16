@@ -297,3 +297,51 @@ def grip_trace(g, m, pts, O, ang, L, width, ytop, checker=None, cavity=0.0, sm=0
     def at(arr, u):
         f = max(0.0, min(200.0, u / L * 200)); i = min(199, int(f)); k = f - i; return arr[i] * (1 - k) + arr[i + 1] * k
     return grip_loft(g, m, O, ang, L, lambda u: at(B, u), lambda u: at(F, u), width, ytop, checker=checker, cavity=cavity, sq=sq)
+def zloft(g, m, keys, dz=0.002, nr=56, sq=2.4, round0=0.0, round1=0.0, taper=0.12):
+    """Rounded body lofted along z (wood stocks, forends). keys = [(z, ytop, ybot, width), ...] in z order, linearly
+    interpolated; each slice is a superellipse between ytop and ybot (the top is narrowed by `taper` like a real
+    comb). round0 / round1 = radius of a rounded end at the first / last key (0 = flat end)."""
+    def at(z):
+        for (z1, t1, b1, w1), (z2, t2, b2, w2) in zip(keys, keys[1:]):
+            if z1 <= z <= z2:
+                f = (z - z1) / (z2 - z1) if z2 > z1 else 0
+                return t1 + (t2 - t1) * f, b1 + (b2 - b1) * f, w1 + (w2 - w1) * f
+        k = keys[0] if z < keys[0][0] else keys[-1]; return k[1], k[2], k[3]
+    def ring(z, k=1.0):
+        t, b, w = at(z); cy = (t + b) / 2; h = (t - b) / 2; dense = []
+        for i in range(480):
+            a = 2 * math.pi * i / 480 - math.pi / 2; ca, sa = math.cos(a), math.sin(a)      # start at the bottom middle
+            yy = math.copysign(abs(sa) ** (2 / sq), sa); xx = math.copysign(abs(ca) ** (2 / sq), ca)
+            ww = w / 2 * (1 - taper * 0.5 * (1 + yy))
+            dense.append((xx * ww * k, cy + yy * h * k))
+        cum = [0.0]
+        for i in range(480): cum.append(cum[-1] + math.dist(dense[i], dense[(i + 1) % 480]))
+        pts = []; j = 0
+        for i in range(nr):                      # even spacing by arc length (even faces = no shading creases)
+            L = cum[-1] * i / nr
+            while cum[j + 1] < L: j += 1
+            f = (L - cum[j]) / max(1e-12, cum[j + 1] - cum[j]); p1, p2 = dense[j], dense[(j + 1) % 480]
+            pts.append((p1[0] + (p2[0] - p1[0]) * f, p1[1] + (p2[1] - p1[1]) * f, z))
+        return pts
+    z0, z1 = keys[0][0], keys[-1][0]; n = max(2, int((z1 - z0) / dz)); zs = [z0 + (z1 - z0) * i / n for i in range(n + 1)]
+    rings = []
+    if round0 > 0:
+        for k in (0.55, 0.8, 0.93, 0.985):
+            d = round0 * math.sqrt(max(0, 1 - k * k)); rings.append([(x, y, z0 - d) for x, y, _ in ring(z0, k)])
+    for z in zs: rings.append(ring(z))
+    if round1 > 0:
+        for k in (0.985, 0.93, 0.8, 0.55):
+            d = round1 * math.sqrt(max(0, 1 - k * k)); rings.append([(x, y, z1 + d) for x, y, _ in ring(z1, k)])
+    me = bpy.data.meshes.new('zloft'); bm = bmesh.new()
+    vs = [[bm.verts.new(g2b(x, y, z)) for x, y, z in r] for r in rings]
+    for j in range(len(vs) - 1):
+        for i in range(nr):
+            i2 = (i + 1) % nr
+            try: bm.faces.new((vs[j][i], vs[j][i2], vs[j + 1][i2], vs[j + 1][i]))
+            except ValueError: pass
+    bm.faces.new(vs[0][::-1]); bm.faces.new(vs[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free()
+    o = g.add(me, m)
+    for p in o.data.polygons: p.use_smooth = True
+    return o

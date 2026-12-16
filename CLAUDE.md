@@ -152,6 +152,15 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.206 TEST: HAWKEYE = AWM .338 (guns_d awm, from specs 1230 mm + File:AWM-338-white.jpg for detail; muzzle -0.803): od chassis with thumbhole, round action,
+  rail + skeleton riser, fluted barrel, 3-port brake, folding butt + spacers + ribbed pad, monopod, 5-round mag. LONGHORN = Marlin 336-type lever action
+  (guns_d marlin, File:Marlin_336W.png ROT=7.4, 1023 mm across the photo, photo y - 0.046 = game y, muzzle -0.6): NEW hqparts.zloft(g, m, [(z, ytop,
+  ybot, width)...], round0, round1, taper) = rounded wood stocks / forends lofted along z (superellipse slices, evenly spaced by arc length; a kinked
+  taper or uneven slices gave shading creases). Lever part pivot (0,-0.044,-0.038) with filleted trigger + finger loops cut out, port + bolt,
+  loading gate, hammer, upper tang, tube + plug, barrel band, forend cap + swivels, buckhorn + hooded front (irons). BREACHER = 870 Wingmaster
+  (guns_d rem870, File:Remington_870_Wmaster.jpg ROT=-0.8, 1050 mm across, photo y - 0.0805 = game y, muzzle -0.684): zloft stock + pump forend with
+  18 grooves, port + bolt, loading port, guard, cross-bolt safety, knurled cap, barrel ring, vented pad. hqdetail longhorn/breacher passes are off
+  (__none4/__none5). Dark stripes along the wood are the scanned grain texture, not geometry.
 - 1.2.205 TEST: ANVIL = M249 (guns_c m249; File:FN_Minimi_7.62_Fixed_Stock.jpg FLIP=1 ROT=-10.8, 1041 mm, muzzle -0.66, photo grid y + 0.052 = game y;
   angled photo, so shapes are read off refgrid by hand, not reftrace). TITAN = M240B (guns_c m240; File:M240B_Medium_Machine_Gun_(7414626696).jpg ROT=-13.6;
   the photo has a margin, so values are photo-grid numbers mapped by Z()/Y() in the function, x 1.1216). Both: soft 100-round pack (mag part) left of
