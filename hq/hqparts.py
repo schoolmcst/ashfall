@@ -250,16 +250,50 @@ def grip_loft(g, m, O, ang, L, depth, front, width, ytop, checker=None, cavity=0
     for p in o.data.polygons: p.use_smooth = True
     return o
 def bump(u, c, w, h): return h * math.exp(-((u - c) / w) ** 2)
-def a2_grip(g, grip='poly'):
+def a2_grip(g, grip='poly', dz=0.0, dy=0.0):
     """A2 pistol grip: 25 deg rake, ~29 mm wide, oval section, finger swell between middle and ring finger,
     shallow palm swell on the back strap, checkered side panels, open bottom with the grip screw inside."""
     L = 0.0985
     depth = lambda u: 0.0455 - 0.006 * min(1, u / 0.09) + bump(u, 0.05, 0.022, 0.0022) - bump(u, 0.0, 0.008, 0.0) + bump(u, 0.0, 0.006, 0.004)
     front = lambda u: bump(u, 0.026, 0.0085, 0.0032) - bump(u, 0.047, 0.0075, 0.0052) + bump(u, 0.069, 0.010, 0.0026) + bump(u, L, 0.005, 0.0015)
     width = lambda u: 0.0262 + 0.0032 * min(1, u / 0.03) - 0.0012 * max(0, (u - 0.07) / 0.03)
-    o = grip_loft(g, grip, (0.0095, -0.0322), 25, L, depth, front, width, -0.0303, checker=(0.016, 0.088, 0.0034, 0.0008), cavity=0.018)
+    o = grip_loft(g, grip, (0.0095 + dz, -0.0322 + dy), 25, L, depth, front, width, -0.0303 + dy, checker=(0.016, 0.088, 0.0034, 0.0008), cavity=0.018)
     a = math.radians(25); ax, ay = math.sin(a), -math.cos(a); px, py = math.cos(a), math.sin(a)
     # grip screw head up inside the hollow
-    cz = 0.0095 + ax * (L - 0.016) + px * 0.0195; cy = -0.0322 + ay * (L - 0.016) + py * 0.0195
+    cz = 0.0095 + dz + ax * (L - 0.016) + px * 0.0195; cy = -0.0322 + dy + ay * (L - 0.016) + py * 0.0195
     s = g.ycyl('steel', 0.0032, 0.003, (0, cy, cz), 14); s.rotation_euler[0] = -a
     return o
+def grip_trace(g, m, pts, O, ang, L, width, ytop, checker=None, cavity=0.0, sm=0.0025, sq=2.6, inset=0.0):
+    """Round pistol grip fitted to a traced side outline (closed (z, y) polygon of the grip alone).
+    O = (z, y) point on the grip axis line at the top front, ang = rake (deg), L = axis length. For each u along the
+    axis the line across the grip is cut with the outline: the nearest crossing is the front strap, the farthest the
+    back strap. The loft (grip_loft) then gives a rounded cross-section of width(u) between them."""
+    a = math.radians(ang); ax, ay = math.sin(a), -math.cos(a); px, py = math.cos(a), math.sin(a)
+    N = len(pts); us = [L * i / 200 for i in range(201)]; F, B = [], []
+    for u in us:
+        cz, cy = O[0] + ax * u, O[1] + ay * u; ss = []
+        for i in range(N):
+            (z1, y1), (z2, y2) = pts[i], pts[(i + 1) % N]
+            ez, ey = z2 - z1, y2 - y1; den = px * ey - py * ez
+            if abs(den) < 1e-12: continue
+            t = ((z1 - cz) * py - (y1 - cy) * px) / den            # along the edge
+            if -1e-9 <= t <= 1 + 1e-9:
+                s = ((z1 - cz) * ey - (y1 - cy) * ez) / den        # along the cross line
+                ss.append(s)
+        if len(ss) >= 2: F.append(min(ss) + inset); B.append(max(ss) - inset)
+        else: F.append(None); B.append(None)
+    for arr in (F, B):   # fill gaps from neighbours
+        last = next((v for v in arr if v is not None), 0.0)
+        for i in range(len(arr)):
+            if arr[i] is None: arr[i] = last
+            else: last = arr[i]
+    def smooth(arr):
+        out = []; k = max(1, int(sm / (L / 200)))
+        for i in range(len(arr)):
+            lo, hi = max(0, i - k), min(len(arr), i + k + 1); w = [math.exp(-((j - i) / max(1, k * 0.6)) ** 2) for j in range(lo, hi)]
+            out.append(sum(arr[j] * w[j - lo] for j in range(lo, hi)) / sum(w))
+        return out
+    F, B = smooth(F), smooth(B)
+    def at(arr, u):
+        f = max(0.0, min(200.0, u / L * 200)); i = min(199, int(f)); k = f - i; return arr[i] * (1 - k) + arr[i + 1] * k
+    return grip_loft(g, m, O, ang, L, lambda u: at(B, u), lambda u: at(F, u), width, ytop, checker=checker, cavity=cavity, sq=sq)

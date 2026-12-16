@@ -1,8 +1,8 @@
 {
- "version": "1.2.203",
+ "version": "1.2.204",
  "notes": [
-  "BETA: KESTREL 57 (P90) rebuilt one to one from a real side-on photo: 500 mm, thumbhole + front finger hole, clear 50-round magazine with the rounds lying across, ring-sight housing with side rails, slotted flash hider, charging handles, trigger, screws"
+  "BETA: VIPER + WHISPER (MP5 / MP5SD3), TALON (AUG A3) and WARDEN (M82A1) remodelled one to one from real photos: every cut, pin and sight, round grips"
  ],
- "sha256": "5d32fc65f69731eeef612ad09069d0e809bddc847ec556385ce4d398b9347599",
+ "sha256": "65493c17965004eeb7b7c310bb9b46c095df03c3101ed5416fbc936e7ecd5092",
  "minApp": "1.0.0"
 }

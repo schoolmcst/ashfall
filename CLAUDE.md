@@ -152,6 +152,14 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.204 TEST (owner: "do everything don't ask finish everything"): one-to-one refits continue. hqparts.py grip_trace(g, m, pts, O, ang, L, width, ytop, ...) =
+  grip_loft from a traced closed grip outline (front/back strap found along lines across the rake axis); a2_grip(g, m, dz, dy) can now be moved.
+  VIPER/WHISPER = MP5A3 / SD3 (guns_c mp5, File:MP5side.png FLIP=1 CROP=30,20,1250,715 THR=300, 490 mm, muzzle -0.375): cocking tube + slot, claw
+  recesses, drum rear sight, hooded post, grooved handguard, 3-lug collar, collapsing stock, traced curved mag. TALON = AUG A3 (guns_b aug,
+  File:Steyr_AUG_5,56_mm_noBG.png FLIP=1 ERASE=0,0,1920,478, 790 mm, muzzle -0.515): od stock, traced grip + guard loop, folding foregrip, prong
+  hider, clear mag with 30 staggered rounds. WARDEN = M82A1 (guns_d m82, File:Barrett_M82.jpg no FLIP, 1448 mm, muzzle -0.97; was 0.76 m): two rows
+  of lightening holes, rail, A2-type grip (a2_grip dz 0.0905 dy -0.0377), skeleton butt with hand-cut windows (the photo's shadow fills them),
+  fluted barrel, two-chamber brake, bipod rail (legs left off), 10-round mag; anchors hand_r [0,-0.085,0.135] stockZ 0.22.
 - 1.2.203 TEST: KESTREL = FN P90 traced from a Commons side-on photo ($S/ref/kestrel_dl.png, FLIP=1, 500 mm, muzzle z -0.26; refcmp overlay
   almost all grey). guns_c.p90: shell prof with the traced holes cut (fhole / thole), wider stock section, receiver band, barrel housing,
   ring-sight arch (optic trace + holes) with a sight body + glass, side rails, slotted flash hider (solid lathe + slots + bore: a closed-loop
