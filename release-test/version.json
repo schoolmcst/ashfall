@@ -1,11 +1,14 @@
 {
- "version": "1.2.208",
+ "version": "1.2.209",
  "notes": [
-  "BETA: SIDEARM is a one-to-one Glock 17 Gen 4 traced from a photo (right height, round finger-groove grip, real slide serrations, rail, mag catch, slide stop)",
-  "BETA: STINGER (Glock 18) gets the same frame plus its selector, compensator slots and a raked 33-round mag",
-  "BETA: MAGNUM is a real Colt Python (fluted swing-out cylinder with rounds, vent rib, full-length shroud, checkered target grips with the medallion)",
-  "BETA: DEADEYE is a real Desert Eagle .50 (polygonal barrel with rail, short slide with angled serrations, ambi safety, wraparound grip)"
+  "BETA: the last 8 guns are now modelled one to one from photos and real measurements - every gun in the game has been refitted",
+  "BETA: VANGUARD (SCAR-H) traced from a photo: ribbed stock, side rails, rounded grip, 20-round steel mag",
+  "BETA: SENTINEL (M110) with its long quad rail, bull barrel, flash hider and A2 stock",
+  "BETA: ARBITER (Mk14 EBR) in its silver chassis round a black M14 action, with the twin-tube stock",
+  "BETA: WASP (MAC-10) and HORNET (MP7) now have the trigger in front of the grip like the real guns",
+  "BETA: BULWARK (UMP45) at its real length with the skeleton stock out",
+  "BETA: THUMPER (M32) with a fluted six-shot cylinder and HELLFIRE (RPG-7) with its full-length tube, wooden heat guard and venturi bell"
  ],
- "sha256": "ef50746431e4520936d0dd6a5b111866f5cd87c2db2e1fe15974c25624de05a4",
+ "sha256": "6ac15dedc9808676d638b67d5974c5b63e078f7c1b60eff951866199dd965d96",
  "minApp": "1.0.0"
 }
