@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.210 TEST (owner: "make sure all the guns parts are fully attached and real"). hq/seat.py splits every exported part/material into islands
+- 1.2.210 PUBLIC (owner said send it) (owner: "make sure all the guns parts are fully attached and real"). hq/seat.py splits every exported part/material into islands
   (shared vertex positions) and joins two when their surfaces cross (BVH overlap), a vertex is within TOL 0.4 mm of the other or inside it;
   the biggest group is the gun. seat(data) moves each loose group with a gap <= SNAP 1.6 mm straight along one axis onto it (+0.3 mm bite);
   groups centred on x 0 only move in y/z (sights stay on the bore). hqlib.save2 runs it on every HQ2 export (SEAT=0 env = off; the import
@@ -167,7 +167,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   drawn rifle rear sight, front post and pistol notch/post stand on it (the M249 rear sight floated over its cover; the revolver notch
   over the top strap); rifle rear sight z = the gun's own rear sight (si.rearZ) when it is >= 0.1 m behind the front (AUG: it was pushed
   behind the rail by the 0.2 m rule). Pictures: _gunstudio.js; partcheck does not see the game's drawn sights - look at close pictures.
-- 1.2.209 TEST: the last 8 guns one to one (all 32 are refitted now). VANGUARD = SCAR-H (guns_b scarh, reftrace of File:FN_SCAR-L_noBG.png, 889 mm,
+- 1.2.209 PUBLIC (owner said send it): the last 8 guns one to one (all 32 are refitted now). VANGUARD = SCAR-H (guns_b scarh, reftrace of File:FN_SCAR-L_noBG.png, 889 mm,
   muzzle -0.582 for the photo; the 16 in H barrel runs on to -0.62). SENTINEL = M110 (guns_b m110: our M4-fitted AR lower/upper in tan + URX quad rail
   with oval holes and ladder covers to -0.429, gas block, suppressor collar, 20 in bull barrel, flash hider to -0.698, A2 stock with QD cup, SR-25
   20-round mag; File:M110_ECP_Left.jpg is shot from in front, so specs win where it disagrees: refgrid on a levelled copy (FLIP, ROT 2.4, bipod
@@ -179,7 +179,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   from muzzle -0.16 back to the venturi bell at 0.797, behind the shoulder; sights on the left at x -0.022; rocket part = PG-7V to -0.57).
   hqdetail passes off: __none12..18 (vanguard, arbiter, wasp, bulwark, hornet, thumper, hellfire); sentinel dropped from the _ar line.
   hq/refhand.py = a hand grid on photos with busy backgrounds (used for the Python in 1.2.208).
-- 1.2.208 TEST: pistols one to one. SIDEARM = Glock 17 Gen 4 (guns_a glock, traced with reftrace from File:Glock_17_(transparent_background).jpg FLIP=1
+- 1.2.208 PUBLIC (owner said send it): pistols one to one. SIDEARM = Glock 17 Gen 4 (guns_a glock, traced with reftrace from File:Glock_17_(transparent_background).jpg FLIP=1
   CROP=570,170,1465,790, 202 mm, muzzle -0.146; trace y + DY 0.012 = game y; was 23 mm too tall): frame prof from the trace with the guard hole cut,
   grip_trace (19 deg, finger grooves), slide with top chamfer cuts + 9 serrations, irons, mag body inside the grip (keep it inside the grip_trace
   shell or it shows through). STINGER = glock(auto) with a raked 33-round mag. MAGNUM = Colt Python (guns_e python357, File:Colt_Python1.JPG read
@@ -187,14 +187,14 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   (-0.01,0.003,-0.049) with flutes/chambers/rounds, recoil shield disc, vent rib, shroud, wood grip_trace. DEADEYE = Desert Eagle Mark XIX from specs
   (273 x 159 mm, muzzle -0.19). guns_e honours EONLY=python357,deagle. hqdetail magnum/deadeye passes off (__none10/11; the magnum one still cut
   notches into the new rib). _gunstudio.js frames by the meshes' own boxes (hidden hand children no longer count) and fits short guns.
-- 1.2.207 TEST: WRAITH = Remington 700 (guns_d rem700, from specs 1006 mm, muzzle -0.68, butt 0.326): tan zloft H-S stock (grip bottom -0.1), round
+- 1.2.207 PUBLIC (owner said send it): WRAITH = Remington 700 (guns_d rem700, from specs 1006 mm, muzzle -0.68, butt 0.326): tan zloft H-S stock (grip bottom -0.1), round
   action + bolt part pivot (0,BORE,0.03), one-piece rail, buis; g.mark_ok = {'metal','steel','grey'} (hqlib find() honours it) keeps stamps off the stock.
   RAMPART = Benelli M4 (guns_d benelli, specs): railed receiver, twin pistons, knurled cap, polymer forend, trigger housing to z 0.1 so the grip_loft
   rubber grip joins it, telescoping stock, ghost rings. COACH = side-by-side (guns_d coach): barrels part 'brk' pivot (0,-0.016,-0.11), hammers, top
   tang, zloft walnut. MAULER = AA-12 (guns_d aa12, File:AA-12.jpg proportions, muzzle -0.62, butt 0.37): boxy body + vent slats, rails, 20-round drum
   part 'mag' pivot (0,-0.034,-0.088). hqdetail wraith/rampart/coach/mauler passes off (__none6-9). The AA-12 iron view looks along the long top rail
   (ironEye uses sightInfo.E from the posts, not anch sightY) - same as the real gun.
-- 1.2.206 TEST: HAWKEYE = AWM .338 (guns_d awm, from specs 1230 mm + File:AWM-338-white.jpg for detail; muzzle -0.803): od chassis with thumbhole, round action,
+- 1.2.206 PUBLIC (owner said send it): HAWKEYE = AWM .338 (guns_d awm, from specs 1230 mm + File:AWM-338-white.jpg for detail; muzzle -0.803): od chassis with thumbhole, round action,
   rail + skeleton riser, fluted barrel, 3-port brake, folding butt + spacers + ribbed pad, monopod, 5-round mag. LONGHORN = Marlin 336-type lever action
   (guns_d marlin, File:Marlin_336W.png ROT=7.4, 1023 mm across the photo, photo y - 0.046 = game y, muzzle -0.6): NEW hqparts.zloft(g, m, [(z, ytop,
   ybot, width)...], round0, round1, taper) = rounded wood stocks / forends lofted along z (superellipse slices, evenly spaced by arc length; a kinked
@@ -203,14 +203,14 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   (guns_d rem870, File:Remington_870_Wmaster.jpg ROT=-0.8, 1050 mm across, photo y - 0.0805 = game y, muzzle -0.684): zloft stock + pump forend with
   18 grooves, port + bolt, loading port, guard, cross-bolt safety, knurled cap, barrel ring, vented pad. hqdetail longhorn/breacher passes are off
   (__none4/__none5). Dark stripes along the wood are the scanned grain texture, not geometry.
-- 1.2.205 TEST: ANVIL = M249 (guns_c m249; File:FN_Minimi_7.62_Fixed_Stock.jpg FLIP=1 ROT=-10.8, 1041 mm, muzzle -0.66, photo grid y + 0.052 = game y;
+- 1.2.205 PUBLIC (owner said send it): ANVIL = M249 (guns_c m249; File:FN_Minimi_7.62_Fixed_Stock.jpg FLIP=1 ROT=-10.8, 1041 mm, muzzle -0.66, photo grid y + 0.052 = game y;
   angled photo, so shapes are read off refgrid by hand, not reftrace). TITAN = M240B (guns_c m240; File:M240B_Medium_Machine_Gun_(7414626696).jpg ROT=-13.6;
   the photo has a margin, so values are photo-grid numbers mapped by Z()/Y() in the function, x 1.1216). Both: soft 100-round pack (mag part) left of
   the feed tray with the belt, folded bipod, folded carry handle (a raised handle blocks the sights). saw() is no longer used; hqdetail _saw is off.
   SPECTRE = AS Val (guns_b asval; File:AS_Val_(541-03)_noBG.png ATHR=100, 875 mm, muzzle -0.52, grid y = game y): traced grip (grip_trace), mag,
   skeleton stock with its two holes; hqdetail _val is off (it cut vents into the old can). $S/tools/simp.py <reftrace output> <eps> simplifies
   reftrace's point lists (closed-loop RDP). AWM (hawkeye) is rebuilt in guns_d (thumbhole stock etc.) but not packed yet.
-- 1.2.204 TEST (owner: "do everything don't ask finish everything"): one-to-one refits continue. hqparts.py grip_trace(g, m, pts, O, ang, L, width, ytop, ...) =
+- 1.2.204 PUBLIC (owner said send it) (owner: "do everything don't ask finish everything"): one-to-one refits continue. hqparts.py grip_trace(g, m, pts, O, ang, L, width, ytop, ...) =
   grip_loft from a traced closed grip outline (front/back strap found along lines across the rake axis); a2_grip(g, m, dz, dy) can now be moved.
   VIPER/WHISPER = MP5A3 / SD3 (guns_c mp5, File:MP5side.png FLIP=1 CROP=30,20,1250,715 THR=300, 490 mm, muzzle -0.375): cocking tube + slot, claw
   recesses, drum rear sight, hooded post, grooved handguard, 3-lug collar, collapsing stock, traced curved mag. TALON = AUG A3 (guns_b aug,
@@ -218,25 +218,25 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   hider, clear mag with 30 staggered rounds. WARDEN = M82A1 (guns_d m82, File:Barrett_M82.jpg no FLIP, 1448 mm, muzzle -0.97; was 0.76 m): two rows
   of lightening holes, rail, A2-type grip (a2_grip dz 0.0905 dy -0.0377), skeleton butt with hand-cut windows (the photo's shadow fills them),
   fluted barrel, two-chamber brake, bipod rail (legs left off), 10-round mag; anchors hand_r [0,-0.085,0.135] stockZ 0.22.
-- 1.2.203 TEST: KESTREL = FN P90 traced from a Commons side-on photo ($S/ref/kestrel_dl.png, FLIP=1, 500 mm, muzzle z -0.26; refcmp overlay
+- 1.2.203 PUBLIC (owner said send it): KESTREL = FN P90 traced from a Commons side-on photo ($S/ref/kestrel_dl.png, FLIP=1, 500 mm, muzzle z -0.26; refcmp overlay
   almost all grey). guns_c.p90: shell prof with the traced holes cut (fhole / thole), wider stock section, receiver band, barrel housing,
   ring-sight arch (optic trace + holes) with a sight body + glass, side rails, slotted flash hider (solid lathe + slots + bore: a closed-loop
   lathe with cap=False is not manifold and an EXACT boolean empties it), clear mag z -0.17..0.068 with 2 x 25 rounds across. hand_r moved to the
   column between the holes [0,-0.05,-0.062], hand_l on the front hook, railY 0.1088 (top of the sight). Its hqdetail block was removed.
   guns_c.py honours ONLY now (function names, e.g. p90).
-- 1.2.202 TEST (owner: "the handle on the back next to the trigger doesn't look right"): the AR grip was a flat 26 mm plank traced from a 501 px photo.
+- 1.2.202 PUBLIC (owner said send it) (owner: "the handle on the back next to the trigger doesn't look right"): the AR grip was a flat 26 mm plank traced from a 501 px photo.
   hqparts.py grip_loft(g, m, O, ang, L, depth(u), front(u), width(u), ytop, checker, cavity) = a pistol grip lofted from rounded superellipse
   slices along its rake axis (front(u) bumps the front strap only; depth(u) is the back strap from the axis; slices clamped flat at ytop;
   diamond checker pressed into the side panels; hollow bottom). a2_grip (25 deg, 29 mm, finger swell at u 0.047) replaces the prof grip in
   ar_lower (HQ2): marc, striker, gale, sentinel. _gunstudio.js GRIP=1 adds close grip views (gs_<tag>_<gun>_grip/grip2). Reuse grip_loft for other grips.
-- 1.2.201 TEST: AR family from the M4A1 fit (guns_a.py m4_body(g, muzzle, lug, carry, hg_end, stock); mk18 + m16a4 moved there from guns_b).
+- 1.2.201 PUBLIC (owner said send it): AR family from the M4A1 fit (guns_a.py m4_body(g, muzzle, lug, carry, hg_end, stock); mk18 + m16a4 moved there from guns_b).
   STRIKER = Mk18 Mod 0 (10.3 in: muzzle -0.380, len 0.435, same carbine gas/front sight) with an A2 CARRY HANDLE (hqparts a2_carry) in its own
   part 'carry': armory hqGun userData.carry, attach.js shows it only with rifle irons, ironEye returns anch carryEye (0.077) and skips the drawn
   rear/front sights; coEyeFor uses sightInfo.E. The handle bar stays under the sight line (bar top eye - 0.0065; the eye is ~25 cm behind the
   tower, so the rear is two ears + a thin ring, not a solid tower). File:CQBR-alone.png is squashed (low res), so the CQBR follows real specs.
   GALE = M16A4 (20 in: muzzle -0.627, len 0.682, hg_end -0.463 rifle gas, frontPostZ -0.493, A2 stock to 0.3215 = 1003 mm). s_ads.js now
   uses GS_EV startMatch and waits for the loading screen. upload.wikimedia.org answered 429 to everything from this container for hours.
-- 1.2.200 TEST (owner: "do it with all guns ... every detail ... the rear grip is the same"). KV-47 = milled AK-47 type II traced from
+- 1.2.200 PUBLIC (owner said send it) (owner: "do it with all guns ... every detail ... the rear grip is the same"). KV-47 = milled AK-47 type II traced from
   File:AK-47_type_II_noBG.png (FLIP=1 ATHR=250, 870 mm, muzzle z -0.545 - was 0.615 -, railY 0.047): exact grip, lightening cuts, rivets, leaf
   sight, gas tube vents, cleaning rod, butt trap. HAILSTORM = RPK from File:7.62mm_light_machine_gun_RPK.png (FLIP=1 ROT=-10.4 ATHR=200
   ERASE=1095,300,1230,687 = the bipod, 1040 mm, len 0.734): club-foot stock, ribbed cover, left-only trunnion plates, folded bipod; keeps a
@@ -244,7 +244,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   (game-coordinate grid on the photo, GP px/mm), hq/refruns.py (mask y runs per z), hq/reftrace.py name:z0,z1,y0,y1[:eps] (cv2 outline -> (z,y)
   list; pip opencv-python-headless). Pick the muzzle z so the photo's grip lands on ours (keeps hand_r). hqparts rib_between (ribs along a curved
   mag). Commons downloads fail often (429): retry with long sleeps. Next guns in the same way.
-- 1.2.199 TEST (owner: "look at real gun schematics and model it one to one"). hq/refcmp.py <gun id|json> <photo> <real length mm> <out.png>:
+- 1.2.199 PUBLIC (owner said send it) (owner: "look at real gun schematics and model it one to one"). hq/refcmp.py <gun id|json> <photo> <real length mm> <out.png>:
   lays the HQ2 side silhouette (hq/out2, /16000 = metres) over a side-on photo scaled to the real length, lined up at the muzzle (red photo only,
   cyan ours only, grey both) and prints top/bottom edge differences every 25 mm. Commons API rate-limits this address (429 / search busy);
   upload.wikimedia.org works when you compute the path (md5 of the file name: /wikipedia/commons/a/ab/Name). M4A1 (marc) fitted to
@@ -253,14 +253,14 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   sentinel), USGI magazine bodies 128 / 97 mm (stanag L) with less curve; side ribs only within the body. Now 838 mm = the real M4A1.
   Our sizes vs real (before): M249 -15%, M240B -21%, M82 -25%, MP7 -35%, Mk14 +12%, P90 +12%, Glock +15%, AK +9% (scratchpad dims2.py idea:
   bounding box of out2 parts at their pivots).
-- 1.2.198 TEST (G5 + G8 of the owner's "do all"): optics.js (after gunmarks): optPatchLens patches VM.lens (an armoryMats wrapper) before
+- 1.2.198 PUBLIC (owner said send it) (G5 + G8 of the owner's "do all"): optics.js (after gunmarks): optPatchLens patches VM.lens (an armoryMats wrapper) before
   tonemapping_fragment (r128 has NO output_fragment chunk): dark tinted glass (color 0x1a2a30), fresnel opacity + purple/green multicoat; head-on
   stays near-clear. atts.py scope() HQ2: thick flared rubber eyecup with ribs + flip-open covers hinged to the sides (objective left, eyepiece right).
   hands.js (last): makeHandR / makeHandL / pistolLeftHand replaced with the same placements: HB() = hndRound rounded boxes (exact normals) and
   long thin boxes split into 3 tapered finger joints; knuckle pads + velcro cuff in VM.glovePad (colour = glove x 0.55: VM colours are LINEAR);
   fabric weave chained onto VM.glove's existing onBeforeCompile (pbr fresnel rim). window.OPT_OFF / HND_OFF. Pictures: test/_optshot.js
   (ATTS, OPTOFF=1 = before), _gunstudio.js HANDS=1 keeps the gloves.
-- 1.2.197 TEST (G3 of the owner's "do all"): GUN MARKINGS. hqlib.py place_marks (in save2) finds flat spots per gun in game coords with BVH rays
+- 1.2.197 PUBLIC (owner said send it) (G3 of the owner's "do all"): GUN MARKINGS. hqlib.py place_marks (in save2) finds flat spots per gun in game coords with BVH rays
   from each side (15 x 9 sample grid within 0.7 mm, facing out, allowed materials, no other part in front): stamp (left), stampR, sel (metal, over
   the grip), serial (metal), mag (mag part), brl (steel/metal near the muzzle); exported as marks [kind, x, y, z, side, w, h, part] -> HQ2_INDEX mk.
   gunmarks.js (last in build.sh) wraps hqGun: gmkCanvas draws the text (ASHFALL ARMS + leaf, name + calibre from def.desc via gmkCal, STASH VALLEY
@@ -268,19 +268,19 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   as a decal mesh (uv by side, 4 px clear canvas border + clamp), added under '<part>_mesh' (moves with the mag). Materials transparent (camo skips them).
   window.GMK_OFF / GMK_GET. A real UV unwrap + baked atlas was not done: the per-vertex bake + triplanar scans already cover that look. Pictures:
   _gunstudio.js LEFT=1 (left side + left close views).
-- 1.2.196 TEST (owner: "do all" of the 8 gun ideas: weighted normals, world lighting, baked maps + engravings, rounder shapes, optics, hands,
+- 1.2.196 PUBLIC (owner said send it) (owner: "do all" of the 8 gun ideas: weighted normals, world lighting, baked maps + engravings, rounder shapes, optics, hands,
   photo-traced outlines (Wikimedia Commons allowed in the ashfall environment), Poly Haven guns). hqlib.py corner_normals = WEIGHTED NORMALS (faces
   >= WN_KEEP 0.45 of the biggest face at a corner decide it; WN=0 env = old). gunlight.js (after gunhq2): vmSun from the real sun in camera space,
   gltShade ray toward the sun over wallMeshes (invisible ray-chunk meshes count) 5/s -> sun x0.12 in shade, GL.indoor / GL.night scale vmHemi,
   hemi colours copied; 'live' = a 96 px CubeCamera capture at the eye -> PMREM -> vmScene.environment (spawn, moved 5 m, >= 4 s apart; loadMap
   resets). S.gunLight auto/live/basic/off (auto = basic on low presets). window.GLT_GET. Pictures test/_gunlight.js (GLON, MAP, TAG, SHOTS).
-- 1.2.195 TEST (owner: "use more resources on the internet to make it even better"): gunscan.js (before gunhq2 in build.sh) embeds two
+- 1.2.195 PUBLIC (owner said send it) (owner: "use more resources on the internet to make it even better"): gunscan.js (before gunhq2 in build.sh) embeds two
   512 px JPGs made by hq/gunscan.py from Poly Haven CC0 scans (hq/gunscan_w.jpg = Rosewood Veneer1 colour; gunscan_d.jpg = R rosewood
   height, G Green Metal Rust roughness (scratches/rubs), B Leather White height (polymer grain)). gunhq2.js GV2_SCAN per kind runs after
   GV2_SURF: triplanar in object space (vGn), tiles ~15 cm metal / 30 cm poly / 60 cm wood; wood keeps the material's own tint. GV2.scan
   uniform (0 until the images decode; window.GSCAN_OFF), window.GV2_GET. _gunstudio.js SCAN=0 = before pictures. Poly Haven also has
   two CC0 photoreal gun models (bolt_action_rifle_7_62, service_pistol) + stick_grenade / ammo_box: offered, not used yet.
-- 1.2.194 TEST (owner: "use whatever you can to make the gun models as real as possible and extremely detailed"). BLENDER RUNS HERE NOW (headless pip bpy 5.0
+- 1.2.194 PUBLIC (owner said send it) (owner: "use whatever you can to make the gun models as real as possible and extremely detailed"). BLENDER RUNS HERE NOW (headless pip bpy 5.0
   in a Python 3.11 venv: /opt/bpyenv/.venv; HOME=/opt/hqhome with Documents/ashfall/hq linked to the repo's hq/; a fresh container must set this up again with
   uv). HQ2=1 builds the high-detail versions: hqlib.py qseg/qbs (more segments), fillet/spline, g.cutting()/g.cut/g.slots (EXACT boolean cuts; cutters are
   'cut__' parts, never exported), rail2 (real picatinny teeth, side 2 = under), g.bore + autobore (drills every muzzle on the bore line), socket screws;
