@@ -75,7 +75,7 @@ def _ar(g):
     pass
 
 # ---------------------------------------------------------------- AS VAL: drilled suppressor, port, top round
-@D('spectre')
+@D('__none2')
 def _val(g):
     def vents(g):
         for i in range(7):
@@ -196,7 +196,7 @@ def _mp7(g):
     g.use('mag'); mag_top(g, -0.118, -0.044, r=0.0034, L=0.034, lips=0.0075, m='poly', fwd=0.017); g.use('body')
 
 # ---------------------------------------------------------------- SAWs: drilled shroud, cut flash hider, a real belt
-@D('anvil', 'titan')
+@D('__none')
 def _saw(g):
     big = g.id == 'titan'; s = 1.15 if big else 1.0
     L = 0.62 if big else 0.52
@@ -232,7 +232,7 @@ def _saw(g):
 def _sniper_barrel(g, z0, z1, y=0.012):
     b = g.find('metal', (0, y, (z0 + z1) / 2))
     if b: flutes(g, b, z0, z1, y, 0.0095, 6, 0.0028, 0.0016)
-@D('hawkeye')
+@D('__none3')
 def _awm(g):
     _sniper_barrel(g, -0.3, -0.62)
     br = g.find('metal', (0, BORE + 0.016, -0.76))

@@ -1,8 +1,8 @@
 {
- "version": "1.2.204",
+ "version": "1.2.205",
  "notes": [
-  "BETA: VIPER + WHISPER (MP5 / MP5SD3), TALON (AUG A3) and WARDEN (M82A1) remodelled one to one from real photos: every cut, pin and sight, round grips"
+  "BETA: ANVIL (M249), TITAN (M240B) and SPECTRE (AS VAL) remodelled one to one from real photos: receivers, rivets, feed covers, gas blocks, folded bipods, ammo packs with the belt, skeleton stock"
  ],
- "sha256": "65493c17965004eeb7b7c310bb9b46c095df03c3101ed5416fbc936e7ecd5092",
+ "sha256": "26371cdedf0b52b5034aef9a790f4b3ca31fde709738c067a303f5973ca0aff9",
  "minApp": "1.0.0"
 }

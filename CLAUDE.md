@@ -152,6 +152,13 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.205 TEST: ANVIL = M249 (guns_c m249; File:FN_Minimi_7.62_Fixed_Stock.jpg FLIP=1 ROT=-10.8, 1041 mm, muzzle -0.66, photo grid y + 0.052 = game y;
+  angled photo, so shapes are read off refgrid by hand, not reftrace). TITAN = M240B (guns_c m240; File:M240B_Medium_Machine_Gun_(7414626696).jpg ROT=-13.6;
+  the photo has a margin, so values are photo-grid numbers mapped by Z()/Y() in the function, x 1.1216). Both: soft 100-round pack (mag part) left of
+  the feed tray with the belt, folded bipod, folded carry handle (a raised handle blocks the sights). saw() is no longer used; hqdetail _saw is off.
+  SPECTRE = AS Val (guns_b asval; File:AS_Val_(541-03)_noBG.png ATHR=100, 875 mm, muzzle -0.52, grid y = game y): traced grip (grip_trace), mag,
+  skeleton stock with its two holes; hqdetail _val is off (it cut vents into the old can). $S/tools/simp.py <reftrace output> <eps> simplifies
+  reftrace's point lists (closed-loop RDP). AWM (hawkeye) is rebuilt in guns_d (thumbhole stock etc.) but not packed yet.
 - 1.2.204 TEST (owner: "do everything don't ask finish everything"): one-to-one refits continue. hqparts.py grip_trace(g, m, pts, O, ang, L, width, ytop, ...) =
   grip_loft from a traced closed grip outline (front/back strap found along lines across the rake axis); a2_grip(g, m, dz, dy) can now be moved.
   VIPER/WHISPER = MP5A3 / SD3 (guns_c mp5, File:MP5side.png FLIP=1 CROP=30,20,1250,715 THR=300, 490 mm, muzzle -0.375): cocking tube + slot, claw
