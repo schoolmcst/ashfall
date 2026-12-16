@@ -1,11 +1,11 @@
 {
- "version": "1.2.207",
+ "version": "1.2.208",
  "notes": [
-  "BETA: WRAITH is now a one-to-one Remington 700 (tan H-S stock, round action, bolt, one-piece rail)",
-  "BETA: RAMPART is now a one-to-one Benelli M4 (twin gas pistons, telescoping stock, round rubber grip, ghost rings)",
-  "BETA: COACH is a real side-by-side coach gun (hammers, top tang, rounded walnut, break-open barrels)",
-  "BETA: MAULER is a one-to-one AA-12 (boxy receiver, vent slats, rails, 20-round drum)"
+  "BETA: SIDEARM is a one-to-one Glock 17 Gen 4 traced from a photo (right height, round finger-groove grip, real slide serrations, rail, mag catch, slide stop)",
+  "BETA: STINGER (Glock 18) gets the same frame plus its selector, compensator slots and a raked 33-round mag",
+  "BETA: MAGNUM is a real Colt Python (fluted swing-out cylinder with rounds, vent rib, full-length shroud, checkered target grips with the medallion)",
+  "BETA: DEADEYE is a real Desert Eagle .50 (polygonal barrel with rail, short slide with angled serrations, ambi safety, wraparound grip)"
  ],
- "sha256": "e6331677e7712aee6709dadffada150d34effd7d2ad0ad344fba6a21a6f14078",
+ "sha256": "ef50746431e4520936d0dd6a5b111866f5cd87c2db2e1fe15974c25624de05a4",
  "minApp": "1.0.0"
 }

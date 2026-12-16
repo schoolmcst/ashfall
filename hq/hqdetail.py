@@ -326,7 +326,7 @@ def _aa12(g):
     if br: holes_ring(g, br, -0.44, BORE, 0.0135, 8, 0.0022)
 
 # ---------------------------------------------------------------- Python: real vent rib, fluted cylinder, chambers with case heads
-@D('magnum')
+@D('__none10')
 def _py(g):
     for o in list(g.col.objects):
         if o.name.startswith('cyl__poly') or (o.name.startswith('body__poly')): bpy.data.objects.remove(o, do_unlink=True)
@@ -356,7 +356,7 @@ def _py(g):
     g.prof('steel', [(0.0, 0.03), (0.012, 0.03), (0.016, 0.02), (0.004, 0.018)], 0.003, x=-0.0155, bevel=0.0003)   # cylinder latch
 
 # ---------------------------------------------------------------- Desert Eagle: real slide serrations, ports
-@D('deadeye')
+@D('__none11')
 def _de(g):
     for o in list(g.col.objects):
         if o.name.startswith('slide__poly'): bpy.data.objects.remove(o, do_unlink=True)

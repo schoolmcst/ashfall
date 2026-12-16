@@ -152,6 +152,14 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.208 TEST: pistols one to one. SIDEARM = Glock 17 Gen 4 (guns_a glock, traced with reftrace from File:Glock_17_(transparent_background).jpg FLIP=1
+  CROP=570,170,1465,790, 202 mm, muzzle -0.146; trace y + DY 0.012 = game y; was 23 mm too tall): frame prof from the trace with the guard hole cut,
+  grip_trace (19 deg, finger grooves), slide with top chamfer cuts + 9 serrations, irons, mag body inside the grip (keep it inside the grip_trace
+  shell or it shows through). STINGER = glock(auto) with a raked 33-round mag. MAGNUM = Colt Python (guns_e python357, File:Colt_Python1.JPG read
+  off a hand grid: hq has no mask for busy backgrounds -> $S/tools/mygrid.py; 4 in frame + the 6 in barrel, muzzle -0.2208): cylinder part pivot
+  (-0.01,0.003,-0.049) with flutes/chambers/rounds, recoil shield disc, vent rib, shroud, wood grip_trace. DEADEYE = Desert Eagle Mark XIX from specs
+  (273 x 159 mm, muzzle -0.19). guns_e honours EONLY=python357,deagle. hqdetail magnum/deadeye passes off (__none10/11; the magnum one still cut
+  notches into the new rib). _gunstudio.js frames by the meshes' own boxes (hidden hand children no longer count) and fits short guns.
 - 1.2.207 TEST: WRAITH = Remington 700 (guns_d rem700, from specs 1006 mm, muzzle -0.68, butt 0.326): tan zloft H-S stock (grip bottom -0.1), round
   action + bolt part pivot (0,BORE,0.03), one-piece rail, buis; g.mark_ok = {'metal','steel','grey'} (hqlib find() honours it) keeps stamps off the stock.
   RAMPART = Benelli M4 (guns_d benelli, specs): railed receiver, twin pistons, knurled cap, polymer forend, trigger housing to z 0.1 so the grip_loft
