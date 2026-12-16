@@ -244,7 +244,7 @@ def _awm(g):
     screws(g, [(-0.02, -0.1), (-0.02, 0.02), (-0.03, -0.3)], 0.0232, 0.0024)
     g.use('mag'); mag_top(g, -0.04, -0.06, r=0.0065, L=0.09, lips=0.011, fwd=0.03); g.use('body')
     g.xcyl('steel', 0.0045, 0.004, (-0.023, -0.01, 0.2), 18)
-@D('wraith')
+@D('__none6')
 def _r700(g):
     _sniper_barrel(g, -0.25, -0.6)
     cut_into(g, 'metal', (0.014, 0.022, -0.05), lambda g: g.box('poly', (0.008, 0.012, 0.06), (0.0155, 0.022, -0.04), 0))
@@ -288,7 +288,7 @@ def _870(g):
     pins(g, [(-0.014, -0.06), (-0.014, 0.02)], 0.0152, 0.0024)
     g.lathe('steel', [(-0.6, 0.0112), (-0.612, 0.0112), (-0.614, 0.009)], y=BORE - 0.02, seg=18)
     g.ycyl('steel', 0.003, 0.004, (0.0152, 0.0, -0.18), 10) if False else None
-@D('rampart')
+@D('__none7')
 def _m4sg(g):
     for o in list(g.col.objects):
         if o.name.startswith('body__steel') and o.dimensions.x < 0.002 and o.dimensions.y > 0.05: bpy.data.objects.remove(o, do_unlink=True)
@@ -299,7 +299,7 @@ def _m4sg(g):
     g.lathe('steel', [(-0.56, 0.0112), (-0.572, 0.0112), (-0.574, 0.009)], y=BORE - 0.02, seg=18)
     for i in range(6):
         for sx in (-1, 1): g.box('poly', (0.0014, 0.012, 0.004), (sx * 0.0232, BORE - 0.016, -0.3 - i * 0.02), 0.0004)
-@D('coach')
+@D('__none8')
 def _coach(g):
     g.use('brk')
     for sx in (-0.0165, 0.0165):
@@ -317,7 +317,7 @@ def _coach(g):
         g.slots(act, sc)
 
 # ---------------------------------------------------------------- AA-12
-@D('mauler')
+@D('__none9')
 def _aa12(g):
     pins(g, [(0.0, 0.04), (-0.016, -0.05), (0.0, -0.3), (0.02, -0.2)], 0.0252, 0.003)
     for i in range(8):

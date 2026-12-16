@@ -152,6 +152,13 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.207 TEST: WRAITH = Remington 700 (guns_d rem700, from specs 1006 mm, muzzle -0.68, butt 0.326): tan zloft H-S stock (grip bottom -0.1), round
+  action + bolt part pivot (0,BORE,0.03), one-piece rail, buis; g.mark_ok = {'metal','steel','grey'} (hqlib find() honours it) keeps stamps off the stock.
+  RAMPART = Benelli M4 (guns_d benelli, specs): railed receiver, twin pistons, knurled cap, polymer forend, trigger housing to z 0.1 so the grip_loft
+  rubber grip joins it, telescoping stock, ghost rings. COACH = side-by-side (guns_d coach): barrels part 'brk' pivot (0,-0.016,-0.11), hammers, top
+  tang, zloft walnut. MAULER = AA-12 (guns_d aa12, File:AA-12.jpg proportions, muzzle -0.62, butt 0.37): boxy body + vent slats, rails, 20-round drum
+  part 'mag' pivot (0,-0.034,-0.088). hqdetail wraith/rampart/coach/mauler passes off (__none6-9). The AA-12 iron view looks along the long top rail
+  (ironEye uses sightInfo.E from the posts, not anch sightY) - same as the real gun.
 - 1.2.206 TEST: HAWKEYE = AWM .338 (guns_d awm, from specs 1230 mm + File:AWM-338-white.jpg for detail; muzzle -0.803): od chassis with thumbhole, round action,
   rail + skeleton riser, fluted barrel, 3-port brake, folding butt + spacers + ribbed pad, monopod, 5-round mag. LONGHORN = Marlin 336-type lever action
   (guns_d marlin, File:Marlin_336W.png ROT=7.4, 1023 mm across the photo, photo y - 0.046 = game y, muzzle -0.6): NEW hqparts.zloft(g, m, [(z, ytop,

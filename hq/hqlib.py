@@ -436,7 +436,8 @@ def place_marks(gun, groups, _meshes):
             l2, n2, i2, d2 = t2.ray_cast(o, dv, d - 0.0004)
             if l2 is not None: return None
         return loc.x
-    def find(part, side, y0, y1, z0, z1, sizes, want=MARK_OK, py=None, pz=None, tol=0.0007, step=0.003):
+    def find(part, side, y0, y1, z0, z1, sizes, want=None, py=None, pz=None, tol=0.0007, step=0.003):
+        want = want or getattr(gun, 'mark_ok', MARK_OK)
         if part not in trees: return None
         tree, mats = trees[part]
         py = (y0 + y1) / 2 if py is None else py; pz = (z0 + z1) / 2 if pz is None else pz

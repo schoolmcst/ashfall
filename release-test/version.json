@@ -1,10 +1,11 @@
 {
- "version": "1.2.206",
+ "version": "1.2.207",
  "notes": [
-  "BETA: HAWKEYE rebuilt as a real AWM .338 (thumbhole chassis, fluted barrel, three-port brake, folding butt, monopod)",
-  "BETA: LONGHORN rebuilt one to one from a real lever-action rifle (round wood stock and grip, real lever loops, tube magazine, barrel bands, semi-buckhorn sights)",
-  "BETA: BREACHER rebuilt one to one from a real 870 pump gun (round wood stock, grooved forend, knurled magazine cap, vented recoil pad)"
+  "BETA: WRAITH is now a one-to-one Remington 700 (tan H-S stock, round action, bolt, one-piece rail)",
+  "BETA: RAMPART is now a one-to-one Benelli M4 (twin gas pistons, telescoping stock, round rubber grip, ghost rings)",
+  "BETA: COACH is a real side-by-side coach gun (hammers, top tang, rounded walnut, break-open barrels)",
+  "BETA: MAULER is a one-to-one AA-12 (boxy receiver, vent slats, rails, 20-round drum)"
  ],
- "sha256": "4366c06970b30390caabb754905995778a44196cd107903d2d1be2d98ed978ea",
+ "sha256": "e6331677e7712aee6709dadffada150d34effd7d2ad0ad344fba6a21a6f14078",
  "minApp": "1.0.0"
 }
