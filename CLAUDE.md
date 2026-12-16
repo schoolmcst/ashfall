@@ -152,6 +152,16 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.211 TEST (owner: "send it then do the same to the utility as well" = one-to-one models for the equipment). hq/utility.py (bpy venv, HQ2=1
+  $S/runhq.sh hq/utility.py [fn,...]; then hqpack2.py) builds u_frag (M67 63.5 mm egg, band, label ring = anch label [y0,y1,r]), u_stun (M84 hex tube,
+  24 ports, 2 pins), u_m18 (63.5 x 114 mm can; hotbox / skunk / healsmoke / puppet use it with their own top/band/label colours), u_semtex, u_decoy,
+  u_sensor, u_trophy (part 'head' pivot y 0.296 turns), u_knife (229 mm, paracord), u_molotov (glass / fuel / rag / label). fuze() = body + part
+  'spoon' + part 'pin'. partcheck: 0 loose parts on all 9. game/src/utilhq.js (last in build.sh): UT_MODEL / UT_LOOK / UT_BASE, labels drawn on a
+  canvas (utLabelTex, u from atan2), colours convertSRGBToLinear, paint not gv2-patched (moire). updateGrenades wrapper swaps every new grenadesInFlight
+  mesh (utSwap: pin hidden, spoon flies utSpoonFly, molotov flame); utRest lays a slow grenade on its side (offset applied in WORLD space; trophy /
+  sensor stand). tacMesh wrapper = decoy / sensor / trophy models, tacTick turns the trophy head only. utHeldTick (animateViewmodel wrapper): while
+  G.nadeHold the item (pin out) sits in front of a small makeHandR in vmCamera (UT_HOLD per kind). window.UT_GET / UT_MAKE. Tests s_utility (ALL OK),
+  pictures test/_utstudio.js (KINDS, SHOTS, TAG).
 - 1.2.210 PUBLIC (owner said send it) (owner: "make sure all the guns parts are fully attached and real"). hq/seat.py splits every exported part/material into islands
   (shared vertex positions) and joins two when their surfaces cross (BVH overlap), a vertex is within TOL 0.4 mm of the other or inside it;
   the biggest group is the gun. seat(data) moves each loose group with a gap <= SNAP 1.6 mm straight along one axis onto it (+0.3 mm bite);
