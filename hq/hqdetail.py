@@ -70,7 +70,7 @@ def D(*ids):
     return w
 
 # ---------------------------------------------------------------- ARs (shared parts already detailed)
-@D('gale', 'striker', 'sentinel')
+@D('gale', 'striker')
 def _ar(g):
     pass
 
@@ -89,7 +89,7 @@ def _val(g):
     g.lathe('steel', [(-0.487, 0.0075), (-0.49, 0.0075)], y=BORE, seg=18)
 
 # ---------------------------------------------------------------- AUG: rounds stacked inside the clear magazine, cut flash hider
-@D('talon')
+@D('__none19')   # 1.2.210: the 1.2.204 AUG has its own mag rounds + slotted hider; these rounds sat in the old mag
 def _aug(g):
     g.use('mag')
     py, pz = -0.06, 0.04
@@ -108,7 +108,7 @@ def _aug(g):
     pins(g, [(-0.06, -0.06), (-0.1, -0.15)], 0.0152, 0.0026)
 
 # ---------------------------------------------------------------- SCAR-H
-@D('vanguard')
+@D('__none12')
 def _scar(g):
     fh = g.find('metal', (0, BORE + 0.0134, -0.59))
     if fh:
@@ -124,7 +124,7 @@ def _scar(g):
     g.xcyl('steel', 0.004, 0.003, (-0.016, 0.006, 0.255), 18)
 
 # ---------------------------------------------------------------- MK14 chassis: real pockets
-@D('arbiter')
+@D('__none13')
 def _mk14(g):
     ch = g.find('metal', (0, 0.0, -0.3))
     if ch:
@@ -142,7 +142,7 @@ def _mk14(g):
     g.use('mag'); mag_top(g, -0.03, -0.11, r=0.0058, L=0.071, lips=0.0098, m='steel', fwd=0.03); g.use('body')
 
 # ---------------------------------------------------------------- MP5 family
-@D('viper', 'whisper')
+@D('__none20')   # 1.2.210: stale after the 1.2.204 MP5 refit (old pins, deflector, mag top, fake holes in the SD sleeve)
 def _mp5(g):
     sd = g.id == 'whisper'
     cut_into(g, 'metal', (0.012, 0.01, -0.05), lambda g: g.box('poly', (0.006, 0.012, 0.042), (0.0132, 0.01, -0.06), 0))
@@ -164,7 +164,7 @@ def _mp5(g):
     g.ycyl('steel', 0.004, 0.006, (-0.016, 0.002, 0.03), 14)   # selector axle
 
 # ---------------------------------------------------------------- MAC-10
-@D('wasp')
+@D('__none14')
 def _mac(g):
     cut_into(g, 'grey', (0, 0.034, -0.05), lambda g: g.box('poly', (0.004, 0.008, 0.19), (0, 0.034, -0.05), 0))
     screws(g, [(0.02, 0.04), (0.02, -0.16), (-0.016, -0.16), (-0.016, 0.04)], 0.0172, 0.0022)
@@ -179,7 +179,7 @@ def _mac(g):
 # P90 (kestrel): all detail is in guns_c.p90 (1.2.203, traced from a photo)
 
 # ---------------------------------------------------------------- UMP / MP7
-@D('bulwark')
+@D('__none15')
 def _ump(g):
     cut_into(g, 'poly', (0.016, 0.01, -0.05), lambda g: g.box('poly', (0.006, 0.014, 0.05), (0.0172, 0.01, -0.05), 0))
     g.prof('steel', [(-0.025, 0.004), (-0.075, 0.004), (-0.075, 0.016), (-0.025, 0.016)], 0.002, x=0.0158, bevel=0.0003)
@@ -187,7 +187,7 @@ def _ump(g):
     for i in range(5):
         for sx in (-1, 1): g.box('poly', (0.0014, 0.012, 0.004), (sx * 0.0175, -0.006, -0.15 - i * 0.012), 0.0004)   # grip ribs on the forend
     g.use('mag'); mag_top(g, -0.022, -0.1, r=0.0055, L=0.032, lips=0.0105, m='poly', fwd=0.017); g.use('body')
-@D('hornet')
+@D('__none16')
 def _mp7(g):
     cut_into(g, 'poly', (0.015, 0.012, -0.05), lambda g: g.box('poly', (0.006, 0.012, 0.04), (0.0162, 0.012, -0.05), 0))
     pins(g, [(0.0, 0.03), (-0.01, -0.1), (0.016, -0.15)], 0.0162, 0.0024)
@@ -250,7 +250,7 @@ def _r700(g):
     cut_into(g, 'metal', (0.014, 0.022, -0.05), lambda g: g.box('poly', (0.008, 0.012, 0.06), (0.0155, 0.022, -0.04), 0))
     screws(g, [(-0.02, -0.12), (-0.03, 0.05)], 0.0202, 0.0024)
     g.xcyl('steel', 0.0045, 0.004, (-0.021, -0.02, 0.22), 18); g.xcyl('steel', 0.0045, 0.004, (-0.021, -0.03, -0.35), 18)
-@D('warden')
+@D('__none21')   # 1.2.210: stale after the 1.2.204 M82 refit (double flutes and brake cuts, old screws, old mag top)
 def _m82(g):
     up = g.find('grey', (0, 0.0, -0.2))
     if up:
@@ -376,7 +376,7 @@ def _de(g):
     g.prof('steel', [(0.0, 0.004), (0.014, 0.0), (0.014, -0.008), (0.0, -0.004)], 0.003, x=-0.0162, bevel=0.0004)
 
 # ---------------------------------------------------------------- M32: chambers with grenade noses
-@D('thumper')
+@D('__none17')
 def _m32(g):
     g.use('cyl')
     cy = g.find('od', (0, -0.012, -0.065), 'cyl')
@@ -393,7 +393,7 @@ def _m32(g):
     holes_ring(g, g.find('metal', (0, 0.02 + 0.03, -0.415)), -0.42, 0.02, 0.03, 10, 0.002, depth=0.008)
 
 # ---------------------------------------------------------------- RPG: sight and rocket detail
-@D('hellfire')
+@D('__none18')
 def _rpg(g):
     g.use('rocket')
     for k in range(8):
@@ -461,8 +461,8 @@ def _drum(g):
                 a = k / 16 * math.tau
                 g.box('poly', (0.006, 0.0025, 0.004), (math.cos(a) * 0.045, -0.088 + math.sin(a) * 0.045, 0.0275), 0, rz=a)
         g.slots(d, f)
-    g.ycyl('steel', 0.005, 0.012, (0.0, -0.088 + 0.0, 0.034), 16) if False else g.lathe('steel', [(0.036, 0.012), (0.04, 0.012), (0.042, 0.004)], y=-0.088, seg=18)
-    g.prof('steel', [(0.044, -0.096), (0.05, -0.096), (0.05, -0.08), (0.044, -0.08)], 0.004, x=0.0, bevel=0.0004)    # winding key
+    g.ycyl('steel', 0.005, 0.012, (0.0, -0.088 + 0.0, 0.034), 16) if False else g.lathe('steel', [(0.027, 0.012), (0.038, 0.012), (0.041, 0.009), (0.042, 0.004), (0.042, 0.0)], y=-0.088, seg=18)
+    g.prof('steel', [(0.0412, -0.096), (0.048, -0.096), (0.048, -0.08), (0.0412, -0.08)], 0.004, x=0.0, bevel=0.0004)    # winding key
 @D('att_speedloader')
 def _sl(g):
     for k in range(6):

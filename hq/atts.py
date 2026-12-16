@@ -40,8 +40,8 @@ def holo():
     for i, sx in enumerate((-0.007, 0.007)): g.box('rubber', (0.008, 0.004, 0.008), (sx, 0.031, 0.03), 0.0008)
     g.xcyl('metal', 0.008, 0.04, (0, 0.006, 0.03))                                                          # battery cap
     g.box('lens', (0.032, 0.03, 0.001), (0, y, -0.02), 0); g.box('lens', (0.032, 0.03, 0.001), (0, y, 0.008), 0)
-    g.lathe('dot', [(-0.0185, 0.0024), (-0.0178, 0.0024)], y=y, seg=10)
-    g.lathe('dot', [(-0.0185, 0.0105), (-0.0178, 0.0105)], y=y, seg=24, cap=False)   # 65 MOA ring
+    g.lathe('dot', [(-0.0194, 0.0024), (-0.0187, 0.0024)], y=y, seg=10)
+    g.lathe('dot', [(-0.0194, 0.0105), (-0.0187, 0.0105)], y=y, seg=24, cap=False)   # 65 MOA ring
     return g.save()
 def reflex():
     g = Gun('att_reflex'); y = 0.024
@@ -68,13 +68,13 @@ def scope(gid, y, L, ob, oc=0.019, r=0.0152, overlay_rings=True, prism=False):
     if HQ2:   # 1.2.198: a real rubber eyecup (thick wall, flared lip) + flip-open covers hinged to the side
         g.lathe('rubber', [(zr - 0.008, oc + 0.0012), (zr + 0.004, oc + 0.0022), (zr + 0.016, oc + 0.0036), (zr + 0.0195, oc + 0.0034),
                            (zr + 0.0195, oc + 0.0012), (zr + 0.017, oc + 0.0004), (zr + 0.003, oc - 0.0006)], y=y, seg=28, cap=False)
-        for i in range(4): g.lathe('rubber', [(zr - 0.004 + i * 0.0042, oc + 0.0024 + i * 0.0003), (zr - 0.0025 + i * 0.0042, oc + 0.0024 + i * 0.0003)], y=y, seg=28, cap=False)
+        for i, rr in enumerate((0.0018, 0.0021, 0.0025, 0.0031)): g.lathe('rubber', [(zr - 0.004 + i * 0.0042, oc + rr), (zr - 0.0025 + i * 0.0042, oc + rr)], y=y, seg=28, cap=False)   # ribs on the cup
         for (zc, R, sd, dz) in ((zf - 0.003, ob + 0.0015, -1, -1), (zr + 0.0195, oc + 0.0036, 1, 1)):
             cx = sd * (2 * R + 0.004)
             g.lathe('poly', [(zc + 0.0055 * dz, R + 0.0014), (zc + 0.0005 * dz, R + 0.0014), (zc - 0.0005 * dz, R + 0.0004)], x=cx, y=y, seg=26)
             g.lathe('poly', [(zc - 0.0004 * dz, R - 0.003), (zc - 0.0012 * dz, R - 0.003)], x=cx, y=y, seg=22)
-            g.box('poly', (0.006, 0.007, 0.006), (sd * (R + 0.0025), y, zc + 0.002 * dz), 0.001)
-            g.ycyl('steel', 0.0018, 0.009, (sd * (R + 0.0025), y, zc + 0.002 * dz))
+            g.box('poly', (0.008, 0.007, 0.012), (sd * (R + 0.0015), y, zc - 0.005 * dz), 0.001)   # hinge block from the tube to the cover
+            g.ycyl('steel', 0.0018, 0.009, (sd * (R + 0.003), y, zc - 0.002 * dz))
             g.box('poly', (0.005, 0.004, 0.003), (cx + sd * (R + 0.002), y, zc + 0.003 * dz), 0.0008)   # thumb tab
     else: g.lathe('rubber', [(zr + 0.004, oc + 0.001), (zr - 0.008, oc + 0.001)], y=y, seg=28)
     g.lathe('metal', [(-0.012, r + 0.004), (0.012, r + 0.004)], y=y, seg=24)                     # turret saddle

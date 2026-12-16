@@ -7,7 +7,7 @@ import math
 def m4a1():
     g = Gun('marc'); m4_body(g, -0.487, lug=True, carry=False)
     g.anch = dict(hand_r=[0, -0.084, 0.058], hand_l=[0, -0.004, -0.255], len=0.542, muzzleY=BORE, sightY=0.077, railY=0.0375, opticZ=-0.06, adsZ=-0.3,
-                  barrelR=0.0085, underY=BORE - 0.034, underZ=-0.27, laser=[0.036, BORE, -0.29], stockZ=0.06, stockY=0.006, magDir=[0, -1, 0], magReach=0.18, frontPostZ=-0.36)
+                  barrelR=0.0085, underY=BORE - 0.034, underZ=-0.27, laser=[0.036, BORE, -0.29], stockZ=0.06, stockY=0.006, magDir=[0, -1, 0], magReach=0.18, frontPostZ=-0.346)
     return g.save()
 
 def mk18():
@@ -15,7 +15,7 @@ def mk18():
     # the 14.5 in M4A1 that was fitted to File:M4A1_ACOG.jpg; A2 carry handle as in File:CQBR-alone.png.
     g = Gun('striker'); m4_body(g, -0.487 + 0.1067, lug=False, carry=True)
     g.anch = dict(hand_r=[0, -0.084, 0.058], hand_l=[0, -0.004, -0.25], len=0.542 - 0.1067, muzzleY=BORE, sightY=0.077, carryEye=0.077, railY=0.0375, opticZ=-0.06, adsZ=-0.3,
-                  barrelR=0.0085, underY=BORE - 0.034, underZ=-0.26, laser=[0.036, BORE, -0.28], stockZ=0.06, stockY=0.006, magDir=[0, -1, 0], magReach=0.18, frontPostZ=-0.36)
+                  barrelR=0.0085, underY=BORE - 0.034, underZ=-0.26, laser=[0.036, BORE, -0.28], stockZ=0.06, stockY=0.006, magDir=[0, -1, 0], magReach=0.18, frontPostZ=-0.346)
     return g.save()
 
 def m16a4():
@@ -23,7 +23,7 @@ def m16a4():
     # KAC M5 rifle-length rail, A2 fixed stock; 1003 mm overall.
     g = Gun('gale'); m4_body(g, -0.487 - 0.1397, lug=True, carry=False, hg_end=-0.463, stock='a2')
     g.anch = dict(hand_r=[0, -0.084, 0.058], hand_l=[0, -0.004, -0.3], len=0.542 + 0.1397, muzzleY=BORE, sightY=0.077, railY=0.0375, opticZ=-0.06, adsZ=-0.3,
-                  barrelR=0.0085, underY=BORE - 0.034, underZ=-0.33, laser=[0.036, BORE, -0.36], stockZ=0.062, stockY=0.0, magDir=[0, -1, 0], magReach=0.18, frontPostZ=-0.493)
+                  barrelR=0.0085, underY=BORE - 0.034, underZ=-0.33, laser=[0.036, BORE, -0.36], stockZ=0.062, stockY=0.0, magDir=[0, -1, 0], magReach=0.18, frontPostZ=-0.479)
     return g.save()
 
 def m4_body(g, muzzle, lug=True, carry=False, hg_end=-0.33, stock='m4'):
@@ -51,14 +51,14 @@ def m4_body(g, muzzle, lug=True, carry=False, hg_end=-0.33, stock='m4'):
     g.prof('metal', [(-0.333 + dz, 0.002), (-0.333 + dz, 0.026), (-0.343 + dz, 0.062), (-0.349 + dz, 0.062), (-0.359 + dz, 0.026), (-0.359 + dz, 0.002)], 0.016, bevel=0.0012)
     g.lathe('metal', [(-0.331 + dz, 0.012), (-0.361 + dz, 0.012)], y=BORE, seg=18)
     g.prof('metal', [(-0.343 + dz, 0.062), (-0.349 + dz, 0.062), (-0.349 + dz, 0.072), (-0.343 + dz, 0.072)], 0.012, bevel=0.0006)
-    g.box('steel', (0.002, 0.012, 0.002), (0, 0.0705 if carry else 0.078, -0.360 + dz), 0.0002)   # post (top level with the carry handle aperture)
+    g.box('steel', (0.002, 0.014, 0.002), (0, 0.0695 if carry else 0.077, -0.346 + dz), 0.0002)   # post (in the tower, between the ears) (top level with the carry handle aperture)
     if HQ2:
         for sx in (-1, 1): g.prof('metal', [(-0.340 + dz, 0.062), (-0.352 + dz, 0.062), (-0.351 + dz, 0.083), (-0.341 + dz, 0.083)], 0.0022, x=sx * 0.0072, bevel=0.0005)   # post ears
         g.prof('metal', [(-0.342 + dz, 0.062), (-0.350 + dz, 0.062), (-0.350 + dz, 0.066), (-0.342 + dz, 0.066)], 0.017, bevel=0.0005)   # detent plate
-        g.xcyl('steel', 0.0016, 0.019, (0, 0.022, -0.352 + dz), 12); g.xcyl('steel', 0.0016, 0.019, (0, 0.022, -0.368 + dz), 12)   # taper pins
+        g.xcyl('steel', 0.0016, 0.019, (0, 0.016, -0.338 + dz), 12); g.xcyl('steel', 0.0016, 0.019, (0, 0.016, -0.354 + dz), 12)   # taper pins
         g.prof('steel', [(-0.342 + dz, -0.004), (-0.350 + dz, -0.004), (-0.350 + dz, -0.018), (-0.342 + dz, -0.018)], 0.003, bevel=0.0005)  # sling swivel
         g.prof('metal', fillet([(-0.339 + dz, 0.004), (-0.353 + dz, 0.004), (-0.352 + dz, -0.006), (-0.340 + dz, -0.006)], 0.002, 2), 0.009, bevel=0.0006)   # swivel lug under the base
-        g.tube('steel', 0.0015, -0.353 + dz, -0.367 + dz, y=-0.017, seg=10)
+        g.tube('steel', 0.0015, -0.341 + dz, -0.351 + dz, y=-0.0165, seg=10)
     if lug: g.box('steel', (0.006, 0.004, 0.012), (0, 0.004, -0.386 + dz), 0.0006)           # bayonet lug
     birdcage(g, muzzle)
     if stock == 'a2':   # A2 fixed stock (M16A4): ribbed butt plate with the trap door, sling swivel, stock screw
@@ -74,8 +74,8 @@ def m4_body(g, muzzle, lug=True, carry=False, hg_end=-0.33, stock='m4'):
             g.slots(st, lambda g: [g.prof('poly', [(0.075, -0.0125), (0.302, -0.0125), (0.302, -0.0137), (0.075, -0.0137)], 0.0012, x=sx * 0.018) for sx in (-1, 1)])
         g.prof('steel', fillet([(0.278, -0.08), (0.294, -0.084), (0.294, -0.09), (0.278, -0.086)], 0.0015, 2), 0.006, bevel=0.0005)   # swivel base
         g.lathe('steel', [(0.0, 0.0105), (0.0, 0.0125), (0.003, 0.0125), (0.003, 0.0105), (0.0, 0.0105)], seg=20, cap=False) if False else None
-        sw = g.prof('steel', [(0.272, -0.089), (0.3, -0.093), (0.3, -0.103), (0.272, -0.099)], 0.003, bevel=0.0006)       # swivel loop
-        if HQ2: g.slots(sw, lambda g: g.prof('poly', fillet([(0.276, -0.0915), (0.296, -0.0945), (0.296, -0.1005), (0.276, -0.0975)], 0.0015, 2), 0.01))
+        sw = g.prof('steel', [(0.272, -0.0845), (0.3, -0.0885), (0.3, -0.0985), (0.272, -0.0945)], 0.003, bevel=0.0006)       # swivel loop
+        if HQ2: g.slots(sw, lambda g: g.prof('poly', fillet([(0.278, -0.0875), (0.296, -0.0905), (0.296, -0.0965), (0.278, -0.0935)], 0.0015, 2), 0.01))
     else:
         # buffer tube + M4 collapsible stock
         g.tube('metal', 0.0145, 0.06, 0.25, y=0.006, seg=20)
@@ -286,8 +286,8 @@ def glock(gid='sidearm', auto=False):
     g.prof('poly', T(fillet([(-0.0055, -0.019), (-0.0175, -0.0195), (-0.0178, -0.0295), (-0.0065, -0.0295)], 0.0012, 2)), 0.004, x=0.0122, bevel=0.0006)   # mag catch
     # slide (moves)
     g.use('slide', (0, 0, 0))
-    sl = g.prof('metal', T([(0.0424, 0.0107), (0.0424, 0.0279), (0.0405, 0.0298), (0.039, 0.0303), (-0.1394, 0.0303), (-0.1436, 0.0289), (-0.1458, 0.0262),
-                            (-0.146, 0.0123), (-0.1451, 0.0107)]), 0.0255, bevel=0.0012, segs=2)
+    sl = g.prof('metal', T([(0.0424, 0.0093), (0.0424, 0.0279), (0.0405, 0.0298), (0.039, 0.0303), (-0.1394, 0.0303), (-0.1436, 0.0289), (-0.1458, 0.0262),
+                            (-0.146, 0.0123), (-0.1451, 0.0093)]), 0.0255, bevel=0.0012, segs=2)   # rides on the frame rails
     def serr(g):
         for sx in (-1, 1):
             g.box('poly', (0.006, 0.006, 0.2), (sx * 0.0128, 0.0303 + DY, -0.05), 0, rz=0.785)          # Glock top chamfers

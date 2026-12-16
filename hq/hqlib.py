@@ -403,6 +403,13 @@ def save2(gun, groups, dg, preview):
         tris += len(idx) // 3
         data['parts'].setdefault(part, {})[m] = {'p': pos, 'n': nor, 'g': gw, 'i': idx}
     data['tris'] = tris
+    if os.environ.get('SEAT') != '0':   # 1.2.210: close small fit gaps so no piece floats (hq/seat.py)
+        try:
+            import sys as _s; _d = os.path.dirname(os.path.abspath(OUT2))
+            if _d not in _s.path: _s.path.insert(0, _d)
+            import seat; lg = []; n = seat.seat(data, log=lg)
+            if n: print('HQ2 seat', gun.id, n, 'pieces', lg[:12])
+        except Exception as e: print('SEAT FAIL', gun.id, e)
     if gun.anch.get('len') and not gun.id.startswith('att_'):
         try: data['marks'] = place_marks(gun, groups, meshes)
         except Exception as e: print('MARKS FAIL', gun.id, e)

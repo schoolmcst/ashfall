@@ -1,8 +1,11 @@
 {
- "version": "1.2.209",
+ "version": "1.2.213",
  "notes": [
-  "BETA: LAST TOKE DUOS / SQUADS online: a downed player no longer gets up by themselves when a squadmate just stands next to them; the squadmate has to hold USE"
+  "BETA: bots and other players now pull the pin and wind up before they throw - you hear the ping and see it coming",
+  "BETA: THROW BACK - press USE on an enemy grenade lying near you to throw it back",
+  "BETA: the sticky grenade blinks and beeps, the decoy and motion sensor click on, the trophy head turns, the knife spins in your fingers",
+  "BETA: a quick tap still shows the pin coming out; pulled pins land on the ground; cooking a frag ticks and the controller rumbles faster"
  ],
- "sha256": "ebfc5a98ec5cdca89b6702fedeb001db8e1fde9cce194261e57ef9650d5731f0",
+ "sha256": "ec54002d22be98fd8e092beed075b01b4034627740eb6bbb1b2f62c26712123b",
  "minApp": "1.0.0"
 }

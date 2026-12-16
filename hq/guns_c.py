@@ -61,7 +61,7 @@ def mp5(gid='viper', sd=False):
         g.prof('poly', [(-0.034, -0.0145), (-0.051, -0.006), (-0.0535, -0.0085), (-0.036, -0.021)], 0.0028, x=sx * 0.0182, bevel=0.0006)
         g.xcyl('steel', 0.0028, 0.0012, (sx * 0.0158, -0.031, -0.077), 14)                    # front housing pin
         g.xcyl('steel', 0.0028, 0.0012, (sx * 0.0158, -0.004, 0.067), 14)                     # rear (stock) pin
-        g.xcyl('steel', 0.0022, 0.001, (sx * 0.0158, -0.025, 0.03), 12)                       # trigger group pin
+        g.xcyl('steel', 0.0022, 0.001, (sx * 0.0147, -0.025, 0.03), 12)                       # trigger group pin
     g.prof('steel', [(-0.0855, -0.0418), (-0.0872, -0.0418), (-0.0905, -0.059), (-0.0888, -0.0598)], 0.011, bevel=0.0007)   # paddle release
     g.xcyl('poly', 0.0042, 0.003, (0.0155, -0.031, -0.0935), 16)                                 # push-button release (right)
     g.prof('metal', [(-0.1335, -0.0418), (-0.1335, -0.046), (-0.0875, -0.046), (-0.0875, -0.0418)], 0.0272, bevel=0.0008)  # magwell lip
@@ -123,21 +123,53 @@ def mp5(gid='viper', sd=False):
     return g.save()
 
 def mac10():
-    g = Gun('wasp')
-    g.prof('grey', [(0.07, 0.034), (0.07, -0.028), (-0.19, -0.028), (-0.19, 0.034)], 0.034, bevel=0.0025)
-    g.prof('grey', [(-0.065, -0.026), (-0.07, -0.13), (-0.02, -0.13), (-0.015, -0.026)], 0.03, bevel=0.003, segs=3)      # grip (mag inside)
-    g.prof('grey', [(-0.015, -0.03), (0.035, -0.03), (0.04, -0.05), (-0.01, -0.06), (-0.012, -0.044)], 0.008, bevel=0.0008)  # guard
-    g.prof('steel', [(0.0, -0.028), (-0.002, -0.044), (0.004, -0.045), (0.006, -0.03)], 0.004, bevel=0.0004)
-    g.ycyl('steel', 0.0055, 0.014, (0, 0.042, -0.02))                                                # cocking knob
-    g.prism('steel', [(-0.0015, 0.0), (0.0015, 0.0), (0.0015, 0.004), (-0.0015, 0.004)], -0.15, 0.05, 0.0004, y=0.034)   # cocking slot
-    g.lathe('steel', [(-0.19, 0.012), (-0.25, 0.012), (-0.25, 0.009)], y=BORE + 0.004, seg=16)          # threaded barrel
-    for i in range(6): g.lathe('metal', [(-0.2 - i * 0.008, 0.0128), (-0.203 - i * 0.008, 0.0128)], y=BORE + 0.004, seg=16)
-    g.prof('rubber', [(-0.175, -0.028), (-0.19, -0.028), (-0.2, -0.05), (-0.18, -0.052)], 0.03, bevel=0.002)   # front strap
-    for yy in (0.02, -0.016): g.tube('steel', 0.004, 0.07, 0.16, x=0.0, y=yy, seg=10)                 # collapsed wire stock
-    g.prof('steel', [(0.155, 0.026), (0.165, 0.026), (0.165, -0.034), (0.155, -0.034)], 0.03, bevel=0.002)
-    g.use('irons'); g.box('metal', (0.014, 0.012, 0.01), (0, 0.04, 0.06), 0.0008); g.box('metal', (0.004, 0.012, 0.006), (0, 0.04, -0.18), 0.0005); g.use('body')
-    g.use('mag', (0, -0.13, -0.042)); g.prof('metal', [(-0.042 + 0.022, -0.13 + 0.004), (-0.042 - 0.022, -0.13 + 0.004), (-0.042 - 0.024, -0.13 - 0.02), (-0.042 + 0.024, -0.13 - 0.02)], 0.026, bevel=0.0015); g.use('body')
-    g.anch = A(hand_r=[0, -0.06, -0.035], hand_l=[0, -0.006, -0.17], len=0.25, sightY=0.046, railY=0.034, opticZ=-0.06, barrelR=0.012, underY=-0.028, underZ=-0.15, laser=[0.022, 0.0, -0.16], stockZ=0.07, magStyle='grip', magReach=0.05)
+    """MAC-10 (.45) from published sizes: receiver 267 mm, 146 mm barrel + threaded tip, 30-round mag through the grip.
+    Pressed steel box with its seams, cocking knob on top in a slot (notched for the sight line), rear aperture + guarded
+    front post, trigger guard IN FRONT of the grip with the sliding safety, rotary selector, retracted wire stock, front strap."""
+    g = Gun('wasp'); M = 'metal'
+    up = g.prof(M, fillet([(0.068, 0.034), (-0.192, 0.034), (-0.196, 0.028), (-0.196, -0.004), (0.068, -0.004)], 0.003, 2), 0.05, bevel=0.0022)
+    lo = g.prof(M, fillet([(0.064, -0.002), (-0.19, -0.002), (-0.19, -0.03), (-0.072, -0.03), (-0.064, -0.027), (0.0, -0.027), (0.064, -0.02)], 0.003, 2), 0.047, bevel=0.002)
+    if HQ2:
+        g.slots(up, lambda g: [g.box('poly', (0.0042, 0.012, 0.17), (0, 0.036, -0.075), 0.0005),
+                               g.box('poly', (0.012, 0.012, 0.012), (0, 0.036, -0.155), 0.0005)])          # cocking slot + its notch
+        g.slots(lo, lambda g: [g.box('poly', (0.06, 0.0012, 0.25), (0, -0.0035, -0.06), 0)])                # upper / lower seam
+    for sx in (-1, 1):
+        for z in (0.05, -0.17): g.screw(sx * 0.025, 0.014, z, 0.0022)
+        g.xcyl('steel', 0.0028, 0.05, (0, -0.016, 0.04), 12)
+    g.ycyl('steel', 0.0062, 0.016, (0, 0.044, -0.04))                                   # cocking knob
+    g.ycyl('steel', 0.0028, 0.008, (0, 0.036, -0.04))
+    # grip (part of the lower: a squared tube the magazine goes up through)
+    grip_loft(g, M, (-0.058, -0.026), 4, 0.1, lambda u: 0.047, lambda u: bump(u, 0.03, 0.012, 0.0018) + bump(u, 0.06, 0.012, 0.0018), lambda u: 0.034, -0.026, sq=4.0, cavity=0.0)
+    for k in range(5): g.box('rubber', (0.0352, 0.0026, 0.03), (0, -0.05 - k * 0.012, -0.034 + k * 0.0008), 0.0008)   # grip panel ribs
+    # trigger guard in front of the grip, trigger, sliding safety, selector
+    tg = g.prof(M, fillet([(-0.058, -0.028), (-0.058, -0.058), (-0.1, -0.058), (-0.112, -0.046), (-0.112, -0.028)], 0.004, 3), 0.012, bevel=0.0012)
+    if HQ2: g.slots(tg, lambda g: g.prof('poly', fillet([(-0.063, -0.031), (-0.063, -0.052), (-0.098, -0.052), (-0.106, -0.043), (-0.106, -0.031)], 0.004, 3), 0.03))
+    g.prof('steel', fillet([(-0.07, -0.028), (-0.074, -0.045), (-0.068, -0.05), (-0.064, -0.03)], 0.0012, 2), 0.005, bevel=0.0004)
+    g.prof('steel', [(-0.098, -0.031), (-0.108, -0.031), (-0.108, -0.036), (-0.098, -0.036)], 0.01, bevel=0.0006)
+    g.xcyl('steel', 0.006, 0.004, (-0.026, -0.015, -0.078), 16); g.box('steel', (0.003, 0.004, 0.014), (-0.0285, -0.015, -0.082), 0.0005)
+    # threaded barrel stub, front strap loop, wire stock retracted along the sides, butt plate
+    b = g.lathe('steel', [(-0.192, 0.0106), (-0.236, 0.0106), (-0.24, 0.009)], y=BORE + 0.004, seg=20)
+    for i in range(11): g.lathe('steel', [(-0.2 - i * 0.0032, 0.0106), (-0.2008 - i * 0.0032, 0.0118), (-0.2018 - i * 0.0032, 0.0118), (-0.2026 - i * 0.0032, 0.0106)], y=BORE + 0.004, seg=20)
+    if HQ2: g.bore(b, -0.24, 0.0058, 0.03, y=BORE + 0.004)
+    st = g.prof('rubber', fillet([(-0.168, -0.03), (-0.19, -0.03), (-0.198, -0.052), (-0.17, -0.058)], 0.004, 2), 0.026, bevel=0.002)
+    if HQ2: g.slots(st, lambda g: g.prof('poly', fillet([(-0.172, -0.036), (-0.186, -0.036), (-0.191, -0.048), (-0.174, -0.051)], 0.003, 2), 0.04))
+    for sx in (-1, 1): g.tube('steel', 0.0035, 0.07, -0.1, x=sx * 0.0265, y=-0.024, seg=10)
+    g.prof('steel', fillet([(0.068, 0.02), (0.082, 0.02), (0.082, -0.036), (0.068, -0.036)], 0.003, 2), 0.06, bevel=0.0015)
+    g.box('rubber', (0.05, 0.05, 0.004), (0, -0.008, 0.084), 0.0015)
+    # irons: rear aperture block, front post between two guards
+    g.use('irons')
+    g.prof(M, fillet([(0.06, 0.034), (0.04, 0.034), (0.042, 0.05), (0.058, 0.05)], 0.0015, 2), 0.014, bevel=0.0008)
+    g.xcyl('poly', 0.0015, 0.02, (0, 0.046, 0.05), 12)
+    for sx in (-1, 1): g.prof(M, [(-0.172, 0.034), (-0.186, 0.034), (-0.184, 0.052), (-0.174, 0.052)], 0.0025, x=sx * 0.0075, bevel=0.0004)
+    g.box('steel', (0.0022, 0.014, 0.003), (0, 0.042, -0.18), 0.0002)
+    g.use('body')
+    # 30-round .45 magazine: base out of the grip bottom
+    g.use('mag', (0, -0.126, -0.034))
+    g.prof(M, [(-0.034 + 0.02, -0.126 + 0.03), (-0.034 - 0.02, -0.126 + 0.03), (-0.034 - 0.021, -0.126 - 0.046), (-0.034 + 0.021, -0.126 - 0.046)], 0.03, bevel=0.0015)
+    g.prof('steel', [(-0.034 + 0.023, -0.126 - 0.044), (-0.034 - 0.024, -0.126 - 0.044), (-0.034 - 0.024, -0.126 - 0.051), (-0.034 + 0.023, -0.126 - 0.051)], 0.033, bevel=0.0012)
+    g.use('body')
+    g.mark_ok = {'metal', 'steel'}
+    g.anch = A(hand_r=[0, -0.06, -0.035], hand_l=[0, -0.04, -0.18], len=0.24, sightY=0.046, railY=0.034, opticZ=-0.06, barrelR=0.0112, underY=-0.03, underZ=-0.15, laser=[0.026, 0.0, -0.16], stockZ=0.07, magStyle='grip', magReach=0.05)
     return g.save()
 
 def p90():
@@ -186,7 +218,7 @@ def p90():
     g.xcyl('poly', 0.0085, 0.044, (0, -0.0455, -0.096), 24)
     g.screw(0.0, -0.0455, -0.096, 0.0016) if False else None
     # hex screws through the shell (positions from the photo)
-    for y, z, xs in ((0.023, 0.22, 0.027), (0.028, 0.16, 0.027), (-0.046, 0.114, 0.027), (-0.053, 0.187, 0.027), (-0.067, 0.032, 0.02), (-0.062, -0.027, 0.02), (-0.016, -0.047, 0.02), (-0.067, -0.121, 0.02), (-0.015, -0.162, 0.02), (-0.017, -0.209, 0.02), (0.073, -0.107, 0.02), (0.073, -0.167, 0.02)):
+    for y, z, xs in ((0.023, 0.22, 0.0252), (0.028, 0.16, 0.0252), (-0.046, 0.114, 0.027), (-0.053, 0.187, 0.027), (-0.067, 0.032, 0.02), (-0.062, -0.027, 0.02), (-0.016, -0.047, 0.02), (-0.067, -0.121, 0.02), (-0.015, -0.162, 0.02), (-0.017, -0.209, 0.02), (0.073, -0.107, 0.02), (0.073, -0.167, 0.02)):
         for sx in (-1, 1): g.lathe('steel', [(z + 0.0035, 0.0), (z + 0.0035, 0.0) ], x=0, y=0, seg=6) if False else g.xcyl('steel', 0.0032, 0.0016, (sx * xs, y, z), 6)
     # magazine: clear body, black end caps, 50 rounds lying across in two staggered rows
     g.use('mag', (0, 0.035, -0.05))
@@ -197,45 +229,119 @@ def p90():
     for row in range(2):
         for i in range(25):
             z = 0.058 - i * 0.0092 - row * 0.0046
-            if HQ2: g.xcyl('brass', 0.0039, 0.026, (-0.0045, 0.0315 + row * 0.0075, z), 12); g.xcyl('steel', 0.0028, 0.012, (0.015, 0.0315 + row * 0.0075, z), 10)
+            if HQ2: g.xcyl('brass', 0.0039, 0.026, (-0.0045, 0.0313 + row * 0.0062, z), 12); g.xcyl('steel', 0.0028, 0.012, (0.0142, 0.0313 + row * 0.0062, z), 10)   # rows touch, bullet seated in the case
     if not HQ2: g.prism('brass', [(-0.02, 0.006), (0.02, 0.006), (0.02, 0.022), (-0.02, 0.022)], -0.165, 0.06, 0.0005, y=0.022)
     g.use('body')
     g.anch = A(hand_r=[0, -0.05, -0.062], hand_l=[0, -0.036, -0.188], len=0.26, sightY=0.12, railY=0.1088, opticZ=-0.145, barrelR=0.0098, underY=-0.05, underZ=-0.19, laser=[0.026, -0.005, -0.19], stockZ=0.24, magStyle='top', magDir=[0, 1, 0], magReach=0.2, bull=1)
     return g.save()
 
 def ump45():
-    g = Gun('bulwark')
-    g.prof('poly', [(0.06, 0.03), (0.06, -0.026), (-0.04, -0.026), (-0.09, -0.03), (-0.22, -0.02), (-0.24, 0.0), (-0.235, 0.03)], 0.034, bevel=0.003)
-    g.rail(0.05, -0.22, 0.03, m='metal')
-    g.rail(-0.12, -0.22, 0.0, m='metal', x=0.017, side=1); g.rail(-0.12, -0.22, 0.0, m='metal', x=-0.017, side=-1)
-    g.prof('poly', [(-0.0, -0.024), (0.04, -0.024), (0.068, -0.108), (0.06, -0.118), (0.036, -0.12), (0.02, -0.07), (0.004, -0.05), (-0.05, -0.05), (-0.052, -0.026)], 0.027, bevel=0.003, segs=3)
-    g.prof('steel', [(-0.022, -0.026), (-0.024, -0.044), (-0.019, -0.045), (-0.016, -0.028)], 0.004, bevel=0.0004)
-    g.tube('poly', 0.008, -0.12, -0.2, y=0.034, seg=12); g.box('steel', (0.008, 0.01, 0.008), (-0.02, 0.04, -0.17), 0.001)
-    barrel(g, -0.235, -0.27, r=0.009)
-    # side-folding skeleton stock
-    g.prof('poly', [(0.06, 0.024), (0.27, 0.024), (0.275, -0.07), (0.26, -0.072), (0.255, -0.01), (0.2, 0.004), (0.06, 0.006)], 0.022, bevel=0.003, segs=3)
-    g.prof('poly', [(0.12, -0.008), (0.25, -0.02), (0.26, -0.03), (0.12, -0.022)], 0.02, bevel=0.002)
-    g.use('irons'); g.prof('metal', [(0.05, 0.039), (0.03, 0.039), (0.03, 0.054), (0.05, 0.054)], 0.016, bevel=0.0008)
-    g.lathe('metal', [(-0.205, 0.012), (-0.215, 0.012)], y=0.05, seg=16); g.box('steel', (0.002, 0.01, 0.002), (0, 0.048, -0.21), 0.0002); g.use('body')
-    straight_mag(g, (0, -0.026, -0.1), L=0.11, w=0.026, d=0.036)
-    g.anch = A(hand_r=[0, -0.078, 0.046], hand_l=[0, -0.014, -0.17], len=0.27, sightY=0.05, railY=0.039, opticZ=-0.05, barrelR=0.009, underY=-0.025, underZ=-0.18, laser=[0.026, 0.0, -0.2], stockZ=0.06, magReach=0.1)
+    """HK UMP45 from published sizes: 450 mm folded (receiver hinge 0.15 to muzzle -0.3), 200 mm barrel, stock out to 0.36.
+    Polymer receiver with rails on top, both sides and under the front, left cocking handle in its slot, big trigger guard,
+    grip with finger swells + stippling, ambi selector, paddle mag catch, hooded front sight and drum rear, 25-round smoked mag,
+    side-folding skeleton stock (out) with its hinge and rubber pad."""
+    g = Gun('bulwark'); P = 'poly'
+    rc = g.prof(P, fillet([(0.15, 0.03), (-0.262, 0.03), (-0.272, 0.018), (-0.272, -0.012), (-0.262, -0.024), (-0.13, -0.026), (-0.124, -0.034),
+                           (-0.058, -0.034), (-0.052, -0.026), (0.07, -0.024), (0.15, -0.008)], 0.004, 3), 0.046, bevel=0.003, segs=3)
+    if HQ2:
+        def rcut(g):
+            for sx in (-1, 1):
+                g.box('poly', (0.006, 0.008, 0.085), (sx * 0.024, 0.018, -0.16 if sx < 0 else -0.05), 0.001)       # cocking slot (left) / side recess
+                for i in range(6): g.box('poly', (0.004, 0.012, 0.006), (sx * 0.0235, -0.012, -0.142 - i * 0.012), 0.0008)   # forend grip grooves
+            g.box('poly', (0.06, 0.0012, 0.2), (0, 0.004, 0.04), 0)                                                    # receiver seam
+        g.slots(rc, rcut)
+    g.rail(0.13, -0.262, 0.03, m='metal')
+    g.rail(-0.2, -0.262, 0.002, m='metal', x=0.023, side=1); g.rail(-0.2, -0.262, 0.002, m='metal', x=-0.023, side=-1)
+    g.rail(-0.15, -0.255, -0.026, m='metal', side=2)
+    for z, y in ((0.1, -0.006), (0.04, -0.012), (-0.03, -0.01), (-0.24, 0.004)): g.xcyl('steel', 0.0028, 0.048, (0, y, z), 12)
+    # cocking handle on the left, angled up, in its slot
+    g.tube('steel', 0.0035, -0.12, -0.2, x=-0.022, y=0.018, seg=10)
+    g.prof(P, fillet([(-0.192, 0.014), (-0.206, 0.014), (-0.212, 0.03), (-0.2, 0.034)], 0.002, 2), 0.012, x=-0.03, bevel=0.0015)
+    # grip, trigger guard, trigger, selector, mag catch
+    grip_loft(g, P, (0.006, -0.024), 18, 0.1, lambda u: 0.046 + bump(u, 0.055, 0.02, 0.002),
+              lambda u: bump(u, 0.025, 0.009, 0.0028) - bump(u, 0.046, 0.008, 0.004) + bump(u, 0.068, 0.01, 0.0024), lambda u: 0.031, -0.024, checker=(0.015, 0.09, 0.0036, 0.0008), cavity=0.012)
+    tg = g.prof(P, fillet([(0.006, -0.026), (0.004, -0.058), (-0.046, -0.06), (-0.056, -0.048), (-0.058, -0.03)], 0.005, 3), 0.014, bevel=0.0015)
+    if HQ2: g.slots(tg, lambda g: g.prof('poly', fillet([(0.0, -0.03), (-0.002, -0.052), (-0.042, -0.053), (-0.05, -0.044), (-0.051, -0.03)], 0.005, 3), 0.03))
+    g.prof('steel', fillet([(-0.014, -0.026), (-0.018, -0.044), (-0.012, -0.049), (-0.008, -0.028)], 0.0012, 2), 0.005, bevel=0.0004)
+    for sx in (-1, 1): g.prof('steel', fillet([(0.026, -0.004), (0.046, -0.012), (0.044, -0.017), (0.024, -0.01)], 0.0015, 2), 0.003, x=sx * 0.0245, bevel=0.0004)
+    g.prof(P, fillet([(-0.052, -0.034), (-0.06, -0.034), (-0.062, -0.048), (-0.054, -0.05)], 0.0015, 2), 0.02, bevel=0.0008)
+    barrel(g, -0.25, -0.3, r=0.0085)
+    g.lathe('metal', [(-0.284, 0.0112), (-0.3, 0.0112), (-0.302, 0.0095)], y=BORE, seg=22)                      # thread protector
+    # side-folding skeleton stock (out): hinge block, two struts, butt with window, rubber pad
+    g.prof(P, fillet([(0.145, 0.03), (0.17, 0.03), (0.17, -0.012), (0.145, -0.012)], 0.003, 2), 0.05, bevel=0.002)
+    g.ycyl('steel', 0.0045, 0.042, (0, 0.009, 0.158))
+    st = g.prof(P, fillet([(0.168, 0.026), (0.348, 0.028), (0.352, -0.086), (0.336, -0.09), (0.31, -0.03), (0.2, -0.012), (0.168, -0.008)], 0.005, 3), 0.026, bevel=0.003, segs=3)
+    if HQ2:
+        g.slots(st, lambda g: [g.prof('poly', fillet([(0.19, 0.014), (0.3, 0.016), (0.31, -0.006), (0.29, -0.016), (0.2, 0.002)], 0.005, 3), 0.05),
+                               g.prof('poly', fillet([(0.322, 0.014), (0.338, 0.016), (0.338, -0.06), (0.326, -0.04)], 0.004, 3), 0.05)])
+    g.prof('rubber', fillet([(0.348, 0.03), (0.362, 0.03), (0.362, -0.092), (0.35, -0.092)], 0.004, 2), 0.03, bevel=0.003)
+    # irons: hooded front post, rotary drum rear on the rail
+    g.use('irons')
+    g.prof('metal', fillet([(-0.236, 0.039), (-0.254, 0.039), (-0.252, 0.046), (-0.238, 0.046)], 0.002, 2), 0.016, bevel=0.0008)
+    ho = g.lathe('metal', [(-0.24, 0.0115), (-0.252, 0.0115)], y=0.0545, seg=26)
+    if HQ2: g.slots(ho, lambda g: g.lathe('poly', [(-0.236, 0.0092), (-0.256, 0.0092)], y=0.0545, seg=26))
+    g.box('steel', (0.0022, 0.012, 0.003), (0, 0.05, -0.246), 0.0002)
+    g.prof('metal', fillet([(0.124, 0.039), (0.1, 0.039), (0.102, 0.046), (0.122, 0.046)], 0.002, 2), 0.02, bevel=0.0008)
+    dr = g.xcyl('metal', 0.0105, 0.016, (0, 0.0545, 0.112), 24)
+    if HQ2: g.slots(dr, lambda g: g.tube('poly', 0.0014, 0.1, 0.124, y=0.0545, seg=10))
+    g.use('body')
+    # 25-round .45 magazine (smoked polymer), ribs, base, top round
+    piv = (0, -0.034, -0.091); g.use('mag', piv); py, pz = piv[1], piv[2]
+    g.prof(P, [(pz + z, py + y) for z, y in [(0.031, 0.006), (-0.031, 0.006), (-0.034, -0.124), (0.029, -0.124)]], 0.026, bevel=0.0018)
+    for k in range(5): g.box(P, (0.0274, 0.0024, 0.05), (0, py - 0.022 - k * 0.022, pz - 0.001 - k * 0.0005), 0.0006)
+    g.prof(P, [(pz + 0.032, py - 0.122), (pz - 0.036, py - 0.122), (pz - 0.037, py - 0.132), (pz + 0.033, py - 0.132)], 0.03, bevel=0.0015)
+    if HQ2:
+        g.lathe('brass', [(pz + 0.022, 0.0057), (pz - 0.004, 0.006), (pz - 0.01, 0.0045)], y=py + 0.012, seg=16)
+        g.lathe('steel', [(pz - 0.01, 0.0045), (pz - 0.016, 0.0034)], y=py + 0.012, seg=14)
+    g.use('body')
+    g.anch = A(hand_r=[0, -0.078, 0.046], hand_l=[0, -0.03, -0.18], len=0.302, sightY=0.0545, railY=0.0394, opticZ=-0.05, barrelR=0.0095, underY=-0.035, underZ=-0.2, laser=[0.03, 0.002, -0.22], stockZ=0.15, magReach=0.13)
     return g.save()
 
 def mp7():
-    g = Gun('hornet')
-    g.prof('poly', [(0.05, 0.032), (0.05, -0.02), (-0.03, -0.024), (-0.17, -0.022), (-0.185, 0.0), (-0.18, 0.032)], 0.032, bevel=0.003)
-    g.rail(0.045, -0.175, 0.032, m='metal')
-    g.prof('poly', [(-0.065, -0.022), (-0.07, -0.12), (-0.02, -0.122), (-0.018, -0.022)], 0.028, bevel=0.003, segs=3)   # grip / magwell
-    g.prof('poly', [(-0.018, -0.026), (0.03, -0.026), (0.035, -0.045), (-0.006, -0.055), (-0.01, -0.038)], 0.008, bevel=0.0008)
-    g.prof('steel', [(0.0, -0.024), (-0.002, -0.04), (0.004, -0.041), (0.006, -0.026)], 0.004, bevel=0.0004)
-    g.prof('poly', [(-0.13, -0.022), (-0.15, -0.022), (-0.155, -0.075), (-0.138, -0.078)], 0.018, bevel=0.003, segs=3)   # folding foregrip
-    barrel(g, -0.18, -0.215, r=0.0075)
-    for sx in (-0.012, 0.012): g.prism('steel', [(-0.002, -0.004), (0.002, -0.004), (0.002, 0.004), (-0.002, 0.004)], 0.05, 0.16, 0.0006, x=sx, y=0.008)
-    g.prof('poly', [(0.15, 0.022), (0.168, 0.022), (0.17, -0.05), (0.152, -0.05)], 0.034, bevel=0.003)
-    g.prism('steel', [(-0.012, 0.0), (0.012, 0.0), (0.012, 0.005), (-0.012, 0.005)], 0.05, 0.065, 0.0008, y=0.03)        # charging handle
-    buis(g, 0.03, -0.16, 0.0405)
-    g.use('mag', (0, -0.122, -0.044)); g.prof('poly', [(-0.044 + 0.022, -0.122 + 0.004), (-0.044 - 0.022, -0.122 + 0.004), (-0.044 - 0.023, -0.122 - 0.04), (-0.044 + 0.023, -0.122 - 0.04)], 0.026, bevel=0.0015); g.use('body')
-    g.anch = A(hand_r=[0, -0.058, -0.04], hand_l=[0, -0.02, -0.142], len=0.215, sightY=0.0745, railY=0.0405, opticZ=-0.06, barrelR=0.0085, underY=-0.022, underZ=-0.12, laser=[0.024, 0.0, -0.14], stockZ=0.05, magStyle='grip', magReach=0.06)
+    """HK MP7A1 from published sizes (340 mm with the stock in, 180 mm barrel, 51 mm wide) and the Commons photos MP7_SMG.jpg /
+    MP7_A2_(cropped).jpg for the shapes: polymer body with its side recesses and nose, full-length rail with flip-up sights,
+    grip with the magazine in it, big integral guard IN FRONT of the grip, ambi selector, folding foregrip (down),
+    retracted stock (two rods + butt plate with the folded pad), T charging handle, slotted flash hider, 30-round mag."""
+    g = Gun('hornet'); P = 'poly'
+    bd = g.prof(P, fillet([(0.118, 0.034), (-0.168, 0.034), (-0.186, 0.026), (-0.192, 0.006), (-0.188, -0.016), (-0.172, -0.026), (-0.098, -0.026),
+                           (-0.042, -0.024), (0.006, -0.024), (0.05, -0.02), (0.102, -0.008), (0.118, 0.006)], 0.005, 3), 0.05, bevel=0.003, segs=3)
+    if HQ2:
+        def bc(g):
+            for sx in (-1, 1):
+                g.prof('poly', fillet([(0.08, 0.02), (-0.09, 0.02), (-0.1, 0.004), (-0.09, -0.012), (0.06, -0.012)], 0.004, 3), 0.004, x=sx * 0.025)     # side recess
+                for i in range(4): g.box('poly', (0.006, 0.0045, 0.014), (sx * 0.025, 0.01, -0.128 - i * 0.016), 0.001)   # nose vents
+        g.slots(bd, bc)
+    g.rail(0.115, -0.168, 0.034, m='metal')
+    for z in (0.09, -0.14): g.xcyl('steel', 0.0026, 0.052, (0, 0.012, z), 12)
+    g.prism('steel', [(-0.017, 0.0), (0.017, 0.0), (0.015, 0.006), (-0.015, 0.006)], 0.118, 0.128, 0.0012, y=0.026)   # T charging handle
+    # grip + magazine well, guard, trigger, selectors, mag release
+    grip_loft(g, P, (-0.044, -0.024), 12, 0.094, lambda u: 0.046,
+              lambda u: bump(u, 0.024, 0.009, 0.0026) - bump(u, 0.044, 0.008, 0.0036) + bump(u, 0.066, 0.01, 0.0022), lambda u: 0.032, -0.024, checker=(0.012, 0.085, 0.0034, 0.0007))
+    tg = g.prof(P, fillet([(-0.042, -0.024), (-0.044, -0.054), (-0.084, -0.056), (-0.1, -0.044), (-0.102, -0.026)], 0.006, 3), 0.016, bevel=0.0018)
+    if HQ2: g.slots(tg, lambda g: g.prof('poly', fillet([(-0.049, -0.028), (-0.05, -0.048), (-0.082, -0.049), (-0.094, -0.04), (-0.095, -0.028)], 0.005, 3), 0.03))
+    g.prof('steel', fillet([(-0.056, -0.024), (-0.06, -0.042), (-0.054, -0.047), (-0.05, -0.026)], 0.0012, 2), 0.005, bevel=0.0004)
+    for sx in (-1, 1):
+        g.prof('steel', fillet([(-0.01, -0.006), (0.012, -0.012), (0.01, -0.017), (-0.012, -0.011)], 0.0015, 2), 0.003, x=sx * 0.026, bevel=0.0004)
+        g.xcyl('steel', 0.004, 0.003, (sx * 0.026, -0.01, -0.008), 14)
+    # folding foregrip (down), barrel + slotted flash hider
+    g.xcyl('steel', 0.004, 0.03, (0, -0.03, -0.128), 14)
+    g.prof(P, fillet([(-0.118, -0.026), (-0.142, -0.026), (-0.146, -0.094), (-0.124, -0.097)], 0.006, 3), 0.024, bevel=0.004, segs=3)
+    for k in range(5): g.box(P, (0.0252, 0.0022, 0.02), (0, -0.044 - k * 0.011, -0.134 - k * 0.0006), 0.0006)
+    barrel(g, -0.18, -0.2, r=0.0065)
+    fh = g.lathe('metal', [(-0.196, 0.0088), (-0.214, 0.0088), (-0.216, 0.0078)], y=BORE, seg=22)
+    if HQ2: g.slots(fh, lambda g: [g.lathe('poly', [(-0.218, 0.0055), (-0.19, 0.0055)], y=BORE, seg=18)] + [g.box('poly', (0.0026, 0.008, 0.014), (math.cos(k * 2.094 + 1.57) * 0.0088, BORE + math.sin(k * 2.094 + 1.57) * 0.0088, -0.209), 0, rz=k * 2.094) for k in range(3)])
+    # retracted stock: rods along the sides, butt plate with the folded pad
+    for sx in (-1, 1): g.tube('steel', 0.0032, 0.05, 0.12, x=sx * 0.0215, y=0.0, seg=10)
+    g.prof(P, fillet([(0.118, 0.03), (0.128, 0.03), (0.128, -0.03), (0.118, -0.03)], 0.003, 2), 0.054, bevel=0.002)
+    g.prof('rubber', fillet([(0.118, -0.03), (0.132, -0.03), (0.13, -0.088), (0.12, -0.088)], 0.004, 2), 0.05, bevel=0.003)
+    buis(g, 0.1, -0.16, 0.0434)
+    # 30-round 4.6 mm magazine raked with the grip
+    a = math.radians(12); piv = (0, -0.116, -0.011); g.use('mag', piv); py, pz = piv[1], piv[2]
+    R = lambda u, v: (pz + v + math.sin(a) * u, py - math.cos(a) * u)
+    g.prof(P, [R(-0.04, 0.017), R(-0.04, -0.017), R(0.05, -0.017), R(0.05, 0.017)], 0.024, bevel=0.0016)
+    g.prof(P, [R(0.046, 0.02), R(0.046, -0.02), R(0.056, -0.02), R(0.056, 0.02)], 0.028, bevel=0.0014)
+    g.use('body')
+    g.anch = A(hand_r=[0, -0.058, -0.02], hand_l=[0, -0.05, -0.132], len=0.216, sightY=0.0434 + 0.034, railY=0.0434, opticZ=-0.04, barrelR=0.0088, underY=-0.026, underZ=-0.12, laser=[0.03, 0.006, -0.15], stockZ=0.05, magStyle='grip', magReach=0.06, magDir=[0, -1, 0.2])
     return g.save()
 
 def m249():
@@ -254,7 +360,7 @@ def m249():
             g.box('poly', (0.03, 0.004, 0.24), (0.025, -0.012, -0.05), 0)              # long side groove
             g.box('poly', (0.03, 0.004, 0.24), (-0.025, -0.012, -0.05), 0)
         g.slots(rc, rcut)
-        g.box('steel', (0.004, 0.014, 0.075), (-0.019, 0.027, -0.125), 0.0006)         # feed tray inside the window
+        g.box('steel', (0.014, 0.005, 0.075), (-0.016, 0.0185, -0.125), 0.0006)        # feed tray: floor of the window, into the right wall
     g.rail(-0.11, 0.005, 0.054, w=0.022, m='metal')
     g.box('steel', (0.05, 0.006, 0.012), (0, 0.044, 0.062), 0.0015)                     # cover latch
     for sx in (-1, 1): g.xcyl('steel', 0.006, 0.003, (sx * 0.025, 0.044, -0.178), 18)  # cover hinge
@@ -269,7 +375,7 @@ def m249():
     a2_grip(g, 'poly', dz=-0.029, dy=-0.0177)
     for sx in (-1, 1): g.xcyl('steel', 0.0045, 0.002, (sx * 0.0205, -0.04, -0.005), 16)   # push-button safety
     for z in (0.055, -0.07): 
-        for sx in (-1, 1): g.xcyl('steel', 0.0035, 0.0016, (sx * 0.0245, -0.04, z), 14)
+        for sx in (-1, 1): g.xcyl('steel', 0.0035, 0.0016, (sx * 0.0204, -0.04, z), 14)
     for z, y in ((0.075, 0.0), (-0.175, 0.0), (-0.06, 0.02)):
         for sx in (-1, 1): g.xcyl('steel', 0.004, 0.0016, (sx * 0.0242, y, z), 14)
     # charging handle (right) and its slot
@@ -330,9 +436,9 @@ def m249():
         g.box('od', (0.074, 0.006, 0.124), (-0.028, -0.06, -0.13), 0.002)                 # strap
         g.box('steel', (0.02, 0.012, 0.012), (-0.065, -0.06, -0.13), 0.002)              # buckle
         for i in range(6):
-            t = i / 5; y = -0.03 + t * 0.054; xx = -0.044 + t * 0.016
+            t = i / 5; y = -0.0325 + t * 0.0545; xx = -0.044 + t * 0.016
             round_z(g, -0.098, y, 0.0045, 0.057, x=xx)
-            g.prof('steel', [(-0.104, y - 0.005), (-0.114, y - 0.005), (-0.114, y + 0.005), (-0.104, y + 0.005)], 0.0016, x=xx - 0.0048, bevel=0.0003)
+            g.prof('steel', [(-0.104, y - 0.0062), (-0.114, y - 0.0062), (-0.114, y + 0.0062), (-0.104, y + 0.0062)], 0.0018, x=xx - 0.0046, bevel=0.0003)   # links overlap: one belt
     g.use('body')
     g.anch = A(hand_r=[0, -0.095, 0.035], hand_l=[0, -0.038, -0.3], len=0.66, sightY=0.0745, railY=0.0625, opticZ=-0.055, adsZ=-0.3, barrelR=0.0105,
                underY=-0.055, underZ=-0.33, laser=[0.03, 0.0, -0.36], stockZ=0.09, stockY=0.0, magStyle='box', magReach=0.2)
@@ -359,9 +465,9 @@ def m240():
             for y in (-0.04, -0.097):
                 for sx in (-1, 1): g.xcyl('steel', 0.0024, 0.0014, (sx * 0.0256, Y(y), Z(z)), 10)
     for sx in (-1, 1): g.xcyl('steel', 0.0105, 0.004, (sx * 0.0235, Y(-0.098), Z(-0.195)), 22)   # receiver hinge boss
-    g.box('steel', (0.008, 0.016, 0.03), (-0.03, Y(-0.06), Z(-0.215)), 0.002)                     # barrel lock lever
-    g.box('grey', (0.014, 0.012, 0.045), (0.03, Y(-0.122), Z(-0.105)), 0.002)                      # charging handle
-    g.prof('grey', P([(-0.08, -0.12), (-0.13, -0.12), (-0.14, -0.14), (-0.07, -0.14)]), 0.006, x=0.03, bevel=0.0008)
+    g.box('steel', (0.008, 0.016, 0.03), (-0.0245, Y(-0.06), Z(-0.215)), 0.002)                     # barrel lock lever
+    g.box('grey', (0.014, 0.022, 0.045), (0.026, Y(-0.112), Z(-0.105)), 0.002)                      # charging handle
+    g.prof('grey', P([(-0.08, -0.112), (-0.13, -0.112), (-0.14, -0.136), (-0.07, -0.136)]), 0.006, x=0.028, bevel=0.0008)
     # trigger housing, guard, trigger, grip (flat sided, checkered panels)
     g.prof('metal', fillet(P([(0.185, -0.105), (0.185, -0.118), (0.17, -0.125), (0.03, -0.125), (0.02, -0.112), (0.03, -0.105)]), 0.002, 2), 0.036, bevel=0.0025)
     gd = g.prof('metal', fillet(P([(0.03, -0.112), (0.03, -0.14), (0.045, -0.152), (0.08, -0.152), (0.088, -0.14), (0.088, -0.125)]), 0.005, 2), 0.012, bevel=0.0012)
@@ -404,7 +510,7 @@ def m240():
         g.bore(fh, Z(-0.71), 0.0062, 0.06, y=BORE)
         g.bore(b, Z(-0.66), 0.0032, 0.04, y=BORE)
     # bipod folded forward under the gas cylinder
-    g.box('steel', (0.034, 0.018, 0.02), (0, Y(-0.105), Z(-0.465)), 0.002)
+    g.box('steel', (0.034, 0.018, 0.02), (0, Y(-0.1), Z(-0.476)), 0.002)
     for sx in (-1, 1):
         g.prism('steel', [(-0.005, -0.007), (0.005, -0.007), (0.005, 0.007), (-0.005, 0.007)], Z(-0.69), Z(-0.47), 0.0012, x=sx * 0.016, y=Y(-0.11))
         g.box('rubber', (0.014, 0.012, 0.03), (sx * 0.016, Y(-0.112), Z(-0.69)), 0.003)
@@ -426,7 +532,7 @@ def m240():
         for i in range(6):
             t = i / 5; y = Y(-0.11) + 0.004 + t * 0.06; xx = -0.05 + t * 0.018
             round_z(g, Z(-0.045), y, 0.0058, 0.071, x=xx)
-            g.prof('steel', [(Z(-0.053), y - 0.006), (Z(-0.065), y - 0.006), (Z(-0.065), y + 0.006), (Z(-0.053), y + 0.006)], 0.0018, x=xx - 0.006, bevel=0.0003)
+            g.prof('steel', [(Z(-0.053), y - 0.0068), (Z(-0.065), y - 0.0068), (Z(-0.065), y + 0.0068), (Z(-0.053), y + 0.0068)], 0.0018, x=xx - 0.0058, bevel=0.0003)
     g.use('body')
     g.anch = A(hand_r=[0, -0.108, 0.17], hand_l=[0, -0.062, -0.36], len=0.78, sightY=0.068, railY=Y(-0.008) + 0.0085, opticZ=Z(0.03), adsZ=-0.32, barrelR=0.0125,
                underY=-0.06, underZ=-0.4, laser=[0.036, 0.0, -0.4], stockZ=Z(0.18), stockY=0.0, magStyle='box', magReach=0.22)
