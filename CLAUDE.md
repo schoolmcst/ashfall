@@ -152,6 +152,20 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.213 TEST (owner: "do all" = 6 utility follow-ups). utilhq.js: (1) own hand moves: UT.lhKind 'press' (decoy / sensor: thumb on the LED
+  button, chirp, light on), 'twist' (trophy: left hand turns UT.head half round 0.26-0.5, utRel() = 0.5), semtex = pin + red blink + beeps
+  (UT.blink, UT.armed), knife spun twice in the fingers then a pinch grip (UT.base); UT_HOLD gy/gz move the whole hold (trophy lower).
+  (2) quick tap: throwGrenade wrapper sets UT.quick / UT.forceK when the pull had not finished; utHeldTick plays it at x3.2 then swings.
+  (3) bots: botThrowNade / p75BotSmoke wrappers take the new grenade out of grenadesInFlight and start e.utW (utBotStart: model on
+  rig.elR at -SR.L2); utBotTick (updateGrenades wrapper) pulls the pin at 0.3 (ping via at()), pin drops 0.25 s later, releases the real
+  grenade at 0.66 from the hand; killed / downed while the pin is out = utBotEnd(e, true) drops it LIVE at their feet. utBotPose (animEnemy
+  wrapper, after srSeat): gun lowered, srIK both hands (chest, left hand to the top then out, right arm back, throw). Online: p75Pres /
+  p75Read wrappers, x5.ut = [held kind+1, seq, kind, x, y, z, vx, vy, vz] (UT_KL); utNetRead starts the wind-up on R.bot while held and on a
+  new seq spawns UT.vis (utVisAdd/utVisTick: looks only, boom = sfx + explosionFx; damage still comes from hit records). Before this, other
+  players' grenades were not drawn online at all. (4) THROW BACK: utTbFind = a bot's frag/stun at rest within 1.9 m with fuse > 0.45; USE
+  (kb('use') / pad.use, edge) -> utThrowBack (nadeLaunch velocity, g.by removed, p75tb so bots do not throw it again, +25). (5) the pulled
+  pin drops by your feet (utPinDrop, utBit life 20; spoons 25; max 24 bits). (6) utCookTick: frag cooking ticks every second, every 0.25 s in
+  the last second, rumble grows. Test s_utility2 (ALL OK); pictures $S/_botw.js (bot wind-up, TIMES), $S/_pin2.js (KINDS).
 - 1.2.212 TEST (owner: "do the pin animation"). utilhq.js utHeldTick/utHeldBuild/utLeftTick: the held item is rebuilt each hold (pin in place);
   UT.pullT = seconds since it came up (window.UT_T overrides for pictures). A makeHandL (scale 0.75, rotation 0.9/-0.9/0 so the sleeve leaves
   bottom-left) reaches the ring 0-0.2 s (UT_FINGER = finger tip offset), hooks, at 0.26 L.attach(pin) + ping (tone/burst), pulls to 0.42, drops
