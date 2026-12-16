@@ -152,6 +152,21 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.210 TEST (owner: "make sure all the guns parts are fully attached and real"). hq/seat.py splits every exported part/material into islands
+  (shared vertex positions) and joins two when their surfaces cross (BVH overlap), a vertex is within TOL 0.4 mm of the other or inside it;
+  the biggest group is the gun. seat(data) moves each loose group with a gap <= SNAP 1.6 mm straight along one axis onto it (+0.3 mm bite);
+  groups centred on x 0 only move in y/z (sights stay on the bore). hqlib.save2 runs it on every HQ2 export (SEAT=0 env = off; the import
+  needs out2's folder on sys.path). hq/partcheck.py (bpy venv: . /opt/bpyenv/.venv/bin/activate; python hq/partcheck.py [ids]; ATT=1 adds
+  attachments, SEAT=1 seats out2 in place, JSON=file) lists loose groups by gap: was 244, now 0 on all 32 guns and all attachments. Fixed in
+  source: AR front post into its tower (frontPostZ -0.346 / gale -0.479), buis(fy=) front base down to its rail + post on it, m32 buis fy,
+  scarh buis zf -0.323, rem700 + asval rail bases, m82 rear sight on the rail, m249 / m240 pins, feed tray, belts, titan handle + bipod
+  block, AUG foregrip grooves (a through-cut sliced it), p90 round rows 6.2 mm + tip x, aa12 / benelli sight bases, a2_carry screws
+  (z1-0.008: one sat in the window hole), MP5 trigger pins x 0.0147, M110 swivel loop, scope covers on a hinge block from the tube, eyecup
+  ribs on the cup, holo ring on the glass, drum winding key + back plate, RPG swivels (band + sling slot). hqdetail passes off: talon
+  __none19, viper/whisper __none20, warden __none21. attach.js sightInfo keeps tops (gun top near x 0 every 5 mm) + topAt(z, w): the
+  drawn rifle rear sight, front post and pistol notch/post stand on it (the M249 rear sight floated over its cover; the revolver notch
+  over the top strap); rifle rear sight z = the gun's own rear sight (si.rearZ) when it is >= 0.1 m behind the front (AUG: it was pushed
+  behind the rail by the 0.2 m rule). Pictures: _gunstudio.js; partcheck does not see the game's drawn sights - look at close pictures.
 - 1.2.209 TEST: the last 8 guns one to one (all 32 are refitted now). VANGUARD = SCAR-H (guns_b scarh, reftrace of File:FN_SCAR-L_noBG.png, 889 mm,
   muzzle -0.582 for the photo; the 16 in H barrel runs on to -0.62). SENTINEL = M110 (guns_b m110: our M4-fitted AR lower/upper in tan + URX quad rail
   with oval holes and ladder covers to -0.429, gas block, suppressor collar, 20 in bull barrel, flash hider to -0.698, A2 stock with QD cup, SR-25

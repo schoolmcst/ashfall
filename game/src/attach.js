@@ -162,7 +162,8 @@ function sightInfo(g) {
   // no front sight in the irons part (it is part of the body, e.g. on the gas block): find the tallest thing up front
   let bodyFront = -1, body = -1, bodyNear = -1; const bodyObj = g.children[0], camZ = -(u.adsZ || -0.3) - 0.04;
   const skip = new Set([u.irons, u.ironsFront, u.carry, u.att, u.handL, u.handR, u.flash, u.mag, ...(u.stockOptic || [])].filter(Boolean));
-  for (const ch of g.children) if (!skip.has(ch) && ch.name !== 'attachments' && !/hand|arm|flash|mag/i.test(ch.name || '')) scan(ch, p => { if (p.z < -len * 0.3 && p.z > -len * 0.95) bodyFront = Math.max(bodyFront, p.y); if (p.z > frontZ + 0.03 && p.z < 0.3) body = Math.max(body, p.y); if (p.z >= 0.3 && p.z < camZ) bodyNear = Math.max(bodyNear, p.y); });
+  const tops = {};   // 1.2.210: top of the gun near the centre line every 5 mm (drawn sights stand on it, not on a guessed rail height)
+  for (const ch of g.children) if (!skip.has(ch) && ch.name !== 'attachments' && !/hand|arm|flash|mag/i.test(ch.name || '')) scan(ch, p => { if (Math.abs(p.x) < 0.012) { const k = Math.round(p.z / 0.005); if (!(tops[k] >= p.y)) tops[k] = p.y; } if (p.z < -len * 0.3 && p.z > -len * 0.95) bodyFront = Math.max(bodyFront, p.y); if (p.z > frontZ + 0.03 && p.z < 0.3) body = Math.max(body, p.y); if (p.z >= 0.3 && p.z < camZ) bodyNear = Math.max(bodyNear, p.y); });
   const tip = frontTop > 0 ? frontTop : bodyFront > (u.railY || 0) + 0.01 ? bodyFront : top > 0 ? top : (u.sightY || 0.06) + 0.004;
   // the iron sight line: a little over the receiver so nothing on the gun blocks the view; a tall front post built into
   // the body (AK-style) becomes the front sight itself
@@ -171,7 +172,8 @@ function sightInfo(g) {
   if (bodyFront > E - 0.004 && bodyFront < E + 0.012) { E = bodyFront + 0.0012; bodyPost = true; }
   if (bodyNear > E - 0.004) E = bodyNear + 0.008;   // a launcher tube or tall stock right in front of the eye
   if (u.pistol) E = Math.max(body, rail) + 0.0065;
-  return (u.sightInfo = { tip, ironTop: top > 0 ? top : tip, frontZ, rearZ, body, bodyFront, bodyNear, E, bodyPost, hasFront: frontTop > 0 || bodyFront > rail + 0.01 });
+  const topAt = (z, w = 0.011) => { let t = -1; for (let k = Math.round((z - w) / 0.005); k <= Math.round((z + w) / 0.005); k++) if (tops[k] > t) t = tops[k]; return t; };
+  return (u.sightInfo = { topAt, tip, ironTop: top > 0 ? top : tip, frontZ, rearZ, body, bodyFront, bodyNear, E, bodyPost, hasFront: frontTop > 0 || bodyFront > rail + 0.01 });
 }
 function ironEye(u, optic) {
   const si = u.sightInfo; if (!si) return u.sightY;
@@ -348,7 +350,8 @@ function attachVisuals(g, def, factory, wlen, ovr) {
   }
   // iron sights, built the same way on every gun so they line up exactly with where the bullets go
   function frontSight(top, fz) {   // protected front post: a tower off the barrel, two ears, a thin post with a fibre insert
-    const foot = Math.min((u.muzzleY || 0) + (u.barrelR || 0.01) * 0.6, top - 0.02), h = top - foot;
+    const tf = u.sightInfo && u.sightInfo.topAt ? u.sightInfo.topAt(fz, 0.006) : -1;   // 1.2.210: stand on what is under it
+    const foot = Math.min(tf > -0.5 ? tf - 0.0005 : (u.muzzleY || 0) + (u.barrelR || 0.01) * 0.6, top - 0.02), h = top - foot;
     add(new THREE.BoxGeometry(0.006, Math.max(0.002, h - 0.02), 0.012), M.dark, 0, foot + (h - 0.02) / 2, fz);
     add(new THREE.BoxGeometry(0.018, 0.003, 0.01), M.dark, 0, top - 0.02, fz);
     for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.0018, 0.021, 0.008), M.dark, sx * 0.0078, top - 0.0095, fz);
@@ -356,7 +359,7 @@ function attachVisuals(g, def, factory, wlen, ovr) {
     add(new THREE.BoxGeometry(0.0011, 0.0016, 0.0005), M.fiber, 0, top - 0.0012, fz + 0.0014);
   }
   function rearSight(eye, rz) {   // flip-up aperture: base on the rail, guard ears, a thin ring to look through
-    const base = Math.min(u.railY, eye - 0.016);
+    const t = si && si.topAt ? si.topAt(rz) : -1, base = Math.min(t > -0.5 ? t - 0.0005 : u.railY, eye - 0.016);   // stands on the gun under it
     add(new THREE.BoxGeometry(0.026, 0.006, 0.022), M.dark, 0, base + 0.003, rz);
     for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.0018, Math.max(0.002, eye - base - 0.006), 0.003), M.dark, sx * 0.0055, base + 0.006 + (eye - base - 0.006) / 2, rz);
     for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.0025, eye + 0.0015 - base - 0.006, 0.01), M.dark, sx * 0.0115, base + 0.006 + (eye + 0.0015 - base - 0.006) / 2, rz);
@@ -366,14 +369,16 @@ function attachVisuals(g, def, factory, wlen, ovr) {
   if (rifleIrons && si) {
     const eye = ironEye(u, op);
     if (!si.bodyPost && !u.carry) frontSight(eye - 0.0006, si.frontZ);
-    if (!u.carry) rearSight(eye, Math.max(si.rearZ, si.frontZ + 0.2));
+    if (!u.carry) rearSight(eye, si.rearZ - si.frontZ >= 0.1 ? si.rearZ : Math.max(si.rearZ, si.frontZ + 0.2));   // 1.2.210: the gun's own rear sight spot when it has one (bullpups)
   }
   // pistols: a square-notch rear and a front post with a fibre dot, tops level with the sight line
   if (op === 'irons_p' && u.pistol && si) {
     const eye = ironEye(u, op), top = eye - 0.0006, sl = Math.max(si.body, u.railY), fz = -(u.len || 0.2) + 0.014, rz = Math.min(-0.01, si.rearZ);
-    add(new THREE.BoxGeometry(0.0028, top - sl + 0.001, 0.005), M.dark, 0, sl + (top - sl) / 2, fz);
+    const tA = z => { const t = si.topAt ? si.topAt(z, 0.004) : -1; return t > -0.5 ? Math.min(t, top - 0.002) - 0.0005 : sl; };   // 1.2.210: each sight stands on what is under it
+    const sf = tA(fz), sr = tA(rz);
+    add(new THREE.BoxGeometry(0.0028, top - sf + 0.001, 0.005), M.dark, 0, sf + (top - sf) / 2, fz);
     add(new THREE.CircleGeometry(0.0009, 10), M.fiberR, 0, top - 0.0012, fz + 0.0026);
-    for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(0.0042, top - sl + 0.001, 0.005), M.dark, sx * 0.0038, sl + (top - sl) / 2, rz); add(new THREE.CircleGeometry(0.0007, 8), M.fiber, sx * 0.0038, top - 0.0014, rz + 0.0026); }
+    for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(0.0042, top - sr + 0.001, 0.005), M.dark, sx * 0.0038, sr + (top - sr) / 2, rz); add(new THREE.CircleGeometry(0.0007, 8), M.fiber, sx * 0.0038, top - 0.0014, rz + 0.0026); }
   }
   // shotgun bead: a brass bead at the muzzle on a short post, with a mid bead on the rib
   if (op === 'bead' && si) {

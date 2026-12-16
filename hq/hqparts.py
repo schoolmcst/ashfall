@@ -95,14 +95,16 @@ def barrel(g, z0, z1, r=0.0075, y=BORE, m='metal'):
     return b
 
 
-def buis(g, zr, zf, ry):
-    """folding rail sights: rear aperture at zr, front post at zf, sight line at ry + 0.034"""
+def buis(g, zr, zf, ry, fy=None):
+    """folding rail sights: rear aperture at zr, front post at zf, sight line at ry + 0.034.
+    fy = top of the rail under the front sight when it is lower than ry (a taller front base reaches down to it)"""
+    fy = ry if fy is None else fy
     g.use('irons')
-    g.prof('metal', [(zr + 0.012, ry), (zr - 0.012, ry), (zr - 0.008, ry + 0.012), (zr - 0.004, ry + 0.032), (zr + 0.006, ry + 0.032), (zr + 0.01, ry + 0.012)], 0.018, bevel=0.0009)
+    g.prof('metal', [(zr + 0.012, ry - 0.0006), (zr - 0.012, ry - 0.0006), (zr - 0.008, ry + 0.012), (zr - 0.004, ry + 0.032), (zr + 0.006, ry + 0.032), (zr + 0.01, ry + 0.012)], 0.018, bevel=0.0009)
     g.xcyl('metal', 0.0045, 0.003, (0, ry + 0.034, zr)); g.xcyl('poly', 0.0014, 0.0035, (0, ry + 0.034, zr))
-    g.prof('metal', [(zf + 0.01, ry), (zf - 0.01, ry), (zf - 0.006, ry + 0.022), (zf + 0.006, ry + 0.022)], 0.016, bevel=0.0009)
+    g.prof('metal', [(zf + 0.01, fy - 0.0006), (zf - 0.01, fy - 0.0006), (zf - 0.01, ry), (zf - 0.006, ry + 0.022), (zf + 0.006, ry + 0.022), (zf + 0.01, ry)], 0.016, bevel=0.0009)
     for sx in (-0.006, 0.006): g.box('metal', (0.002, 0.014, 0.006), (sx, ry + 0.029, zf), 0.0003)
-    g.box('steel', (0.0018, 0.012, 0.0018), (0, ry + 0.03, zf), 0.0002)
+    g.box('steel', (0.0018, 0.016, 0.0018), (0, ry + 0.028, zf), 0.0002)
     g.use('body')
 def ar15(g, hg_end=-0.33, muzzle=-0.465, stock='m4', fsb=True, hg='quad', mag=30, tan=False):
     """complete AR-15 (lower, upper, handguard, barrel, muzzle, stock, magazine). Returns rail top y."""
@@ -200,7 +202,7 @@ def a2_carry(g, z0=-0.108, z1=0.034, ry=0.0375, eye=0.077):
         t = g.xcyl('metal', 0.0085, 0.0065, (-0.0118, ry + 0.007, z0 + 0.03), 32)
         g.slots(t, lambda g: [g.box('poly', (0.009, 0.0012, 0.0016), (-0.0118, ry + 0.007 + math.sin(a) * 0.0086, z0 + 0.03 + math.cos(a) * 0.0086), 0, rx=-a) for a in [i / 18 * math.tau for i in range(18)]])
         g.xcyl('steel', 0.003, 0.004, (-0.016, ry + 0.007, z0 + 0.03), 16)
-        for z in (z0 + 0.008, z0 + 0.052): g.screw(0.009, ry + 0.012, z, 0.0022)
+        for z in (z0 + 0.008, z1 - 0.008): g.screw(0.009, ry + 0.012, z, 0.0022)
     else:
         g.xcyl('metal', 0.0095, 0.0135, (0, ry + 0.017, z1 - 0.017))
 

@@ -89,7 +89,7 @@ def _val(g):
     g.lathe('steel', [(-0.487, 0.0075), (-0.49, 0.0075)], y=BORE, seg=18)
 
 # ---------------------------------------------------------------- AUG: rounds stacked inside the clear magazine, cut flash hider
-@D('talon')
+@D('__none19')   # 1.2.210: the 1.2.204 AUG has its own mag rounds + slotted hider; these rounds sat in the old mag
 def _aug(g):
     g.use('mag')
     py, pz = -0.06, 0.04
@@ -142,7 +142,7 @@ def _mk14(g):
     g.use('mag'); mag_top(g, -0.03, -0.11, r=0.0058, L=0.071, lips=0.0098, m='steel', fwd=0.03); g.use('body')
 
 # ---------------------------------------------------------------- MP5 family
-@D('viper', 'whisper')
+@D('__none20')   # 1.2.210: stale after the 1.2.204 MP5 refit (old pins, deflector, mag top, fake holes in the SD sleeve)
 def _mp5(g):
     sd = g.id == 'whisper'
     cut_into(g, 'metal', (0.012, 0.01, -0.05), lambda g: g.box('poly', (0.006, 0.012, 0.042), (0.0132, 0.01, -0.06), 0))
@@ -250,7 +250,7 @@ def _r700(g):
     cut_into(g, 'metal', (0.014, 0.022, -0.05), lambda g: g.box('poly', (0.008, 0.012, 0.06), (0.0155, 0.022, -0.04), 0))
     screws(g, [(-0.02, -0.12), (-0.03, 0.05)], 0.0202, 0.0024)
     g.xcyl('steel', 0.0045, 0.004, (-0.021, -0.02, 0.22), 18); g.xcyl('steel', 0.0045, 0.004, (-0.021, -0.03, -0.35), 18)
-@D('warden')
+@D('__none21')   # 1.2.210: stale after the 1.2.204 M82 refit (double flutes and brake cuts, old screws, old mag top)
 def _m82(g):
     up = g.find('grey', (0, 0.0, -0.2))
     if up:
@@ -461,8 +461,8 @@ def _drum(g):
                 a = k / 16 * math.tau
                 g.box('poly', (0.006, 0.0025, 0.004), (math.cos(a) * 0.045, -0.088 + math.sin(a) * 0.045, 0.0275), 0, rz=a)
         g.slots(d, f)
-    g.ycyl('steel', 0.005, 0.012, (0.0, -0.088 + 0.0, 0.034), 16) if False else g.lathe('steel', [(0.036, 0.012), (0.04, 0.012), (0.042, 0.004)], y=-0.088, seg=18)
-    g.prof('steel', [(0.044, -0.096), (0.05, -0.096), (0.05, -0.08), (0.044, -0.08)], 0.004, x=0.0, bevel=0.0004)    # winding key
+    g.ycyl('steel', 0.005, 0.012, (0.0, -0.088 + 0.0, 0.034), 16) if False else g.lathe('steel', [(0.027, 0.012), (0.038, 0.012), (0.041, 0.009), (0.042, 0.004), (0.042, 0.0)], y=-0.088, seg=18)
+    g.prof('steel', [(0.0412, -0.096), (0.048, -0.096), (0.048, -0.08), (0.0412, -0.08)], 0.004, x=0.0, bevel=0.0004)    # winding key
 @D('att_speedloader')
 def _sl(g):
     for k in range(6):

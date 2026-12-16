@@ -189,7 +189,7 @@ def m32():
     if HQ2: g.slots(st, lambda g: g.prof('poly', fillet([(0.22, -0.018), (0.29, -0.012), (0.292, -0.05), (0.26, -0.036)], 0.004, 3), 0.05))
     g.prof('rubber', fillet([(0.316, 0.04), (0.332, 0.04), (0.334, -0.09), (0.318, -0.09)], 0.004, 2), 0.038, bevel=0.003)
     g.box('steel', (0.012, 0.006, 0.022), (0, -0.026, 0.2), 0.0008)
-    buis(g, 0.04, -0.37, 0.0714)
+    buis(g, 0.04, -0.37, 0.0714, fy=YB + 0.027 + 0.0094)
     # six-shot cylinder: fluted body, chamber mouths with 40 mm rounds, ratchet at the back
     g.use('cyl', (0, YC, -0.03))
     cy = g.lathe(O, [(0.0, 0.058), (-0.002, 0.062), (-0.128, 0.062), (-0.13, 0.058)], y=YC, seg=36)
@@ -231,7 +231,10 @@ def rpg7():
     g.prof('steel', fillet([(0.13, Y0 - 0.022), (0.17, Y0 - 0.022), (0.17, Y0 - 0.034), (0.13, Y0 - 0.034)], 0.003, 2), 0.02, bevel=0.0012)
     grip_loft(g, 'wood', (0.132, Y0 - 0.032), 6, 0.092, lambda u: 0.036, lambda u: bump(u, 0.035, 0.012, 0.0015), lambda u: 0.026, Y0 - 0.032)
     for z in (-0.09, 0.5):   # sling swivels
-        g.prof('steel', fillet([(z - 0.008, Y0 - 0.024), (z + 0.008, Y0 - 0.024), (z + 0.008, Y0 - 0.044 - (0.012 if z > 0 else 0)), (z - 0.008, Y0 - 0.044 - (0.012 if z > 0 else 0))], 0.004, 3), 0.003, bevel=0.0008)
+        yb = Y0 - 0.044 - (0.012 if z > 0 else 0); rb = 0.0245 if z < 0 else 0.0371
+        sw = g.prof('steel', fillet([(z - 0.008, Y0 - 0.024), (z + 0.008, Y0 - 0.024), (z + 0.008, yb), (z - 0.008, yb)], 0.004, 3), 0.004, bevel=0.0008)
+        if HQ2: g.slots(sw, lambda g: g.prof('poly', fillet([(z - 0.0045, yb + 0.003), (z + 0.0045, yb + 0.003), (z + 0.0045, yb + 0.012), (z - 0.0045, yb + 0.012)], 0.003, 3), 0.01))   # sling slot
+        g.lathe('steel', [(z + 0.007, rb + 0.0015), (z - 0.007, rb + 0.0015)], y=Y0, seg=32)                 # clamp band round the tube
     # irons: folding front post and the rear leaf on the left of the tube
     g.use('irons')
     g.prof('metal', fillet([(-0.1, Y0 + 0.012), (-0.12, Y0 + 0.012), (-0.118, Y0 + 0.024), (-0.102, Y0 + 0.024)], 0.002, 2), 0.01, x=-0.022, bevel=0.0008)
