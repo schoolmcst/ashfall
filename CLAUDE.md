@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.214 TEST (owner: "fix the extreme amounts of lag and stuttering it is unplayable"). Measured in this container (no real GPU: test
+- 1.2.214 PUBLIC (owner said send it) (owner: "fix the extreme amounts of lag and stuttering it is unplayable"). Measured in this container (no real GPU: test
   scripts in $S: _prof.js CPU profile, _spikefn.js = every top-level function wrapped with a self timer, slow ticks listed; _comp.js /
   _wprobe2.js = gl.linkProgram counter = shaders built mid-match; _glcount.js GL calls per frame; _scn.js lights/meshes in a match).
   (1) BOT PATHFINDING hitches: bots chasing you built a new whole-map flow field each time the target moved 0.5 m, 2-3 in one tick
