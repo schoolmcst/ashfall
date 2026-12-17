@@ -75,7 +75,7 @@ function hcStreak() {
   if (!on) { if (el) el.style.display = 'none'; return; }
   if (!el) { el = document.createElement('div'); el.id = 'hcStk'; el.innerHTML = '<b></b><i><u></u></i>'; document.body.appendChild(el); }
   const next = STK_SEL.slice().sort((a, b) => STREAKS[a].cost - STREAKS[b].cost).find(id => !STK.have.includes(id) && !STK.got.has(id) && !(STK.cd[id] > 0));
-  el.style.display = ''; const r = $('radar'); if (r) { const q = r.getBoundingClientRect(); el.style.left = q.left + 'px'; el.style.top = (q.bottom + 6) + 'px'; el.style.width = q.width + 'px'; }
+  el.style.display = ''; const r = $('radar'); if (r && !((HCU.stkRc = (HCU.stkRc || 0) - 1) > 0)) { HCU.stkRc = 60; const q = r.getBoundingClientRect(); const k = q.left + ',' + q.bottom + ',' + q.width; if (HCU.stkQ !== k) { HCU.stkQ = k; el.style.left = q.left + 'px'; el.style.top = (q.bottom + 6) + 'px'; el.style.width = q.width + 'px'; } }   // 1.2.214: reading the radar's box every frame forced a page layout each frame
   const txt = next ? `${STREAKS[next].name} ${STK.pts} / ${STREAKS[next].cost}` : STK.have.length ? 'STREAK READY · ' + actName('streak') : 'ALL STREAKS EARNED';
   if (el.firstChild.textContent !== txt) el.firstChild.textContent = txt; el.lastChild.firstChild.style.width = (next ? clamp(STK.pts / STREAKS[next].cost, 0, 1) * 100 : 100).toFixed(1) + '%';
 }

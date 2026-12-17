@@ -498,7 +498,7 @@ function updateBots(dt) {
     } else if (goal && goalD > 0.7) {
       if (e.avoidT > 0) { e.avoidT -= dt; const nx = (goal.x - ex) / goalD, nz = (goal.z - ez) / goalD; mx = -nz * e.avoidDir; mz = nx * e.avoidDir; }
       else if (gridClear(ex, ez, goal.x, goal.z, g.position.y, goal.y || 0)) { mx = goal.x - ex; mz = goal.z - ez; }
-      else { const d = flowDir(flowField(goal.x, goal.z, goal.y || 0), ex, ez, g.position.y); if (d) { mx = d[0]; mz = d[1]; } else { mx = goal.x - ex; mz = goal.z - ez; } }
+      else { const d = flowDir(flowField(goal.x, goal.z, goal.y || 0, true), ex, ez, g.position.y); if (d) { mx = d[0]; mz = d[1]; } else { mx = goal.x - ex; mz = goal.z - ez; } }
     } else { holding = true; e.strafeT -= dt; if (e.strafeT <= 0) { e.strafe *= -1; e.strafeT = rnd(1, 3); } mx = Math.cos(e.phase0 + M.t * 0.3) * 0.4 * e.strafe; mz = Math.sin(e.phase0 + M.t * 0.3) * 0.4; }
     // 1.2.160: smooth the walk direction (flow-field steps and corners no longer snap the body round)
     if (!holding && !e.net && !e.inf) { const l0 = Math.hypot(mx, mz); if (l0 > 0.01) { const k = Math.min(1, dt * 7), nx = mx / l0, nz = mz / l0;

@@ -88,10 +88,12 @@ function nodeOf(x, z, y) {
   return l >= 0 ? c * NL + l : -1;
 }
 const FLOWB = { t: -1, n: 0 };
-function flowField(x, z, y) {
-  const node = nodeOf(x, z, y); if (node < 0) return null;
+function flowField(x, z, y, soft) {
+  // 1.2.214: bots chasing a moving target (you) built a new whole-map field every time it moved half a metre, two or three in one
+  // frame (10-30 ms each: the hitches when bots came for you). Bot calls (soft) aim at a 1 m grid and build at most one a frame.
+  let node = -1; if (soft) { const sx = Math.round(x), sz = Math.round(z); node = nodeOf(sx, sz, y); } if (node < 0) node = nodeOf(x, z, y); if (node < 0) return null;
   let f = FLOW.get(node); if (f) { f.used = NOW; return f.d; }
-  if (ARENA > 44) { if (FLOWB.t !== NOW) { FLOWB.t = NOW; FLOWB.n = 0; } if (FLOWB.n++ >= 1) return null; }   // a big map: at most one new field a frame (the rest walk straight until next frame)
+  if (ARENA > 44 || soft) { if (FLOWB.t !== NOW) { FLOWB.t = NOW; FLOWB.n = 0; } if (FLOWB.n++ >= 1) return null; }   // at most one new field a frame (the rest walk straight until next frame)
   let d = null;
   const huge = ARENA > 120, cap = huge ? 12 : 40, far = huge ? 190 : 1e9;   // a huge map (STASH ISLAND, 391 m): fewer fields, half the memory each, ~95 m reach
   if (FLOW.size > cap) { let ok = null, ou = 1e9; FLOW.forEach((v, k) => { if (v.used < ou) { ou = v.used; ok = k; } }); d = FLOW.get(ok).d; FLOW.delete(ok); }   // reuse the oldest field's memory

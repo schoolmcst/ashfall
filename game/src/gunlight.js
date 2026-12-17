@@ -7,9 +7,9 @@
    - REFLECTIONS: a small cube picture of the world is taken where you stand (on spawn, after moving 5 m, every 4 s at most)
      and turned into the gun's reflection map (PMREM), so metal reflects the actual room, street or sky around you.
    Setting GUN LIGHTING (S.gunLight): 'live' = all of it, 'basic' = light + shade only (no reflection capture), 'off' = old studio. */
-const GLT = { on: true, vis: 1, visT: 1, rayT: 0, base: null, capT: 0, capPos: null, cube: null, cubeCam: null, pm: null, env: null, envOld: null, n: 0, dir: new THREE.Vector3(), q: new THREE.Quaternion(), rc: new THREE.Raycaster() };
+const GLT = { face: -1, on: true, vis: 1, visT: 1, rayT: 0, base: null, capT: 0, capPos: null, cube: null, cubeCam: null, pm: null, env: null, envOld: null, n: 0, dir: new THREE.Vector3(), q: new THREE.Quaternion(), rc: new THREE.Raycaster() };
 function gltMode() { const m = (typeof S !== 'undefined' && S.gunLight) || 'auto'; if (m !== 'auto') return m;
-  return (S.texQ === 'low' || S.shadows === 'off' || /low/.test(S.quality || '')) ? 'basic' : 'live'; }
+  return /ultra/.test(S.quality || '') ? 'live' : 'basic'; }   // 1.2.214: reflections of the world only on ULTRA / ULTRA+ by default
 function gltSunDir(out) {
   if (sun.target) out.copy(sun.position).sub(sun.target.position); else out.copy(sun.position);
   if (out.lengthSq() < 1e-6) out.set(-1, 2, 1); return out.normalize();
@@ -21,16 +21,21 @@ function gltShade() {
       const mt = m.material; if (mt && (mt.transparent && mt.opacity < 0.6)) continue; return 0; } } catch (e) {}
   return 1;
 }
-// the cube capture of the world at the eye
-function gltCapture() {
+// the cube capture of the world at the eye. 1.2.214: one cube face a frame (it drew the whole map 6 times in ONE frame, plus the
+// blur: a hitch every few seconds while you moved), only what is within 45 m, then the blur on a frame of its own.
+function gltCapture() { if (GLT.face == null || GLT.face < 0) { GLT.face = 0; GLT.capPos = camera.position.clone(); GLT.capT = 6; } }
+function gltCapStep() {
   if (!GLT.cube) { GLT.cube = new THREE.WebGLCubeRenderTarget(96, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-    GLT.cube.texture.encoding = THREE.sRGBEncoding; GLT.cubeCam = new THREE.CubeCamera(0.15, 220, GLT.cube); GLT.pm = new THREE.PMREMGenerator(renderer); GLT.pm.compileCubemapShader(); }
-  const cc = GLT.cubeCam; cc.position.copy(camera.position); cc.layers.mask = camera.layers.mask;
-  const sh = renderer.shadowMap.autoUpdate, oldRT = renderer.getRenderTarget(), lift = scene.fog; renderer.shadowMap.autoUpdate = false;
-  try { cc.update(renderer, scene); } finally { renderer.shadowMap.autoUpdate = sh; renderer.setRenderTarget(oldRT); }
+    GLT.cube.texture.encoding = THREE.sRGBEncoding; GLT.cubeCam = new THREE.CubeCamera(0.15, 45, GLT.cube); GLT.pm = new THREE.PMREMGenerator(renderer); GLT.pm.compileCubemapShader(); }
+  const cc = GLT.cubeCam, i = GLT.face;
+  if (i < 6) { if (i === 0) { cc.position.copy(GLT.capPos); cc.updateMatrixWorld(true); } const cam = cc.children[i]; cam.layers.mask = camera.layers.mask;
+    const sh = renderer.shadowMap.autoUpdate, oldRT = renderer.getRenderTarget(), gm = GLT.cube.texture.generateMipmaps; renderer.shadowMap.autoUpdate = false;
+    GLT.cube.texture.generateMipmaps = i === 5 && gm;
+    try { renderer.setRenderTarget(GLT.cube, i); renderer.render(scene, cam); } finally { GLT.cube.texture.generateMipmaps = gm; renderer.shadowMap.autoUpdate = sh; renderer.setRenderTarget(oldRT); }
+    GLT.face++; return; }
+  GLT.face = -1;
   const rt = GLT.pm.fromCubemap(GLT.cube.texture);
   if (GLT.env) GLT.env.dispose(); GLT.env = rt; vmScene.environment = rt.texture; GLT.n++;
-  GLT.capPos = camera.position.clone(); GLT.capT = 4;
 }
 function gltRestore() {
   if (GLT.base) { vmSun.position.copy(GLT.base.pos); vmSun.intensity = GLT.base.sunI; vmHemi.intensity = GLT.base.hemiI; GLT.base = null; }
@@ -52,14 +57,15 @@ function gltTick(dt) {
   try { initGunShaderLights(); } catch (e) {}
   if (mode === 'live') { GLT.capT -= dt;
     const far = !GLT.capPos || GLT.capPos.distanceTo(camera.position) > 5;
-    if (far && GLT.capT <= 0) try { gltCapture(); } catch (e) { GLT.capT = 30; } }
+    if (GLT.face >= 0) { try { gltCapStep(); } catch (e) { GLT.face = -1; GLT.capT = 30; } }
+    else if (far && GLT.capT <= 0) try { gltCapture(); } catch (e) { GLT.capT = 30; } }
   else if (GLT.env) { try { if (typeof envTex !== 'undefined' && envTex) vmScene.environment = envTex; } catch (e) {} GLT.env.dispose(); GLT.env = null; GLT.capPos = null; }
 }
 const _gltTick = tick;
 tick = function (dt) { const r = _gltTick.apply(this, arguments); try { gltTick(dt); } catch (e) {} return r; };
 // a new map: take a new picture straight away (and the map's own env resets vmScene.environment)
 const _gltLoad = loadMap;
-loadMap = function () { const r = _gltLoad.apply(this, arguments); try { if (GLT.env) { GLT.env.dispose(); GLT.env = null; } GLT.capPos = null; GLT.capT = 0; GLT.base = null; } catch (e) {} return r; };
+loadMap = function () { const r = _gltLoad.apply(this, arguments); try { if (GLT.env) { GLT.env.dispose(); GLT.env = null; } GLT.capPos = null; GLT.capT = 0; GLT.base = null; GLT.face = -1; } catch (e) {} return r; };
 // spawning: new spot, new picture
 try { const _gltResp = respawnPlayer; respawnPlayer = function () { const r = _gltResp.apply(this, arguments); GLT.capPos = null; GLT.capT = 0; return r; }; } catch (e) {}
 window.GLT_GET = () => GLT;

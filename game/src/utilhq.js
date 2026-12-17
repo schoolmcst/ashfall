@@ -228,7 +228,7 @@ function utHeldBuild() {
   const H = UT_HOLD[KK] || UT_HOLD.frag, g = new THREE.Group();
   o.rotation.set(H.rx || 0, H.ry === undefined ? -Math.PI / 2 : H.ry, 0); o.position.set(0, H.y || 0, H.z || 0);   // the spoon against the palm
   g.add(o);
-  try { const h = makeHandR(-0.009, 0, 0); const q = 0.75 + 0.25 * H.sx; h.scale.set(q, q, q); h.position.set(0.012, -0.028 - (H.hy || 0), 0.03); g.add(h); } catch (e) {}
+  try { const h = (UT.hRt || (UT.hRt = makeHandR(-0.009, 0, 0))).clone();   /* 1.2.214: built once, cloned (7 ms each pull) */ const q = 0.75 + 0.25 * H.sx; h.scale.set(q, q, q); h.position.set(0.012, -0.028 - (H.hy || 0), 0.03); g.add(h); } catch (e) {}
   g.traverse(m => { if (m.isMesh) { m.castShadow = false; m.frustumCulled = false; } });
   UT.held = g; vmCamera.add(g);
   // the left hand: pulls the pin, or flicks a lighter for the molotov
@@ -238,7 +238,7 @@ function utHeldBuild() {
   if (UT.pin && UT.pullT > 0.5) UT.pin.visible = false;   // a thrown-back grenade: the pin is long gone
   if (K === 'semtex' || UT.lhKind === 'press' || K === 'trophy') { const col = K === 'semtex' ? 0xff2a20 : ((UT_LOOK[K] || {}).led || 0x30ff40); const l = utGlow(col); l.position.copy(UT.ledP); l.scale.setScalar(0.022); l.visible = false; (UT.head && K === 'trophy' ? UT.head : o).add(l); if (UT.head && K === 'trophy') l.position.sub(UT.head.position); UT.blink = l; } else UT.blink = null;
   if (UT.lhKind) {
-    const L = new THREE.Group(), hand = makeHandL(0, 0, 0, 1); hand.scale.setScalar(0.75); L.add(hand);
+    const L = new THREE.Group(), hand = (UT.hLt || (UT.hLt = makeHandL(0, 0, 0, 1))).clone(); hand.scale.setScalar(0.75); L.add(hand);
     if (UT.lhKind === 'lighter') {   // a plastic lighter in the fingers, its flame
       const lt = new THREE.Group(), bm = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x2f8a3a).convertSRGBToLinear(), roughness: 0.35 }), mm = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, metalness: 0.9, roughness: 0.35 });
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.06, 0.012), bm); lt.add(body);

@@ -152,6 +152,22 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.214 TEST (owner: "fix the extreme amounts of lag and stuttering it is unplayable"). Measured in this container (no real GPU: test
+  scripts in $S: _prof.js CPU profile, _spikefn.js = every top-level function wrapped with a self timer, slow ticks listed; _comp.js /
+  _wprobe2.js = gl.linkProgram counter = shaders built mid-match; _glcount.js GL calls per frame; _scn.js lights/meshes in a match).
+  (1) BOT PATHFINDING hitches: bots chasing you built a new whole-map flow field each time the target moved 0.5 m, 2-3 in one tick
+  (10-30 ms each): logic p95 43 -> 5 ms (instrumented). nav.js flowField(x, z, y, soft): soft calls (match.js bot walking) snap the
+  target to a 1 m grid and build at most one new field a frame (FLOWB, was only on big maps); hard calls (horde plant etc.) unchanged.
+  (2) SHADERS BUILT MID-MATCH (a freeze each on Windows/ANGLE): warm214.js (last in build.sh) w214Warm = effect pools (rubble, litter,
+  shards, drops, prints), crater material, every utility model in the world AND in vmScene, glow/flame sprites, your guns moved into
+  the world scene, then renderer.compile (hidden objects compile too). Runs after loadMap, after startMatch, and from a tick wrapper
+  whenever the scene's LIGHT SET (w214Lights: counts by type) differs from the warm-up's (pools/lamps add lights in the first frames;
+  the menu room MD.g with 12 lights was still visible at load: hidden during the compile and at startMatch). W214.late caps mid-match
+  re-warms at 3. Mid-match compiles in a scripted fight 15 -> 3. window.W214_OFF / W214_GET. utilhq: hands for held items built once
+  and cloned (makeHandR/L took 7 ms a pull). (3) S&D: adding the bomb light mid-match rebuilt every shader: MQ.bombL goes in at
+  startMatch when M.mode === 'snd' (mqBombLight). (4) gunlight.js: the reflection capture drew the whole map 6 times in one frame every
+  few seconds while moving: now one cube face a frame (gltCapStep, far 45 m), blur on its own frame; AUTO = live only on ULTRA/ULTRA+.
+  (5) p169c hcStreak read the radar's box every frame (forced layout): once a second.
 - 1.2.213 PUBLIC (owner said send it) (owner: "do all" = 6 utility follow-ups). utilhq.js: (1) own hand moves: UT.lhKind 'press' (decoy / sensor: thumb on the LED
   button, chirp, light on), 'twist' (trophy: left hand turns UT.head half round 0.26-0.5, utRel() = 0.5), semtex = pin + red blink + beeps
   (UT.blink, UT.armed), knife spun twice in the fingers then a pinch grip (UT.base); UT_HOLD gy/gz move the whole hold (trophy lower).

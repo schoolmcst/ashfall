@@ -127,7 +127,7 @@ function mqPh(dt) {
 function mqBomb() {
   const sn = M.snd, on = sn && sn.state === 'planted' && sn.bomb && typeof OBJ !== 'undefined' && OBJ.bomb;
   if (!on) { if (MQ.bombL) MQ.bombL.intensity = 0; MQ.whine = false; return; }
-  if (!MQ.bombL || !MQ.bombL.parent) { MQ.bombL = new THREE.PointLight(0xff2010, 0, 5, 2); scene.add(MQ.bombL); }
+  if (!MQ.bombL || !MQ.bombL.parent) mqBombLight();
   const led = OBJ.bomb.userData.led; MQ.bombL.position.set(sn.bomb.x, (sn.bomb.y || 0) + 0.35, sn.bomb.z); MQ.bombL.intensity = led && led.visible ? 2.2 : 0.15;
   if (sn.bomb.t < 5 && !MQ.whine) { MQ.whine = true; try { tone(500, 5, 0.06, 'sine', 3200, at(sn.bomb.x, sn.bomb.z, 16)); } catch (er) {} }
 }
@@ -195,3 +195,7 @@ function mqRange() {
   for (const c of MQ.chunks) scene.remove(c.g); MQ.chunks = [];
   return _sm.apply(this, arguments); }; }
 window.MQ_GET = () => MQ;
+
+// 1.2.214: adding a light in the middle of a match makes three.js rebuild the shader of every material on screen (the light count
+// is part of every shader): planting the bomb froze the game. The bomb light now goes in when an S&D match starts (warm214.js), switched off.
+function mqBombLight() { if (!MQ.bombL) MQ.bombL = new THREE.PointLight(0xff2010, 0, 5, 2); if (!MQ.bombL.parent) scene.add(MQ.bombL); }
