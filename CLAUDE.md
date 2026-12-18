@@ -152,6 +152,15 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.215 TEST (owner: "do way more" after the stutter fix). perf215.js (last in build.sh) cuts draw calls: measured with $S/_draws.js
+  (renderBufferDirect hook per pass + scene.add creator stack; seeded Math.random, PO=1 = P215_OFF) on spire tdm high: shadow 234 -> 90,
+  world 643 -> 571. P1 bots: only the SkinnedMesh 'skin' casts (p215BotShadows every 15 ticks, re-run when a bot's node count changes).
+  P2 p215Merge(root): rigid meshes merged per material, plain untextured standard materials into a shared vertex-colour material (P215_VC);
+  originals hidden (userData.p215h); run on e.splG / e.spl3K after every splApply. P3 BRK groups (not soft/shield/prop) merged; softwall
+  panels: tiles castShadow off + one shadow-only mesh per panel (P215_SH colorWrite/depthWrite false), rebuilt after brkBreak/brkReset.
+  P4 scenery meshes < 0.25 m radius stop casting. optshadow.js: osCharHalf() = 'character' shadow redraw every 2nd frame below ULTRA.
+  audio2.js at()/outNode: NaN source or listener = silent (a NaN listener threw "AudioParam non-finite"). window.P215_OFF / P215_GET.
+  Tests passed: s_boot s_weapons s_modes s_softwall s_breakable s_utility2 s_plus156 s_plus157; $S/_sol215.js soldier pictures on/off identical.
 - 1.2.214 PUBLIC (owner said send it) (owner: "fix the extreme amounts of lag and stuttering it is unplayable"). Measured in this container (no real GPU: test
   scripts in $S: _prof.js CPU profile, _spikefn.js = every top-level function wrapped with a self timer, slow ticks listed; _comp.js /
   _wprobe2.js = gl.linkProgram counter = shaders built mid-match; _glcount.js GL calls per frame; _scn.js lights/meshes in a match).

@@ -1,10 +1,12 @@
 {
- "version": "1.2.214",
+ "version": "1.2.215",
  "notes": [
-  "BETA: big stutter fix - bots chasing you no longer rebuild their whole-map route several times a frame (the hitches in fights)",
-  "BETA: grenades, gadgets, rubble, glass, craters and your gun's effects are now prepared while the map loads instead of freezing the game the first time they appear",
-  "BETA: Search & Destroy: planting the bomb no longer freezes the game; the gun's world reflection is spread over several frames and is only on ULTRA by default"
+  "BETA: SMOOTHER MATCHES 2 - about a quarter fewer draw calls a frame (sun-shadow pass 234 -> 90 in a full 6v6)",
+  "BETA: soldiers: only the body casts a sun shadow; face pieces and backpacks are merged into one mesh",
+  "BETA: breakable crates and fences are one mesh each; breakable wall tiles share one shadow piece per wall",
+  "BETA: tiny scenery (bottles, cans, handles) no longer casts sun shadows; nearby soldiers redraw shadows every 2nd frame below ULTRA",
+  "BETA: fixed a rare sound crash (red error box) when a sound had no valid position"
  ],
- "sha256": "61d2175083d2db281be88713f15c74c1e54fc72864c8bb20b488f7c6aee32aff",
+ "sha256": "ca26ad432b3f07acd8ec248ad4565dfcc8fb257531a0476a9c4492354562e1ca",
  "minApp": "1.0.0"
 }

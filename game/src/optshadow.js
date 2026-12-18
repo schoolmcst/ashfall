@@ -49,11 +49,14 @@ function osChanged() {
     if (!lights || !lights.length) return _osSm.apply(null, arguments);
     if (OS.on && sm.enabled && (sm.autoUpdate || sm.needsUpdate)) {
       const why = osChanged(); OS.forceT++;
-      if ((!why || (why === 'small' && (++OS.smallN & 3)) || (why === 'charFar' && (++OS.smallN & 1))) && OS.forceT < 60) { OS.skips++; sm.needsUpdate = false; return; }
+      if ((!why || (why === 'small' && (++OS.smallN & 3)) || (why === 'charFar' && (++OS.smallN & 1)) || (why === 'character' && osCharHalf() && (++OS.chN & 1))) && OS.forceT < 60) { OS.skips++; sm.needsUpdate = false; return; }
       OS.forceT = 0; OS.why = why || 'refresh';
     }
     OS.renders++; return _osSm.apply(null, arguments);
   }; }
+/* 1.2.215: soldiers near you redraw the sun shadow every 2nd frame below ULTRA (was every frame) */
+function osCharHalf() { let t = S.quality; try { if (t === 'auto') t = AUTO_TIER; } catch (e) {} return !/ultra/.test(String(t)); }
+OS.chN = 0;
 /* ---------- S3 */
 { const _osMore = GP.morePasses;
   GP.morePasses = (f, X) => { if (S.ssgi && !GR.photo && GR.gi && GR.giOk && (GR.frame & 1)) { GR.frame++; const s = S.ssgi; S.ssgi = false; try { _osMore(f, X); } finally { S.ssgi = s; } f.giT.value = GR.gi.texture; f.giK.value = 0.9; return; }

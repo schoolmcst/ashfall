@@ -99,6 +99,7 @@ function audAmbBed(kind) {
 /* ---------- where a sound is: position, distance, walls */
 at = function (x, z, ref = 18, y) {
   const fy = y === undefined ? listener.fy : y, dx = x - listener.x, dz = z - listener.z, dy = fy - listener.fy, d = Math.hypot(dx, dz, dy * 0.8) || 0.001;
+  if (!isFinite(d)) return { vol: 0, pan: 0, delay: 0, occ: 0, far: 0 };   // NaN position: silent, never a non-finite AudioParam
   const rx = Math.cos(listener.yaw), rz = -Math.sin(listener.yaw);
   let vol = clamp(ref / (ref + d * 1.1), 0.04, 1), occ = 0;
   if (Math.abs(dy) > 2.5) { occ = 1; vol *= 0.6; }   // another floor: through the slab
@@ -109,13 +110,15 @@ outNode = function (o) {
   let n = o && o.bus === 'amb' ? bus.amb : bus.sfx;
   if (!o) return n;
   if (o.occ) { const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 850; f.connect(n); n = f; }
+  if (o.x !== undefined && !(isFinite(o.x) && isFinite(o.z) && (o.y === undefined || isFinite(o.y)))) o = Object.assign({}, o, { x: undefined, pan: 0 });   // a NaN position threw 'non-finite AudioParam' (red error box)
   if (o.x !== undefined && S.hrtf !== false && actx.createPanner) {
     const p = actx.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 1; p.rolloffFactor = 0;
     const dx = o.x - listener.x, dz = o.z - listener.z, dy = (o.y || listener.y) - listener.y, c = Math.cos(listener.yaw), s = Math.sin(listener.yaw);
     const lx = dx * c - dz * s, lf = -dx * s - dz * c, L = Math.hypot(lx, lf, dy) || 1, k = 2 / L;
+    if (!isFinite(lx * k + dy * k + lf * k)) return n;
     if (p.positionX) { p.positionX.value = lx * k; p.positionY.value = dy * k; p.positionZ.value = -lf * k; } else p.setPosition(lx * k, dy * k, -lf * k);
     p.connect(n); n = p;
-  } else if (o.pan && actx.createStereoPanner) { const p = actx.createStereoPanner(); p.pan.value = clamp(o.pan, -1, 1); p.connect(n); n = p; }
+  } else if (o.pan && actx.createStereoPanner) { const p = actx.createStereoPanner(); p.pan.value = clamp(isFinite(o.pan) ? o.pan : 0, -1, 1); p.connect(n); n = p; }
   if (o.far > 8 && AUD.revIn && o.bus !== 'amb') { const head = actx.createGain(), w = actx.createGain(); w.gain.value = Math.min(0.6, (o.far - 8) / 60); head.connect(n); head.connect(w); w.connect(AUD.revIn); return head; }
   return n;
 };
