@@ -7,6 +7,7 @@ const fs = require('fs'), path = require('path');
   const three = fs.readFileSync(process.env.THREE || require('path').join(__dirname, '..', '..', 'tools', 'three.min.js'), 'utf8');
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] });
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  p.setDefaultTimeout(150000);   // this container draws slowly: a screenshot of a live match can take over 30 s
   const errs = [];
   if (!process.env.INTRO) await p.addInitScript(() => { window.BR_SKIPINTRO = 1; window.MD_NOINTRO = 1; if (!window.TZ_ON) window.TZ_OFF = 1; if (!window.FLY_ON) window.FLY_OFF = 1; if (!window.LA_ON) window.LA_OFF = 1; if (!window.PRO_ON) window.PRO_OFF = 1; if (!window.CD_ON) window.CD_OFF = 1; window.BC_OFF = 1; if (!window.SLO_ON) window.SLO_OFF = 1; });   // LAST TOKE warm-up and bong intro off unless INTRO=1
   if (process.env.NSETS) await p.addInitScript(s => { window.NSETS = s; }, process.env.NSETS);
@@ -16,6 +17,7 @@ const fs = require('fs'), path = require('path');
   if (process.env.MPDOFF) await p.addInitScript(() => { window.MPD_OFF = 1; });
   if (process.env.MCVOFF) await p.addInitScript(() => { window.MCV_OFF = 1; });
   if (process.env.HQ2OFF) await p.addInitScript(() => { window.HQ2_OFF = 1; });
+  if (process.env.HQSOFF) await p.addInitScript(() => { window.HQS_OFF = 1; });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); if (m.text().startsWith('T:')) console.log(m.text()); });
   await p.route('**/*', r => {

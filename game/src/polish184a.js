@@ -280,7 +280,7 @@ function p84BodyTick(dt) {
   o.holding = true; o.crouchy = P.eye < 1.4; o.los = true; o.aim = G.adsOn ? 1 : 0.6;
   try { animEnemy(o, dt, Math.hypot(P.vx, P.vz)); } catch (e) {}
   const look = P.pitch < -0.55, r = o.rig;
-  r.torso.scale.setScalar(look ? 0.001 : 1);
+  if (r.hq) { hqsLegs(o, look); if (look) { g.position.x -= fx * 0.1; g.position.z -= fz * 0.1; } } else r.torso.scale.setScalar(look ? 0.001 : 1);
   g.traverse(c => { const m = c.userData.p84m; if (m) c.material = m[look ? 0 : 1]; });
 }
 { const _l = typeof leaveGame === 'function' ? leaveGame : null; if (_l) leaveGame = function () { try { if (P84.body) { scene.remove(P84.body.group); P84.body = null; } for (const q of P84.mags) scene.remove(q.m); P84.mags = []; p84WetReset(); P84.cd.on = false; const o = $('cdOv'); if (o) o.classList.remove('show', 'go', 'punch'); } catch (e) {} return _l.apply(this, arguments); }; }

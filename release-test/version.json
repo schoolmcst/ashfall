@@ -1,9 +1,12 @@
 {
- "version": "1.2.216",
+ "version": "1.2.217",
  "notes": [
-  "BETA: MAPS RUN LIGHTER - fans, doors, bottles, hanging lamps, flag poles and breakable wall tiles are drawn together instead of one by one, close to half the drawing work on busy maps",
-  "BETA: FIXED - shot bottles and cans fly again on every map"
+  "BETA: NEW SOLDIERS - every soldier is a new model: real bodies and faces, clothes with folds, plate carriers, pouches, boots and gloves",
+  "Hands now sit on the gun properly, and soldiers hold it right-handed",
+  "Zombies, HORDE burnouts, the lobby squad, killcam and podium all use the new models",
+  "Beards, hats, masks, face paint and packs were remade to fit",
+  "Hit zones checked against the new bodies: no more headshots just above the helmet"
  ],
- "sha256": "f8e083d373ae83f34284b00aa0d1068c1eac645acb05a9c39ac2c4ca7e927fca",
+ "sha256": "9c0fa6cfa69a0ffa595a58969b57f835a3ab4834057543afb319fc5370912285",
  "minApp": "1.0.0"
 }
