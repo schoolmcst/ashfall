@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.215 TEST (owner: "do way more" after the stutter fix). perf215.js (last in build.sh) cuts draw calls: measured with $S/_draws.js
+- 1.2.215 PUBLIC (owner said send it) (owner: "do way more" after the stutter fix). perf215.js (last in build.sh) cuts draw calls: measured with $S/_draws.js
   (renderBufferDirect hook per pass + scene.add creator stack; seeded Math.random, PO=1 = P215_OFF) on spire tdm high: shadow 234 -> 90,
   world 643 -> 571. P1 bots: only the SkinnedMesh 'skin' casts (p215BotShadows every 15 ticks, re-run when a bot's node count changes).
   P2 p215Merge(root): rigid meshes merged per material, plain untextured standard materials into a shared vertex-colour material (P215_VC);
