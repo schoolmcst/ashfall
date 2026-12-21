@@ -152,6 +152,11 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.216 TEST (owner: "then do the map details"): perf216.js (before warm214 in build.sh): living-map pieces (MPL fans, hangs, doors, react, flag poles, P86B
+  extinguishers, P87B radios, soft-wall tiles) are drawn as InstancedMeshes grouped by shape + surface; the originals stay in the scene (layers off) and
+  p216Sync copies moves / hides / breaks each frame; a piece whose material is swapped is drawn alone again. Not instanced: neon signs, light shafts, flag
+  cloths. Spire (seeded): world pass 571 -> 301 draws, shadow 90 -> 99. The mplAdd wrapper also fixes shot cans that stood still when 4+ equal ones had been
+  merged by optdraw. window.P216_OFF / P216_GET. s_boot: its screenshot now waits up to 120 s (the public build timed out at 30 s here too).
 - 1.2.215 PUBLIC (owner said send it) (owner: "do way more" after the stutter fix). perf215.js (last in build.sh) cuts draw calls: measured with $S/_draws.js
   (renderBufferDirect hook per pass + scene.add creator stack; seeded Math.random, PO=1 = P215_OFF) on spire tdm high: shadow 234 -> 90,
   world 643 -> 571. P1 bots: only the SkinnedMesh 'skin' casts (p215BotShadows every 15 ticks, re-run when a bot's node count changes).

@@ -1,12 +1,9 @@
 {
- "version": "1.2.215",
+ "version": "1.2.216",
  "notes": [
-  "BETA: SMOOTHER MATCHES 2 - about a quarter fewer draw calls a frame (sun-shadow pass 234 -> 90 in a full 6v6)",
-  "BETA: soldiers: only the body casts a sun shadow; face pieces and backpacks are merged into one mesh",
-  "BETA: breakable crates and fences are one mesh each; breakable wall tiles share one shadow piece per wall",
-  "BETA: tiny scenery (bottles, cans, handles) no longer casts sun shadows; nearby soldiers redraw shadows every 2nd frame below ULTRA",
-  "BETA: fixed a rare sound crash (red error box) when a sound had no valid position"
+  "BETA: MAPS RUN LIGHTER - fans, doors, bottles, hanging lamps, flag poles and breakable wall tiles are drawn together instead of one by one, close to half the drawing work on busy maps",
+  "BETA: FIXED - shot bottles and cans fly again on every map"
  ],
- "sha256": "ca26ad432b3f07acd8ec248ad4565dfcc8fb257531a0476a9c4492354562e1ca",
+ "sha256": "f8e083d373ae83f34284b00aa0d1068c1eac645acb05a9c39ac2c4ca7e927fca",
  "minApp": "1.0.0"
 }
