@@ -1,12 +1,12 @@
 {
- "version": "1.2.215",
+ "version": "1.2.217",
  "notes": [
-  "BETA: SMOOTHER MATCHES 2 - about a quarter fewer draw calls a frame (sun-shadow pass 234 -> 90 in a full 6v6)",
-  "BETA: soldiers: only the body casts a sun shadow; face pieces and backpacks are merged into one mesh",
-  "BETA: breakable crates and fences are one mesh each; breakable wall tiles share one shadow piece per wall",
-  "BETA: tiny scenery (bottles, cans, handles) no longer casts sun shadows; nearby soldiers redraw shadows every 2nd frame below ULTRA",
-  "BETA: fixed a rare sound crash (red error box) when a sound had no valid position"
+  "BETA: NEW SOLDIERS - every soldier is a new model: real bodies and faces, clothes with folds, plate carriers, pouches, boots and gloves",
+  "Hands now sit on the gun properly, and soldiers hold it right-handed",
+  "Zombies, HORDE burnouts, the lobby squad, killcam and podium all use the new models",
+  "Beards, hats, masks, face paint and packs were remade to fit",
+  "Hit zones checked against the new bodies: no more headshots just above the helmet"
  ],
- "sha256": "ca26ad432b3f07acd8ec248ad4565dfcc8fb257531a0476a9c4492354562e1ca",
+ "sha256": "9c0fa6cfa69a0ffa595a58969b57f835a3ab4834057543afb319fc5370912285",
  "minApp": "1.0.0"
 }

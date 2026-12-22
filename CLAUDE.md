@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.217 TEST (owner: "then make new models for the people"): NEW SOLDIERS. hq/people/*.py (bpy venv) make them: human.py = MakeHuman CC0 body (MH env =
+- 1.2.217 PUBLIC (owner said send it) (owner: "then make new models for the people"): NEW SOLDIERS. hq/people/*.py (bpy venv) make them: human.py = MakeHuman CC0 body (MH env =
   its data folder; clone makehumancommunity/makehuman again in a fresh container), cloth.py = shirt / trousers cut from the 'helper-tights' surface and dropped with the
   cloth solver, gear.py / outfit.py = plate carriers, pouches, helmets, boots, gloves + extras (hats, beards, masks, paint, scars fitted to the head), bake.py <key> = light
   mesh (rifleman 18k tris), 3 levels of detail sharing the vertices (pip meshoptimizer), 1024 px normal / detail / AO-roughness bake, bone weights (cloth weights travel
@@ -162,7 +162,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   (hqsShow); hqsBack = how far the back gear reaches (packs sit on it); hqsLegs = your own body when looking down; head hit sphere 5-6 cm lower at the top.
   window.HQS_OFF (run.js HQSOFF=1) = the old soldiers. Tools: test/_people.js (studio pictures: WHAT=pose,face,hand,zomb), _hqperf.js (draws, triangles, pose time),
   _hqhit.js (do the hit boxes cover the body). Measured with 11 bots in view: 128 draws (was 149), same logic time. run.js default timeout is 150 s now (slow container).
-- 1.2.216 TEST (owner: "then do the map details"): perf216.js (before warm214 in build.sh): living-map pieces (MPL fans, hangs, doors, react, flag poles, P86B
+- 1.2.216 PUBLIC (owner said send it) (owner: "then do the map details"): perf216.js (before warm214 in build.sh): living-map pieces (MPL fans, hangs, doors, react, flag poles, P86B
   extinguishers, P87B radios, soft-wall tiles) are drawn as InstancedMeshes grouped by shape + surface; the originals stay in the scene (layers off) and
   p216Sync copies moves / hides / breaks each frame; a piece whose material is swapped is drawn alone again. Not instanced: neon signs, light shafts, flag
   cloths. Spire (seeded): world pass 571 -> 301 draws, shadow 90 -> 99. The mplAdd wrapper also fixes shot cans that stood still when 4+ equal ones had been
