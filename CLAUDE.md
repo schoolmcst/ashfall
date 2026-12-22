@@ -152,6 +152,17 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.218 TEST (owner: "Fix the small flaws", "then add or fix gun models"). SOLDIERS: outfit.py gloves = slimmer wrist inside a camo cloth cuff that hangs on the
+  'elbow' bone, bake.py no white specks (sleeve and webbing texels kept apart), hood clear of the skull; solhq.js hqsGlasses = 4 real glasses (curved lenses, frames, arms);
+  EDIT SOLDIER button sits above the head. LOBBY BUG (was live in 1.2.217): optdraw / optmore skipped the animation of lobby soldiers (arms hanging, gun floating): the
+  far / off-screen skip needs e.group.parent === scene. GUNS: hq/guns_f.py = CROSSBOW (compound bow twice: parts bowc drawn / bowd let go; cams, string, latch, bolt = part
+  'rocket') and THE BONG (glass beaker, water, percolator, bowl, gas bottle with hemp cord, shell = 'rocket'); helpers yprism / sweep / ribbon / lathe_loop. HQ2=1 -> out2 ->
+  hqpack2.py; without HQ2 a thinned light version -> hq/out -> hq/hqadd.py <ids> puts it into hqdata.js (guns in other soldiers' hands). bowbong.js (before solhq) = their
+  materials in VM (bglass / gglass / bwater / bshell / bud / ember / cord / string / carbon / vane), leaf print, string pull in the reload, real bolt / shell in flight, no muzzle flash
+  for the bolt. window.BB_GET. RAIL BUG: Gun.rail(z0, z1) given front to back made a flat rail without teeth on 6 guns (ANVIL, SPECTRE, HAWKEYE, WRAITH, RAMPART, MAULER):
+  it swaps them now. attach.js: rear iron moves up to where the gun is tall enough (KESTREL's floated), tall shotgun beads stand on a clamped ramp, the MAULER aims
+  2.4 cm higher with a rear ring. Tests s_bowbong (fixed 60 fps: fly, hit, stick, burst, bow states); pictures _bbfp.js (first person, GUNS MAP), _botgun.js (in a soldier's
+  hands), _wrist.js. s_ads needs GUNS=[[id, optic]..]. s_weapons2 runs in real time: here its bolt / knife often have not landed yet (same on the old build).
 - 1.2.217 PUBLIC (owner said send it) (owner: "then make new models for the people"): NEW SOLDIERS. hq/people/*.py (bpy venv) make them: human.py = MakeHuman CC0 body (MH env =
   its data folder; clone makehumancommunity/makehuman again in a fresh container), cloth.py = shirt / trousers cut from the 'helper-tights' surface and dropped with the
   cloth solver, gear.py / outfit.py = plate carriers, pouches, helmets, boots, gloves + extras (hats, beards, masks, paint, scars fitted to the head), bake.py <key> = light

@@ -1,0 +1,18 @@
+// 1.2.218: the crossbow bolt and THE BONG's shell, stepped at a fixed 60 fps: they fly, hit, stick / burst; the bow is drawn or let go; the string is pulled in the reload
+module.exports = async p => {
+  await p.evaluate(() => { window.GS_EV('startMatch')('tdm', { map: 'dustwater' }); }); await p.waitForFunction(() => window.GS_EV('G.state') === 'playing', null, { timeout: 90000, polling: 500 }); await p.waitForTimeout(800);
+  return p.evaluate(() => window.GS_EV(`(${String(() => { G.noRender = true; G.holdT = 0; G.loadT = 0; G.health = G.maxHp = 1e9; const r = {}, ok = (n, v, x) => { r[n] = v ? 'OK' : 'FAIL ' + x; };
+    const foes = enemies.filter(e => e.team !== M.myTeam), keep = foes[0]; for (const e of enemies) if (e !== keep) { e.group.position.set(200, 0, 200); e.group.updateMatrixWorld(true); }
+    const run = n => { for (let i = 0; i < n && grenadesInFlight.length; i++) updateGrenades(1 / 60); };
+    // an open line: turn until 12 m ahead are free
+    camera.rotation.order = 'YXZ'; let yaw = 0; const ray = new THREE.Raycaster(); let best = 0; for (let k = 0; k < 24; k++) { const y = k / 24 * Math.PI * 2, d = new THREE.Vector3(-Math.sin(y), 0, -Math.cos(y)); ray.set(camera.position, d); ray.far = 60; const h = ray.intersectObjects(wallMeshes, false)[0], q = h ? h.distance : 60; if (q > best && q < 40) { best = q; yaw = y; } }
+    const face = () => { P.yaw = yaw; P.pitch = 0; camera.rotation.set(0, yaw, 0); camera.updateMatrixWorld(); G.swapT = 0; G.fireT = 0; };
+    equipClass({ p: 'crossbow', s: 'sidearm', e: 'frag', k: 'none', factory: true }); G.cur = 0; const w = WEAPONS[0], g = gunObjs[0], u = g.userData; r.gun = w.def.id; r.hq = !!u.hq;
+    w.ammo = 1; animateViewmodel(1 / 60, 0, false, false); ok('drawn', u.bowc.visible && !u.bowd.visible && u.rocket.visible, 'loaded bow');
+    face(); const d = Math.min(8, best - 2), hs = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)); keep.spawnProt = 0; keep.hp = 100; keep.group.position.set(P.x + hs.x * d, camera.position.y - 1.35, P.z + hs.z * d); keep.group.updateMatrixWorld(true);
+    G.adsOn = true; launchProjectile(w, u); const f = grenadesInFlight[grenadesInFlight.length - 1]; ok('boltModel', f.m.children.some(c => c.isGroup), 'no model on it'); run(90); ok('boltKills', keep.hp <= 0 || !enemies.includes(keep), keep.hp);
+    keep.group.position.set(200, 0, 200); keep.group.updateMatrixWorld(true); const n0 = W2_STUCK.length; launchProjectile(w, u); run(200); ok('boltSticks', W2_STUCK.length > n0, best.toFixed(1)); ok('stuckModel', W2_STUCK.length && W2_STUCK[W2_STUCK.length - 1].s.children.some(c => c.isGroup), 'plain');
+    w.ammo = 0; G.shotT = 0.1; animateViewmodel(1 / 60, 0, false, false); ok('letGo', !u.bowc.visible && u.bowd.visible && !u.rocket.visible, 'empty bow');
+    G.reloading = true; G.reloadDur = w.reload; G.reloadT = w.reload * 0.65; animateViewmodel(1 / 60, 0, false, false); ok('pull', u.bbStr && u.bbStr.visible, 'no string'); G.reloadT = w.reload * 0.2; animateViewmodel(1 / 60, 0, false, false); ok('redrawn', u.bowc.visible && !u.bbStr.visible && u.rocket.visible, 'after pull'); G.reloading = false;
+    equipClass({ p: 'marc', s: 'bongcannon', e: 'frag', k: 'none', factory: true }); G.cur = 1; const b = WEAPONS[1], bu = gunObjs[1].userData; r.gun2 = b.def.id; b.ammo = 2; animateViewmodel(1 / 60, 0, false, false); face(); const c0 = SMK.clouds.length; launchProjectile(b, bu); ok('shellModel', grenadesInFlight[grenadesInFlight.length - 1].m.children.some(c => c.isGroup), 'plain'); run(300); ok('shellBursts', SMK.clouds.length > c0, SMK.clouds.length);
+    r.err = BB.err || null; return r; })})()`)); };

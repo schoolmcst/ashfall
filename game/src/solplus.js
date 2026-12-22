@@ -132,9 +132,9 @@ lrTick = function (dt) {
 function splBtnTick() {
   let b = $('solBtn');
   const show = typeof MD !== 'undefined' && MD.on && (MD.vk || 0) > 0.85 && curScreen === 'lobby' && LR.tags[0] && LR.tags[0].style.display === 'block' && !SPL.ed;
-  if (!show) { if (b) b.style.display = 'none'; return; }
+  if (!show) { if (b) b.style.display = 'none'; if (LR.tags[0] && LR.tags[0].style.marginTop) LR.tags[0].style.marginTop = ''; return; }
   if (!b) { b = document.createElement('button'); b.id = 'solBtn'; b.innerHTML = 'EDIT SOLDIER <em>O</em>'; b.onclick = () => splEdit(true); document.body.appendChild(b); }
-  const t = LR.tags[0]; b.style.display = 'block'; b.style.left = t.style.left; b.style.top = (parseFloat(t.style.top) + 46) + 'px';
+  const t = LR.tags[0]; b.style.display = 'block'; b.style.left = t.style.left; t.style.marginTop = '-14px'; b.style.top = (parseFloat(t.style.top) - 10) + 'px';   // under the name, over the head
 }
 const SPL_ROWS = [['b', 'BODY', SPL_BODYN], ['t', 'SKIN', SPL_TONEN], ['f', 'FACE', SPL_FACEN], ['h', 'HAIR', SPL_HAIRN], ['s', 'SCARS', SPL_SCARN], ['u', 'UNIFORM', ['STANDARD ISSUE'].concat(SPL_UNIN)]];
 function splEdit(on) {

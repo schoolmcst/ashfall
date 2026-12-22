@@ -135,7 +135,7 @@ def dress(key):
         ya = J['arm'][1] - .115   # sleeve patch field and pocket
         r = A.rm(ya); K.panel(A, s * PI / 2 - .034 / r, s * PI / 2 + .034 / r, ya - .045, ya + .03, .002, .004, clothc if heavy else dark, 'arm' + side(s), r=.002, cr=.004, nx=5, ny=5, ang=True, name='sleeveP', mat='velcro')
         K.panel(A, s * PI / 2 - .024 / r, s * PI / 2 + .024 / r, ya - .025, ya + .012, .006, .0015, dark, 'arm' + side(s), r=.001, nx=3, ny=2, ang=True, hi=True, name='flag', mat='flag')
-    boots(B, K, heavy); gloves(B, K, J, scout, heavy); head(B, K, HD, HS, HC, key)
+    boots(B, K, heavy); gloves(B, K, J, scout, heavy, ARM, C['sh']); head(B, K, HD, HS, HC, key)
     return B, C, K, dict(T=T, H=H, HD=HD, HS=HS, ARM=ARM, LEG=LEG, NK=NK, SH=SH)
 def boots(B, K, heavy):
     """boots from a distance field: shaft, instep, toe box and heel melted together, a lugged sole under them"""
@@ -166,7 +166,7 @@ def boots(B, K, heavy):
             for q in (-w - .003, w + .003): K.ell(S.p(th, q, .001), (.004, .004, .003), 'gun', f, nu=8, nv=5, hi=True, name='eyelet', mat='metal')
         K.panel(S, .36, -.95, -.017, .017, .000, .004, 'boot', f, r=.003, nx=12, ny=2, ang=True, hi=True, name='tongue', mat='leather')
 def winding(V, F): a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; return float(np.einsum('ij,ij->', a - V.mean(0), np.cross(b - V.mean(0), c - V.mean(0))))
-def gloves(B, K, J, scout, heavy):
+def gloves(B, K, J, scout, heavy, ARM, SL):
     V, W = B['V'], B['W']; o = cloth.mesh('h', V, [[a for a, _ in f] for f in B['groups']['body']]); N = cloth.normals(o); bpy.data.objects.remove(o)
     for s in (-1, 1):
         S = 'R' if s > 0 else 'L'; hb = BI['hand' + S]; F = [[a for a, _ in f] for f in B['groups']['body']]; F = [f for f in F if W[f][:, hb].mean() > .5 or (W[f][:, hb].mean() > .01 and V[f][:, 1].mean() < J['hand'][1] + .02)]
@@ -177,9 +177,19 @@ def gloves(B, K, J, scout, heavy):
         y = J['hand'][1] - .078
         K.panel(HS, -.95, .95, y - .012, y + .016, .001, .008, 'goggle', 'hand' + S, r=.006, cr=.008, nx=12, ny=3, ang=True, ths=lambda U, W_: .62 + .38 * np.abs(np.sin(U * PI * 4)), name='knuck', mat='plastic')
         K.panel(HS, -.6, .6, y + .024, y + .058, .001, .005, 'vest', 'hand' + S, r=.004, cr=.010, nx=6, ny=4, ang=True, name='backp', mat='canvas')
-        yy = J['hand'][1]; K.panel(HS, 0, PI * 2, yy - .008, yy + .028, .008, .006, 'glove', 'hand' + S, r=.004, nx=20, ny=3, ang=True, name='cuff', mat='canvas'); K.panel(HS, -.9, 1.3, yy + .002, yy + .020, .0135, .003, 'goggle', 'hand' + S, r=.002, nx=10, ny=1, ang=True, name='cuffs', mat='velcro')
-        if s > 0:   # a watch on the support wrist's sleeve
-            pass
+        # the glove's wrist goes up inside the sleeve, a little slimmer so it can not poke out when the wrist bends
+        g = K.parts[-3]; assert g['name'] == 'glove'; gv = g['V']; k = (.10 * ss(-.004, .022, gv[:, 1] - J['hand'][1]))[:, None]; ax = hand[np.abs(hand[:, 1] - J['hand'][1]) < .01].mean(0); gv[:, [0, 2]] += (ax[[0, 2]] - gv[:, [0, 2]]) * k
+        # the sleeve's cuff: a turned hem that closes round the wrist; it hangs on the sleeve, so it stays with it
+        A = ARM[s]; sv = SL[0]; m = (sv[:, 0] * s > J['arm'][0] - .01) & (sv[:, 1] < J['elbow'][1]); hem = np.percentile(sv[m][:, 1], 1.0); n = 36; th = np.linspace(0, PI * 2, n, endpoint=False)
+        R0 = A.p(th, np.full(n, max(hem + .016, J['hand'][1] + .022)), 0.0); c = R0.mean(0); d = R0 - c; d[:, 1] = 0; r = np.linalg.norm(d, axis=1); d /= r[:, None]
+        for _ in range(4): r = .5 * r + .25 * (np.roll(r, 1) + np.roll(r, -1))
+        r = np.minimum(r, np.median(r) * 1.12); P = []; wr = .030 if not heavy else .033
+        for dy, off, q in ((.010, None, -1), (.002, None, .35), (-.004, -.0015, 1), (-.004, .0025, 1), (-.001, .0052, 1), (.022, .0058, 1), (.027, .0045, 1), (.029, -.002, 1)):
+            rr = np.full(n, .002) if q < 0 else wr + (r - wr) * q if off is None else r + off; P.append(np.stack([c[0] + d[:, 0] * rr, np.full(n, hem + dy), c[2] + d[:, 2] * rr], 1))
+        F = [[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(len(P) - 1) for j in range(n)]; P = np.concatenate(P)
+        t = np.array(F[4 * n]); nn = np.cross(P[t[1]] - P[t[0]], P[t[2]] - P[t[0]])
+        if nn @ (P[t].mean(0) - c) < 0: F = [f[::-1] for f in F]
+        K.add(P, F, 'cloth', 'elbow' + S, name='cuff', mat='cloth')
 def head(B, K, HD, HS, HC, key):
     heavy, scout = key == 'heavy', key == 'scout'
     el = lambda y, r=.10: math.asin(max(-1, min(1, (y - HC[1]) / r)))
@@ -248,11 +258,17 @@ def extras(HD, HS, HC):
                 a = (j / n - .5) * 2.1; q = i / m; p = HS.p(a, lowc(a) + .02, .006); d = np.array([math.sin(a) * .35, 0, 1.0]); V.append(p + d * .075 * q * math.cos(a * .62) + np.array([0, -.004 - .014 * q - .018 * (a / 1.05) ** 2 * q - .003 * lay, 0]))
     w = n + 1; o = (m + 1) * w; F = [[i * w + j, i * w + j + 1, (i + 1) * w + j + 1, (i + 1) * w + j][::-1] for i in range(m) for j in range(n)]; F += [[a + o for a in f][::-1] for f in F]; k.add(V, F, 'm', 'head'); k.ell(HS.p(0, PI / 2, .010), (.007, .004, .007), 'd', 'head', nu=10, nv=6); k.tube([HS.p(a, lowc(a) + .012, .0075) for a in np.linspace(-1.12, 1.12, 24)], .005, 'd', 'head', k=6)
     k = kit('hat3')   # hood
-    V = []; nt, nk = 60, 14
+    V = []; nt, nk = 60, 16; sk = np.array([HS.p(np.linspace(0, 2 * PI, 120), np.full(120, h)) for h in np.linspace(-.75, 1.5, 40)]).reshape(-1, 3)
     for i in range(nk + 1):
-        a = i / nk   # from the face opening to the back
+        a = i / nk   # from the face opening to the back: each ring keeps clear of the skull (and the ears) at its own depth
+        z = .050 - .170 * a; near = sk[np.abs(sk[:, 2] - z) < .012]; c = np.array([0, 1.785, z])
         for j in range(nt + 1):
-            b = (j / nt - .5) * 2 * PI * .80; R = np.array([math.sin(b), math.cos(b)]); c = np.array([0, 1.785, .048 - .150 * a]); rr = (.090 + .012 * math.sin(PI * a)) * (1 - .93 * a ** 5) + .004 * math.sin(b * 5 + a * 4); y = R[1] * rr * 1.18; V.append(c + np.array([R[0] * rr * (1.0 + .10 * (y < 0)), y - (.055 * a if y < 0 else 0), -.018 * math.cos(b) * (1 - a) * -1]))
+            b = (j / nt - .5) * 2 * PI * .80; R = np.array([math.sin(b), math.cos(b)]); rr = (.090 + .012 * math.sin(PI * a)) * (1 - .93 * a ** 7)
+            if len(near): e = near[:, :2] - c[:2]; q = e @ R; o_ = np.abs(e @ np.array([-R[1], R[0]])); m_ = (q > 0) & (o_ < .02); rr = max(rr, (q[m_].max() if m_.any() else 0) / (1.18 if R[1] > 0 else 1.1) + .010)
+            rr += .003 * math.sin(b * 5 + a * 4); y = R[1] * rr * 1.18; V.append(c + np.array([R[0] * rr * (1.0 + .10 * (y < 0)), y - (.055 * a if y < 0 else 0), -.018 * math.cos(b) * (1 - a) * -1]))
+    V = np.array(V).reshape(nk + 1, nt + 1, 3)
+    for _ in range(3): V[1:-1, 1:-1] = (.4 * V[1:-1, 1:-1] + .15 * (V[:-2, 1:-1] + V[2:, 1:-1] + V[1:-1, :-2] + V[1:-1, 2:]))
+    V = V.reshape(-1, 3)
     w = nt + 1; k.add(V, [[i * w + j, i * w + j + 1, (i + 1) * w + j + 1, (i + 1) * w + j] for i in range(nk) for j in range(nt)], 'm', 'head'); k.tube(V[:w], .0055, 'd', 'head', k=6)
     k = kit('hat4')   # bandana tied at the back
     lowb = lambda t: .09 + .04 * math.cos(t) - .30 * float(ss(1.2, 2.8, abs(wrap(t)))); dome(k, HS, lowb, .0045, lambda t, q: .0018 * math.sin(q * 26 + 3 * math.cos(t)) * abs(math.sin(t / 2)), 'm', 'h', nt=72, nk=14)

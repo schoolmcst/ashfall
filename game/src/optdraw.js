@@ -50,7 +50,7 @@ function odCullTick() { const cx = camera.position.x, cy = camera.position.y, cz
 /* ---------- O8 + O11: soldiers far away */
 const _odAnim = animEnemy;
 animEnemy = function (e, dt, sp) {
-  const g = e.group; if (!g) return _odAnim.apply(this, arguments); const d = Math.hypot(g.position.x - camera.position.x, g.position.z - camera.position.z);
+  const g = e.group; if (!g) return _odAnim.apply(this, arguments); const d = g.parent === scene ? Math.hypot(g.position.x - camera.position.x, g.position.z - camera.position.z) : 0;   // the lobby soldiers stand in a room of their own (1.2.218: they were taken for far away and never moved)
   if (d > 40 && !G.noRender) { e.odSkip = (e.odSkip || 0) + 1; e.odDt = (e.odDt || 0) + dt; if (e.odSkip % 3 !== 0) { e._anSk = 1; return; } dt = e.odDt; e.odDt = 0; } else e.odDt = 0; e._anSk = 0;
   const r = _odAnim.call(this, e, dt, sp);
   const far = d > 35; if (e.odFar !== far) { e.odFar = far; if (e.gcEyes) e.gcEyes.visible = !far; if (e.gcTail) e.gcTail.visible = !far; if (e.gunMesh || e.rig.gun) { const gun = e.rig.gun; if (gun) gun.traverse(o => { if (o.isMesh && o !== gun && o.geometry) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius < 0.06) o.visible = !far; } }); } }

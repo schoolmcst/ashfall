@@ -177,7 +177,7 @@ function sightInfo(g) {
 }
 function ironEye(u, optic) {
   const si = u.sightInfo; if (!si) return u.sightY;
-  if (optic === 'bead') return Math.max(si.body, si.bodyFront, si.bodyNear) + 0.0065;
+  if (optic === 'bead') return Math.max(si.body, si.bodyFront, si.bodyNear) + 0.0065 + (u.def && u.def.id === 'mauler' ? 0.024 : 0);   // 1.2.218: the MAULER is flat on top all the way to your cheek: tall sights, like the real one
   if (u.carry && u.carryEye && (optic === 'irons' || optic === 'sirons')) return u.carryEye;   // 1.2.201 A2 carry handle: its own aperture
   return si.E;   // the front post tip sits just under the centre
 }
@@ -359,6 +359,7 @@ function attachVisuals(g, def, factory, wlen, ovr) {
     add(new THREE.BoxGeometry(0.0011, 0.0016, 0.0005), M.fiber, 0, top - 0.0012, fz + 0.0014);
   }
   function rearSight(eye, rz) {   // flip-up aperture: base on the rail, guard ears, a thin ring to look through
+    if (si && si.topAt && si.topAt(rz) < eye - 0.05) for (let z = rz - 0.005; z > si.frontZ + 0.036; z -= 0.005) if (si.topAt(z, 0.002) > eye - 0.045 && si.topAt(z + 0.01, 0.002) > eye - 0.045) { rz = z; break; }   // 1.2.218: nothing under it here (KESTREL): move up to where the gun is tall enough
     const t = si && si.topAt ? si.topAt(rz) : -1, base = Math.min(t > -0.5 ? t - 0.0005 : u.railY, eye - 0.016);   // stands on the gun under it
     add(new THREE.BoxGeometry(0.026, 0.006, 0.022), M.dark, 0, base + 0.003, rz);
     for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.0018, Math.max(0.002, eye - base - 0.006), 0.003), M.dark, sx * 0.0055, base + 0.006 + (eye - base - 0.006) / 2, rz);
@@ -383,7 +384,12 @@ function attachVisuals(g, def, factory, wlen, ovr) {
   // shotgun bead: a brass bead at the muzzle on a short post, with a mid bead on the rib
   if (op === 'bead' && si) {
     const eye = ironEye(u, 'bead'), fz = -(u.len || 0.7) + 0.03, by = (u.muzzleY || u.railY) + (u.barrelR || 0.01) * 0.8;
-    add(new THREE.BoxGeometry(0.005, Math.max(0.002, eye - 0.006 - by), 0.008), M.dark, 0, by + (eye - 0.006 - by) / 2, fz);
+    { const h = Math.max(0.002, eye - 0.006 - by), tall = h > 0.012;   // 1.2.218: a tall bead stands on a clamped ramp with a blade, not on a bare stick
+      if (tall) { const s = new THREE.Shape([[-0.017, 0], [0.013, 0], [0.013, 0.004], [0.0045, h * 0.62], [0.0035, h], [-0.0035, h], [-0.0055, h * 0.55], [-0.017, 0.004]].map(q => new THREE.Vector2(q[0], q[1])));
+        const bl = new THREE.ExtrudeGeometry(s, { depth: 0.0034, bevelEnabled: true, bevelThickness: 0.0004, bevelSize: 0.0004, bevelSegments: 1 }); bl.translate(0, 0, -0.0017); bl.rotateY(Math.PI / 2); add(bl, M.dark, 0, by, fz);
+        add(new THREE.BoxGeometry(0.0095, 0.006, 0.028), M.dark, 0, by + 0.0008, fz); const R = (u.barrelR || 0.01) + 0.0012; for (const dz of [-0.009, 0.009]) { const c = new THREE.CylinderGeometry(R, R, 0.005, 28); c.rotateX(Math.PI / 2); add(c, M.dark, 0, u.muzzleY || 0, fz + dz); } }
+      else add(new THREE.BoxGeometry(0.005, h, 0.008), M.dark, 0, by + h / 2, fz); }
+    if (u.def && u.def.id === 'mauler') rearSight(eye, -0.05);
     add(new THREE.SphereGeometry(0.0062, 12, 10), M.fiberR, 0, eye - 0.0035, fz);   // bright fibre bead, centred just under the aim point
     add(new THREE.SphereGeometry(0.0013, 8, 6), M.brass, 0, eye - 0.0013 - (eye - by) * 0.45, fz * 0.55);
   }

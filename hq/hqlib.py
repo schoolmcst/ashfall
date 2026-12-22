@@ -178,6 +178,7 @@ class Gun:
     # ---------------- common assemblies
     def rail(self, z0, z1, y, w=0.0212, m='metal', x=0.0, side=0):
         """picatinny rail: base + cross slots. side: 0 top, 1 right, -1 left (rotated)"""
+        if z0 < z1: z0, z1 = z1, z0          # 1.2.219: given front to back (seven rails had come out without teeth)
         L = z0 - z1
         if HQ2: return self.rail2(z0, z1, y, w, m, x, side)
         if side == 0:
@@ -351,7 +352,7 @@ def save2(gun, groups, dg, preview):
         for o in objs:
             oe = o.evaluated_get(dg); me = oe.to_mesh(); mw = o.matrix_world.copy()
             me.calc_loop_triangles(); meshes[o.name] = (me, mw, oe)
-            if m == 'lens': continue
+            if m in ('lens', 'bglass', 'bwater'): continue   # see-through: no shade on what is inside
             b = len(verts); verts.extend(mw @ v.co for v in me.vertices)
             polys.extend(tuple(b + i for i in t.vertices) for t in me.loop_triangles)
     bvh = BVHTree.FromPolygons(verts, polys, epsilon=0.0)

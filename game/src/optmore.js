@@ -65,7 +65,7 @@ const _omFr = new THREE.Frustum(), _omM = new THREE.Matrix4(), _omS = new THREE.
 let omFrT = -1;
 function omVisible(e) { if (omFrT !== OD.frame) { omFrT = OD.frame; _omM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _omFr.setFromProjectionMatrix(_omM); } const g = e.group.position; _omS.center.set(g.x, g.y + 1, g.z); _omS.radius = 1.4; return _omFr.intersectsSphere(_omS); }
 const _omAnim = animEnemy;
-animEnemy = function (e, dt) { if (!G.noRender && e.group && !omVisible(e) && Math.hypot(e.group.position.x - camera.position.x, e.group.position.z - camera.position.z) > 8) { e.omDt = (e.omDt || 0) + dt; e._anSk = 1; return; } if (e.omDt) { arguments[1] = dt + Math.min(0.2, e.omDt); e.omDt = 0; } return _omAnim.apply(this, arguments); };
+animEnemy = function (e, dt) { if (!G.noRender && e.group && e.group.parent === scene && !omVisible(e) && Math.hypot(e.group.position.x - camera.position.x, e.group.position.z - camera.position.z) > 8) { e.omDt = (e.omDt || 0) + dt; e._anSk = 1; return; } if (e.omDt) { arguments[1] = dt + Math.min(0.2, e.omDt); e.omDt = 0; } return _omAnim.apply(this, arguments); };
 const _omZ = animZombie;
 animZombie = function (e, dt) { if (!G.noRender && e.group) { const d = Math.hypot(e.group.position.x - camera.position.x, e.group.position.z - camera.position.z); if ((d > 8 && !omVisible(e)) || d > 40) { e.omDt = (e.omDt || 0) + dt; e.omN = (e.omN || 0) + 1; if (d <= 40 || e.omN % 3) return; arguments[1] = Math.min(0.2, e.omDt); e.omDt = 0; } } return _omZ.apply(this, arguments); };
 /* ---------- O58: not focused */

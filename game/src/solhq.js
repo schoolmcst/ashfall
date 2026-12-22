@@ -122,7 +122,7 @@ function hqsExGeo(key, name) {   // decoded pieces: [{m, p, n, a, i}]
 }
 let HQS_OP = null, HQS_AL = null;
 function hqsFace(head, key, list) {   // list: [name, colour, dark colour, opacity]; one opaque and one see-through mesh, colours per point
-  if (!HQS_OP) { HQS_OP = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }); HQS_AL = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); HQS_AL.userData.hqs = 1; }
+  if (!HQS_OP) { HQS_OP = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, vertexColors: true, roughness: 0.92, metalness: 0 }); HQS_AL = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); HQS_AL.userData.hqs = 1; }
   const grp = new THREE.Group(); grp.name = 'splFace'; const L = h => new THREE.Color(h).convertSRGBToLinear();
   for (const al of [false, true]) {
     const P = [], N = [], C = [], I = []; let b = 0;
@@ -134,17 +134,48 @@ function hqsFace(head, key, list) {   // list: [name, colour, dark colour, opaci
   }
   head.add(grp); return grp;
 }
-function hqsGlasses(grp, gi) {
-  const d = SPL_GL[gi]; if (!d || !d[1]) return; const fr = spl2M(d[2], { roughness: 0.4, metalness: 0.5 }), k = 'gl' + gi;
-  const lens = HQS[k] || (HQS[k] = spl2M(new THREE.Color(d[1]).convertSRGBToLinear().getHex(), { roughness: 0.06, metalness: 0.3, transparent: true, opacity: gi === 1 ? 0.96 : 0.78 }));
-  const add = (g, m, x, y, z, ry) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.y = ry || 0; grp.add(o); return o; };
-  for (const s of [-1, 1]) {
-    if (gi === 4) { add(new THREE.CylinderGeometry(0.0185, 0.0185, 0.002, 22).rotateX(HALF), lens, s * 0.034, -0.014, 0.1, s * 0.16); add(new THREE.TorusGeometry(0.0188, 0.0011, 6, 24), fr, s * 0.034, -0.014, 0.1, s * 0.16); }
-    else { const g = new THREE.SphereGeometry(0.075, 14, 8, HALF - 0.36, 0.72, HALF - 0.2, gi === 2 ? 0.42 : 0.4); g.translate(0, 0, -0.075); g.scale(0.9, 1.05, 1); add(g, lens, s * 0.034, -0.012, 0.103, s * 0.3); }
-    add(Bx(0.003, 0.004, 0.105), fr, s * 0.0705, -0.006, 0.034, s * 0.06);
-  }
-  add(Bx(0.02, 0.0025, 0.003), fr, 0, -0.004, 0.1035);
+/* glasses: each lens is cut to its own outline and curved round the face, in a round frame with a bridge, nose pads and
+   arms that hook over the ears. o = right lens outline [x, y] (metres from the middle of the face), f = rim radius (0 = none),
+   top = rim only along the top, c = curve */
+const HQS_GL = {
+  1: { o: [[0.0105, 0.0085], [0.033, 0.0135], [0.059, 0.0125], [0.0605, 0.002], [0.054, -0.0155], [0.036, -0.0205], [0.0175, -0.0165], [0.0115, -0.004]], f: 0.0022, arm: [0.0022, 0.0042], op: 0.97 },
+  2: { o: [[0.0, 0.0125], [0.03, 0.0155], [0.062, 0.0115], [0.0665, 0.001], [0.058, -0.0145], [0.035, -0.0205], [0.016, -0.018], [0.0075, -0.0055], [0.0, -0.0015]], f: 0.0021, top: 3, one: 1, arm: [0.0016, 0.0036], op: 0.62 },
+  3: { o: [[0.0095, 0.0095], [0.03, 0.0125], [0.054, 0.0115], [0.0605, 0.001], [0.0545, -0.0195], [0.037, -0.0295], [0.0205, -0.0245], [0.0115, -0.008]], f: 0.0011, arm: [0.001, 0.0018], op: 0.8, bar: 1 },
+  4: { o: Array.from({ length: 12 }, (_, i) => [0.0335 + 0.0205 * Math.cos(i * Math.PI / 6), -0.004 + 0.0205 * Math.sin(i * Math.PI / 6)]), f: 0.0011, arm: [0.0009, 0.0015], op: 0.8 } };
+const hqsGlZ = (x, y) => 0.1075 - 6.4 * x * x - 1.6 * y * y;
+function hqsLensMat(gi, col, op) {
+  const m = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(col).convertSRGBToLinear(), roughness: 0.09, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: op, side: THREE.DoubleSide, envMapIntensity: gi === 1 ? 0.45 : 0.8 });
+  m.onBeforeCompile = s => {   // darker at the top like a real tint, and the sky and a soft window in the glass at an angle
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGl = position.xy;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGl;').replace('#include <tonemapping_fragment>', `float gN = abs(dot(normalize(vNormal), normalize(vViewPosition))), gF = pow(1.0 - gN, 3.0), gT = smoothstep(-0.034, 0.012, vGl.y);
+      vec3 gR = reflect(-normalize(vViewPosition), normalize(vNormal)); float gW = smoothstep(0.05, 0.75, gR.y) * 0.30 + smoothstep(0.03, 0.0, abs(gR.y - 0.34 - gR.x * 0.25)) * 0.16;
+      vec3 gL = vec3(0.62, 0.74, 0.9) * dot(gl_FragColor.rgb + 0.12, vec3(0.8)); gl_FragColor.rgb = gl_FragColor.rgb * mix(1.15, 0.55, gT) + gL * (gF * 0.8 + gW);
+      gl_FragColor.a = min(0.99, opacity * mix(0.84, 1.0, gT) + gF * 0.4 + gW * 0.4);\n#include <tonemapping_fragment>`); };
+  m.customProgramCacheKey = () => 'hqsLens'; return m;
 }
+function hqsGlassesMake(gi) {
+  const d = SPL_GL[gi], c = HQS_GL[gi], fr = spl2M(new THREE.Color(d[2]).convertSRGBToLinear().getHex(), gi > 2 ? { roughness: 0.28, metalness: 0.75 } : { roughness: 0.38, metalness: 0 }), pad = spl2M(0x8c8a84, { roughness: 0.35 }), g = new THREE.Group(), Y0 = -0.0125;
+  const V = (x, y, k) => new THREE.Vector3(x, y + Y0, hqsGlZ(x, y) + (k || 0)), tube = (pts, r, n, closed) => g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, !!closed, 'centripetal'), n, r, 6, !!closed), fr));
+  const P = [], N = [], I = [];
+  for (const s of [-1, 1]) {
+    const out = new THREE.CatmullRomCurve3(c.o.map(q => new THREE.Vector3(q[0], q[1], 0)), true, 'centripetal').getPoints(47).slice(0, 47), R = 6, b = P.length / 3; let cx = 0, cy = 0; for (const q of c.o) { cx += q[0] / c.o.length; cy += q[1] / c.o.length; }
+    for (let r = 0; r <= R; r++) for (const q of out) { const k = r / R, x = Math.max(0, cx + (q.x - cx) * k), y = cy + (q.y - cy) * k; P.push(s * x, y + Y0, hqsGlZ(x, y)); const n = new THREE.Vector3(s * 12.8 * x, 3.2 * y + 0.03, 1).normalize(); N.push(n.x, n.y, n.z); }
+    let ar = 0; out.forEach((q, i) => { const n = out[(i + 1) % out.length]; ar += q.x * n.y - n.x * q.y; });   // outlines run either way round: the face of the glass must look out
+    const W = out.length; for (let r = 0; r < R; r++) for (let i = 0; i < W; i++) { const a = b + r * W + i, e = b + r * W + (i + 1) % W, f = a + W, h = e + W; if (s * ar > 0) I.push(a, f, h, a, h, e); else I.push(a, h, f, a, e, h); }
+    if (c.f) { if (c.top) { if (s > 0) tube(c.o.slice(0, c.top).reverse().map(q => V(-q[0], q[1])).slice(0, -1).concat(c.o.slice(0, c.top).map(q => V(q[0], q[1]))), c.f, 40); } else tube(out.filter((q, i) => i % 2 === 0).map(q => V(s * q.x, q.y)), c.f, 48, true); }
+    // the arm: hinge, along the temple, over the ear and down behind it
+    const top = c.o[gi === 4 ? 1 : 2], hx = gi === 4 ? 0.054 : top[0], hy = gi === 4 ? 0.0 : top[1] - 0.003, h0 = V(s * hx, hy), arm = [h0, new THREE.Vector3(s * 0.0695, h0.y + 0.001, h0.z - 0.012), new THREE.Vector3(s * 0.0745, h0.y, 0.04), new THREE.Vector3(s * 0.0765, h0.y - 0.002, -0.012), new THREE.Vector3(s * 0.0765, h0.y - 0.012, -0.03), new THREE.Vector3(s * 0.074, h0.y - 0.032, -0.04)];
+    const tg = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arm, false, 'centripetal'), 26, 1, 6, false), cu = new THREE.CatmullRomCurve3(arm, false, 'centripetal'), p = tg.attributes.position, q = new THREE.Vector3();   // flat arms: thin sideways, tall up and down
+    for (let i = 0; i <= 26; i++) { cu.getPointAt(i / 26, q); for (let j = 0; j <= 6; j++) { const k = i * 7 + j, a = j / 6 * Math.PI * 2; const t = cu.getTangentAt(i / 26), up = new THREE.Vector3(0, 1, 0).addScaledVector(t, -t.y).normalize(), sd = new THREE.Vector3().crossVectors(up, t).normalize(); p.setXYZ(k, q.x + sd.x * Math.cos(a) * c.arm[0] + up.x * Math.sin(a) * c.arm[1], q.y + sd.y * Math.cos(a) * c.arm[0] + up.y * Math.sin(a) * c.arm[1], q.z + sd.z * Math.cos(a) * c.arm[0] + up.z * Math.sin(a) * c.arm[1]); } }
+    tg.computeVertexNormals(); g.add(new THREE.Mesh(tg, fr));
+    const hg = new THREE.Mesh(Bx(0.005, c.arm[1] * 2.1, 0.004), fr); hg.position.copy(h0); hg.rotation.y = s * 0.7; g.add(hg);
+    const np = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), pad); np.scale.set(0.0018, 0.0048, 0.0032); np.position.copy(V(s * 0.0095, -0.009, -0.004)); np.rotation.set(0, s * 0.5, s * 0.25); g.add(np);
+  }
+  if (!c.one) { const x = gi === 4 ? 0.0135 : c.o[0][0], y = gi === 4 ? 0.002 : 0.002; tube([V(-x, y), V(-x * 0.4, y + 0.0035, 0.0015), V(x * 0.4, y + 0.0035, 0.0015), V(x, y)], Math.max(c.f, 0.0013), 12); if (c.bar) tube([V(-0.02, 0.0118), V(0, 0.0125, 0.001), V(0.02, 0.0118)], c.f, 12); }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); lg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); lg.setIndex(I);
+  const l = new THREE.Mesh(lg, hqsLensMat(gi, d[1], c.op)); l.userData.p215keep = 1; l.renderOrder = 2; g.add(l); return g;
+}
+function hqsGlasses(grp, gi) { const d = SPL_GL[gi]; if (!d || !d[1]) return; const g = HQS['gl' + gi] || (HQS['gl' + gi] = hqsGlassesMake(gi)); grp.add(g.clone()); }
 const HQS_CHEST = { rifleman: [0.0, 0.45, 0.2], scout: [0.0, 0.45, 0.2], heavy: [0.0, 0.45, 0.2] };
 const _hqsApply = splApply;
 splApply = function (e, look, key) {

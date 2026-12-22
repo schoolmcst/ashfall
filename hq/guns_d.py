@@ -571,6 +571,7 @@ def aa12():
     return g.save()
 res = {}
 for f in (awm, rem700, m82, marlin, rem870, benelli, coach, aa12):
+    if globals().get('ONLY') and f.__name__ not in ONLY: continue
     try: res[f.__name__] = f()
     except Exception as e:
         import traceback; traceback.print_exc(); res[f.__name__] = 'ERR ' + str(e)

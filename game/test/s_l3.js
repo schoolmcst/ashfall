@@ -27,7 +27,7 @@ module.exports = async p => {
   const cm = await p.$$('#l3Dr .l3-it'); if (cm[1]) await cm[1].hover(); await p.waitForTimeout(2500);
   await p.screenshot({ path: path.join(out, 'l3_gs_camo.png') });
   // back: drawer, then the gunsmith
-  await p.keyboard.press('Escape'); await p.waitForTimeout(300); await p.keyboard.press('Escape'); await p.waitForTimeout(500);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300); await p.keyboard.press('Escape'); await p.waitForTimeout(500); await p.keyboard.press('Escape'); await p.waitForTimeout(500);   // drawer, gunsmith -> weapon select, out (since 1.2.175)
   const st = await p.evaluate(() => ({ mode: window.L3_GET().mode, scr: document.querySelector('#loadout').classList.contains('l3on') }));
   if (st.mode || st.scr) bad.push('did not close ' + JSON.stringify(st));
   await p.evaluate(() => window.L3_ACT('clear'));

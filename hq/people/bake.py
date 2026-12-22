@@ -180,7 +180,7 @@ def weights(p, V, N=None, o=None):
         if p['name'] == 'tr':
             for h, e in (('footL', 'kneeL'), ('footR', 'kneeR')): w[:, BI[e]] += w[:, BI[h]]; w[:, BI[h]] = 0
             w[:, BI['hips']] += w[:, BI['torso']]; w[:, BI['torso']] = 0
-    if p['name'] == 'glove': w = weights(dict(name='g_'), V); s = p['bone'][-1]; keep = w[:, BI['hand' + s]]; w[:] = 0; k = np.clip(keep * 1.5, 0, 1); k = np.where(V[:, 1] < B['joints']['hand'][1] - .02, 1, k); w[:, BI['hand' + s]] = k; w[:, BI['elbow' + s]] = 1 - k
+    if p['name'] == 'glove': w = weights(dict(name='g_'), V); s = p['bone'][-1]; keep = w[:, BI['hand' + s]]; w[:] = 0; k = np.clip(keep * 1.5, 0, 1) * ss(.022, .0, V[:, 1] - B['joints']['hand'][1]); k = np.where(V[:, 1] < B['joints']['hand'][1] - .02, 1, k); w[:, BI['hand' + s]] = k; w[:, BI['elbow' + s]] = 1 - k
     if p['name'] == 'boot':
         s = p['bone'][-1]; k = ss(.085, .16, V[:, 1]); w[:] = 0; w[:, BI['knee' + s]] = k; w[:, BI['foot' + s]] = 1 - k
     return w
@@ -202,17 +202,19 @@ for pi, (p, o) in enumerate(low):
         PX.append(np.stack([gx, gy], 1)); PP.append(P3); PN.append(N3); TS.append(np.tile(S, (len(gx), 1))); TT.append(np.tile(Tn, (len(gx), 1)))
     if not PX: continue
     PX, PP, PN, TS, TT = (np.concatenate(q) for q in (PX, PP, PN, TS, TT)); n = len(PP); hN = PN.copy(); hP = PP.copy(); hA = np.ones(n); hw = np.zeros(n, int)
+    # an arm hangs against the ribs: a spot on the sleeve must not pick up the vest's webbing, or the shirt's side the arm's patches
+    hb_ = np.array([0] + [1 if str(q.get('bone')).startswith(('arm', 'elbow', 'hand')) else 2 for q in fl]); g0 = hibv([p]) if p['name'] == 'sh' else None; onarm = np.abs(PP[:, 0]) > B['joints']['arm'][0] - .012
     for i in range(n):
         o0 = Vector(PP[i] + PN[i] * cage); dr = Vector(-PN[i]); go = 0.; h = (None, None, None, None); bd = 9.
         if p['name'] not in ('tr', 'sh'): h = bv.ray_cast(o0, dr, cage * 2.2); bd = 0
         for _ in range(5 if bd else 0):   # the surface this spot stands for is the nearest one that faces the same way (not the sleeve lying on it)
             r_ = bv.ray_cast(o0 + dr * go, dr, cage * 2.2 - go)
             if r_[0] is None: break
-            go += r_[3] + 1e-5; ok_ = r_[1] @ dr < -.25; e_ = (0 if ok_ and who[r_[2]] > 0 else abs(go - cage)) + (0 if ok_ else 1)
+            go += r_[3] + 1e-5; ok_ = r_[1] @ dr < -.25 and not (g0 and hb_[who[r_[2]]] == (2 if onarm[i] else 1)); e_ = (0 if ok_ and who[r_[2]] > 0 else abs(go - cage)) + (0 if ok_ else 1)
             if e_ < bd: bd = e_; h = r_
             if go > cage * 2.15: break
         if bd >= 1: h = (None, None, None, None)
-        if h[0] is None: h = bv.find_nearest(Vector(PP[i]), .03)
+        if h[0] is None: h = (g0 or bv).find_nearest(Vector(PP[i]), .03)
         if h[0] is None: continue
         f = HT[h[2]]; a, b, c = HP[f]; q = np.array(h[0]); v0, v1, v2 = b - a, c - a, q - a; d00, d01, d11, d20, d21 = v0 @ v0, v0 @ v1, v1 @ v1, v2 @ v0, v2 @ v1; dn = d00 * d11 - d01 * d01
         if dn < 1e-16: continue

@@ -1,12 +1,12 @@
 {
- "version": "1.2.217",
+ "version": "1.2.218",
  "notes": [
-  "BETA: NEW SOLDIERS - every soldier is a new model: real bodies and faces, clothes with folds, plate carriers, pouches, boots and gloves",
-  "Hands now sit on the gun properly, and soldiers hold it right-handed",
-  "Zombies, HORDE burnouts, the lobby squad, killcam and podium all use the new models",
-  "Beards, hats, masks, face paint and packs were remade to fit",
-  "Hit zones checked against the new bodies: no more headshots just above the helmet"
+  "BETA: NEW GUN MODELS - the CROSSBOW and THE BONG are rebuilt from scratch: real bow with cams and a string you pull back, glass bong with water, percolator and a lit bowl",
+  "Six guns (ANVIL, SPECTRE, HAWKEYE, WRAITH, RAMPART, MAULER) have proper toothed rails on top now",
+  "MAULER is much easier to aim, KESTREL's rear sight no longer floats",
+  "Soldiers: real glasses, cleaner gloves and cuffs",
+  "Fixed: lobby soldiers stood with their arms down and the gun floating"
  ],
- "sha256": "9c0fa6cfa69a0ffa595a58969b57f835a3ab4834057543afb319fc5370912285",
+ "sha256": "3f8474b2540a71eb467e12183b21f194dc9ec30cf0418d4b9c5554242b34d038",
  "minApp": "1.0.0"
 }
