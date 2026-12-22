@@ -31,6 +31,8 @@ const GV2_KIND = { metal: 'metal', steel: 'steel', poly: 'poly', tan: 'poly', od
 function gv2Mat(mk) {
   armoryMats();
   const m = mk === 'metal' ? VM.metalStd : mk === 'steel' ? VM.steelStd : VM[mk] || VM.metalStd;
+  // 1.2.219: the stock's map was the crate-planks picture (its black board gaps and nails looked like cracks); the wood is the scanned veneer only
+  if (mk === 'wood' && m.map) { m.map = m.bumpMap = null; m.color.setRGB(0.042, 0.0175, 0.0085); m.needsUpdate = true; }
   if (m && GV2_KIND[mk]) gv2Patch(m, GV2_KIND[mk]);
   return m;
 }
@@ -61,8 +63,8 @@ const GV2_SURF = {
     float wr = gvWear * gvEdge * smoothstep(0.48, 0.64, gvF(gvP * 100.0));
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.3 + 0.012, wr * 0.7); roughnessFactor = mix(roughnessFactor, 0.35, wr);
     gvHt = smoothstep(0.5, 0.78, st) * 0.00011 + st2 * 0.00003;`,
-  wood: `float rg = sin(gvP.y * 900.0 + gvP.x * 300.0 + gvF(gvP * vec3(60.0, 60.0, 8.0)) * 9.0) * 0.5 + 0.5, sm = gvF(gvP * 18.0);
-    diffuseColor.rgb *= 0.8 + 0.3 * rg + 0.1 * (sm - 0.5); roughnessFactor = clamp(roughnessFactor + 0.1 * (rg - 0.5), 0.3, 0.9);
+  wood: `float rg = sin(gvP.y * 900.0 + gvP.x * 300.0 + gvF(gvP * vec3(60.0, 60.0, 8.0)) * 9.0) * 0.5 + 0.5, sm = gvF(gvP * 18.0), sk = gvF(vec3(gvP.xy * 300.0, gvP.z * 9.0));
+    diffuseColor.rgb *= (0.55 + 0.9 * smoothstep(0.25, 0.75, sk)) * (0.93 + 0.1 * rg) + 0.1 * (sm - 0.5); roughnessFactor = clamp(roughnessFactor + 0.1 * (rg - 0.5), 0.3, 0.9);
     float wr = gvWear * gvEdge * smoothstep(0.4, 0.6, gvF(gvP * 90.0));
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.45 + vec3(0.03, 0.02, 0.0), wr); roughnessFactor = mix(roughnessFactor, 0.32, wr);
     gvHt = rg * 0.00006;`,
@@ -81,8 +83,8 @@ const GV2_SCAN = {
   poly: `vec4 sd = gvTri(gvTexD, gvP * 3.2, gvW); diffuseColor.rgb *= 0.94 + 0.12 * sd.b; roughnessFactor = clamp(roughnessFactor + (0.5 - sd.b) * 0.18, 0.3, 0.97); gvHt = gvHt * 0.85 + sd.b * 0.00012;`,
   rubber: `vec4 sd = gvTri(gvTexD, gvP * 5.0, gvW); gvHt = gvHt * 0.85 + sd.b * 0.00012; roughnessFactor = clamp(roughnessFactor + (0.5 - sd.b) * 0.1, 0.6, 1.0);`,
   wood: `vec3 wc = gvTri(gvTexW, gvP * vec3(1.6, 1.6, 0.9), gvW).rgb; vec4 sd = gvTri(gvTexD, gvP * vec3(1.6, 1.6, 0.9), gvW);
-    vec3 wb = gvBase.rgb / max(dot(gvBase.rgb, vec3(0.333)), 0.02); float wl = dot(wc, vec3(0.333)) / 0.2;
-    diffuseColor.rgb = mix(diffuseColor.rgb, gvBase.rgb * mix(vec3(1.0), wc / max(dot(wc, vec3(0.333)), 0.02), 0.55) * clamp(wl, 0.45, 1.7), 0.85);
+    vec3 wb = gvBase.rgb / max(dot(gvBase.rgb, vec3(0.333)), 0.02); float wl = dot(wc, vec3(0.333)) / 0.044;
+    diffuseColor.rgb = mix(diffuseColor.rgb, gvBase.rgb * mix(vec3(1.0), wc / max(dot(wc, vec3(0.333)), 0.008), 0.4) * clamp(pow(wl, 1.7), 0.5, 1.7) * (0.55 + 0.9 * smoothstep(0.25, 0.75, sk)), 0.85);
     roughnessFactor = clamp(roughnessFactor - 0.08 + (0.5 - sd.r) * 0.12, 0.28, 0.9); gvHt = sd.r * 0.00012;`,
   camo: `vec4 sd = gvTri(gvTexD, gvP * 6.5, gvW); roughnessFactor = clamp(roughnessFactor + (sd.g - 0.5) * 0.2, 0.05, 0.95);`,
 };
@@ -109,14 +111,15 @@ function gv2Patch(mat, kind) {
       sh.fragmentShader
         .replace('void main() {', GV2_GLSL + '\nvoid main() {')
         .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
-  float gvK = (1.0 - vGw.a) * gvOn, gvHt = 0.0, gvOcc = vGw.r * gvK, gvCav = vGw.b * gvK; vec3 gvP = vGp;
+  float gvK = (vGw.a > 0.6 ? 0.0 : 1.0) * gvOn, gvHt = 0.0, gvOcc = vGw.r * gvK, gvCav = vGw.b * gvK; vec3 gvP = vGp, gvN0 = vGn;
+  if (vGw.a > 0.2) { gvP = vec3(gvP.x, gvP.y * 0.34 + gvP.z * 0.94, gvP.z * 0.34 - gvP.y * 0.94); gvN0 = vec3(gvN0.x, gvN0.y * 0.34 + gvN0.z * 0.94, gvN0.z * 0.34 - gvN0.y * 0.94); }   // upright grain
   float gvCurv = length(fwidth(vNormal)) / max(length(fwidth(vViewPosition)), 1e-6);
   float gvEdge = gvK * clamp(smoothstep(120.0, 700.0, gvCurv) * (0.35 + 0.65 * smoothstep(0.15, 0.6, vGw.g)), 0.0, 1.0);
   float gvFade = clamp(1.0 - length(fwidth(vGp)) * 900.0, 0.0, 1.0);
   if (gvK > 0.5) {
     vec4 gvBase = vec4(diffuseColor.rgb, roughnessFactor);
     ${GV2_SURF[kind]}
-    if (gvScan > 0.5) { vec3 gvW = pow(abs(normalize(vGn)), vec3(4.0)); gvW /= (gvW.x + gvW.y + gvW.z);
+    if (gvScan > 0.5) { vec3 gvW = pow(abs(normalize(gvN0)), vec3(4.0)); gvW /= (gvW.x + gvW.y + gvW.z);
       ${GV2_SCAN[kind] || ''} }
     float dirt = gvDirt * clamp(gvCav * 1.6 + gvOcc * 0.9, 0.0, 1.0) * (0.55 + 0.6 * gvF(gvP * 70.0));
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.39, 0.34) + vec3(0.012, 0.01, 0.007), dirt * 0.75);

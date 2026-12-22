@@ -1,12 +1,11 @@
 {
- "version": "1.2.218",
+ "version": "1.2.219",
  "notes": [
-  "BETA: NEW GUN MODELS - the CROSSBOW and THE BONG are rebuilt from scratch: real bow with cams and a string you pull back, glass bong with water, percolator and a lit bowl",
-  "Six guns (ANVIL, SPECTRE, HAWKEYE, WRAITH, RAMPART, MAULER) have proper toothed rails on top now",
-  "MAULER is much easier to aim, KESTREL's rear sight no longer floats",
-  "Soldiers: real glasses, cleaner gloves and cuffs",
-  "Fixed: lobby soldiers stood with their arms down and the gun floating"
+  "BETA: every gun checked from all sides - grips, stocks and trigger guards now sit properly on the gun",
+  "BETA: shotguns fixed: BREACHER, RAMPART, COACH GUN and MAULER rear grips and stocks join the body cleanly",
+  "BETA: nothing pokes through anymore: magazines, straps, pins, levers and pouches",
+  "BETA: new walnut wood with real grain on all wooden guns (no more black lines), and proper checkering on the COACH GUN and LONGHORN"
  ],
- "sha256": "3f8474b2540a71eb467e12183b21f194dc9ec30cf0418d4b9c5554242b34d038",
+ "sha256": "43435060d7716ac003b28c80e5945ad4056320bb2d6d75c7c285c7ab249bda50",
  "minApp": "1.0.0"
 }

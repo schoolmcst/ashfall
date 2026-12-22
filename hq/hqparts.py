@@ -8,15 +8,15 @@ def ar_lower(g, m='metal', grip='poly'):
     # lower receiver: magwell, trigger housing, buffer tower
     g.prof(m, [(0.062, 0.0), (0.062, -0.016), (0.05, -0.03), (0.012, -0.03), (-0.005, -0.036), (-0.058, -0.036), (-0.062, -0.058), (-0.128, -0.058), (-0.13, -0.036), (-0.14, -0.028), (-0.142, 0.0)], 0.022, bevel=0.0018)
     g._flare = g.prof(m, [(-0.06, -0.034), (-0.064, -0.06), (-0.126, -0.06), (-0.128, -0.034)], 0.026, bevel=0.002)      # flared magwell
-    g.prof(m, [(-0.052, -0.034), (-0.056, -0.05), (0.004, -0.05), (0.012, -0.036), (0.004, -0.041), (-0.046, -0.044), (-0.046, -0.036)], 0.007, bevel=0.0008)   # trigger guard
-    g.prof('steel', [(-0.02, -0.03), (-0.022, -0.045), (-0.018, -0.046), (-0.014, -0.032)], 0.004, bevel=0.0004)  # trigger
+    g.prof(m, [(-0.066, -0.0525), (0.0275, -0.0525), (0.0275, -0.0562), (0.0, -0.0572), (-0.066, -0.0572)], 0.0095, bevel=0.0009)   # trigger guard: from inside the magwell's rear wall into the grip's front strap
+    g.prof('steel', fillet([(-0.021, -0.03), (-0.0235, -0.04), (-0.0215, -0.0475), (-0.0255, -0.0498), (-0.018, -0.0502), (-0.0165, -0.042), (-0.013, -0.03)], 0.0012, 2), 0.0055, bevel=0.0006)  # trigger
     if HQ2:   # A2 grip: lofted with a real rounded section (a2_grip)
         a2_grip(g, grip)
     else:
         g.prof(grip, [(0.008, -0.03), (0.046, -0.03), (0.052, -0.04), (0.071, -0.112), (0.064, -0.122), (0.042, -0.124), (0.036, -0.112), (0.03, -0.094), (0.024, -0.09), (0.03, -0.082), (0.02, -0.07), (0.012, -0.052), (0.004, -0.04)], 0.026, bevel=0.003, segs=3)   # A2 grip
         for i in range(4): g.box(grip, (0.028, 0.0018, 0.004), (0, -0.07 - i * 0.011, 0.047 + i * 0.0035), 0, rx=0.32)
     g.xcyl('steel', 0.0032, 0.024, (0, -0.012, -0.128)); g.xcyl('steel', 0.0032, 0.024, (0, -0.012, 0.045))   # takedown pins
-    g.prof('steel', [(-0.004, -0.008), (0.006, -0.012), (0.004, -0.016), (-0.006, -0.012)], 0.003, x=-0.012, bevel=0.0003)  # selector
+    g.prof('steel', fillet([(-0.002, -0.0065), (0.0145, -0.0098), (0.0155, -0.0125), (0.0135, -0.0138), (-0.002, -0.0135)], 0.0012, 2), 0.0028, x=-0.0126, bevel=0.0005)  # selector lever
     g.xcyl('steel', 0.004, 0.003, (-0.0125, -0.01, 0.0))
     g.box('steel', (0.004, 0.014, 0.02), (0.0125, -0.02, -0.07), 0.0005)   # mag release / bolt catch
     if HQ2: ar_lower2(g, m, grip)
@@ -30,15 +30,14 @@ def ar_lower2(g, m, grip):
     for k, yy in enumerate((-0.026, -0.022, -0.018)): g.box('steel', (0.0008, 0.0012, 0.006), (-0.0136, yy, -0.108), 0.0001)   # paddle grip ribs
     # pin heads proud of the receiver, with detent dimples; trigger + hammer pins
     for z, y in ((-0.128, -0.012), (0.045, -0.012), (-0.022, -0.02), (-0.004, -0.008)):
-        for sx in (-1, 1):
+        for sx in ((-1, 1) if z != -0.004 else (1,)):   # (left: the selector sits there)
             h = g.xcyl('steel', 0.0034 if z in (-0.128, 0.045) else 0.0024, 0.0012, (sx * 0.0114, y, z), 16)
             if z in (-0.128, 0.045): g.slots(h, lambda g, sx=sx, y=y, z=z: g.xcyl('poly', 0.0012, 0.002, (sx * 0.012, y, z), -8))
     # selector markings (engraved dots) on the left
-    for zz, yy in ((-0.003, -0.0005), (0.006, -0.009), (-0.004, -0.019)):
-        g.xcyl('steel', 0.0009, 0.0004, (-0.0112, yy, zz), -8)
     # receiver extension end plate + QD cup
-    g.lathe('steel', [(0.062, 0.017), (0.065, 0.017)], y=0.006, seg=24)
-    g.xcyl('steel', 0.0055, 0.004, (-0.017, 0.006, 0.064), 20)
+    if not getattr(g, '_a2', False):   # (not with the fixed stock: they poked through its sides)
+        g.lathe('steel', [(0.062, 0.017), (0.065, 0.017)], y=0.006, seg=24)
+        g.xcyl('steel', 0.0055, 0.004, (-0.017, 0.006, 0.064), 20)
 def ar_upper(g, z0=0.042, z1=-0.142, m='metal'):
     g.prism(m, [(-0.011, -0.001), (0.011, -0.001), (0.0115, 0.022), (0.009, 0.029), (-0.009, 0.029), (-0.0115, 0.022)], z1, z0, 0.0012)
     g.prism(m, [(-0.0125, 0.0), (0.0125, 0.0), (0.0125, 0.012), (-0.0125, 0.012)], z1 + 0.06, z0 - 0.005, 0.0015)   # wider lower half
@@ -207,15 +206,24 @@ def a2_carry(g, z0=-0.108, z1=0.034, ry=0.0375, eye=0.077):
         g.xcyl('metal', 0.0095, 0.0135, (0, ry + 0.017, z1 - 0.017))
 
 # ============================================================== lofted pistol grips (real rounded cross-section)
-def grip_loft(g, m, O, ang, L, depth, front, width, ytop, checker=None, cavity=0.0, du=0.0012, nr=96, sq=2.6, gap=0.0):
+def grip_loft(g, m, O, ang, L, depth, front, width, ytop, checker=None, cavity=0.0, du=0.0012, nr=96, sq=2.6, up=0.0, flare=None):
     """Pistol grip as a loft of rounded slices along its axis.
     O = (z, y) top of the front strap, ang = rake from vertical (deg, bottom goes back), L = length along the axis,
     depth(u) / front(u) / width(u): fore-aft depth, front strap offset (+ = scooped in, - = swell), width, u = 0..L.
     Slice points above ytop are clamped to ytop (flat top against the receiver). checker = (u0, u1, pitch, depth)
-    presses a diamond checker pattern into both side panels. cavity = depth of the open hole in the bottom."""
+    presses a diamond checker pattern into both side panels. cavity = depth of the open hole in the bottom.
+    1.2.219: ytop may be a function of z (the receiver's underside, sloped or stepped); up = the loft starts that much higher
+    on the axis, so there is always material to cut against; flare = (height, width +, front +, back +) spreads the top out
+    into the housing it is bolted to."""
     a = math.radians(ang); ax, ay = math.sin(a), -math.cos(a); px, py = math.cos(a), math.sin(a)
+    yt = ytop if callable(ytop) else (lambda z: ytop)
     def ring(u, k=1.0, dz=0.0):
-        fu = front(u); F = (O[0] + ax * u + px * fu, O[1] + ay * u + py * fu); D = depth(u) - fu; W = width(u)   # back strap = depth(u) from the axis, not from the bumps
+        fl = 0.0
+        if flare: fl = max(0.0, min(1.0, 1 - max(0.0, u) / flare[0])); fl = fl * fl * (3 - 2 * fl) * fl
+        ur, u = u, max(0.0, u)
+        fu = front(u); F = (O[0] + ax * u + px * fu, O[1] + ay * u + py * fu); D = depth(u) - fu; W = width(u); fbk = 0.0
+        if flare: W += flare[1] * fl; D += (flare[2] + flare[3]) * fl; fbk = flare[2] * fl
+        F = (O[0] + ax * ur + px * (fu - fbk), O[1] + ay * ur + py * (fu - fbk))   # back strap = depth(u) from the axis, not from the bumps
         c = (F[0] + px * D / 2, F[1] + py * D / 2); pts = []
         for i in range(nr):
             t = 2 * math.pi * i / nr; ct, st = math.cos(t), math.sin(t)
@@ -229,9 +237,9 @@ def grip_loft(g, m, O, ang, L, depth, front, width, ytop, checker=None, cavity=0
                 h = min(tri(q1), tri(q2))
                 edge = min(1.0, (u - u0) / 0.004, (u1 - u) / 0.004, (abs(st) - 0.55) / 0.12, (0.8 - abs(s)) / 0.1)
                 xx -= math.copysign(dep * (1 - h) * max(0.0, edge), xx)
-            pts.append((xx, min(yy, ytop), zz))
+            pts.append((xx, min(yy, yt(zz)), zz))
         return pts
-    rings = []; n = max(2, int(L / du)); us = [L * i / n for i in range(n + 1)]
+    rings = []; n = max(2, int(L / du)); us = [-up + (L + up) * i / n for i in range(n + 1)]
     for u in us: rings.append(ring(u))
     # rounded bottom edge, then the lip of the hollow and up into it
     for k, dz in ((0.985, 0.0016), (0.94, 0.0028), (0.86, 0.0033)): rings.append(ring(L, k, dz))
@@ -250,22 +258,31 @@ def grip_loft(g, m, O, ang, L, depth, front, width, ytop, checker=None, cavity=0
     bm.to_mesh(me); bm.free()
     o = g.add(me, m)
     for p in o.data.polygons: p.use_smooth = True
+    if m == 'wood': o['grain'] = 1
     return o
 def bump(u, c, w, h): return h * math.exp(-((u - c) / w) ** 2)
-def a2_grip(g, grip='poly', dz=0.0, dy=0.0):
+def under(*pts):
+    """ytop function from the receiver's underside: (z, y) points front to back, straight in between"""
+    def f(z):
+        if z <= pts[0][0]: return pts[0][1]
+        for (a, b), (c, d) in zip(pts, pts[1:]):
+            if z <= c: return b + (d - b) * (z - a) / max(1e-9, c - a)
+        return pts[-1][1]
+    return f
+def a2_grip(g, grip='poly', dz=0.0, dy=0.0, top=None):
     """A2 pistol grip: 25 deg rake, ~29 mm wide, oval section, finger swell between middle and ring finger,
     shallow palm swell on the back strap, checkered side panels, open bottom with the grip screw inside."""
     L = 0.0985
     depth = lambda u: 0.0455 - 0.006 * min(1, u / 0.09) + bump(u, 0.05, 0.022, 0.0022) - bump(u, 0.0, 0.008, 0.0) + bump(u, 0.0, 0.006, 0.004)
     front = lambda u: bump(u, 0.026, 0.0085, 0.0032) - bump(u, 0.047, 0.0075, 0.0052) + bump(u, 0.069, 0.010, 0.0026) + bump(u, L, 0.005, 0.0015)
     width = lambda u: 0.0262 + 0.0032 * min(1, u / 0.03) - 0.0012 * max(0, (u - 0.07) / 0.03)
-    o = grip_loft(g, grip, (0.0095 + dz, -0.0322 + dy), 25, L, depth, front, width, -0.0303 + dy, checker=(0.016, 0.088, 0.0034, 0.0008), cavity=0.018)
+    o = grip_loft(g, grip, (0.0095 + dz, -0.0322 + dy), 25, L, depth, front, width, top or under((0.05, -0.0288), (0.062, -0.0148)), up=0.012, flare=(0.016, 0.0, 0.0, 0.003), checker=(0.016, 0.088, 0.0034, 0.0008), cavity=0.018)
     a = math.radians(25); ax, ay = math.sin(a), -math.cos(a); px, py = math.cos(a), math.sin(a)
     # grip screw head up inside the hollow
     cz = 0.0095 + dz + ax * (L - 0.016) + px * 0.0195; cy = -0.0322 + dy + ay * (L - 0.016) + py * 0.0195
     s = g.ycyl('steel', 0.0032, 0.003, (0, cy, cz), 14); s.rotation_euler[0] = -a
     return o
-def grip_trace(g, m, pts, O, ang, L, width, ytop, checker=None, cavity=0.0, sm=0.0025, sq=2.6, inset=0.0):
+def grip_trace(g, m, pts, O, ang, L, width, ytop, checker=None, cavity=0.0, sm=0.0025, sq=2.6, inset=0.0, up=0.0, flare=None):
     """Round pistol grip fitted to a traced side outline (closed (z, y) polygon of the grip alone).
     O = (z, y) point on the grip axis line at the top front, ang = rake (deg), L = axis length. For each u along the
     axis the line across the grip is cut with the outline: the nearest crossing is the front strap, the farthest the
@@ -298,17 +315,31 @@ def grip_trace(g, m, pts, O, ang, L, width, ytop, checker=None, cavity=0.0, sm=0
     F, B = smooth(F), smooth(B)
     def at(arr, u):
         f = max(0.0, min(200.0, u / L * 200)); i = min(199, int(f)); k = f - i; return arr[i] * (1 - k) + arr[i + 1] * k
-    return grip_loft(g, m, O, ang, L, lambda u: at(B, u), lambda u: at(F, u), width, ytop, checker=checker, cavity=cavity, sq=sq)
-def zloft(g, m, keys, dz=0.002, nr=56, sq=2.4, round0=0.0, round1=0.0, taper=0.12):
+    return grip_loft(g, m, O, ang, L, lambda u: at(B, u), lambda u: at(F, u), width, ytop, checker=checker, cavity=cavity, sq=sq, up=up, flare=flare)
+def zloft(g, m, keys, dz=0.002, nr=56, sq=2.4, round0=0.0, round1=0.0, taper=0.12, cap=None):
     """Rounded body lofted along z (wood stocks, forends). keys = [(z, ytop, ybot, width), ...] in z order, linearly
     interpolated; each slice is a superellipse between ytop and ybot (the top is narrowed by `taper` like a real
-    comb). round0 / round1 = radius of a rounded end at the first / last key (0 = flat end)."""
+    comb). round0 / round1 = radius of a rounded end at the first / last key (0 = flat end).
+    1.2.219: the keys are joined by a monotone curve (no facets, no overshoot). cap = (y, z, material): what lies below y in
+    front of z is cut off as its own piece (a pistol-grip cap that always sits flush on the wood)."""
+    Zk = [k[0] for k in keys]
+    def curve(vals):
+        n = len(Zk); d = [(vals[i + 1] - vals[i]) / max(1e-9, Zk[i + 1] - Zk[i]) for i in range(n - 1)]; m_ = [0.0] * n
+        for i in range(1, n - 1):
+            if d[i - 1] * d[i] > 0:
+                h0, h1 = Zk[i] - Zk[i - 1], Zk[i + 1] - Zk[i]; w1, w2 = 2 * h1 + h0, h1 + 2 * h0
+                m_[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+        if n > 2: m_[0], m_[-1] = d[0], d[-1]
+        else: m_ = [d[0], d[0]]
+        def f(z):
+            if z <= Zk[0]: return vals[0]
+            if z >= Zk[-1]: return vals[-1]
+            i = next(j for j in range(n - 1) if z <= Zk[j + 1]); h = Zk[i + 1] - Zk[i]; t = (z - Zk[i]) / max(1e-9, h)
+            return (2 * t**3 - 3 * t * t + 1) * vals[i] + (t**3 - 2 * t * t + t) * h * m_[i] + (3 * t * t - 2 * t**3) * vals[i + 1] + (t**3 - t * t) * h * m_[i + 1]
+        return f
+    cT, cB, cW = (curve([k[i] for k in keys]) for i in (1, 2, 3))
     def at(z):
-        for (z1, t1, b1, w1), (z2, t2, b2, w2) in zip(keys, keys[1:]):
-            if z1 <= z <= z2:
-                f = (z - z1) / (z2 - z1) if z2 > z1 else 0
-                return t1 + (t2 - t1) * f, b1 + (b2 - b1) * f, w1 + (w2 - w1) * f
-        k = keys[0] if z < keys[0][0] else keys[-1]; return k[1], k[2], k[3]
+        return cT(z), cB(z), cW(z)
     def ring(z, k=1.0):
         t, b, w = at(z); cy = (t + b) / 2; h = (t - b) / 2; dense = []
         for i in range(480):
@@ -344,6 +375,58 @@ def zloft(g, m, keys, dz=0.002, nr=56, sq=2.4, round0=0.0, round1=0.0, taper=0.1
     bm.faces.new(vs[0][::-1]); bm.faces.new(vs[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(me); bm.free()
-    o = g.add(me, m)
-    for p in o.data.polygons: p.use_smooth = True
+    o = g.add(me, m); o['curves'] = 1
+    g._at = at; at.sq = sq; at.taper = taper
+    for p in o.data.polygons: p.use_smooth = len(p.vertices) <= 5
+    if cap:   # the cap = the same body, kept only where the wood is taken away
+        cy, cz, cm = cap; mc = me.copy(); mc.materials.clear(); oc = g.add(mc, cm)
+        g.slots(o, lambda g: g.box('poly', (0.2, 0.2, 0.2), (0, cy - 0.1, cz - 0.1), 0))
+        g.slots(oc, lambda g: [g.box('poly', (0.2, 0.4, 2.0), (0, cy + 0.2, 0), 0), g.box('poly', (0.2, 0.8, 1.0), (0, 0, cz + 0.5), 0)])
     return o
+def wood_checker(g, target, at, zc, yc, rz, ry, pitch=0.0032, depth=0.0007, ang=32):
+    """Diamond checkering cut into both sides of a zloft body: an oval panel (centre zc, yc, radii rz, ry) whose grooves follow
+    the curve of the wood (1.2.219: straight boxes only scratched the parts that happened to stick out)."""
+    def X(z, y):
+        t, b, w = at(z); v = max(-0.98, min(0.98, (y - (t + b) / 2) / ((t - b) / 2))); sa = abs(v) ** (at.sq / 2)
+        return max(0.0, 1 - sa * sa) ** (1 / at.sq) * w / 2 * (1 - at.taper * 0.5 * (1 + v))
+    def cuts(g):
+        for s in (-1, 1):
+            me = bpy.data.meshes.new('ck'); bm = bmesh.new()                # all grooves of one direction = one cutter (they never touch)
+            a = math.radians(ang) * s; dz, dy = math.cos(a), math.sin(a); nz, ny = -dy, dz; n = int(max(rz, ry) / pitch) + 1
+            for i in range(-n, n + 1):
+                oz, oy = nz * i * pitch, ny * i * pitch            # chord of the line with the oval
+                A = (dz / rz) ** 2 + (dy / ry) ** 2; B = 2 * (oz * dz / rz**2 + oy * dy / ry**2); C = (oz / rz) ** 2 + (oy / ry) ** 2 - 1; D = B * B - 4 * A * C
+                if D <= 0: continue
+                t0, t1 = (-B - D ** 0.5) / 2 / A, (-B + D ** 0.5) / 2 / A
+                def ok(t):                                          # stay on the side of the wood, off its rounded top and bottom
+                    tt, bb, _ = at(zc + oz + dz * t); return abs((yc + oy + dy * t - (tt + bb) / 2) / ((tt - bb) / 2)) < 0.78
+                ts = [t0 + (t1 - t0) * k / 40 for k in range(41)]; best = run = []
+                for t in ts:
+                    run = run + [t] if ok(t) else []
+                    if len(run) > len(best): best = run
+                if len(best) < 2: continue
+                t0, t1 = best[0], best[-1]
+                if t1 - t0 < 0.003: continue
+                for sx in (-1, 1):
+                    R = []; m_ = 5
+                    for k in range(m_):
+                        t = t0 + (t1 - t0) * k / (m_ - 1); z, y = zc + oz + dz * t, yc + oy + dy * t; x = X(z, y); e = min(1.0, k * 0.6 + 0.25, (m_ - 1 - k) * 0.6 + 0.25)
+                        R.append([bm.verts.new(g2b(sx * (x + o), y + ny * q, z + nz * q)) for o, q in ((0.0008, -0.0009), (0.0008, 0.0009), (-depth * e, 0.0))])
+                    for p, q in zip(R, R[1:]):
+                        for j in range(3): bm.faces.new((p[j], p[(j + 1) % 3], q[(j + 1) % 3], q[j]))
+                    bm.faces.new(R[0]); bm.faces.new(R[-1][::-1])
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); g.add(me, 'poly')
+    if not HQ2: return
+    def size():
+        ev = target.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = ev.to_mesh(); bm = bmesh.new(); bm.from_mesh(me); v = abs(bm.calc_volume()); bm.free(); ev.to_mesh_clear(); return v
+    had = {md.name for md in target.modifiers}; v0 = size(); g.slots(target, cuts)
+    if size() < v0 * 0.9:      # the solver ate the wood: leave this panel smooth instead
+        print('ERR CHECKER', g.id)
+        for md in list(target.modifiers):
+            if md.name not in had: target.modifiers.remove(md)
+def strap(g, m, at, z0, z1, w, up, dn, side=1, n=14, bevel=0.001):
+    """Metal strap let into a zloft body (at = g._at right after the zloft): follows its top (side 1) or bottom (side -1) from
+    z0 to z1, standing `up` proud of the wood and reaching `dn` into it."""
+    zs = [z0 + (z1 - z0) * i / n for i in range(n + 1)]; k = 0 if side > 0 else 1
+    out = [(z, at(z)[k] + side * (up - (up + 0.0012) * max(0.0, (i - n * 0.7) / (n * 0.3)) ** 2)) for i, z in enumerate(zs)]; inn = [(z, at(z)[k] - side * dn) for z in zs]
+    return g.prof(m, out + inn[::-1], w, bevel=bevel)

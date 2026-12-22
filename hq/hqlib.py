@@ -343,6 +343,35 @@ def _dirs(n=24):
         out.append(Vector((math.cos(a) * r, math.sin(a) * r, z)))
     return out
 _HEMI = _dirs(28)
+def split_smears(me, mw, bvh, longer=0.02, near=0.007, diff=0.3):
+    """The shade is stored per corner, so on a long triangle a dark corner used to smear all the way across. Long edges whose
+    two ends differ a lot get a cut `near` metres from the darker end (twice at most)."""
+    bm = bmesh.new(); bm.from_mesh(me); mn = mw.to_3x3(); changed = False
+    def ao(co, n):
+        t1 = n.orthogonal().normalized(); t2 = n.cross(t1); org = co + n * 0.0004; hit = tot = 0.0
+        for d in _HEMI:
+            loc, nn, ii, dist = bvh.ray_cast(org, (t1 * d.x + t2 * d.y + n * d.z).normalized(), 0.03)
+            if loc is not None: hit += d.z * (1 - dist / 0.03) ** 0.5
+            tot += d.z
+        return 1 - hit / tot
+    for rnd in range(2):
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3]); bm.normal_update(); cache = {}
+        def at(v, f):
+            n = (mn @ f.normal).normalized(); k = (v.index, round(n.x * 20), round(n.y * 20), round(n.z * 20))
+            if k not in cache: cache[k] = ao(mw @ v.co, n)
+            return cache[k]
+        bm.verts.index_update(); ed, pc = [], {}
+        for e in bm.edges:
+            L = e.calc_length()
+            if L < longer or not e.link_faces: continue
+            dd = max((at(e.verts[0], f) - at(e.verts[1], f) for f in e.link_faces if f.calc_area() > 1e-9), key=abs, default=0)
+            if abs(dd) < diff: continue
+            ed.append(e); pc[e] = near / L if dd < 0 else 1 - near / L
+        if not ed: break
+        changed = True; bmesh.ops.bisect_edges(bm, edges=ed, cuts=1, edge_percents=pc)
+    if not changed: bm.free(); return me
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    m2 = bpy.data.meshes.new('split'); bm.to_mesh(m2); bm.free(); m2.calc_loop_triangles(); return m2
 def save2(gun, groups, dg, preview):
     import time; t0 = time.time()
     # one BVH over every visible piece (world space) for occlusion
@@ -352,10 +381,15 @@ def save2(gun, groups, dg, preview):
         for o in objs:
             oe = o.evaluated_get(dg); me = oe.to_mesh(); mw = o.matrix_world.copy()
             me.calc_loop_triangles(); meshes[o.name] = (me, mw, oe)
+            if o.data.vertices and '__rubber__' not in o.name:      # (grip caps are meant to shrink) a cut that failed takes the whole piece with it: its box must stay about as big
+                bx = lambda M: [max(v.co[i] for v in M.vertices) - min(v.co[i] for v in M.vertices) if M.vertices else 0 for i in range(3)]
+                if any(q < p * 0.6 - 0.002 for p, q in zip(bx(o.data), bx(me))): print('ERR PART SHRANK', gun.id, o.name, [round(x, 3) for x in bx(o.data)], [round(x, 3) for x in bx(me)])
             if m in ('lens', 'bglass', 'bwater'): continue   # see-through: no shade on what is inside
             b = len(verts); verts.extend(mw @ v.co for v in me.vertices)
             polys.extend(tuple(b + i for i in t.vertices) for t in me.loop_triangles)
     bvh = BVHTree.FromPolygons(verts, polys, epsilon=0.0)
+    for k in list(meshes):   # 1.2.219: no shade smears across long flat triangles
+        me, mw, oe = meshes[k]; meshes[k] = (split_smears(me, mw, bvh), mw, oe)
     data = {'parts': {}, 'pivots': gun.pivots, 'anch': gun.anch, 'v': 2}
     tris = 0
     for (part, m), objs in groups.items():
@@ -398,7 +432,7 @@ def save2(gun, groups, dg, preview):
                             aoc[ak] = 1 - hit / tot
                         ao = aoc[ak]; c = cv[vi]
                         k = len(pos) // 3; lut[key] = k; pos.extend(gp); nor.extend(gn)
-                        gw.extend((int(max(0, min(255, (1 - ao) * 255))), int(max(0, min(255, c * 900))), int(max(0, min(255, -c * 900))), 0))
+                        gw.extend((int(max(0, min(255, (1 - ao) * 255))), int(max(0, min(255, c * 900))), int(max(0, min(255, -c * 900))), 80 if o.get('grain') else 0))   # 80 = upright grain (wooden pistol grips)
                     idx.append(k)
         for o in objs: meshes[o.name][2].to_mesh_clear()
         tris += len(idx) // 3
@@ -444,7 +478,7 @@ def place_marks(gun, groups, _meshes):
             l2, n2, i2, d2 = t2.ray_cast(o, dv, d - 0.0004)
             if l2 is not None: return None
         return loc.x
-    def find(part, side, y0, y1, z0, z1, sizes, want=None, py=None, pz=None, tol=0.0007, step=0.003):
+    def find(part, side, y0, y1, z0, z1, sizes, want=None, py=None, pz=None, tol=0.00025, step=0.003):
         want = want or getattr(gun, 'mark_ok', MARK_OK)
         if part not in trees: return None
         tree, mats = trees[part]
@@ -463,6 +497,13 @@ def place_marks(gun, groups, _meshes):
                                 x = hit(tree, mats, side, y + fy * h, z + fz * w, want)
                                 if x is None or abs(x - x0) > tol: ok = False; break
                             if not ok: break
+                        if ok:   # 1.2.219: then every 1.4 mm (a pin head used to slip through the coarse grid)
+                            ny_, nz_ = int(h * 1.3 / 0.0014) + 1, int(w * 1.16 / 0.0014) + 1
+                            for iy in range(ny_ + 1):
+                                for iz in range(nz_ + 1):
+                                    x = hit(tree, mats, side, y + (iy / ny_ - 0.5) * 1.3 * h, z + (iz / nz_ - 0.5) * 1.16 * w, want)
+                                    if x is None or abs(x - x0) > tol: ok = False; break
+                                if not ok: break
                         if ok:
                             sc = ((y - py) / 0.02) ** 2 + ((z - pz) / 0.05) ** 2
                             if best is None or sc < best[0]: best = (sc, x0, y, z)

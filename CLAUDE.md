@@ -152,6 +152,15 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.219 TEST (owner: "make sure every grip is attached and nothing is facing through anything ... some of the rear grips on the shotguns a little off"). All 34 guns looked at
+  from 6 sides with test/_gripcheck.js (GUNS=a,b,c TAG= SHOTS=dir -> gc_<tag>_<gun>.jpg; run at most 3 at once). hqparts.py: grip_loft params up (starts inside the receiver),
+  flare (height, width+, front+, back+), ytop as a function of z (under(...) = the receiver's sloped underside); a2_grip(top=), zloft with monotone curves between keys and
+  cap=(y, z, material) = flush grip cap, strap(g, m, g._at, z0, z1, ...) = metal tang following the wood, wood_checker = diamond checkering (all grooves of one direction
+  in ONE cutter; one modifier per groove made the solver delete the whole stock). hqlib.py: save2 prints ERR PART SHRANK when a cut eats a piece, split_smears stops baked
+  shade smearing over long triangles, place_marks looks every 1.4 mm (no stamp over a pin). Per gun: breacher / rampart / coach / mauler / wraith / longhorn stock joints,
+  tangs, guards; anvil / titan / wasp / hornet / thumper / magnum / hawkeye / vanguard / arbiter / sentinel / gale / bulwark / sidearm fixes. gunhq2.js: gun wood no longer
+  uses VM.wood's crate-planks map (its black board gaps looked like cracks); gw.a = 80/255 marks upright grain (wooden pistol grips; o['grain'] = 1 in Blender). hqdata.js (guns in
+  other soldiers' hands) is unchanged: the light exports of today's scripts are 3-8x heavier. partcheck: 0 loose.
 - 1.2.218 TEST (owner: "Fix the small flaws", "then add or fix gun models"). SOLDIERS: outfit.py gloves = slimmer wrist inside a camo cloth cuff that hangs on the
   'elbow' bone, bake.py no white specks (sleeve and webbing texels kept apart), hood clear of the skull; solhq.js hqsGlasses = 4 real glasses (curved lenses, frames, arms);
   EDIT SOLDIER button sits above the head. LOBBY BUG (was live in 1.2.217): optdraw / optmore skipped the animation of lobby soldiers (arms hanging, gun floating): the

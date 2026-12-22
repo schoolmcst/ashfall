@@ -30,9 +30,8 @@ def python357():
     if HQ2: g.slots(hm, lambda g: [g.box('poly', (0.01, 0.0006, 0.0012), (0, 0.0448 - abs(i - 2) * 0.0003, 0.0065 + i * 0.0022), 0, rx=-0.2) for i in range(5)])
     g.prof('steel', fillet([(-0.033, -0.011), (-0.0287, -0.02), (-0.031, -0.031), (-0.0452, -0.0393), (-0.0405, -0.0334), (-0.037, -0.0215), (-0.0393, -0.011)], 0.0015, 2), 0.0075, bevel=0.0007)
     ell = lambda cz, cy, rz, ry, n=40: [(cz + math.cos(a / n * math.tau) * rz, cy + math.sin(a / n * math.tau) * ry) for a in range(n)]
-    gd = g.prof('steel', ell(-0.0382, -0.0263, 0.026, 0.0177), 0.0085, bevel=0.0015, segs=2)
+    gd = g.prof('steel', fillet([(-0.0085, -0.0075), (-0.0118, -0.024), (-0.019, -0.038), (-0.03, -0.044), (-0.0465, -0.044), (-0.0575, -0.038), (-0.0645, -0.026), (-0.069, -0.0155), (-0.078, -0.0075)], [0, 0.012, 0.01, 0.01, 0.01, 0.01, 0.012, 0.008, 0], 5), 0.0085, bevel=0.0013, segs=2)   # both ends run into the frame
     g.slots(gd, lambda g: g.prof('poly', ell(-0.0382, -0.0263, 0.0212, 0.0142), 0.03))
-    g.slots(gd, lambda g: g.box('poly', (0.03, 0.02, 0.06), (0, 0.0, -0.038), 0))                                                        # top inside the frame
     # side plate screws, cylinder latch, crane line
     for z, y in ((-0.0051, 0.0055), (-0.0122, -0.002), (-0.037, -0.0027)):
         for sx in (-1, 1):
@@ -46,7 +45,7 @@ def python357():
     grip_trace(g, 'wood', gripo, (0.017, 0.015), 14, 0.1, lambda u: 0.031 + 0.004 * min(1, u / 0.03) - 0.002 * max(0, (u - 0.08) / 0.026), 0.015,
                checker=(0.03, 0.09, 0.0042, 0.0005), sm=0.006)
     for sx in (-1, 1):
-        g.xcyl('brass', 0.0055, 0.0015, (sx * 0.0178, -0.0122, 0.0208), 24)
+        g.xcyl('steel', 0.0055, 0.0015, (sx * 0.0178, -0.0122, 0.0208), 24)
         g.xcyl('steel', 0.0022, 0.0012, (sx * 0.0186, -0.0405, 0.0373), 14)
     # cylinder (swings out on the crane to the left)
     g.use('cyl', (-0.01, 0.003, -0.049))
@@ -180,8 +179,8 @@ def m32():
     tg = g.prof(O, fillet([(0.034, -0.04), (0.034, -0.068), (-0.004, -0.07), (-0.004, -0.04)], 0.005, 3), 0.014, bevel=0.0012)
     if HQ2: g.slots(tg, lambda g: g.prof('poly', fillet([(0.028, -0.043), (0.028, -0.062), (0.002, -0.063), (0.002, -0.043)], 0.004, 3), 0.03))
     g.prof('steel', fillet([(0.012, -0.042), (0.016, -0.058), (0.022, -0.06), (0.018, -0.044)], 0.0012, 2), 0.005, bevel=0.0004)
-    grip_loft(g, 'poly', (0.036, -0.038), 16, 0.096, lambda u: 0.046 + bump(u, 0.055, 0.02, 0.002),
-              lambda u: bump(u, 0.025, 0.009, 0.0026) - bump(u, 0.046, 0.008, 0.0036) + bump(u, 0.068, 0.01, 0.002), lambda u: 0.031, -0.038, checker=(0.015, 0.088, 0.0036, 0.0008), cavity=0.01)
+    grip_loft(g, 'poly', (0.0305, -0.0385), 16, 0.096, lambda u: 0.046 + bump(u, 0.055, 0.02, 0.002),
+              lambda u: bump(u, 0.025, 0.009, 0.0026) - bump(u, 0.046, 0.008, 0.0036) + bump(u, 0.068, 0.01, 0.002), lambda u: 0.031, under((0.012, -0.0425), (0.075, -0.0285)), checker=(0.018, 0.088, 0.0036, 0.0008), cavity=0.01, up=0.016, flare=(0.022, 0.009, 0.0, 0.0))
     g.xcyl('steel', 0.005, 0.054, (0, 0.0, 0.06), 16)
     # collapsing stock: tube, stock body with its lock lever, rubber pad
     g.tube('metal', 0.0145, 0.075, 0.27, y=0.01, seg=20)
