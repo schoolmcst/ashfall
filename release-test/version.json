@@ -1,11 +1,14 @@
 {
- "version": "1.2.220",
+ "version": "1.2.221",
  "notes": [
-  "BETA: Drum magazines face the right way: the flat face points forward, down the barrel (RPK, MAULER and the drum attachment)",
-  "BETA: New drum model: ribbed steel shell, stamped front plate, hub and loading lever",
-  "BETA: Your arms reach around the drum instead of touching it",
-  "BETA: HORNET shows a longer magazine when the drum attachment is on"
+  "BETA: ANIMATION UPDATE. Bolts, charging handles and hammers now move on 21 guns: they cycle with every shot, and your hand racks the gun after an empty reload",
+  "Reloads are in view now: shells go in one by one with real shells in your hand, the MAGNUM uses a speedloader, the COACH takes two shells, the RPG gets a new rocket",
+  "Your old gun goes down before the new one comes up when you swap",
+  "New hands for armor plates, heals, scorestreaks, the bomb, building, ladders, ziplines, swimming, floating in and crawling",
+  "Hands on the wheel in the golf cart and on the bars of the dirt bike",
+  "Soldiers kneel to plant, defuse and revive, sit and steer when driving, climb, crawl when downed and swim",
+  "LAST TOKE crates swing open. Fixed: the RPG front sight hung in the air after firing"
  ],
- "sha256": "ec2c6f44c6228fdc8035675f4a3dc0e74c527bd7b2b9be56817a36ef27f142b1",
+ "sha256": "ebfd21fd5754f620f632db50093e433c0365019d354f6438578d01d69df7577e",
  "minApp": "1.0.0"
 }

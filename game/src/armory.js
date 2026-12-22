@@ -379,12 +379,12 @@ function hqGun(def) {
     const holder = new THREE.Group(); holder.name = part; const p = H.pivots[part] || [0, 0, 0]; holder.position.set(p[0], p[1], p[2]); holder.add(mesh); g.add(holder); parts[part] = holder;
   }
   g.add(makeHandR(A.hand_r[0], A.hand_r[1], A.hand_r[2]));
-  let handL = null;
+  let handL = null, handRide = null;
   if (A.pistol) { handL = pistolLeftHand(); g.add(handL); }
   else if (A.hand_l) {
     handL = makeHandL(A.hand_l[0], A.hand_l[1], A.hand_l[2], 1);
     const carrier = parts.pump || parts.brk;   // the support hand rides the pump / break-open barrels
-    if (carrier) { handL.position.sub(carrier.position); carrier.add(handL); handL = parts.brk ? null : handL; if (parts.pump) handL = null; }
+    if (carrier) { handL.position.sub(carrier.position); carrier.add(handL); handRide = handL; handL = parts.brk ? null : handL; if (parts.pump) handL = null; }
     else g.add(handL);
   }
   const mag = parts.mag || null, md = A.magDir || [0, -1, 0];
@@ -394,7 +394,7 @@ function hqGun(def) {
     mag, magBase: mag ? mag.position.clone() : null, magDir: new THREE.Vector3(md[0], md[1], md[2]).normalize(), magReach: A.magReach || 0.15,
     handL, handLBase: handL ? handL.position.clone() : null, irons: parts.irons || null, carry: parts.carry || null, slide: parts.slide || null, pump: parts.pump || null,
     bolt: parts.bolt || null, boltZ: parts.bolt ? parts.bolt.position.z : 0, lever: parts.lever || null, cyl: parts.cyl || null, cylSpin: !!A.cylSpin,
-    brk: parts.brk || null, rocket: parts.rocket || null, magStyle: A.magStyle || 'straight', hq: true, hipBack,
+    brk: parts.brk || null, rocket: parts.rocket || null, frontAt: def.id === 'hellfire' ? -0.135 : null, ch: parts.ch || null, bcg: parts.bcg || null, ham: parts.ham || null, ham2: parts.ham2 || null, handRide, magStyle: A.magStyle || 'straight', hq: true, hipBack,
   });
   return g;
 }

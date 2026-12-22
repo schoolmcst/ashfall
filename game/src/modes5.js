@@ -42,17 +42,18 @@ function brSetup() {
 }
 function brCrate(x, z, tier, y = 0) {
   const T = BR_TIERS[tier], g = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 0.8 }), glow = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: new THREE.Color(T.col), emissiveIntensity: 1.6 });
-  const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.6, 0.7), wood); b.position.y = 0.3; g.add(b);
-  for (const sx of [-0.4, 0.4]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, 0.72), glow); s.position.set(sx, 0.3, 0); g.add(s); }
+  const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.46, 0.7), wood); b.position.y = 0.23; g.add(b);   // 1.2.221: body and a hinged lid (it opens: a2CrateOpen)
+  const lid = new THREE.Group(); lid.position.set(0, 0.46, -0.35); g.add(lid); const lb = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.14, 0.72), wood); lb.position.set(0, 0.07, 0.35); lid.add(lb);
+  for (const sx of [-0.4, 0.4]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.4, 0.72), glow); s.position.set(sx, 0.24, 0); g.add(s); const q = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.142, 0.74), glow); q.position.set(sx, 0.07, 0.35); lid.add(q); }
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.45, 9, 10, 1, true), new THREE.MeshBasicMaterial({ color: T.col, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })); beam.position.y = 4.5; g.add(beam);
-  g.position.set(x, y, z); M.br.group.add(g);
+  g.userData.lid = lid; g.userData.beam = beam; g.position.set(x, y, z); M.br.group.add(g);
   return { x, z, y, tier, g, open: false };
 }
 // everyone back to a pistol at the start
 function brArmAll() { if (!M.br) return; try { equipClass({ only: 'sidearm', e: 'frag', k: 'none', factory: true }); G.grenades = 0; } catch (e) {} for (const e of enemies) if (e.entry && !e.net) { try { botGunProfile(e, 'sidearm'); } catch (er) {} e.brTier = -1; } M.br.myTier = -1; try { brlStart(); } catch (e) {} }
 function brGun(tier) { const cats = M && M.feat && M.feat.pistols ? ['pi'] : BR_TIERS[tier].cats; const pool = ARMORY.filter(d => cats.includes(d.cat) && CATS[d.cat] && (CATS[d.cat].slot === 'primary' || d.cat === 'pi')); return pool.length ? pool[(Math.random() * pool.length) | 0] : ARM.marc; }
 function brOpen(c, who) {
-  if (c.open) return; c.open = true; M.br.group.remove(c.g); const d = brGun(c.tier), T = BR_TIERS[c.tier];
+  if (c.open) return; c.open = true; a2CrateOpen(c); const d = brGun(c.tier), T = BR_TIERS[c.tier];
   if (who === 'player' && M.online && M.br.mine.indexOf(c.id) < 0) M.br.mine.push(c.id);
   try { ltCrate(c, who); } catch (e) {}
   if (who === 'player') { try { brlGive(d, c.tier); if (Math.random() < 0.5) BRL.heals.nug = Math.min(6, BRL.heals.nug + 1); G.grenades = 1; G.health = G.maxHp || 100; M.br.myTier = c.tier; showBanner(`${T.n} LOOT`, d.name); sfx.pickup(); } catch (e) {} }
@@ -138,8 +139,8 @@ function brApply(o) {
   B.winTxt = String(o[14] || ''); B.winName = String(o[15] || '');
   const n = Math.min(200, o[16] | 0);
   if (B.crates.length !== n || (n && B.crates.some((c, i) => Math.abs(c.x - num(17 + i * 5)) > 0.2))) { for (const c of B.crates) if (!c.open) B.group.remove(c.g); B.crates = []; for (let i = 0; i < n; i++) { const c = brCrate(num(17 + i * 5), num(18 + i * 5), clamp(o[19 + i * 5] | 0, 0, 3), clamp(num(21 + i * 5), 0, 30)); c.id = i; if (c.tier >= 3) try { ltDropFx(c); } catch (e) {} B.crates.push(c); } }
-  for (let i = 0; i < n; i++) { const c = B.crates[i]; if (o[20 + i * 5] && !c.open) { c.open = true; B.group.remove(c.g); } }
+  for (let i = 0; i < n; i++) { const c = B.crates[i]; if (o[20 + i * 5] && !c.open) { c.open = true; a2CrateOpen(c); } }
   try { brlSeedIn(+o[17 + n * 5] || 0); brbVaultApply(+o[18 + n * 5] || 0); B.trainAge = +o[19 + n * 5] || 0; } catch (e) {}   // the floor loot's seed, the open vaults
 }
 // the host: crates other players opened
-function brRemoteOpened(list) { const B = M.br; if (!B) return; for (const id of list) { const c = B.crates[id | 0]; if (c && !c.open) { c.open = true; B.group.remove(c.g); } } }
+function brRemoteOpened(list) { const B = M.br; if (!B) return; for (const id of list) { const c = B.crates[id | 0]; if (c && !c.open) { c.open = true; a2CrateOpen(c); } } }

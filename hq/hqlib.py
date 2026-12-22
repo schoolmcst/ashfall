@@ -240,11 +240,26 @@ class Gun:
         self.xcyl(m, r, 0.0016, (x, y, z), 10)
 
     # ---------------- export
+    # 1.2.221: pieces that move when you shoot or reload (charging handles, bolts, hammers) become parts of their own: every piece that lies
+    # fully inside one of the boxes (x0, x1, y0, y1, z0, z1) of MOVERS[gun] is moved to that part
+    def movers(self):
+        for part, piv, regs in MOVERS[self.id]:
+            self.pivots[part] = list(piv); got = []
+            for o in self.col.objects:
+                pt, m, n = o.name.split('__')
+                if pt != 'body' or not o.data.vertices: continue
+                w = [o.matrix_basis @ v.co for v in o.data.vertices]
+                b = (min(v.x for v in w), max(v.x for v in w), min(v.z for v in w), max(v.z for v in w), min(-v.y for v in w), max(-v.y for v in w))
+                if any(b[0] >= r[0] and b[1] <= r[1] and b[2] >= r[2] and b[3] <= r[3] and b[4] >= r[4] and b[5] <= r[5] for r in regs):
+                    o.name = '%s__%s__%s' % (part, m, n); got.append(m + n)
+            print('MOVER', self.id, part, len(got), got)
+
     def save(self, preview=None):
         if preview is None: preview = globals().get('PREVIEW', False)
         data = {'parts': {}, 'pivots': self.pivots, 'anch': self.anch}
         if HQ2 and '_hq2_detail' in globals(): _hq2_detail(self)
         if HQ2 and self.anch.get('len') and not self.id.startswith('att_'): self.autobore()
+        if HQ2 and self.id in MOVERS: self.movers()
         dg = bpy.context.evaluated_depsgraph_get()
         groups = {}
         for o in self.col.objects:
@@ -264,6 +279,31 @@ class Gun:
         return tris
 
 WN_KEEP = 0.0 if os.environ.get('WN') == '0' else 0.45
+_AR_CH = [('ch', (0, 0, 0), [(-0.018, 0.018, 0.0205, 0.0286, 0.0295, 0.0575)])]
+_AK = lambda y: [('bcg', (0, 0, 0), [(0.012, 0.035, y - 0.0042, y + 0.0042, -0.114, -0.102), (0.0095, 0.013, y - 0.0161, y - 0.0009, -0.1056, -0.0494)])]
+_MP = [('ch', (0, 0, 0), [(-0.0395, -0.009, 0.036, 0.062, -0.292, -0.267)]), ('bcg', (0, 0, 0), [(0.009, 0.0135, 0.01, 0.024, -0.1056, -0.0564)])]
+MOVERS = {'marc': _AR_CH, 'striker': _AR_CH, 'gale': _AR_CH, 'sentinel': _AR_CH, 'viper': _MP, 'whisper': _MP,
+    'kv47': _AK(0.0185), 'hailstorm': _AK(0.026),
+    'spectre': [('bcg', (0, 0, 0), [(0.0155, 0.033, 0.0065, 0.0185, -0.101, -0.0815), (0.0095, 0.0145, 0.0155, 0.0285, -0.058, -0.012)])],
+    'talon': [('ch', (0, 0, 0), [(-0.043, -0.018, 0.0155, 0.0275, -0.2285, -0.216)]), ('bcg', (0, 0, 0), [(0.0185, 0.0225, -0.0015, 0.0095, 0.007, 0.063)])],
+    'vanguard': [('bcg', (0, 0, 0), [(-0.0325, -0.0195, 0.0065, 0.0175, -0.1155, -0.1025)])],
+    'arbiter': [('bcg', (0, 0, 0), [(0.0255, 0.0345, 0.0015, 0.0175, -0.1725, -0.1175), (0.0075, 0.0165, 0.019, 0.029, -0.025, -0.015)])],
+    'wasp': [('bcg', (0, 0, 0), [(-0.0065, 0.0065, 0.0315, 0.0525, -0.0465, -0.0335)])],
+    'kestrel': [('ch', (0, 0, 0), [(0.0235, 0.0335, 0.0065, 0.0175, -0.1685, -0.0815), (-0.0335, -0.0235, 0.0065, 0.0175, -0.1685, -0.0815)])],
+    'bulwark': [('ch', (0, 0, 0), [(-0.0365, -0.0235, 0.0135, 0.0345, -0.2125, -0.1915)])],
+    'hornet': [('ch', (0, 0, 0), [(-0.0175, 0.0175, 0.0255, 0.0325, 0.1175, 0.1285)])],
+    'anvil': [('ch', (0, 0, 0), [(0.0235, 0.0435, -0.0115, 0.0015, -0.1745, -0.1495)])],
+    'warden': [('bcg', (0, 0, 0), [(0.0285, 0.0545, 0.013, 0.030, 0.0815, 0.0985), (0.0215, 0.0275, -0.0045, 0.0165, -0.0615, 0.0115)])],
+    'rampart': [('bcg', (0, 0, 0), [(0.011, 0.016, 0.0, 0.0215, -0.1025, -0.0215), (0.0145, 0.0435, 0.004, 0.0185, -0.0895, -0.0745)])],
+    'mauler': [('ch', (0, 0, 0), [(-0.0425, -0.0255, 0.0405, 0.0515, -0.3365, -0.3235)])],
+    'breacher': [('bcg', (0, 0, 0), [(0.0095, 0.015, 0.0055, 0.0195, -0.1635, -0.0925)])],
+    'titan': [('ch', (0, 0, 0), [(0.0185, 0.0335, -0.083, -0.044, -0.142, -0.061)])],
+    'magnum': [('ham', (0, 0.02, -0.002), [(-0.0045, 0.0045, 0.0265, 0.047, -0.009, 0.019)])],
+    'longhorn': [('ham', (0, 0.008, 0.036), [(-0.0045, 0.0045, 0.009, 0.034, 0.027, 0.061)]), ('bcg', (0, 0, 0), [(0.0085, 0.0145, 0.005, 0.0155, -0.0905, -0.0225)])],
+    'coach': [('ham', (0, 0, 0.002), [(0.0205, 0.0296, -0.007, 0.048, -0.005, 0.051)]), ('ham2', (0, 0, 0.002), [(-0.0296, -0.0205, -0.007, 0.048, -0.005, 0.051)])],
+    'hawkeye': [('bolt', (0, 0.016, 0.03), [(-0.0145, 0.0805, -0.013, 0.031, 0.0335, 0.1005)])],
+}
+
 def corner_normals(me, angle=math.radians(34)):
     by_vert = {}
     for p in me.polygons:

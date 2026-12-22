@@ -159,9 +159,10 @@ function sightInfo(g) {
     });
     if (front) { frontZ = zmin + 0.01; front.name = 'ironsFront'; front.visible = false; g.add(front); u.ironsFront = front; }
   }
+  if (u.frontAt != null) frontZ = u.frontAt;   // 1.2.221: the RPG's front sight stands on the tube, not on the rocket
   // no front sight in the irons part (it is part of the body, e.g. on the gas block): find the tallest thing up front
   let bodyFront = -1, body = -1, bodyNear = -1; const bodyObj = g.children[0], camZ = -(u.adsZ || -0.3) - 0.04;
-  const skip = new Set([u.irons, u.ironsFront, u.carry, u.att, u.handL, u.handR, u.flash, u.mag, ...(u.stockOptic || [])].filter(Boolean));
+  const skip = new Set([u.irons, u.ironsFront, u.carry, u.att, u.frontAt != null ? u.rocket : null, u.handL, u.handR, u.flash, u.mag, ...(u.stockOptic || [])].filter(Boolean));
   const tops = {};   // 1.2.210: top of the gun near the centre line every 5 mm (drawn sights stand on it, not on a guessed rail height)
   for (const ch of g.children) if (!skip.has(ch) && ch.name !== 'attachments' && !/hand|arm|flash|mag/i.test(ch.name || '')) scan(ch, p => { if (Math.abs(p.x) < 0.012) { const k = Math.round(p.z / 0.005); if (!(tops[k] >= p.y)) tops[k] = p.y; } if (p.z < -len * 0.3 && p.z > -len * 0.95) bodyFront = Math.max(bodyFront, p.y); if (p.z > frontZ + 0.03 && p.z < 0.3) body = Math.max(body, p.y); if (p.z >= 0.3 && p.z < camZ) bodyNear = Math.max(bodyNear, p.y); });
   const tip = frontTop > 0 ? frontTop : bodyFront > (u.railY || 0) + 0.01 ? bodyFront : top > 0 ? top : (u.sightY || 0.06) + 0.004;

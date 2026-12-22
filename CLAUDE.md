@@ -152,6 +152,15 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.221 TEST (owner: "tidy up fix or add any missing animations for things"). GUN PARTS: hqlib.py Gun.movers() + table MOVERS split the bolt / carrier (part bcg), charging handle (ch), hammers
+  (ham, ham2) and the AWM's bolt out of the body on 21 guns (partcheck: 0 loose); hqGun userData has ch, bcg, ham, ham2, handRide (the hand that rides a pump / break-open barrels), frontAt (the RPG's
+  front sight stands on the tube; it stood on the rocket and hung in the air once fired). anim221.js (after solhq, before perf216; state A2, table A2_G per gun): bolts cycle per shot, hand works the
+  bolt / rack / lever, empty reloads rack the gun, shell-by-shell trips with real shells, speedloader, 2 shells (COACH), grenades (THUMPER), rocket (HELLFIRE); the reload lifts and turns the gun so the
+  magazine change is in view; a2Swap = the old gun goes down before the new one comes up; a held grenade lowers the gun. Hands without a gun: A2_ACT (plate, nug, brownie, joint, streak tablet, field,
+  work = bomb keypad / cutters, nail, hands, grab, build, ladder, swim, zip, float, crawl) picked by a2Want or a2Do(k, sec); left hand = the right one mirrored (scale.x < 0). Hands on the wheel / bars
+  (a2Drive). LAST TOKE crates open (a2CrateOpen: lid, glow, sinks away) also for bots and online. animbody.js (state AB): bots kneel to plant / defuse / revive, sit and steer in the cart / on the bike,
+  climb, crawl when downed, float, heal, tuck legs in the air, swim. Tests: s_anim221 (PART=a guns, actions, bots; b LAST TOKE); film strips _anim.js (WHAT=guns|act|body|swap) + _animsheet.py.
+  Hooks: A2_OFF, A2_FORCE = {k, t, d}, A2_GET, AB_OFF, AB_FORCE. The crossbow and THE BONG keep their own animations (bowbong.js).
 - 1.2.220 TEST (owner sent a photo of an AK drum: "some of the drum magazines are not facing the correct direction make it like this"). RPK (hailstorm) and MAULER drums were turned
   sideways: hqlib.py drum_mag(g, m, R, zf, zb, cy) = one drum for both + att_drum, axis along the barrel, flat face at zf toward the muzzle, 4 ribs, hub, lever, clip plate; without HQ2 a
   light version (~1.2-1.5k tris). hqadd.py takes gid:part (hailstorm:mag) to replace only that part in hqdata.js. attach.js drumArm(g, u): sleeves swing out (and the left hand up to 5 cm
