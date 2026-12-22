@@ -145,11 +145,9 @@ def laser():
 
 def drum():
     # drum hangs straight under the mag well, flat face toward the muzzle
-    g = Gun('att_drum'); cy, R = -0.088, 0.062
-    g.prof('metal', [(0.026, 0.004), (-0.03, 0.004), (-0.03, -0.035), (0.026, -0.035)], 0.024, bevel=0.0015)
-    g.prism('metal', [(math.cos(a / 30 * math.tau) * R, math.sin(a / 30 * math.tau) * R) for a in range(30)], -0.03, 0.026, 0.005, y=cy)
-    g.prism('steel', [(math.cos(a / 20 * math.tau) * 0.026, math.sin(a / 20 * math.tau) * 0.026) for a in range(20)], -0.032, 0.028, 0.002, y=cy)
-    g.lathe('steel', [(0.034, 0.008), (-0.036, 0.008)], y=cy, seg=14)
+    g = Gun('att_drum'); cy, R = -0.086, 0.062
+    g.prof('metal', [(0.024, 0.004), (-0.03, 0.004), (-0.03, -0.035), (0.024, -0.035)], 0.024, bevel=0.0015)
+    drum_mag(g, 'metal', R, -0.034, 0.026, cy)
     return g.save()
 def pext():
     g = Gun('att_pext')

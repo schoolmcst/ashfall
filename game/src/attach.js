@@ -257,6 +257,25 @@ function hqAtt(name) {
 }
 function buildAttachmentVisuals(wi) { const w = WEAPONS[wi]; attachVisuals(gunObjs[wi], w.def, w.factory, w.len, null); }
 // ovr: an attachment shown in place of the equipped one in its slot (loadout preview)
+// 1.2.220: a round drum is as wide as your forearm's path: the sleeve swings out to go past it (only the part behind the wrist;
+// where the hand sits right at the drum it also moves a few cm forward)
+const DRUM_ARM = new WeakMap();
+function drumArm(g, u) {
+  if (!u.mag || u.pistol) return;
+  g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(), M4 = new THREE.Matrix4(), v = new THREE.Vector3(), mb = new THREE.Box3(), t = new THREE.Box3();
+  u.mag.traverse(c => { if (!c.geometry) return; c.geometry.computeBoundingBox(); mb.union(t.copy(c.geometry.boundingBox).applyMatrix4(M4.multiplyMatrices(inv, c.matrixWorld))); });
+  const R = (mb.max.x - mb.min.x) / 2, cy = mb.min.y + R, drum = mb.max.x > 0.05 && mb.min.x < -0.05;
+  for (const [h, sd] of [[u.handL, -1], [g.getObjectByName('handR'), 1]]) { if (!h) continue;
+    let sl = null; h.traverse(c => { if (!c.geometry) return; if (!DRUM_ARM.has(c)) DRUM_ARM.set(c, c.geometry); c.geometry = DRUM_ARM.get(c); if (c.material === VM.sleeve) sl = c; });
+    if (!drum || !sl) continue;   // no drum: the arm stays as modelled
+    const P = sl.geometry.attributes.position, m = M4.multiplyMatrices(inv, sl.matrixWorld).clone(); let z0 = 9, z1 = -9; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); z0 = Math.min(z0, v.z); z1 = Math.max(z1, v.z); }
+    const end = q => { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); if (Math.abs(v.z - q) < 0.06) { x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } } return [(x0 + x1) / 2, (y0 + y1) / 2]; };
+    const a = end(z0), b = end(z1), L = z1 - z0, hits = (k, s) => { for (let z = mb.min.z - 0.01; z <= mb.max.z + 0.004; z += 0.008) { const d = z - z0 + s; if (d > 0 && d < L && Math.hypot(a[0] + (b[0] - a[0]) * d / L + sd * k * d, a[1] + (b[1] - a[1]) * d / L - cy) < R + 0.044) return true; } return false; };
+    let k = 0, s = 0; for (; s < 0.051; s += 0.01) { for (k = 0; k < 1 && hits(k, s); k += 0.05); if (!hits(k, s)) break; }
+    if (!k && !s) continue; if (sd > 0) s = 0;
+    h.traverse(c => { if (!c.geometry) return; const G2 = c.geometry = c.geometry.clone(), q = G2.attributes.position, m1 = M4.multiplyMatrices(inv, c.matrixWorld).clone(), m2 = m1.clone().invert(); for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i).applyMatrix4(m1); if (v.z > z0) v.x += sd * k * (v.z - z0); v.z -= s; v.applyMatrix4(m2); q.setXYZ(i, v.x, v.y, v.z); } q.needsUpdate = true; G2.computeVertexNormals(); G2.computeBoundingSphere(); });
+  }
+}
 function attachVisuals(g, def, factory, wlen, ovr) {
   const u = g.userData, M = attMat(), w = { len: wlen };
   if (u.att) g.remove(u.att);
@@ -418,7 +437,7 @@ function attachVisuals(g, def, factory, wlen, ovr) {
   const mg = E('magazine');
   if (u.mag) {
     const inner = u.mag.children[0], tall = !u.magStyle || u.magStyle === 'straight' || u.magStyle === 'curved' || u.magStyle === 'short';
-    if (inner) { inner.visible = true; inner.scale.set(1, tall ? (mg === 'extmag' ? 1.45 : mg === 'drum' ? 0.55 : mg === 'fastmag' ? 0.85 : 1) : (mg === 'lmgbig' || mg === 'extmag' ? 1.3 : 1), 1); }
+    if (inner) { inner.visible = true; inner.scale.set(1, tall ? (mg === 'extmag' ? 1.45 : mg === 'drum' ? 0.55 : mg === 'fastmag' ? 0.85 : 1) : (mg === 'drum' && u.magStyle === 'grip' ? 1.55 : mg === 'lmgbig' || mg === 'extmag' ? 1.3 : 1), 1); }
     if (u.drum) { u.mag.remove(u.drum); u.drum = null; }
     if (u.magX) { u.mag.remove(u.magX); u.magX = null; }
     const hd = mg === 'drum' && tall && HQ('drum', 0, 0, 0, 1, u.mag); if (hd) { u.drum = hd; if (inner) inner.visible = false; }
@@ -427,11 +446,12 @@ function attachVisuals(g, def, factory, wlen, ovr) {
       inner.traverse(o => { if (o.geometry) { o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox); } }); bb.applyMatrix4(inner.matrix);
       const p = isFinite(bb.min.y) && HQ('pext', 0, bb.min.y + 0.004, (bb.min.z + bb.max.z) / 2 + 0.002, 1, u.mag); if (p) { p.rotation.x = 0.2; u.magX = p; }
     }
-    if (mg === 'drum' && tall && !hd) { const d =new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.055, 22), M.dark); d.rotation.z = Math.PI / 2; d.position.set(0, -0.085, 0.005); u.mag.add(d); u.drum = d; }
+    if (mg === 'drum' && tall && !hd) { const d =new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.055, 22), M.dark); d.rotation.x = Math.PI / 2; d.position.set(0, -0.085, 0.005); u.mag.add(d); u.drum = d; }
     if (mg === 'jungle' && tall && inner) { const jg = new THREE.Group(), c2 = inner.clone(); c2.position.x += 0.034; c2.rotation.y += 0.04; jg.add(c2); for (const yy of [-0.03, -0.07]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.012, 0.04), M.tan); t.position.set(inner.position.x + 0.017, inner.position.y + yy, inner.position.z); jg.add(t); } u.mag.add(jg); u.magX = jg; }
     if (mg === 'fastmag' && tall) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.012, 0.01), M.tan); t.position.set(0, u.magStyle === 'short' ? -0.06 : -0.105, -0.012); u.mag.add(t); u.magX = t; }
     if (mg === 'pextmag' && u.pistol && !u.magX) { const t =new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.04, 0.05), M.poly); t.position.set(0, -0.02, 0.004); t.rotation.x = 0.2; u.mag.add(t); u.magX = t; }
   }
+  drumArm(g, u);
   if (mg === 'pextmag' && u.pistol && !u.mag) add(new THREE.BoxGeometry(0.03, 0.035, 0.05), M.poly, 0, -0.135, 0.068, 0.2);
   if (u.tube && mg === 'tube' && !HQ('tube', 0, my - 0.044, -base + 0.16)) tubeZ(0.0175, 0.12, M.dark, 0, my - 0.044, -base + 0.16);
   if (u.tube && mg === 'speedload' && !HQ('carrier', 0.032, my - 0.013, -0.06)) { add(new THREE.BoxGeometry(0.008, 0.035, 0.1), M.poly, 0.034, my - 0.013, -0.06); for (let k = 0; k < 4; k++) add(new THREE.CylinderGeometry(0.008, 0.008, 0.03, 8), M.brass, 0.04, my - 0.013, -0.095 + k * 0.023); }

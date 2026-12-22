@@ -716,24 +716,11 @@ def rpk():
     # 75-round drum (the game's RPK feeds from the drum; real size: ~150 mm across, ~66 mm thick)
     py, pz = -0.031, -0.097
     g.use('mag', (0, py, pz))
-    g.prof('metal', [(-0.0665, -0.0289), (-0.1259, -0.0289), (-0.1265, -0.036), (-0.131, -0.06), (-0.12, -0.072), (-0.074, -0.072), (-0.069, -0.05)], 0.026, bevel=0.0018)   # feed tower
+    g.prof('metal', [(-0.0665, -0.0289), (-0.1259, -0.0289), (-0.1265, -0.036), (-0.1275, -0.056), (-0.074, -0.056), (-0.069, -0.045)], 0.026, bevel=0.0018)   # feed tower
     g.prof('metal', [(-0.068, -0.034), (-0.1255, -0.034), (-0.1265, -0.0395), (-0.0692, -0.0395)], 0.0275, bevel=0.0008)
     g.prof('steel', [(-0.1225, -0.0289), (-0.131, -0.0289), (-0.131, -0.036), (-0.1265, -0.036)], 0.012, bevel=0.0006)
-    cz, cy = -0.104, -0.138
-    circ = lambda r, n: [(cz + math.cos(k / n * math.tau) * r, cy + math.sin(k / n * math.tau) * r) for k in range(n)]
-    g.prof('metal', circ(0.075, 48), 0.062, bevel=0.005, segs=3)                 # shell
-    g.prof('metal', circ(0.066, 48), 0.0656, bevel=0.0012)                        # face plates (stepped rim)
-    g.prof('metal', circ(0.047, 40), 0.0672, bevel=0.0012)                        # pressed inner ring
-    g.prof('steel', circ(0.019, 24), 0.0715, bevel=0.0012)                        # hub
-    g.prof('steel', [(cz + 0.004, cy + 0.016), (cz - 0.004, cy + 0.016), (cz - 0.004, cy - 0.016), (cz + 0.004, cy - 0.016)], 0.004, x=-0.0375, bevel=0.0006)   # winding key (left)
+    drum_mag(g, 'metal', 0.075, -0.134, -0.07, -0.1195)      # faces the muzzle like the real one (it was turned sideways)
     if HQ2:
-        for k in range(12):
-            a = k / 12 * math.tau
-            for sx in (-1, 1): g.xcyl('steel', 0.0017, 0.0012, (sx * 0.0331, cy + math.sin(a) * 0.0705, cz + math.cos(a) * 0.0705), 10)   # rim rivets
-        for k in range(6):
-            a = k / 6 * math.tau + 0.26
-            for sx in (-1, 1): g.box('metal', (0.0012, 0.0038, 0.022), (sx * 0.0337, cy + math.sin(a) * 0.0335, cz + math.cos(a) * 0.0335), 0.0003, rx=-a)   # radial pressings
-        g.prof('steel', [(cz - 0.073, cy + 0.006), (cz - 0.08, cy + 0.006), (cz - 0.08, cy - 0.012), (cz - 0.073, cy - 0.012)], 0.02, bevel=0.0006)   # latch
         cyr = -0.0205
         for sx in (-1, 1): g.prof('metal', [(-0.068, -0.0255), (-0.122, -0.0255), (-0.118, -0.0215), (-0.072, -0.0215)], 0.003, x=sx * 0.0092, bevel=0.0006)
         g.lathe('brass', [(-0.07, 0.0055), (-0.108, 0.0058), (-0.112, 0.0052), (-0.116, 0.0042), (-0.121, 0.004)], y=cyr, seg=18)

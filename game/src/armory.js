@@ -263,7 +263,7 @@ function procRifle(def) {
     else if (s.mag === 'curved') { mp.push(Pt(Bx(w, 0.075 * sc, 0.064), MG, 0, -0.036 * sc, 0, 0.12)); mp.push(Pt(Bx(w, 0.08 * sc, 0.062), MG, 0, -0.105 * sc, -0.022 * sc, 0.42)); for (let i = 0; i < 3; i++) mp.push(Pt(Bx(w + 0.002, 0.004, 0.066), D, 0, -0.03 - i * 0.03 * sc, -0.004 * i, 0.12 + i * 0.12)); }
     else if (s.mag === 'short') { mp.push(Pt(Bx(w, 0.06 * sc, 0.07), MG, 0, -0.03 * sc, 0, 0.06)); mp.push(Pt(Bx(w + 0.004, 0.01, 0.074), D, 0, -0.06 * sc, -0.002, 0.06)); }
     else if (s.mag === 'box') { magBase.x = -0.012; mp.push(Pt(Bx(0.07, 0.1, 0.11), MG, -0.01, -0.05, 0)); mp.push(Pt(Bx(0.072, 0.012, 0.112), D, -0.01, -0.004, 0)); mp.push(Pt(Bx(0.02, 0.02, 0.05), VM.brass, 0.02, 0.01, 0)); }
-    else if (s.mag === 'drum') { mp.push(Pt(Bx(w, 0.05, 0.06), MG, 0, -0.025, 0)); mp.push(Pt(Cy(0.06 * sc, 0.06 * sc, 0.06, 20), MG, 0, -0.06 - 0.055 * (sc - 1), 0.005, 0, 0, HALF)); mp.push(Pt(Cy(0.03, 0.03, 0.066, 12), D, 0, -0.06 - 0.055 * (sc - 1), 0.005, 0, 0, HALF)); }
+    else if (s.mag === 'drum') { mp.push(Pt(Bx(w, 0.05, 0.06), MG, 0, -0.025, 0)); mp.push(Pt(Cy(0.06 * sc, 0.06 * sc, 0.06, 20), MG, 0, -0.06 - 0.055 * (sc - 1), 0.005, HALF)); mp.push(Pt(Cy(0.03, 0.03, 0.066, 12), D, 0, -0.06 - 0.055 * (sc - 1), 0.005, HALF)); }
   }
   if (mp.length) { magG.position.copy(magBase); magG.add(seg(mp, 'mag')); g.add(magG); }
   // hands

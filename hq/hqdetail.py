@@ -452,7 +452,7 @@ def _vg(g):
         g.slots(gr, f)
     g.screw(0.0, -0.004, 0.0, 0.0) if False else None
     g.xcyl('steel', 0.003, 0.028, (0, -0.004, 0.012), 14)
-@D('att_drum')
+@D('__none22')   # drum_mag has its own detail
 def _drum(g):
     d = g.find('metal', (0, -0.088, 0.0))
     if d:

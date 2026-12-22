@@ -152,6 +152,11 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.220 TEST (owner sent a photo of an AK drum: "some of the drum magazines are not facing the correct direction make it like this"). RPK (hailstorm) and MAULER drums were turned
+  sideways: hqlib.py drum_mag(g, m, R, zf, zb, cy) = one drum for both + att_drum, axis along the barrel, flat face at zf toward the muzzle, 4 ribs, hub, lever, clip plate; without HQ2 a
+  light version (~1.2-1.5k tris). hqadd.py takes gid:part (hailstorm:mag) to replace only that part in hqdata.js. attach.js drumArm(g, u): sleeves swing out (and the left hand up to 5 cm
+  forward) so arms clear a drum; original geometry kept in DRUM_ARM (WeakMap). HORNET (mag in the grip) + drum = a 1.55x long mag (it showed nothing before).
+  _gripcheck.js: ATT=slot:id works now, FRONT=1, HANDS=1.
 - 1.2.219 TEST (owner: "make sure every grip is attached and nothing is facing through anything ... some of the rear grips on the shotguns a little off"). All 34 guns looked at
   from 6 sides with test/_gripcheck.js (GUNS=a,b,c TAG= SHOTS=dir -> gc_<tag>_<gun>.jpg; run at most 3 at once). hqparts.py: grip_loft params up (starts inside the receiver),
   flare (height, width+, front+, back+), ytop as a function of z (under(...) = the receiver's sloped underside); a2_grip(top=), zloft with monotone curves between keys and

@@ -533,21 +533,7 @@ def aa12():
     # 20-round drum on its feed tower
     g.use('mag', (0, -0.034, -0.112))
     g.prof('poly', fillet([(-0.074, -0.018), (-0.074, -0.06), (-0.15, -0.06), (-0.15, -0.018)], 0.003, 2), 0.036, bevel=0.002)
-    dr = g.prism('poly', [(math.cos(a / 40 * math.tau) * 0.086 * 0 + a * 0, 0) for a in range(1)], 0, 0, 0) if False else None
-    R = 0.078; c = (-0.112, -0.127)
-    dr = g.prof('poly', [(c[0] + math.cos(a / 48 * math.tau) * R, c[1] + math.sin(a / 48 * math.tau) * R) for a in range(48)], 0.072, bevel=0.006, segs=3)
-    if HQ2:
-        def rings(g):
-            for sx in (-1, 1):
-                for r in (0.064, 0.046):
-                    o = g.xcyl('poly', r, 0.006, (sx * 0.037, c[1], c[0]), 40)
-                    g.slots(o, lambda g, r=r, sx=sx: g.xcyl('poly', r - 0.004, 0.02, (sx * 0.037, c[1], c[0]), 40))
-        rings(g)
-        for k in range(12):
-            a = k * math.tau / 12
-            for sx in (-1, 1): g.box('poly', (0.006, 0.004, 0.018), (sx * 0.037, c[1] + math.sin(a) * 0.055, c[0] + math.cos(a) * 0.055), 0.001, rx=-a)
-    g.xcyl('steel', 0.016, 0.08, (0, c[1], c[0]), 28)                                                           # winding hub
-    g.xcyl('steel', 0.006, 0.086, (0, c[1], c[0]), 16)
+    drum_mag(g, 'poly', 0.078, -0.149, -0.075, -0.127)      # faces the muzzle: the shells inside point forward
     g.use('body')
     g.anch = A(hand_r=[0, -0.092, 0.07], hand_l=[0, -0.024, -0.31], len=0.62, sightY=0.108, railY=0.0735, opticZ=-0.1, adsZ=-0.3, barrelR=0.0128, underY=-0.0265,
                underZ=-0.32, laser=[0.034, 0.0, -0.36], stockZ=0.11, magStyle='drum', magReach=0.24)

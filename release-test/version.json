@@ -1,11 +1,11 @@
 {
- "version": "1.2.219",
+ "version": "1.2.220",
  "notes": [
-  "BETA: every gun checked from all sides - grips, stocks and trigger guards now sit properly on the gun",
-  "BETA: shotguns fixed: BREACHER, RAMPART, COACH GUN and MAULER rear grips and stocks join the body cleanly",
-  "BETA: nothing pokes through anymore: magazines, straps, pins, levers and pouches",
-  "BETA: new walnut wood with real grain on all wooden guns (no more black lines), and proper checkering on the COACH GUN and LONGHORN"
+  "BETA: Drum magazines face the right way: the flat face points forward, down the barrel (RPK, MAULER and the drum attachment)",
+  "BETA: New drum model: ribbed steel shell, stamped front plate, hub and loading lever",
+  "BETA: Your arms reach around the drum instead of touching it",
+  "BETA: HORNET shows a longer magazine when the drum attachment is on"
  ],
- "sha256": "43435060d7716ac003b28c80e5945ad4056320bb2d6d75c7c285c7ab249bda50",
+ "sha256": "ec2c6f44c6228fdc8035675f4a3dc0e74c527bd7b2b9be56817a36ef27f142b1",
  "minApp": "1.0.0"
 }

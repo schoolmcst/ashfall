@@ -334,6 +334,41 @@ def render_preview(gun):
     for o in [cam] + lights: bpy.data.objects.remove(o, do_unlink=True)
 
 
+def drum_mag(g, m, R, zf, zb, cy, cx=0.0, lever=True):
+    """round drum magazine like the 75-round AK one: axis along the barrel, flat stamped face toward the muzzle (zf), ribbed
+    shell going back to zb, hub with a bore, loading lever from the hub to the rim, clip plate with two rivets at the top"""
+    L = zb - zf; e = 0.0028; pr = [(zb - 0.0015, 0.0004), (zb - 0.0015, 0.36 * R), (zb - 0.0015, 0.4 * R), (zb, 0.43 * R), (zb, 0.47 * R), (zb, 0.8 * R), (zb, 0.84 * R), (zb - 0.0025, 0.885 * R), (zb - 0.007, 0.9 * R)]
+    n = 4; z0, z1 = zb - 0.008, zf + 0.012; st = (z0 - z1) / n
+    for k in range(n):   # four rolled ribs, the shell steps out a little toward the front
+        a = z0 - k * st; r = R * (0.955 + 0.045 * k / (n - 1))
+        if not HQ2: pr += [(a, r - e), (a - st * 0.3, r), (a - st * 0.65, r)]; continue   # light version for the guns in other soldiers' hands
+        pr += [(a, r - e), (a - st * 0.18, r - 0.0006), (a - st * 0.3, r), (a - st * 0.62, r), (a - st * 0.74, r - 0.0006), (a - st * 0.92, r - e)]
+    pr += [(zf + 0.0105, R - e), (zf + 0.009, R - 0.0008), (zf + 0.0075, R), (zf + 0.0035, R), (zf + 0.0012, R - 0.0012), (zf, R - 0.0036), (zf, R * 0.915), (zf + 0.0014, R * 0.885),   # rolled lip, then the face
+           (zf + 0.0014, R * 0.5), (zf - 0.0004, R * 0.47), (zf - 0.0004, R * 0.37), (zf + 0.0006, R * 0.35), (zf + 0.0006, 0.0004)]
+    if not HQ2: pr = pr[2:4] + [pr[5]] + pr[7:7 + 3 * n + 1] + [(zf + 0.0075, R), (zf + 0.0012, R - 0.0012), (zf, R * 0.915), (zf + 0.0014, R * 0.885), (zf + 0.0014, R * 0.5), (zf - 0.0004, R * 0.46)]
+    g.lathe(m, pr, x=cx, y=cy, seg=32 if HQ2 else 20)
+    if HQ2: g.lathe('steel' if m == 'metal' else 'metal', [(zf + 0.0024, R * 0.878), (zf + 0.0012, R * 0.878), (zf + 0.0009, R * 0.868), (zf + 0.0009, R * 0.84), (zf + 0.0009, R * 0.54), (zf + 0.0009, R * 0.5), (zf + 0.0024, R * 0.49)], x=cx, y=cy, seg=32, cap=False)   # bright stamped face
+    h = zf + 0.0012; r1 = R * 0.17
+    if not HQ2: g.lathe('steel', [(h, r1 * 1.2), (h - 0.0082, r1 * 1.1)], x=cx, y=cy, seg=12); g.prism(m, [(-0.0125, R + 0.004), (0.0125, R + 0.004), (0.013, R * 0.66), (-0.013, R * 0.66)], zf - 0.0016, zf + 0.004, 0, x=cx, y=cy); return
+    g.lathe('steel', [(h, r1 * 1.5), (h - 0.003, r1 * 1.5), (h - 0.0036, r1 * 1.4), (h - 0.0036, r1), (h - 0.0082, r1), (h - 0.009, r1 * 0.92), (h - 0.009, r1 * 0.5), (h - 0.0045, r1 * 0.46), (h - 0.0045, 0.0004)], x=cx, y=cy, seg=22)
+    P = lambda r, a: (math.cos(a) * r, math.sin(a) * r)
+    if lever:   # teardrop arm: wraps the hub, runs out to the rim
+        A0 = math.radians(132); ux, uy = math.cos(A0), math.sin(A0); rr = R * 0.3; tip = R * 0.8
+        ln = [(-uy * w + ux * d, ux * w + uy * d) for d, w in [(rr * 0.6, rr * 0.8), (tip * 0.62, R * 0.125), (tip * 0.95, R * 0.1), (tip, R * 0.06), (tip, -R * 0.06), (tip * 0.95, -R * 0.1), (tip * 0.62, -R * 0.125), (rr * 0.6, -rr * 0.8)]]
+        ln += [P(rr, A0 - math.radians(d)) for d in range(70, 300, 20)]
+        g.prism(m, ln, zf - 0.0026, zf + 0.002, 0.0008, x=cx, y=cy)
+        c, d = P(tip * 0.88, A0); g.lathe('steel', [(zf - 0.002, 0.0026), (zf - 0.0036, 0.0024), (zf - 0.0042, 0.0015)], x=cx + c, y=cy + d, seg=12)
+    # clip plate over the top of the face
+    g.prism(m, [(-0.0125, R + 0.004), (0.0125, R + 0.004), (0.0165, R * 0.74), (0.013, R * 0.66), (-0.013, R * 0.66), (-0.0165, R * 0.74)], zf - 0.0016, zf + 0.004, 0.0006, x=cx, y=cy)
+    for sx in (-1, 1): g.lathe('steel', [(zf - 0.001, 0.0027), (zf - 0.0026, 0.0025), (zf - 0.0032, 0.0014)], x=cx + sx * 0.0078, y=cy + R * 0.79, seg=12)
+    if HQ2:
+        for k in range(14):   # stamped round-count dashes
+            a = math.radians(100 + k * 24.5)
+            if abs((math.degrees(a) - 90 + 180) % 360 - 180) < 22 or abs((math.degrees(a) - 132 + 180) % 360 - 180) < 14: continue
+            c, d = P(R * 0.77, a); g.box('steel' if m == 'metal' else 'metal', (0.0075, 0.0016, 0.0018), (cx + c, cy + d, zf + 0.0008), 0.0004, rz=a)
+        for k in range(6):
+            a = math.radians(140 + k * 40); c, d = P(R * 0.42, a); g.lathe(m, [(zf + 0.0002, 0.0014), (zf - 0.001, 0.0011)], x=cx + c, y=cy + d, seg=10)
+
 # ================================================================== HQ2 export: AO + convex/concave edge data per vertex
 from mathutils.bvhtree import BVHTree
 def _dirs(n=24):
