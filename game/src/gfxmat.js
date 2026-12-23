@@ -66,7 +66,8 @@ function gmDecalTex(kind) {
 }
 function gmDecals() {
   for (const m of GM.decals) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); } GM.decals = [];
-  if (S.perfMode || (MAPS[curMap] || {}).indoor === undefined && false) return; const n = /^(ultra|ultraplus)$/.test(qKey()) ? 70 : /high/.test(qKey()) ? 45 : qKey() === 'medium' ? 24 : 0; if (!n) return;
+  if (S.perfMode || (MAPS[curMap] || {}).clean) return;   // `clean`: a place that gets mopped, no rust or moss on its walls
+  const n = /^(ultra|ultraplus)$/.test(qKey()) ? 70 : /high/.test(qKey()) ? 45 : qKey() === 'medium' ? 24 : 0; if (!n) return;
   const walls = boxes.filter(b => !b.walk && b.top - b.bot > 2.2 && Math.max(b.maxx - b.minx, b.maxz - b.minz) > 2.5 && !b.rail);
   const inside = (x, y, z) => { for (const b of boxes) if (x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && y > b.bot && y < b.top) return true; return false; };
   const kinds = ['rust', 'moss', 'grime'], geos = { rust: [], moss: [], grime: [] };

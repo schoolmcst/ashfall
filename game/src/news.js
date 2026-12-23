@@ -4,9 +4,10 @@ const NEWS = [
 "v": "1.2.222",
 "d": "2026-12-23",
 "n": [
-"BETA: NEW MAP - MUNCHIES, a drive-through burger joint built from a real restaurant floor plan",
-"Fight through the kitchen, the front counter, the dining hall and the freezer, or go round by the porch, the power bikes and the drive-through lane",
-"It is in the normal map rotation and works in every classic mode"
+"BETA: NEW MAP - MUNCHIES, a drive-through burger joint built from a real restaurant floor plan, now with a whole second story and a roof",
+"Upstairs: the sky lounge round a giant burger, an arcade, a party room, the rooftop farm, the cure vault and a big terrace. Three stairs up, two more to the roof",
+"Fight through the kitchen, the front counter and the dining hall, or go round by the porch, the power bikes and the drive-through lane",
+"Bombs and flags now need you on the same floor: no more planting or grabbing through a ceiling"
 ]
 },
 {

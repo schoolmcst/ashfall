@@ -7,9 +7,14 @@ const NX = [1, -1, 0, 0, 1, 1, -1, -1], NZ = [0, 0, 1, -1, 1, -1, 1, -1];
 let NN = ARENA * 2 / NCELL;
 let lvN = new Uint8Array(NN * NN), lvH = new Float32Array(NN * NN * NL), lvS = new Uint8Array(NN * NN * NL);   // floors per cell, their heights, stair flag
 let navBlocked = new Uint8Array(NN * NN);   // 1 = no walkable floor at ground level (spawns, grass, legacy checks)
+// 1.2.222: on a map that asks (navCeil) every floor also keeps how much open air there is above it, up to the next slab, wall or railing.
+// A bot steps between two heights only where that air is open: not over a railing into a stairwell, not through the floor beside one.
+let lvC = null;
+function navGap(a, b) { if (!lvC) return true; const ha = lvH[a], hb = lvH[b]; return Math.abs(ha - hb) < 0.05 || lvC[ha < hb ? a : b] > Math.max(ha, hb) + 0.3; }
 const cellOf = v => clamp(Math.floor((v + ARENA) / NCELL), 0, NN - 1);
 const cellPos = i => -ARENA + (i + 0.5) * NCELL;   // centre of cell column/row i
 function buildNav() {
+  lvC = MAPS[curMap] && MAPS[curMap].navCeil ? new Float32Array(NN * NN * NL) : null;
   for (let cz = 0; cz < NN; cz++) for (let cx = 0; cx < NN; cx++) {
     const c = cz * NN + cx, x = cellPos(cx), z = cellPos(cz), near = boxesNear(x, z);
     const tg = TERR.on ? TH(x, z) : 0, cand = [[tg, 0]];
@@ -29,6 +34,7 @@ function buildNav() {
       }
       if (!ok) continue;
       if (n >= NL) break;
+      if (lvC) { let top = 1e9; for (const b of near) if (b.bot >= h + BODY && b.bot < top && x > b.minx - 0.3 && x < b.maxx + 0.3 && z > b.minz - 0.3 && z < b.maxz + 0.3) top = b.bot; lvC[c * NL + n] = top; }
       lvH[c * NL + n] = h; lvS[c * NL + n] = st; n++; last = h;
     }
     lvN[c] = n;
@@ -106,7 +112,7 @@ function flowField(x, z, y, soft) {
       const n = nz * NN + nx;
       for (let m = 0; m < lvN[n]; m++) {
         const nn = n * NL + m; if (d[nn] >= 0) continue;
-        if (stepTo(c, lvH[nn], lvS[nn], -NX[k], -NZ[k]) !== l) continue;   // a bot standing on nn must land on our node
+        if (stepTo(c, lvH[nn], lvS[nn], -NX[k], -NZ[k]) !== l || !navGap(nn, nd0)) continue;   // a bot standing on nn must land on our node
         if (k >= 4 && !diagOk(cx, cz, nx, nz, Math.max(h, lvH[nn]))) continue;
         d[nn] = d[nd0] + 1; q[tail++] = nn;
       }
@@ -125,7 +131,7 @@ function flowDir(d, x, z, y) {
     const nx = cx + NX[k], nz = cz + NZ[k]; if (nx < 0 || nz < 0 || nx >= NN || nz >= NN) continue;
     const n = nz * NN + nx;
     const m = stepTo(n, h, st, NX[k], NZ[k]); if (m < 0) continue;
-    const nn = n * NL + m; if (d[nn] < 0 || d[nn] >= best) continue;
+    const nn = n * NL + m; if (d[nn] < 0 || d[nn] >= best || !navGap(node, nn)) continue;
     if (k >= 4 && !diagOk(cx, cz, nx, nz, Math.max(h, lvH[nn]))) continue;
     best = d[nn]; bk = k;
   }
@@ -141,8 +147,8 @@ function gridClear(x0, z0, x1, z1, y0 = 0, y1 = 0) {
   for (let i = 1; i <= n; i++) {
     const t = i / n, c2 = cellOf(z0 + dz * t) * NN + cellOf(x0 + dx * t); if (c2 === c) continue;
     const kx = Math.sign(c2 % NN - c % NN), kz = Math.sign(((c2 / NN) | 0) - ((c / NN) | 0));
-    const bl = stepTo(c2, h, st, kx, kz); if (bl < 0) return false;
-    c = c2; h = lvH[c * NL + bl]; st = lvS[c * NL + bl];
+    const bl = stepTo(c2, h, st, kx, kz); if (bl < 0 || !navGap(c * NL + l, c2 * NL + bl)) return false;
+    c = c2; l = bl; h = lvH[c * NL + bl]; st = lvS[c * NL + bl];
   }
   return Math.abs(h - y1) < 1.0;
 }

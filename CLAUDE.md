@@ -157,6 +157,14 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   ordering street, indoor dining, front counter, kitchen (+ freezer, restrooms, bike store, car park). Sites A = front counter, B = by the bikes. Its own canvas textures (mn*); the slanted lane's
   hedge (mnHedge) is the boundary and spawnOk keeps spawns inside it. NOT in MCV_CFG (mapcover) or MPD_CFG (mapdress): it is indoor and dressed by hand. qa_modes.js: MAP=<id> plays every
   mode on that map. TEST LESSON: NOW only advances in the rAF loop, so a script that steps tick(1/30) itself must also do NOW += 1/30; else flowField returns null and bots walk into walls.
+  THE SECOND STORY (owner: "Find the plans and blue prints of the second story" -> none exists -> "then make your own"): map_munch_up.js (BEFORE map_munch in build.sh: defineMap uses MN_U / MN_T).
+  MN_U 4.48 = upstairs, MN_T 8.16 = roof; everything is built at height 0 inside mnLift(y, fn) (= BUILD_YOFF), lampLight after it at the real height (GL.lamps keeps the raw y). mnSlabs / mnFloor
+  cut the openings (MN_VOID over the ordering street, MN_SA dining stair, MN_SB back stair, MN_SD roof stairwell, MN_SKY skylight). Rooms: sky lounge, party room, arcade, rooftop farm, office,
+  cure vault, crew hall, crew room, stock room; outside the terrace on the porch roof and the kitchen roof. Ways up: dining stair, back stair, garden stair; to the roof: stairwell, steel stair.
+  hp 5 is in the lounge (y). New map options: navCeil (nav.js lvC / navGap: open air above each floor, bots do not step over a railing into a stairwell or through a floor), posts (botroles.js
+  powerSpots: where overwatch bots stand; without it bots guarded the stock room), clean (gfxmat.js: no rust / moss decals). match.js sameFloor(a, b): S&D plant / defuse, CTF flags (they keep y) and the
+  heist bag need the same floor. optdraw.js odLampTick: lamps on another floor count as farther away. A thin shadow sheet inside each slab stops the ragged sun line where walls meet the ceiling.
+  Measuring balance: your idle player makes team 0 a man short, so run a map both ways round (swap layout.spawn). qa_modes.js picks modes with ONLY=, not MODES=.
 - 1.2.221 PUBLIC (owner said send it) (owner: "tidy up fix or add any missing animations for things"). GUN PARTS: hqlib.py Gun.movers() + table MOVERS split the bolt / carrier (part bcg), charging handle (ch), hammers
   (ham, ham2) and the AWM's bolt out of the body on 21 guns (partcheck: 0 loose); hqGun userData has ch, bcg, ham, ham2, handRide (the hand that rides a pump / break-open barrels), frontAt (the RPG's
   front sight stands on the tube; it stood on the rocket and hung in the air once fired). anim221.js (after solhq, before perf216; state A2, table A2_G per gun): bolts cycle per shot, hand works the

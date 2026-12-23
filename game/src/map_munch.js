@@ -10,7 +10,7 @@
    Coordinates come straight off two enlarged crops of the plan: mA (the building) and mB (the porch).
    Every collider comes from fixed numbers so every machine builds the same map. */
 const mAx = a => a / 40 - 18.125, mAz = a => a / 40 - 28.5, mBx = b => b / 32 - 28.125, mBz = b => b / 32 - 19.75;
-const MN_H = 4.2, MN_PH = 4.4;                                                   // ceilings: the building, the porch
+const MN_H = 4.2, MN_PH = 4.2;                                                   // ceilings: the building, the porch
 const mnCurb = z => 28.2 - 25.7 * (z + 6.6) / 32.6;                              // the kerb between the lawn and the slanted lane
 const mnHedge = z => 38 - 32 * (z + 7.5) / 40;                                   // the hedge on the far side of the lane
 function mnLawn(x, z) {
@@ -174,16 +174,15 @@ function buildMunchies() {
   mnZ(1283, 380, 795, PL, [[700, 1.7]]); mnX(380, 1283, 1505, PL, [[1338, 1.6]]); mnX(517, 1283, 1505, 'mnInox', [[1338, 1.6]]); mnX(787, 1283, 1505, PL);   // cooler, freezer
   mnZ(1380, 790, 828, PL);
   /* ================= roofs: solid, so rain and snow stay out */
-  slab((bx0 + bx1) / 2, (bz0 + bz1) / 2 - 0.4, bx1 - bx0 + 1.2, bz1 - bz0 + 2.0, MN_H + 0.28, 'mnCeil', 0.28);
-  const px0 = mBx(82), px1 = mBx(962), pz0 = mBz(50), pz1 = mBz(1230), pr = (x0, x1, z0, z1) => slab((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, MN_PH + 0.35, 'mnCeil', 0.22);
-  pr(px0, bx0 - 0.6, pz0, bz1 + 0.6); pr(px0, px1, bz1 + 0.6, pz1);
-  for (let x = px0 + 1.4; x < bx0 - 1; x += 2.2) for (let z = pz0 + 1.2; z < pz1 - 1; z += 3.6) B('mnSolar', 1.9, 0.05, 3.3, x, MN_PH + 0.5, z, 0.08, 0, 0, false);
-  for (let x = bx0 + 1.2; x < px1 - 1; x += 2.2) for (let z = bz1 + 2.4; z < pz1 - 1; z += 3.6) B('mnSolar', 1.9, 0.05, 3.3, x, MN_PH + 0.5, z, 0.08, 0, 0, false);
-  for (let x = bx0 + 2; x < bx1 - 2; x += 2.2) for (let z = bz0 + 2.6; z < bz1 - 1; z += 3.6) B('mnSolar', 1.9, 0.05, 3.3, x, MN_H + 0.5, z, 0.08, 0, 0, false);
+  // (the second story, the terrace on the porch and the roof stand on these: map_munch_up.js)
+  mnSlabs(bx0 - 0.6, bx1 + 0.6, bz0 - 1.4, bz1 + 0.6, MN_U, 'mnCeil', [MN_VOID, MN_SA, MN_SB]);
+  const px0 = mBx(82), px1 = mBx(962), pz0 = mBz(50), pz1 = mBz(1230);
+  mnSlabs(px0, bx0 - 0.6, pz0, bz1 + 0.6, MN_U, 'mnCeil', []); mnSlabs(px0, px1, bz1 + 0.6, pz1, MN_U, 'mnCeil', []);
   for (let z = pz0 + 1; z < pz1; z += 2.4) B('mnTop', z < bz1 + 0.6 ? bx0 - px0 - 0.6 : px1 - px0, 0.26, 0.14, z < bz1 + 0.6 ? (px0 + bx0 - 0.6) / 2 : (px0 + px1) / 2, MN_PH - 0.02, z, 0, 0, 0, false);   // porch rafters
-  for (let a = 480; a < 1150; a += 96) B('mnTop', mAx(757) - bx0, 0.3, 0.16, (bx0 + mAx(757)) / 2, MN_H - 0.15, mAz(a), 0, 0, 0, false);                                                // dining room beams
+  for (let a = 480; a < 1150; a += 96) for (const [u, v] of mAz(a) > MN_VOID[2] && mAz(a) < MN_VOID[3] ? [[bx0, MN_VOID[0]], [MN_VOID[1], mAx(757)]] : [[bx0, mAx(757)]]) B('mnTop', v - u, 0.3, 0.16, (u + v) / 2, MN_H - 0.15, mAz(a), 0, 0, 0, false);                                                // dining room beams
   for (const [x, z] of [[97, 68], [350, 68], [347, 670], [945, 673], [92, 360], [92, 668], [90, 940], [90, 1210], [343, 1213], [697, 1215], [940, 1216], [945, 940]]) blk(mBx(x), mBz(z), 0.26, 0.26, MN_PH, 'steel', { walk: false });
   for (const [a, z] of [[1540, 80], [1536, 445], [1532, 1195], [780, 1192]]) if (a > 1000) blk(mAx(a), mAz(z), 0.24, 0.24, MN_H, 'steel', { walk: false });
+  buildMunchUp(bx0, bx1, bz1, px0, px1, pz0, pz1);
   /* ================= (9) the kitchen */
   const K1 = mnLine(235, 525, 101, 131), K2 = mnLine(170, 552, 216, 245), K3 = mnLine(695, 1085, 101, 131), K4 = mnLine(665, 1130, 202, 244), K5 = mnLine(700, 1190, 330, 360);
   mnHood(270, 500, 112); mnHood(720, 900, 112); mnHood(880, 1060, 345);
@@ -217,8 +216,8 @@ function buildMunchies() {
   }
   for (let i = 0; i < 7; i++) CYL('mnSeat', 0.17, 0.17, 0.07, 12, mAx(490) + i * 0.75, 0.75, mAz(772), 0, 0, 0, false), CYL('dark', 0.03, 0.05, 0.72, 6, mAx(490) + i * 0.75, 0.37, mAz(772), 0, 0, 0, false);
   mnTable(mAx(628), mAz(1118), 5.0, 1.0, 0); mnTable(mAx(676), mAz(395), 3.0, 0.9, 4);
-  // the annex: two round tables, tables down the restroom wall
-  mnRound(mAx(808), mAz(842)); mnRound(mAx(808), mAz(1003)); mnBench(mAx(968), mAz(1000), 6.6, false, -1, 'mnBooth2');
+  // the annex: the dining stair, a round table, tables down the restroom wall
+  mnRound(2.5, -10.7); mnBench(mAx(968), mAz(1000), 6.6, false, -1, 'mnBooth2');
   for (let i = 0; i < 4; i++) { B('mnTop', 0.8, 0.06, 0.75, mAx(928), 0.76, mAz(890 + i * 72)); CYL('dark', 0.05, 0.05, 0.72, 6, mAx(928), 0.37, mAz(890 + i * 72), 0, 0, 0, false); PZ(mAx(928), 0, mAz(890 + i * 72), 0.75, 0.78, 0.7); }
   trashBin(mAx(456), mAz(1128), 0, 'mnBooth'); trashBin(mAx(800), mAz(1128), 0, 'mnBooth'); pottedPlant(mAx(845), mAz(612), 0, 1.3); pottedPlant(mAx(700), mAz(612), 0, 1.3);
   tvWall(mAx(806), mAz(520), 0, 3);
@@ -231,8 +230,8 @@ function buildMunchies() {
   mnShelf(mAx(1250), mAz(119), 0.5, 0.9); deskPC(mAx(1470), mAz(195), 0, 3); officeChair(mAx(1430), mAz(195), 0, 1); fileCab(mAx(1355), mAz(125), 0, 1); lockersMn(mAx(1400), mAz(278));
   function lockersMn(x, z) { for (let i = 0; i < 4; i++) B(i % 2 ? 'mnBooth' : 'mnBooth2', 0.44, 1.8, 0.4, x - 0.7 + i * 0.46, 0.9, z + 0.1); PZ(x, 0, z + 0.1, 1.86, 1.8, 0.42); }
   // the bike and delivery store: racks along both walls
-  for (const [a0, a1, z0, z1] of [[1200, 1246, 880, 1120], [1450, 1494, 850, 1030]]) { const x = (mAx(a0) + mAx(a1)) / 2; for (let z = mAz(z0) + 0.5; z < mAz(z1); z += 1.0) { batchAdd('rubber', new THREE.TorusGeometry(0.32, 0.03, 6, 18), mat4(x - 0.35, 0.36, z)); batchAdd('rubber', new THREE.TorusGeometry(0.32, 0.03, 6, 18), mat4(x + 0.35, 0.36, z)); beam('paintOrange', x - 0.35, 0.36, z, x + 0.1, 0.85, z, 0.04, 0.04); beam('paintOrange', x + 0.35, 0.36, z, x - 0.2, 0.85, z, 0.04, 0.04); } PZ(x, 0, (mAz(z0) + mAz(z1)) / 2, 1.1, 0.95, mAz(z1) - mAz(z0)); }
-  crate(mAx(1410), mAz(818), 1.0); crate(mAx(1448), mAz(818), 0.9); crate(mAx(1410), mAz(818), 0.8, 1.0); gasBottles(mAx(1486), mAz(1080));
+  for (const [a0, a1, z0, z1] of [[1200, 1246, 880, 1120], [1386, 1430, 870, 1050]]) { const x = (mAx(a0) + mAx(a1)) / 2; for (let z = mAz(z0) + 0.5; z < mAz(z1); z += 1.0) { batchAdd('rubber', new THREE.TorusGeometry(0.32, 0.03, 6, 18), mat4(x - 0.35, 0.36, z)); batchAdd('rubber', new THREE.TorusGeometry(0.32, 0.03, 6, 18), mat4(x + 0.35, 0.36, z)); beam('paintOrange', x - 0.35, 0.36, z, x + 0.1, 0.85, z, 0.04, 0.04); beam('paintOrange', x + 0.35, 0.36, z, x - 0.2, 0.85, z, 0.04, 0.04); } PZ(x, 0, (mAz(z0) + mAz(z1)) / 2, 1.1, 0.95, mAz(z1) - mAz(z0)); }
+  crate(mAx(1405), mAz(818), 1.0); crate(mAx(1405), mAz(818), 0.8, 1.0);
   /* ================= (4) the porch */
   for (const z of [158, 493, 779, 1065]) { blk(mBx(172), mBz(z), 1.2, 4.9, 0.95, 'mnBrick', { walk: false }); B('soil', 1.0, 0.04, 4.7, mBx(172), 0.96, mBz(z), 0, 0, 0, false); for (let i = 0; i < 6; i++) islePlant(mBx(172), mBz(z) - 2 + i * 0.8, 0.9, 0.62, i % 3 ? 'leafGreen' : 'purpleLeaf'); }
   for (const x of [484, 641]) mnTable(mBx(x), mBz(815), 1.2, 3.3, 5);
@@ -240,8 +239,6 @@ function buildMunchies() {
     const x = mBx(xa), z = mBz(za); blk(x + sx * 1.7, z + sz * 0.18, 3.4, 0.36, 1.2, 'mnBooth', { walk: false }); blk(x + sx * 0.18, z + sz * 1.3, 0.36, 1.9, 1.2, 'mnBooth', { walk: false });
     blk(x + sx * 1.9, z + sz * 0.62, 3.0, 0.5, 0.46, 'mnBooth2', { walk: true }); B('mnTop', 2.4, 0.06, 0.7, x + sx * 2.0, 0.76, z + sz * 1.4); PZ(x + sx * 2.0, 0, z + sz * 1.4, 2.4, 0.8, 0.66); }
   for (const z of [767, 886, 1004, 1123]) mnRound(mBx(834), mBz(z));
-  batchAdd('mnSign', new THREE.PlaneGeometry(7, 1.75), mat4(-10, MN_PH + 1.35, pz1 + 0.05), false); blk(-10, pz1 - 0.1, 7.2, 0.2, 1.9, 'dark', { y: MN_PH + 0.4, noCol: true, noRay: true });
-  batchAdd('mnSign', new THREE.PlaneGeometry(7, 1.75), mat4(px0 - 0.05, MN_PH + 1.35, -5, 0, -Math.PI / 2), false); blk(px0 + 0.1, -5, 0.2, 7.2, 1.9, 'dark', { y: MN_PH + 0.4, noCol: true, noRay: true });
   // the green strip between the porch and the parking lot
   for (const [z0, z1] of [[75, 250], [380, 620], [700, 900], [980, 1200]]) { mnHedgeBox(mBx(58), (mBz(z0) + mBz(z1)) / 2, 1.1, mBz(z1) - mBz(z0)); }
   /* ================= (3) outdoor dining, (5) the bikes, the lawns */
@@ -250,8 +247,8 @@ function buildMunchies() {
   mnHedgeBox(mBx(660), mBz(1436), 15, 0.9); mnHedgeBox(mBx(200), mBz(1470), 5, 1.0);
   for (const [x, z] of [[7.2, 5], [9.2, 5], [11.2, 5]]) mnBike(x, z);
   blk(9.2, 8.4, 5, 0.25, 2.3, 'dark', { walk: false }); batchAdd('mnPedal', new THREE.PlaneGeometry(4.6, 1.15), mat4(9.2, 1.55, 8.26, 0, Math.PI), false); batchAdd('mnPedal', new THREE.PlaneGeometry(4.6, 1.15), mat4(9.2, 1.55, 8.54), false);
-  mnHedgeBox(15.6, 4.6, 1.0, 4); mnHedgeBox(5.2, 13.5, 4.4, 1.0); mnHedgeBox(9.6, 12.2, 1.0, 3.6); planterBox(19, 3, 0, 1, 2.4); mnHedgeBox(4.6, 20.5, 1.0, 4);
-  tree(14, 9.8); tree(3.6, 17); tree(-4, 28.6); tree(-12.5, 28.8); tree(24.6, -23.6); tree(24.2, -11.4);
+  mnHedgeBox(15.6, 4.6, 1.0, 4); mnHedgeBox(6.6, 13.5, 3.2, 1.0); mnHedgeBox(9.6, 12.2, 1.0, 3.6); planterBox(19, 3, 0, 1, 2.4); mnHedgeBox(4.6, 20.5, 1.0, 4);
+  tree(14, 9.8); tree(7.6, 16.8); tree(-4, 28.6); tree(-12.5, 28.8); tree(24.6, -23.6); tree(24.2, -11.4);
   mnHedgeBox(23.4, -16.6, 1.0, 4.2); mnHedgeBox(26.4, -9.2, 1.0, 3.6); mnHedgeBox(26.8, -20.2 - 4.4, 1.0, 3); mnHedgeBox(22.4, -7.4, 3.4, 1.0); bench(-8, 27.4, 0, true); mnHedgeBox(-8, 30, 6, 1.0);
   /* ================= (2) the drive-through: the order board, cars in the queue, the island */
   carWreck(-1.5, -29.9, true, 'paintBlue'); carWreck(9.5, -30.2, true); carWreck(16.6, -29.6, true, 'paintWhite'); carWreck(-13, -31.2, true, 'paintRed');
@@ -277,17 +274,21 @@ function buildMunchies() {
   for (let a = 130; a < 1220; a += 180) ceilLight(mAx(a), MN_H, mAz(175), 1.6); for (let z = 440; z < 1140; z += 170) ceilLight(mAx(1236), MN_H, mAz(z), 1.2); for (const z of [760, 930, 1000]) ceilLight(mAx(1040), MN_H, mAz(z), 1.2);
 }
 defineMap({
-  id: 'munchies', size: 'core', planCut: 3.9, name: 'MUNCHIES', place: 'A drive-through burger joint, late afternoon', desc: 'Fight through the dining room, over the counter and down the kitchen line. Restrooms and cold stores out back, a big porch in front, the drive-through all the way round.',
+  id: 'munchies', size: 'core', planCut: 3.9, name: 'MUNCHIES', place: 'A drive-through burger joint, late afternoon', desc: 'Two floors and a roof. Fight through the dining room and the kitchen line, or take the stairs to the sky lounge, the arcade and the rooftop farm. A big terrace over the porch, the drive-through all the way round.',
   play: [-39.8, 36, -32.4, 31.8], arena: 44, build: buildMunchies,
   env: { top: 0x4f86c8, horizon: 0xf0d2a8, fog: 0.005, sun: [-34, 34, 30], sunCol: 0xffe0b4, sunI: 1.5, skySun: 0xffd090, hemiSky: 0xc4d4e8, hemiGround: 0x9a9080, exposure: 1.12 },
-  grass: { count: 1800, color: 0x8fb860, avoid: (x, z) => !mnLawn(x, z) }, spawnMaxY: 0.5, spawnOk: p => p.z < -7 || p.x < mnHedge(p.z) - 1.5,
+  grass: { count: 1800, color: 0x8fb860, avoid: (x, z) => !mnLawn(x, z) }, spawnMaxY: 0.5, navCeil: true, clean: true, spawnOk: p => p.z < -7 || p.x < mnHedge(p.z) - 1.5,
   layout: {
     spawn: [{ x: 31, z: -16 }, { x: -31, z: 20 }],
-    hp: [{ x: mAx(420), z: mAz(735) }, { x: -13, z: 5 }, { x: mAx(610), z: mAz(170) }, { x: 5, z: 5 }, { x: mAx(1330), z: mAz(960) }],
+    // dining room, kitchen, porch, bike store, sky lounge, power bikes: the ones nearer to one team alternate
+    hp: [{ x: mAx(420), z: mAz(735) }, { x: mAx(610), z: mAz(170) }, { x: -13, z: 5 }, { x: mAx(1330), z: mAz(960) }, { x: -9.6, z: -4.4, y: MN_U }, { x: 5, z: 5 }],
     flags: [{ x: 31.5, z: -13 }, { x: -32, z: 17.6 }],
     sites: [{ x: mAx(420), z: mAz(300) }, { x: 4, z: 5 }].map((p, i) => Object.assign(p, { n: 'AB'[i] })),
   },
   menu: { x: -8, z: 6, r: 12, y: 2.4 },
-  navPts: [{ x: mAx(420), z: mAz(735) }, { x: mAx(610), z: mAz(170) }, { x: mAx(1335), z: mAz(330) }, { x: mAx(1340), z: mAz(610) }, { x: mAx(1040), z: mAz(740) }, { x: mAx(1040), z: mAz(935) }, { x: mAx(880), z: mAz(730) }, { x: -22, z: -23 }, { x: -11, z: 22 }, { x: 18, z: -29.5 }],
-  views: [[-14, 1.9, -16, 2, 1.1, -4], [-14.5, 1.6, -24, 8, 1.1, -23.6], [-27, 2.6, 21.5, -10, 1.7, 2], [22, 2.3, -31.4, 6, 1.6, -27], [-15.2, 1.7, 0, 0, 1.0, -14], [7.9, 1.6, -10.4, 7.9, 1.1, 0]],
+  // where bots stand guard up high: three on each team's side, all looking down on a way in
+  posts: [[16.4, -23.2], [0.4, -24.6], [-1.6, -11], [-20, 12.6], [-7.6, 7.4], [-9.6, -4.4]].map(([x, z]) => ({ x, z, y: MN_U })),
+  navPts: [{ x: mAx(420), z: mAz(735) }, { x: mAx(610), z: mAz(170) }, { x: mAx(1335), z: mAz(330) }, { x: mAx(1340), z: mAz(610) }, { x: mAx(1040), z: mAz(740) }, { x: mAx(1040), z: mAz(935) }, { x: mAx(880), z: mAz(730) }, { x: -22, z: -23 }, { x: -11, z: 22 }, { x: 18, z: -29.5 },
+    ...[[-9.6, -4.4], [0.4, -16.4], [-10.6, -16.4], [8.2, -18.6], [16.2, -17.9], [12.6, -7.4], [16.4, -9.5], [7.7, -9.6], [-18.2, -9], [-7.6, 7.4], [-5.4, 11.6], [-20, 12.6], [0.4, -24.6], [16.4, -23.2]].map(([x, z]) => ({ x, z, y: MN_U })), ...[[-2, -7], [9, -14], [-7, -16], [8.6, -4.8]].map(([x, z]) => ({ x, z, y: MN_T }))],
+  views: [[-14, 1.9, -16, 2, 1.1, -4], [-1.6, 6.5, -6.0, -9, 5.4, -12.5], [11, 6.7, 13.5, -12, 5.2, 4], [-27, 2.6, 21.5, -10, 1.7, 2], [-14.5, 1.6, -24, 8, 1.1, -23.6], [4.2, 6.3, -15.8, -7, 5.2, -21], [12.5, 6.2, -13.1, 6, 5.1, -21.5], [22, 2.3, -31.4, 6, 1.6, -27]],
 });

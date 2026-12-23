@@ -129,7 +129,7 @@ function heistTick(dt) {
     }
     if (b.st === 'dropped') { b.dropT -= dt; if (b.dropT <= 0) { b.st = 'vault'; heistHome(b); } }
     if (b.st === 'vault' || b.st === 'dropped') for (const a of acts) {
-      if (Math.hypot(a.x - b.x, a.z - b.z) > 1.6) continue;
+      if (Math.hypot(a.x - b.x, a.z - b.z) > 1.6 || !sameFloor((a.y || 0) + 0.7, b.y)) continue;
       if (a.team === H.att && !H.bags.some(q => q.st === 'carried' && q.who === a.who)) { b.st = 'carried'; b.who = a.who; if (a.who === 'player') try { showMsg('YOU HAVE A BAG · GET IT TO THE VAN'); } catch (e) {} break; }
       if (a.team !== H.att && b.st === 'dropped') { b.st = 'vault'; heistHome(b); try { showMsg('BAG RETURNED TO THE VAULT'); } catch (e) {} break; }
     }
