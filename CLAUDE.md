@@ -157,7 +157,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   ordering street, indoor dining, front counter, kitchen (+ freezer, restrooms, bike store, car park). Sites A = front counter, B = by the bikes. Its own canvas textures (mn*); the slanted lane's
   hedge (mnHedge) is the boundary and spawnOk keeps spawns inside it. NOT in MCV_CFG (mapcover) or MPD_CFG (mapdress): it is indoor and dressed by hand. qa_modes.js: MAP=<id> plays every
   mode on that map. TEST LESSON: NOW only advances in the rAF loop, so a script that steps tick(1/30) itself must also do NOW += 1/30; else flowField returns null and bots walk into walls.
-- 1.2.221 TEST (owner: "tidy up fix or add any missing animations for things"). GUN PARTS: hqlib.py Gun.movers() + table MOVERS split the bolt / carrier (part bcg), charging handle (ch), hammers
+- 1.2.221 PUBLIC (owner said send it) (owner: "tidy up fix or add any missing animations for things"). GUN PARTS: hqlib.py Gun.movers() + table MOVERS split the bolt / carrier (part bcg), charging handle (ch), hammers
   (ham, ham2) and the AWM's bolt out of the body on 21 guns (partcheck: 0 loose); hqGun userData has ch, bcg, ham, ham2, handRide (the hand that rides a pump / break-open barrels), frontAt (the RPG's
   front sight stands on the tube; it stood on the rocket and hung in the air once fired). anim221.js (after solhq, before perf216; state A2, table A2_G per gun): bolts cycle per shot, hand works the
   bolt / rack / lever, empty reloads rack the gun, shell-by-shell trips with real shells, speedloader, 2 shells (COACH), grenades (THUMPER), rocket (HELLFIRE); the reload lifts and turns the gun so the
@@ -166,12 +166,12 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   (a2Drive). LAST TOKE crates open (a2CrateOpen: lid, glow, sinks away) also for bots and online. animbody.js (state AB): bots kneel to plant / defuse / revive, sit and steer in the cart / on the bike,
   climb, crawl when downed, float, heal, tuck legs in the air, swim. Tests: s_anim221 (PART=a guns, actions, bots; b LAST TOKE); film strips _anim.js (WHAT=guns|act|body|swap) + _animsheet.py.
   Hooks: A2_OFF, A2_FORCE = {k, t, d}, A2_GET, AB_OFF, AB_FORCE. The crossbow and THE BONG keep their own animations (bowbong.js).
-- 1.2.220 TEST (owner sent a photo of an AK drum: "some of the drum magazines are not facing the correct direction make it like this"). RPK (hailstorm) and MAULER drums were turned
+- 1.2.220 PUBLIC (owner said send it) (owner sent a photo of an AK drum: "some of the drum magazines are not facing the correct direction make it like this"). RPK (hailstorm) and MAULER drums were turned
   sideways: hqlib.py drum_mag(g, m, R, zf, zb, cy) = one drum for both + att_drum, axis along the barrel, flat face at zf toward the muzzle, 4 ribs, hub, lever, clip plate; without HQ2 a
   light version (~1.2-1.5k tris). hqadd.py takes gid:part (hailstorm:mag) to replace only that part in hqdata.js. attach.js drumArm(g, u): sleeves swing out (and the left hand up to 5 cm
   forward) so arms clear a drum; original geometry kept in DRUM_ARM (WeakMap). HORNET (mag in the grip) + drum = a 1.55x long mag (it showed nothing before).
   _gripcheck.js: ATT=slot:id works now, FRONT=1, HANDS=1.
-- 1.2.219 TEST (owner: "make sure every grip is attached and nothing is facing through anything ... some of the rear grips on the shotguns a little off"). All 34 guns looked at
+- 1.2.219 PUBLIC (owner said send it) (owner: "make sure every grip is attached and nothing is facing through anything ... some of the rear grips on the shotguns a little off"). All 34 guns looked at
   from 6 sides with test/_gripcheck.js (GUNS=a,b,c TAG= SHOTS=dir -> gc_<tag>_<gun>.jpg; run at most 3 at once). hqparts.py: grip_loft params up (starts inside the receiver),
   flare (height, width+, front+, back+), ytop as a function of z (under(...) = the receiver's sloped underside); a2_grip(top=), zloft with monotone curves between keys and
   cap=(y, z, material) = flush grip cap, strap(g, m, g._at, z0, z1, ...) = metal tang following the wood, wood_checker = diamond checkering (all grooves of one direction
@@ -180,7 +180,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   tangs, guards; anvil / titan / wasp / hornet / thumper / magnum / hawkeye / vanguard / arbiter / sentinel / gale / bulwark / sidearm fixes. gunhq2.js: gun wood no longer
   uses VM.wood's crate-planks map (its black board gaps looked like cracks); gw.a = 80/255 marks upright grain (wooden pistol grips; o['grain'] = 1 in Blender). hqdata.js (guns in
   other soldiers' hands) is unchanged: the light exports of today's scripts are 3-8x heavier. partcheck: 0 loose.
-- 1.2.218 TEST (owner: "Fix the small flaws", "then add or fix gun models"). SOLDIERS: outfit.py gloves = slimmer wrist inside a camo cloth cuff that hangs on the
+- 1.2.218 PUBLIC (owner said send it) (owner: "Fix the small flaws", "then add or fix gun models"). SOLDIERS: outfit.py gloves = slimmer wrist inside a camo cloth cuff that hangs on the
   'elbow' bone, bake.py no white specks (sleeve and webbing texels kept apart), hood clear of the skull; solhq.js hqsGlasses = 4 real glasses (curved lenses, frames, arms);
   EDIT SOLDIER button sits above the head. LOBBY BUG (was live in 1.2.217): optdraw / optmore skipped the animation of lobby soldiers (arms hanging, gun floating): the
   far / off-screen skip needs e.group.parent === scene. GUNS: hq/guns_f.py = CROSSBOW (compound bow twice: parts bowc drawn / bowd let go; cams, string, latch, bolt = part
