@@ -172,7 +172,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   y, z, w, face, tilt) places one (3 draw calls for all; MNS.full is set when a sheet runs over). mnsKeep(fn) marks colliders b.keep: polish190b leaves them whole. munchstory.js (after animbody) = the tick: freezer knocks (within 11 m), the scarecrow
   turns only while you look away, six tapes with USE through zsDialog (ashfall.ztapes.munchies). Local only, no points. mnCurved (round booths) had no inside wall: fixed. STEP LESSON: gravity pulls you down before the step test, so at 30 fps the highest
   step you can walk up is ~0.32 m, not 0.35: keep floors at 0.28-0.3. Test s_munchstory (tapes, knocks, scarecrow, walk through the bus).
-- 1.2.222 TEST (owner: "Fix the reload flaws", four found in close-up pictures of 1.2.221). hands.js: the support hand is ONE connected hand built twice with the same vertices (hndTwo: HND_WRAP on the
+- 1.2.222 PUBLIC (owner said send it) (owner: "Fix the reload flaws", four found in close-up pictures of 1.2.221). hands.js: the support hand is ONE connected hand built twice with the same vertices (hndTwo: HND_WRAP on the
   gun, HND_GRAB closed; pistols HND_PWRAP); hndCurl(hand, 0..1) blends between them, anim221 closes it as the hand leaves u.handHome; drumArm uncurls first. The right hand got first finger joints.
   makeHandL(x, y, z, fwd, ext): ext = extra sleeve (0.45 m on guns, the cut end showed on the HELLFIRE). MAGNUM: new part 'crane' (guns_e.py; hinge pin, yoke, ejector rod), u.crane / u.cylP: cylinder and
   crane turn 1.82 rad round the hinge. Things mounted in front of the hinge on break-open guns (COACH bead, muzzle parts) tilt with the barrels (u.a2Bk). A2_HOLD = height of a held round over the hand.
