@@ -52,6 +52,8 @@ function mnMats() {
     [['BURGERS', ['The Big Toke  7.10', 'Double Bake  8.40', 'Baked Bean  5.50']], ['SIDES', ['Cottonmouth Fries  4.20', 'Stoned Rings  3.90', 'Loaded Nugs  6.00']], ['SHAKES', ['Purple Haze  4.80', 'Mint Kush  4.80', 'Cookies  5.20']], ['COMBOS', ['No. 4  11.00', 'No. 20  12.50', 'The Whole Zip  28.00']]].forEach(([t, l], i) => {
       const x = 24 + i * 252; g.fillStyle = '#7dff6a'; g.font = 'bold 34px sans-serif'; g.fillText(t, x, 44); g.fillStyle = '#ffc93a'; g.fillRect(x, 70, 210, 4);
       g.fillStyle = '#f4f0e0'; g.font = '21px sans-serif'; l.forEach((s, k) => g.fillText(s, x, 108 + k * 46)); });
+    // the night cook took the shake off (map_munch_story.js)
+    g.strokeStyle = '#ff4a3a'; g.lineWidth = 6; g.beginPath(); g.moveTo(520, 112); g.lineTo(728, 102); g.stroke(); g.save(); g.translate(666, 88); g.rotate(-0.1); mnsT(g, 'OFF! - Nell', 0, 0, 26, 150, MNS_HAND, '#ff6a5a', 'center'); g.restore();
   }, 0.9);
   MAT.mnKiosk = mnCanvas(256, 448, (g, w, h) => {
     g.fillStyle = '#f2efe4'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f7a3c'; g.fillRect(0, 0, w, 70); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'bold 34px sans-serif'; g.fillText('ORDER', w / 2, 47);
@@ -91,10 +93,11 @@ function mnBench(x, z, len, alongX, face, key = 'mnBooth', h = 1.25) {
   { const [a, b] = w(len, 0.6); blk(x + (alongX ? 0 : face * 0.14), z + (alongX ? face * 0.14 : 0), a, b, 0.46, key, { walk: true }); }
 }
 function mnCurved(x, z, open, key) {      // a round booth; open = the angle its gap faces
-  const g = new THREE.CylinderGeometry(1.15, 1.15, 1.2, 26, 1, true, open + 0.75, TAU - 1.5), g2 = new THREE.CylinderGeometry(0.95, 0.95, 0.46, 26, 1, false, open + 0.75, TAU - 1.5);
-  batchAdd(key, g, mat4(x, 0.6, z)); batchAdd(key, new THREE.CylinderGeometry(0.98, 0.98, 1.2, 26, 1, true, open + 0.75, TAU - 1.5).scale(-1, 1, 1).scale(-1, 1, 1), mat4(x, 0.6, z), false);
-  batchAdd(key, new THREE.RingGeometry(0.97, 1.16, 26, 1, open + 0.75 - Math.PI / 2, TAU - 1.5), mat4(x, 1.2, z, -Math.PI / 2), false); batchAdd(key, g2, mat4(x, 0.23, z), false);
-  CYL('mnTop', 0.45, 0.45, 0.06, 18, x, 0.78, z); CYL('dark', 0.05, 0.05, 0.5, 6, x, 0.55, z, 0, 0, 0, false);
+  const a0 = open + 0.75, a1 = a0 + TAU - 1.5, inner = (r, h) => { const g = new THREE.CylinderGeometry(r, r, h, 26, 1, true, a0, TAU - 1.5), ix = g.index.array, n = g.attributes.normal.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } for (let i = 0; i < n.length; i++) n[i] = -n[i]; return g; };   // a round wall seen from its inside
+  batchAdd(key, new THREE.CylinderGeometry(1.15, 1.15, 1.2, 26, 1, true, a0, TAU - 1.5), mat4(x, 0.6, z)); batchAdd(key, inner(0.98, 1.2), mat4(x, 0.6, z), false); batchAdd(key, inner(0.56, 0.46), mat4(x, 0.23, z), false);
+  for (const [r0, r1, y] of [[0.97, 1.16, 1.2], [0.56, 0.99, 0.46]]) batchAdd(key, new THREE.RingGeometry(r0, r1, 26, 1, a0 - Math.PI / 2, TAU - 1.5), mat4(x, y, z, -Math.PI / 2), false);
+  for (const a of [a0, a1]) for (const [r0, r1, h] of [[0.97, 1.16, 1.2], [0.56, 0.98, 0.46]]) { const r = (r0 + r1) / 2; B(key, r1 - r0, h, 0.03, x + Math.sin(a) * r, h / 2, z + Math.cos(a) * r, 0, a - Math.PI / 2, 0, false); }
+  CYL('mnTop', 0.45, 0.45, 0.06, 18, x, 0.78, z); CYL('dark', 0.05, 0.05, 0.75, 6, x, 0.4, z, 0, 0, 0, false);
   PZ(x, 0, z, 2.0, 1.2, 2.0);
 }
 function mnKiosk(x, z, face) {            // an order kiosk: screens on both sides
@@ -105,6 +108,11 @@ function mnLine(ax0, ax1, az0, az1, h = 0.94) {   // a run of kitchen counter be
   B('steel', x1 - x0 + 0.04, 0.04, z1 - z0 + 0.04, (x0 + x1) / 2, h + 0.01, (z0 + z1) / 2, 0, 0, 0, false); return [x0, x1, (z0 + z1) / 2, z1 - z0];
 }
 function mnHood(ax0, ax1, az, d = 1.1) { const x0 = mAx(ax0), x1 = mAx(ax1), z = mAz(az); blk((x0 + x1) / 2, z, x1 - x0, d, 0.55, 'mnInox', { y: 2.5, walk: false }); B('signalCold', x1 - x0 - 0.4, 0.03, 0.2, (x0 + x1) / 2, 2.49, z, 0, 0, 0, false); B('mnInox', 0.7, MN_H - 3, 0.6, (x0 + x1) / 2, (MN_H + 3) / 2, z, 0, 0, 0, false); }
+function mnShake(x, y, z) {               // a shake machine, its front to the north
+  const b = (k, w, h, d, dx, dy, dz) => B(k, w, h, d, x + dx, y + dy, z + dz, 0, 0, 0, false);
+  b('mnInox', 0.42, 0.05, 0.42, 0, 0.03, 0); b('mnInox', 0.42, 0.36, 0.2, 0, 0.22, 0.1); b('paintRed', 0.42, 0.24, 0.42, 0, 0.5, 0); b('paintWhite', 0.36, 0.07, 0.01, 0, 0.55, -0.213); b('dark', 0.3, 0.012, 0.16, 0, 0.06, -0.1); CYL('mnInox', 0.16, 0.18, 0.05, 14, x, y + 0.645, z, 0, 0, 0, false);
+  for (const s of [-0.1, 0.1]) { CYL('mnInox', 0.025, 0.018, 0.09, 8, x + s, y + 0.34, z - 0.12, 0, 0, 0, false); b('dark', 0.025, 0.12, 0.02, s, 0.42, -0.23); }
+}
 function mnShelf(x, z, w, d, h = 1.95) {  // stock shelving you cannot see through
   blk(x, z, w, d, h, 'mnInox', { noDraw: true, walk: false }); const ax = w > d, L = ax ? w : d, ks = ['cloth1', 'wood', 'paintWhite', 'mnSeat', 'mnBooth'];
   for (let r = 0; r < 4; r++) { B('steel', w, 0.04, d, x, 0.12 + r * 0.6, z, 0, 0, 0, false); if (r < 3) for (let i = 0; i < Math.floor(L / 0.55); i++) { const o = -L / 2 + 0.3 + i * 0.55, k = ks[(i * 3 + r * 2) % 5], bh = 0.32 + ((i + r) % 3) * 0.09; B(k, ax ? 0.5 : w - 0.08, bh, ax ? d - 0.08 : 0.5, x + (ax ? o : 0), 0.15 + r * 0.6 + bh / 2, z + (ax ? 0 : o), 0, 0, 0, false); } }
@@ -122,7 +130,7 @@ function mnTruck(x, z) {                  // a delivery truck, nose to the south
   for (const s of [-1, 1]) batchAdd('mnSign', new THREE.PlaneGeometry(4, 1), mat4(x + s * 1.215, 1.9, z - 1.1, 0, s * Math.PI / 2, 0), false);
 }
 function buildMunchies() {
-  buildMap2Materials(); isleMaterials(); mnMats();
+  buildMap2Materials(); isleMaterials(); mnMats(); mnsMats(); MNS.tapes = [];
   /* ================= the ground */
   floorQuad(0, 0, 120, 110, -0.02, 'mnGrass', 5);
   mnPoly('asphalt', [[-46, -34], [44, -34], [44, -14], [mnHedge(-7.5), -7.5], [mnHedge(34), 34], [mnCurb(34), 34], [mnCurb(-6.6), -6.6], [28, -25.6], [20.4, -27.6], [-28, -27.6], [-28, 34], [-46, 34]], 0.012, 5);
@@ -191,7 +199,7 @@ function buildMunchies() {
   for (let i = 0; i < 9; i++) { const x = K4[0] + 0.9 + i * 1.25; if (i % 3 === 1) { B('mnInox', 0.8, 0.5, 0.5, x, 1.2, K4[2], 0, 0, 0, false); } else for (let k = 0; k < 3; k++) { CYL('mnTop', 0.07, 0.08, 0.05, 10, x - 0.25 + k * 0.25, 0.99, K4[2] - 0.2, 0, 0, 0, false); CYL('mnTop', 0.08, 0.06, 0.05, 10, x - 0.25 + k * 0.25, 1.05, K4[2] - 0.2, 0, 0, 0, false); } }
   for (const s of [-1, 1]) B('steel', K4[1] - K4[0], 0.03, 0.3, (K4[0] + K4[1]) / 2, 1.55 + s * 0.12, K4[2], 0, 0, 0, false);
   for (let x = K4[0] + 0.1; x < K4[1]; x += 2.85) for (const s of [-1, 1]) B('steel', 0.04, 0.75, 0.04, x, 1.32, K4[2] + s * 0.14, 0, 0, 0, false);
-  for (let i = 0; i < 4; i++) { B('paintRed', 0.34, 0.55, 0.4, K2[0] + 1.2 + i * 1.9, 1.24, K2[2], 0, 0, 0, false); CYL('paintWhite', 0.05, 0.04, 0.16, 8, K2[0] + 1.7 + i * 1.9, 1.04, K2[2] - 0.1, 0, 0, 0, false); }   // shake machines
+  for (let i = 0; i < 4; i++) { mnShake(K2[0] + 1.2 + i * 1.9, 0.96, K2[2]); CYL('paintWhite', 0.05, 0.04, 0.16, 8, K2[0] + 1.7 + i * 1.9, 1.04, K2[2] - 0.1, 0, 0, 0, false); }   // shake machines
   fridge(mAx(1205), mAz(152), 0, 3); trashBin(mAx(640), mAz(352), 0, 'paintYellow');
   /* ================= (8) the front counter */
   { const c = (a0, a1, z0, z1) => { const x0 = mAx(a0), x1 = mAx(a1), y0 = mAz(z0), y1 = mAz(z1); blk((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, 1.06, 'mnBooth', { walk: true }); B('mnTop', x1 - x0 + 0.1, 0.06, y1 - y0 + 0.1, (x0 + x1) / 2, 1.08, (y0 + y1) / 2, 0, 0, 0, false); };
@@ -258,8 +266,10 @@ function buildMunchies() {
   carWreck(30.6, -8.8, false); carWreck(24.6, 2.2, false, 'paintBlue'); carWreck(16.8, 12.6, false, 'paintRed'); jersey(20.4, 8.6, true); jersey(11.8, 18.6, true); carWreck(8.2, 23.4, false); blk(27.8, -2.4, 3, 0.4, 1.1, 'concrete', { walk: false });
   /* ================= the parking lot and the entry plaza (1) */
   [[-13.9, 'paintWhite'], [-10.6, null], [-4, 'paintBlue'], [2.6, 'paintRed'], [5.9, null], [15.8, 'paintWhite'], [29, 'paintBlue']].forEach(([z, c]) => carWreck(-37.2, z, true, c || undefined));
-  mnTruck(-31, 4.4); jersey(-29.6, 14.2, true); carWreck(-32.4, -13.6, false); planterBox(-30.4, -6, 0, 1, 2.6); planterBox(-33.6, -20.4, 0, 0, 2.6); crate(-34, 11.2, 1.2); crate(-33, 11.3, 1.0); dumpster(-25.4, 23.4, 0, true); mnHedgeBox(-34, 22.6, 3.2, 1.0);
+  mnTruck(-31, 4.4); jersey(-29.6, 14.2, true); planterBox(-33.6, -20.4, 0, 0, 2.6); crate(-34, 11.2, 1.2); crate(-33, 11.3, 1.0); dumpster(-25.4, 23.4, 0, true); mnHedgeBox(-34, 22.6, 3.2, 1.0);
   for (const [x, z] of [[-24.5, -22], [-20.2, -21.2], [-22.4, -26]]) planterBox(x, z, 0, 0, 2.4); bench(-19, -24.6, 0, false); bikeRack(-26.6, -19.4, 0, 1); blk(-35.6, -26, 0.4, 5, 2.4, 'mnBrick', { walk: false }); batchAdd('mnSign', new THREE.PlaneGeometry(4.4, 1.1), mat4(-35.38, 1.6, -26, 0, Math.PI / 2), false);
+  /* ================= the zombies story: the last bus, the freezer, the tapes (map_munch_story.js) */
+  mnsKeep(() => { mnsOutside(); mnsDownstairs(K2); });
   /* ================= the edge: fences, the long hedge on the slanted lane, trees behind */
   const X0 = -40.2, X1 = 36.4, Z0 = -32.8, Z1 = 32.2;
   fence(X0, Z0, X1, Z0, 0, 2.6); fence(X0, Z0, X0, Z1, 0, 2.6); fence(X0, Z1, mnHedge(Z1) + 1, Z1, 0, 2.6); fence(X1, Z0, X1, -5.4, 0, 2.6);
@@ -270,11 +280,12 @@ function buildMunchies() {
   for (const [a, z] of [[230, 560], [600, 560], [230, 960], [600, 910]]) { lampLight(mAx(a), 3.6, mAz(z), 0xffe2b0, 1.0, 13); for (const o of [-1.2, 1.2]) { CYL('dark', 0.01, 0.01, 0.9, 4, mAx(a) + o, 3.7, mAz(z), 0, 0, 0, false); batchAdd('signal', new THREE.SphereGeometry(0.17, 12, 8), mat4(mAx(a) + o, 3.15, mAz(z)), false); } }
   for (const a of [330, 860, 1130]) { lampLight(mAx(a), 3.7, mAz(175), 0xf0f6ff, 1.0, 12); }
   for (const [a, z] of [[1395, 640], [1040, 750], [1340, 980], [1430, 170], [870, 800]]) lampLight(mAx(a), 3.5, mAz(z), a === 1395 ? 0xa8d8ff : 0xfff2dc, 0.85, 10);
+  lampLight(-31.3, 2.1, -8.6, 0xffe0b0, 1.1, 8);                                              // in the bus
   for (const [x, z] of [[-20.6, -6], [-11, 8], [-22, 12]]) lampLight(x, 3.8, z, 0xffd8a0, 0.6, 13);
   for (let a = 130; a < 1220; a += 180) ceilLight(mAx(a), MN_H, mAz(175), 1.6); for (let z = 440; z < 1140; z += 170) ceilLight(mAx(1236), MN_H, mAz(z), 1.2); for (const z of [760, 930, 1000]) ceilLight(mAx(1040), MN_H, mAz(z), 1.2);
 }
 defineMap({
-  id: 'munchies', size: 'core', planCut: 3.9, name: 'MUNCHIES', place: 'A drive-through burger joint, late afternoon', desc: 'Two floors and a roof. Fight through the dining room and the kitchen line, or take the stairs to the sky lounge, the arcade and the rooftop farm. A big terrace over the porch, the drive-through all the way round.',
+  id: 'munchies', size: 'core', planCut: 3.9, name: 'MUNCHIES', place: 'A drive-through burger joint, late afternoon', desc: 'Two floors and a roof. Fight through the dining room and the kitchen line, or take the stairs to the sky lounge, the arcade and the rooftop farm. The last bus out of Bayview stopped here, and something in the freezer is still knocking.',
   play: [-39.8, 36, -32.4, 31.8], arena: 44, build: buildMunchies,
   env: { top: 0x4f86c8, horizon: 0xf0d2a8, fog: 0.005, sun: [-34, 34, 30], sunCol: 0xffe0b4, sunI: 1.5, skySun: 0xffd090, hemiSky: 0xc4d4e8, hemiGround: 0x9a9080, exposure: 1.12 },
   grass: { count: 1800, color: 0x8fb860, avoid: (x, z) => !mnLawn(x, z) }, spawnMaxY: 0.5, navCeil: true, clean: true, spawnOk: p => p.z < -7 || p.x < mnHedge(p.z) - 1.5,

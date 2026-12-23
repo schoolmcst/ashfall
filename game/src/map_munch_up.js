@@ -149,19 +149,19 @@ function buildMunchUp(bx0, bx1, bz1, px0, px1, pz0, pz1) {
     { const x = -14.85, z = -21.05, w = 2.7, d = 2.0; for (const s of [-1, 1]) { B('mnBooth2', w, 0.75, 0.16, x, 0.375, z + s * (d / 2 - 0.08)); B('mnBooth2', 0.16, 0.75, d, x + s * (w / 2 - 0.08), 0.375, z); } PZ(x, 0, z, w, 0.72, d); const ks = ['mnBooth', 'mnSeat', 'paintRed', 'paintBlue', 'mnBooth2'], g = new THREE.SphereGeometry(0.1, 7, 5); for (let i = 0; i < 12; i++) for (let k = 0; k < 9; k++) batchAdd(ks[(i * 3 + k * 2) % 5], g, mat4(x - 1.1 + i * 0.2, 0.56 + ((i * 5 + k * 3) % 4) * 0.03, z - 0.78 + k * 0.195), false); }   // the ball pit
     crate(-9.0, -16.5, 0.7); B('mnBooth2', 0.5, 0.4, 0.5, -9.0, 0.9, -16.5); B('mnSeat', 0.52, 0.08, 0.1, -9.0, 0.95, -16.5, 0, 0, 0, false);
     /* ================= THE ARCADE */
-    for (let i = 0; i < 6; i++) mnCab(-7.2 + i * 1.05, -21.7, 0, i); for (let i = 0; i < 5; i++) { mnCab(-5.9 + i * 1.0, -18.95, 2, i + 2); mnCab(-5.9 + i * 1.0, -18.15, 0, i + 4); }
+    for (let i = 0; i < 6; i++) if (i !== 3) mnCab(-7.2 + i * 1.05, -21.7, 0, i); for (let i = 0; i < 5; i++) { mnCab(-5.9 + i * 1.0, -18.95, 2, i + 2); mnCab(-5.9 + i * 1.0, -18.15, 0, i + 4); }
     mnPool(1.5, -18.8); blk(4.3, -20.9, 0.9, 2.0, 1.1, 'mnBooth', { walk: false }); B('mnTile', 1.0, 0.05, 2.1, 4.3, 1.12, -20.9, 0, 0, 0, false); for (let i = 0; i < 4; i++) batchAdd(['mnBooth2', 'mnSeat', 'paintRed', 'leafGreen'][i], new THREE.SphereGeometry(0.16, 10, 8), mat4(4.35, 1.3, -21.6 + i * 0.45), false);
     vendingPair(1.0, -15.75, 0, 2); mnNeon('mnArcade', -1.4, 2.7, Z0 + 0.13, 3.2, 's');
     /* ================= THE ROOFTOP FARM */
     for (const [a, b, z] of [[5.8, 12.4, -21.3], [5.6, 7.1, -16.9], [9.3, 12.5, -16.9], [5.6, 7.1, -14.4], [9.3, 12.5, -14.4]]) mnBed(a, b, z, 0.92, MN_UH);
     mnNeon('mnFarm', 5.13, 2.7, -15.6, 3.2, 'e'); CYL('paintBlue', 0.4, 0.4, 1.3, 16, 12.4, 0.65, -18.4); PZ(12.4, 0, -18.4, 0.75, 1.3, 0.75); pipeRun(5.4, -22, 12.6, -22, 3.0, 0.06, 'steel');
     /* ================= THE MANAGER'S OFFICE and THE CURE VAULT */
-    deskPC(16.2, -20.4, 0, 0); officeChair(16.2, -19.6, 0, 0); fileCab(13.5, -18.2, 0, 1); fileCab(13.5, -17.6, 0, 1); bookshelf(15.2, -17.35, 0, 2); sofa(18.8, -21.2, 0, 3, 'mnBooth2'); whiteboard(19.2, -17.9, 0, 3); blk(19.0, -17.55, 0.7, 0.7, 1.1, 'dark', { walk: false }); CYL('steel', 0.12, 0.12, 0.05, 14, 18.62, 0.65, -17.55, 0, 0, Math.PI / 2, false);
-    mnJars(16.6, -14.9, 3.6, 0.6); mnJars(19.1, -15, 0.55, 3.2); mnJars(13.4, -15.2, 0.55, 2.6);
+    deskPC(16.2, -20.4, 0, 0); officeChair(16.2, -19.6, 0, 0); fileCab(13.5, -18.2, 0, 1); fileCab(13.5, -17.6, 0, 1); sofa(18.8, -21.2, 0, 3, 'mnBooth2'); whiteboard(19.2, -17.9, 0, 3); blk(19.0, -17.55, 0.7, 0.7, 1.1, 'dark', { walk: false }); CYL('steel', 0.12, 0.12, 0.05, 14, 18.62, 0.65, -17.55, 0, 0, Math.PI / 2, false);
+    mnJars(16.6, -14.9, 3.6, 0.6); mnJars(19.1, -15, 0.55, 3.2);
     /* ================= THE CREW ROOM, THE STOCK ROOM, the corridor */
     sofa(9.3, -5.6, 0, 1, 'mnBooth'); coffeeTable(10.6, -5.6, 0, 1); tvWall(14.1, -5.6, 0, 3); mnRound(11.4, -2.3); fridge(9.05, -9.8, 0, 1); kitchenRun(9.05, -8.2, 0, 1); waterCooler(14.2, -9.9, 0, 3);
     for (let i = 0; i < 5; i++) B(i % 2 ? 'mnBooth' : 'mnBooth2', 0.42, 1.8, 0.44, 14.25, 0.9, -8.9 + i * 0.46, 0, 0, 0, false); PZ(14.25, 0, -7.98, 0.42, 1.8, 2.3);
-    mnShelf(15.05, -6.6, 0.6, 3.4); mnShelf(16.9, 0.02, 3.0, 0.55); crateStack(18.6, -1.6, 0, 1); pallet(16.6, -3.0, 0, 3); 
+    mnShelf(15.05, -6.6, 0.6, 3.4); mnShelf(16.9, 0.02, 3.0, 0.55); pallet(16.6, -3.0, 0, 3); 
     for (let i = 0; i < 3; i++) B(['mnBooth', 'mnSeat', 'mnBooth2'][i], 1.0, 0.7, 0.03, 9.6 + i * 3.9, 1.7, -10.52, 0, 0, 0, false); blk(18.7, -10.9, 1.1, 0.5, 0.95, 'mnInox', { walk: false }); vending(10.0, -12.25, 0, 's');
     for (const x of [6.6, 10, 13.4, 17.2]) ceilLight(x, MN_UH, -11.5, 1.2); for (const [x, z] of [[11.5, -5], [16.6, -9.4], [16.4, -20], [16, -13.6], [7.7, -7], [-5, -16.6], [2, -16.6], [-1.6, -20.3], [-12, -16.6], [-12, -20.6]]) ceilLight(x, MN_UH, z, 1.2);
     for (const [x, z] of [[-14, -11], [-13.6, -3.5], [-5.6, -3.2], [0.2, -12], [0.4, -4.6], [3.4, -12.4]]) { B('dark', 0.015, 0.75, 0.015, x, MN_UH - 0.38, z, 0, 0, 0, false); CYL('mnBooth', 0.08, 0.3, 0.24, 16, x, MN_UH - 0.85, z, 0, 0, 0, false); batchAdd('signal', new THREE.SphereGeometry(0.11, 10, 8), mat4(x, MN_UH - 0.97, z), false); }
@@ -172,13 +172,15 @@ function buildMunchUp(bx0, bx1, bz1, px0, px1, pz0, pz1) {
     for (let z = Z0 + 0.4; z < bz1; z += 0.62) if (![-20.3, -17, -13.4, -10.5, -7.3, -4.4, -1.6].some(c => Math.abs(z - c) < 1.25)) B('mnTop', 0.1, MN_UH - 0.1, 0.1, bx0 - 0.18, MN_UH / 2, z, 0, 0, 0, false);
     for (let z = Z0 + 0.6; z < bz1; z += 0.62) if (![-19.6, -11.5, -1.6].some(c => Math.abs(z - c) < 1.2)) B('mnTop', 0.1, MN_UH - 0.1, 0.1, bx1 + 0.18, MN_UH / 2, z, 0, 0, 0, false);
     mnUpTerrace(bx0, bx1, bz1, px0, px1, pz0, pz1);
+    mnsKeep(() => { mnsUpstairs(); mnsTerrace(); });                                          // the zombies story (map_munch_story.js)
   });
   /* ================= THE ROOF */
   mnSlabs(bx0 - 0.5, bx1 + 0.5, Z0 - 0.3, bz1 + 0.5, MN_T, 'mnCeil', [MN_SD, MN_SKY]);
-  mnLift(MN_T, () => mnUpRoof(bx0 - 0.5, bx1 + 0.5, Z0 - 0.3, bz1 + 0.5));
+  mnLift(MN_T, () => { mnUpRoof(bx0 - 0.5, bx1 + 0.5, Z0 - 0.3, bz1 + 0.5); mnsRoof(bz1 + 0.5); });
   // lamps, at their real height
   const u = MN_U + 2.9;
   for (const [x, z, c, i, d] of [[-13.6, -6.5, 0xffe2b0, 1, 13], [-4.6, -4, 0xffe2b0, 1, 13], [1.4, -12, 0xffe2b0, 0.9, 11], [-12.3, -18.8, 0xffd0a0, 1, 11], [-3, -18.8, 0xe0a0ff, 1.1, 12], [9, -17, 0xd080ff, 1.2, 12], [16.3, -19.6, 0xfff2dc, 0.9, 9], [16.2, -14.4, 0xd8ffd8, 0.8, 8], [11.6, -5.2, 0xfff2dc, 0.9, 10], [16.6, -7, 0xfff2dc, 0.8, 9], [12, -11.5, 0xfff2dc, 0.8, 9], [7.6, -5, 0xfff2dc, 0.7, 8]]) lampLight(x, u, z, c, i, d);
+  lampLight(14.2, MN_U + 1.6, -14.9, 0x5aff8a, 0.7, 5); lampLight(17.4, MN_U + 1.7, -1.75, 0xa04cff, 0.7, 5);   // the cure, the purple machine
   lampLight(-6, MN_U + 2.4, 10.8, 0xffd8a0, 0.8, 12); lampLight(-20.6, MN_U + 1.2, -9.4, 0xff9a50, 0.8, 9);
 }
 /* ---- the terrace on the porch roof, and the kitchen roof along the north wall */
