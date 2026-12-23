@@ -382,7 +382,7 @@ function hqGun(def) {
   let handL = null, handRide = null;
   if (A.pistol) { handL = pistolLeftHand(); g.add(handL); }
   else if (A.hand_l) {
-    handL = makeHandL(A.hand_l[0], A.hand_l[1], A.hand_l[2], 1);
+    handL = makeHandL(A.hand_l[0], A.hand_l[1], A.hand_l[2], 1, 0.45);
     const carrier = parts.pump || parts.brk;   // the support hand rides the pump / break-open barrels
     if (carrier) { handL.position.sub(carrier.position); carrier.add(handL); handRide = handL; handL = parts.brk ? null : handL; if (parts.pump) handL = null; }
     else g.add(handL);
@@ -393,8 +393,8 @@ function hqGun(def) {
   g.userData = Object.assign({}, A, {
     mag, magBase: mag ? mag.position.clone() : null, magDir: new THREE.Vector3(md[0], md[1], md[2]).normalize(), magReach: A.magReach || 0.15,
     handL, handLBase: handL ? handL.position.clone() : null, irons: parts.irons || null, carry: parts.carry || null, slide: parts.slide || null, pump: parts.pump || null,
-    bolt: parts.bolt || null, boltZ: parts.bolt ? parts.bolt.position.z : 0, lever: parts.lever || null, cyl: parts.cyl || null, cylSpin: !!A.cylSpin,
-    brk: parts.brk || null, rocket: parts.rocket || null, frontAt: def.id === 'hellfire' ? -0.135 : null, ch: parts.ch || null, bcg: parts.bcg || null, ham: parts.ham || null, ham2: parts.ham2 || null, handRide, magStyle: A.magStyle || 'straight', hq: true, hipBack,
+    bolt: parts.bolt || null, boltZ: parts.bolt ? parts.bolt.position.z : 0, lever: parts.lever || null, cyl: parts.cyl || null, crane: parts.crane || null, cylP: parts.crane ? parts.cyl.position.clone() : null, cylSpin: !!A.cylSpin,
+    brk: parts.brk || null, rocket: parts.rocket || null, frontAt: def.id === 'hellfire' ? -0.135 : null, ch: parts.ch || null, bcg: parts.bcg || null, ham: parts.ham || null, ham2: parts.ham2 || null, handRide, handHome: (handL || handRide) ? (handL || handRide).position.clone() : null, magStyle: A.magStyle || 'straight', hq: true, hipBack,
   });
   return g;
 }

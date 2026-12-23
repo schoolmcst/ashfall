@@ -15,10 +15,11 @@ const A2_G = {
   wasp: { side: 'L', trav: -0.08, up: 1 }, kestrel: { side: 'L', ch: 0.05 }, bulwark: { side: 'L', ch: 0.07 }, hornet: { side: 'L', ch: 0.05 }, anvil: { side: 'R', ch: 0.09 }, titan: { side: 'R', ch: 0.09 },
   warden: { side: 'R', trav: 0.075, lock: 1 }, rampart: { side: 'R', trav: 0.052, lock: 1 }, mauler: { side: 'L', ch: 0.09 }, breacher: { pump: 0.065 }, longhorn: { lever: 0.052, load: 'tube', port: [0.012, -0.012, -0.03], n: 5 },
   wraith: { knob: [0.045, -0.012, 0.006], rounds: 4, port: [0.004, 0.034, -0.062] }, hawkeye: { knob: [0.068, -0.013, 0.015] },
-  magnum: { load: 'speed', port: [-0.055, -0.03, 0.0] }, coach: { load: 'shells2', port: [0, 0.026, -0.05] }, thumper: { load: 'gren', port: [0.0, 0.02, 0.05], n: 3 }, hellfire: { load: 'rocket' },
+  magnum: { load: 'speed', port: [-0.036, -0.002, -0.02] }, coach: { load: 'shells2', port: [0, 0.026, -0.05] }, thumper: { load: 'gren', port: [0.0, 0.02, 0.05], n: 3 }, hellfire: { load: 'rocket' },
 };
 const a2E = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, a2B = (a, b, c, d, x) => a2E((x - a) / (b - a)) * (1 - a2E((x - c) / (d - c)));
 const _a2v = new THREE.Vector3(), _a2w = new THREE.Vector3(), _a2x = new THREE.Vector3();
+const _a2q = new THREE.Quaternion(), _a2X = new THREE.Vector3(1, 0, 0);
 const A2_M = {};
 const a2Mat = (c, o) => { const k = c + JSON.stringify(o || 0); if (A2_M[k]) return A2_M[k]; const q = Object.assign({ roughness: 0.6, metalness: 0 }, o || {}); if (q.emissive !== undefined) q.emissive = new THREE.Color(q.emissive); return A2_M[k] = new THREE.MeshStandardMaterial(Object.assign(q, { color: new THREE.Color(c).convertSRGBToLinear() })); };
 const a2Add = (g, geo, mat, x, y, z, rx, ry, rz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.rotation.set(rx || 0, ry || 0, rz || 0); g.add(m); return m; };
@@ -30,8 +31,8 @@ function a2Round(kind) {
   if (kind === 'shell') { a2Add(g, a2Cy(0.0101, 0.0101, 0.046, 18), a2Mat(0xb01f1c, { roughness: 0.45 }), 0, 0, -0.008, H); a2Add(g, a2Cy(0.0103, 0.0103, 0.016, 18), brass, 0, 0, 0.022, H); a2Add(g, a2Cy(0.0114, 0.0114, 0.002, 18), brass, 0, 0, 0.0305, H); a2Add(g, a2Cy(0.007, 0.0096, 0.002, 12), a2Mat(0x7c1512), 0, 0, -0.0318, H); }
   else if (kind === 'rifle') { a2Add(g, a2Cy(0.0059, 0.0059, 0.046, 16), brass, 0, 0, 0.012, H); a2Add(g, a2Cy(0.0039, 0.0059, 0.007, 16), brass, 0, 0, -0.0145, -H); a2Add(g, a2Cy(0.0006, 0.0039, 0.024, 14), a2Mat(0xb4683c, { metalness: 0.85, roughness: 0.3 }), 0, 0, -0.03, -H); }
   else if (kind === 'gren') { a2Add(g, a2Cy(0.0195, 0.0195, 0.046, 22), brass, 0, 0, 0.03, H); a2Add(g, a2Cy(0.0195, 0.0195, 0.022, 22), a2Mat(0x3c4a2a), 0, 0, -0.004, H); const d = a2Add(g, new THREE.SphereGeometry(0.0195, 18, 10, 0, TAU, 0, Math.PI / 2), a2Mat(0xd0a020, { roughness: 0.4 }), 0, 0, -0.015, -H); d.scale.y = 1.25; }
-  else if (kind === 'speed') { const st = a2Mat(0x1a1b1d, { roughness: 0.4, metalness: 0.5 }); a2Add(g, a2Cy(0.0165, 0.0165, 0.012, 20), st, 0, 0, 0.022, H); a2Add(g, a2Cy(0.007, 0.0085, 0.02, 14), st, 0, 0, 0.037, H);
-    for (let i = 0; i < 6; i++) { const a = i * TAU / 6, x = Math.cos(a) * 0.0118, y = Math.sin(a) * 0.0118; a2Add(g, a2Cy(0.0047, 0.0047, 0.032, 12), brass, x, y, 0.002, H); a2Add(g, a2Cy(0.002, 0.0045, 0.012, 12), a2Mat(0xb4683c, { metalness: 0.85, roughness: 0.3 }), x, y, -0.02, -H); } }
+  else if (kind === 'speed') { const st = a2Mat(0x1a1b1d, { roughness: 0.4, metalness: 0.5 }); a2Add(g, a2Cy(0.0205, 0.0205, 0.012, 24), st, 0, 0, 0.022, H); a2Add(g, a2Cy(0.007, 0.0085, 0.02, 14), st, 0, 0, 0.037, H);
+    for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.244, x = Math.cos(a) * 0.016, y = Math.sin(a) * 0.016; a2Add(g, a2Cy(0.0047, 0.0047, 0.032, 12), brass, x, y, 0.002, H); a2Add(g, a2Cy(0.002, 0.0045, 0.012, 12), a2Mat(0xb4683c, { metalness: 0.85, roughness: 0.3 }), x, y, -0.02, -H); } }
   A2_M['r_' + kind] = g; return g.clone();
 }
 // something small falls off the gun (empties)
@@ -58,13 +59,14 @@ function a2Held(u, kind, on, dx, dy, dz) {   // a round in the support hand
   if (!u.a2P) { u.a2P = kind === 'shell2' ? (() => { const g = new THREE.Group(); for (const s of [-1, 1]) { const q = a2Round('shell'); q.position.x = s * 0.0115; g.add(q); } return g; })() : a2Round(kind); u.a2Pk = kind; h.add(u.a2P); }
   const a = u.pistol ? [-0.022, -0.062, 0.04] : [u.hand_l[0], u.hand_l[1] - 0.012, u.hand_l[2]]; u.a2P.position.set(a[0] + (dx || 0), a[1] + (dy || 0), a[2] + (dz || 0)); u.a2P.visible = true;
 }
+const A2_HOLD = 0.026;   // how far over the hand's reference point the fingers hold a round
 const a2Belt = (u) => [-0.14, -0.34, 0.06];
 // one trip of the support hand: down to the belt, up to the port with something in the fingers, a push. q 0..1
 function a2Trip(u, q, kind, port, first, last, push) {
   const b = a2Belt(u), P0 = port, h = u.handL || u.handRide; if (!h) return; const up = a2E((q - 0.42) / 0.36), pu = a2E((q - 0.78) / 0.17);
-  if (q < 0.4) { if (first) a2LTo(u, b[0], b[1], b[2], a2E(q / 0.4)); else a2LTo(u, lerp(P0[0], b[0], a2E(q / 0.4)), lerp(P0[1] - 0.045, b[1], a2E(q / 0.4)), lerp(P0[2] + push, b[2], a2E(q / 0.4)), 1); }
-  else a2LTo(u, lerp(b[0], P0[0], up), lerp(b[1], P0[1] - 0.045, up), lerp(b[2], P0[2] + 0.05, up) + (push - 0.05) * pu, 1);
-  a2Held(u, kind, q > 0.36 && q < 0.95, 0, 0.045, -0.012);
+  if (q < 0.4) { if (first) a2LTo(u, b[0], b[1], b[2], a2E(q / 0.4)); else a2LTo(u, lerp(P0[0], b[0], a2E(q / 0.4)), lerp(P0[1] - A2_HOLD, b[1], a2E(q / 0.4)), lerp(P0[2] + push, b[2], a2E(q / 0.4)), 1); }
+  else a2LTo(u, lerp(b[0], P0[0], up), lerp(b[1], P0[1] - A2_HOLD, up), lerp(b[2], P0[2] + 0.05, up) + (push - 0.05) * pu, 1);
+  a2Held(u, kind, q > 0.36 && q < 0.95, 0, A2_HOLD, -0.012);
 }
 function a2Gun(dt) {
   const w = WEAPONS[G.cur], g = gunObjs[G.cur]; if (!w || !g) return; const u = g.userData, C = A2_G[w.def && w.def.id] || {}, t = G.shotT;
@@ -95,7 +97,7 @@ function a2Gun(dt) {
     else if (G.reloadEmpty) { up = a2B(0.78, 0.82, 0.93, 0.96, p); back = a2B(0.82, 0.86, 0.88, 0.93, p); k = a2B(0.73, 0.79, 0.96, 1, p); }
     u.bolt.rotation.z = up * 1.1; u.bolt.position.z = u.boltZ + back * 0.075;
     const c = Math.cos(up * 1.1), s = Math.sin(up * 1.1); a2RTo(u, u.bolt.position.x + K[0] * c - K[1] * s, u.bolt.position.y + K[0] * s + K[1] * c, u.bolt.position.z + K[2], k);
-    if (rl && C.rounds) { const N = Math.max(1, Math.min(C.rounds, w.magSize - w.ammo)), q = (p - 0.2) / 0.6 * N, i = Math.floor(q); if (q > 0 && i < N) { a2Trip(u, q - i, 'rifle', C.port, i === 0, i === N - 1, 0.015); held = true; } else if (q >= N) a2LTo(u, C.port[0], C.port[1] - 0.045, C.port[2] + 0.015, 1 - a2E((p - 0.8) / 0.1)); }
+    if (rl && C.rounds) { const N = Math.max(1, Math.min(C.rounds, w.magSize - w.ammo)), q = (p - 0.2) / 0.6 * N, i = Math.floor(q); if (q > 0 && i < N) { a2Trip(u, q - i, 'rifle', C.port, i === 0, i === N - 1, 0.015); held = true; } else if (q >= N) a2LTo(u, C.port[0], C.port[1] - A2_HOLD, C.port[2] + 0.015, 1 - a2E((p - 0.8) / 0.1)); }
   }
   if (rl && u.mag && !u.pistol) { const a = Math.sin(p * Math.PI); viewmodel.position.y += 0.155 * a; viewmodel.position.x -= 0.05 * a; viewmodel.position.z -= 0.03 * a; viewmodel.rotation.x += 0.5 * a; viewmodel.rotation.z -= 0.6 * a; viewmodel.rotation.y += 0.12 * a; }   // keep the mag change in view: muzzle up, magazine turned toward you
   else if (rl && u.mag) { const a = Math.sin(p * Math.PI); viewmodel.position.y += 0.1 * a; viewmodel.rotation.x += 0.55 * a; viewmodel.rotation.z -= 0.15 * a; }
@@ -114,20 +116,29 @@ function a2Gun(dt) {
     if (P87.sh && P87.sh.w === w) {
       const s = P87.sh, el = G.reloadDur - G.reloadT, q2 = clamp(1 - (s.next - el) / s.per, 0, 1), start = el < 0.3, done = w.ammo >= w.magSize || w.reserve <= 0; { const b0 = Math.sin(p * Math.PI), o = a2E(el / 0.25) * a2E(G.reloadT / 0.18); viewmodel.position.y += b0 * 0.12 + 0.05 * o; viewmodel.rotation.x += b0 * 0.35 + 0.16 * o; viewmodel.rotation.z -= b0 * 0.25 + 0.62 * o; viewmodel.position.x -= 0.05 * o; viewmodel.position.z -= 0.03 * o; }
       const port = [0, -0.028, -0.115];
-      if (done) a2LTo(u, port[0], port[1] - 0.045, port[2] - 0.02, clamp(G.reloadT / 0.12, 0, 1)); else { a2Trip(u, start ? 0.38 * a2E(el / 0.3) : s.n ? q2 : 0.38 + 0.62 * q2, 'shell', port, start, false, -0.02); held = true; }
+      if (done) a2LTo(u, port[0], port[1] - A2_HOLD, port[2] - 0.02, clamp(G.reloadT / 0.12, 0, 1)); else { a2Trip(u, start ? 0.38 * a2E(el / 0.3) : s.n ? q2 : 0.38 + 0.62 * q2, 'shell', port, start, false, -0.02); held = true; }
     } else if (C.load === 'shells2' || C.load === 'speed') {
       if (p > 0.24 && !G.a2ej) { G.a2ej = 1; const n = C.load === 'speed' ? w.magSize - w.ammo : Math.max(1, 2 - w.ammo); for (let i = 0; i < n; i++) { const m = a2Round(C.load === 'speed' ? 'rifle' : 'shell'); if (C.load === 'speed') { m.scale.setScalar(0.8); m.children[2].visible = false; }   // spent cases: no bullet left in them
         a2Drop(m, C.port[0] + rnd(-0.012, 0.012), C.port[1] + rnd(-0.012, 0.012), C.port[2] + 0.02, C.load === 'speed' ? -0.05 : rnd(-0.2, 0.2), C.load === 'speed' ? -0.3 : 0.35); } try { for (let i = 0; i < Math.min(3, n); i++) tone(rnd(2600, 3600), 0.04, 0.03, 'triangle', 1900, { delay: 0.25 + i * 0.05 }); } catch (e) {} }
-      const q3 = clamp((p - 0.16) / 0.5, 0, 1); if (p > 0.16 && p < 0.66) { a2Trip(u, q3, C.load === 'speed' ? 'speed' : 'shell2', C.port, true, true, -0.012); held = true; } else if (p >= 0.66) a2LTo(u, C.port[0], C.port[1] - 0.045, C.port[2] - 0.012, 1 - a2E((p - 0.66) / 0.14));
+      const q3 = clamp((p - 0.16) / 0.5, 0, 1); if (p > 0.16 && p < 0.66) { a2Trip(u, q3, C.load === 'speed' ? 'speed' : 'shell2', C.port, true, true, -0.012); held = true; } else if (p >= 0.66) a2LTo(u, C.port[0], C.port[1] - A2_HOLD, C.port[2] - 0.012, 1 - a2E((p - 0.66) / 0.14));
     } else if (C.load === 'gren' || C.load === 'tube') {
-      const N = Math.min(C.n, Math.max(1, w.magSize - w.ammo)), q3 = (p - 0.14) / 0.68 * N, i = Math.floor(q3); if (q3 > 0 && i < N) { a2Trip(u, q3 - i, C.load === 'tube' ? 'rifle' : 'gren', C.port, i === 0, false, -0.01); held = true; } else if (q3 >= N) a2LTo(u, C.port[0], C.port[1] - 0.045, C.port[2] - 0.01, 1 - a2E((p - 0.82) / 0.12));
+      const N = Math.min(C.n, Math.max(1, w.magSize - w.ammo)), q3 = (p - 0.14) / 0.68 * N, i = Math.floor(q3); if (q3 > 0 && i < N) { a2Trip(u, q3 - i, C.load === 'tube' ? 'rifle' : 'gren', C.port, i === 0, false, -0.01); held = true; } else if (q3 >= N) a2LTo(u, C.port[0], C.port[1] - A2_HOLD, C.port[2] - 0.01, 1 - a2E((p - 0.82) / 0.12));
     } else if (C.load === 'rocket' && u.rocket) {   // a new rocket comes up in the hand and slides in from the front
       const up = a2E((p - 0.3) / 0.25), inn = a2E((p - 0.56) / 0.16); u.rocket.visible = p > 0.3; u.rocket.position.set(-0.1 * (1 - up), -0.34 * (1 - up), -0.34 + 0.34 * inn);
       const k = a2B(0.1, 0.28, 0.76, 0.92, p); a2LTo(u, u.rocket.position.x, u.rocket.position.y + 0.02, -0.3 + u.rocket.position.z, k, u.handLBase); u.a2Rk = 1; if (inn >= 1 && !G.a2ej) { G.a2ej = 1; try { burst(0.05, 900, 0.3, 'lowpass'); tone(420, 0.05, 0.08, 'square', 260); } catch (e) {} }
       viewmodel.position.z += 0.1 * a2B(0.1, 0.3, 0.72, 0.9, p);
     }
   } else { G.a2ej = 0; if (u.a2Rk) { u.rocket.position.set(0, 0, 0); u.a2Rk = 0; } }
+  if (rl && u.mag && u.magBase && u.magDir && u.magDir.y > 0.5 && p > 0.1 && p < 0.72) {   // 1.2.222: a magazine that lifts off the top (KESTREL) goes up and comes back in the hand
+    { const o = clamp((u.mag.position.y - u.magBase.y) / 0.2, 0, 1); u.mag.position.set(u.magBase.x - 0.13 * o * o, u.magBase.y + 0.075 * a2E(o * 1.6), u.magBase.z + 0.02 * o); }   // up off the gun, then away to the left: not across your eyes
+    const m = a2Mid(u.mag), b = a2Belt(u), d = a2B(0.3, 0.35, 0.35, 0.4, p), k = a2B(0.1, 0.2, 0.62, 0.72, p);
+    a2LTo(u, lerp(u.mag.position.x + m.x - 0.012, b[0], d), lerp(u.mag.position.y + m.y - 0.016, b[1], d), lerp(u.mag.position.z + m.z - 0.02, b[2], d), k, u.handLBase);
+  }
   if (!held && u.a2P) u.a2P.visible = false;
+  // 1.2.222: the fingers close as the hand leaves the gun; the revolver's cylinder swings on its crane; sights on break-open barrels tilt with them
+  { const h = u.handL || u.handRide; if (h && u.handHome && typeof hndCurl === 'function') { const c = held ? { gren: 0.55, shell2: 0.5, speed: 0.6 }[u.a2Pk] || 1 : C.load === 'rocket' ? 0.4 : 1; hndCurl(h, rl ? a2E((h.position.distanceTo(u.handHome) - 0.015) / 0.07) * c : 0); } }
+  if (u.crane) { const a = rl ? u.cyl.rotation.z / 1.3 * 1.82 : 0; u.cyl.position.copy(u.cylP); u.cyl.rotation.z = a; u.crane.rotation.z = a; }
+  if (u.brk && u.att) { const r = u.brk.rotation.x; if (r || u.a2Bk) { const P0 = u.brk.position; for (const c of u.att.children) { const o = c.userData.a2o || (c.userData.a2o = { p: c.position.clone(), q: c.quaternion.clone() }); if (o.p.z > P0.z - 0.01) continue; _a2q.setFromAxisAngle(_a2X, r); c.position.copy(o.p).sub(P0).applyQuaternion(_a2q).add(P0); c.quaternion.copy(_a2q).multiply(o.q); } u.a2Bk = r !== 0; } }
   // the wrist turns for the fire-mode switch
   if (A2.fm > 0) { A2.fm = Math.max(0, A2.fm - dt); const k = Math.sin((1 - A2.fm / 0.28) * Math.PI); viewmodel.rotation.z += 0.16 * k; viewmodel.rotation.x += 0.05 * k; viewmodel.position.y -= 0.008 * k; a2RTo(u, u.hand_r ? u.hand_r[0] + 0.004 : 0, u.hand_r ? u.hand_r[1] + 0.03 : 0, u.hand_r ? u.hand_r[2] - 0.004 : 0, 0.35 * k); }
 }
