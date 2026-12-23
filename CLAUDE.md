@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.222 TEST (owner sent an architect's floor plan of a fast-food restaurant: "make this a map"). map_munch.js = MUNCHIES ('munchies', core, play 76 x 64 m, arena 44): the plan built
+- 1.2.223 TEST (owner sent an architect's floor plan of a fast-food restaurant: "make this a map"). map_munch.js = MUNCHIES ('munchies', core, play 76 x 64 m, arena 44): the plan built
   17% larger, walls placed from plan pixels (mAx / mAz = building, mBx / mBz = porch). All 9 legend areas: entry plaza, drive-through lane, outdoor dining, porch, power bikes, digital
   ordering street, indoor dining, front counter, kitchen (+ freezer, restrooms, bike store, car park). Sites A = front counter, B = by the bikes. Its own canvas textures (mn*); the slanted lane's
   hedge (mnHedge) is the boundary and spawnOk keeps spawns inside it. NOT in MCV_CFG (mapcover) or MPD_CFG (mapdress): it is indoor and dressed by hand. qa_modes.js: MAP=<id> plays every
@@ -165,6 +165,12 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   powerSpots: where overwatch bots stand; without it bots guarded the stock room), clean (gfxmat.js: no rust / moss decals). match.js sameFloor(a, b): S&D plant / defuse, CTF flags (they keep y) and the
   heist bag need the same floor. optdraw.js odLampTick: lamps on another floor count as farther away. A thin shadow sheet inside each slab stops the ragged sun line where walls meet the ceiling.
   Measuring balance: your idle player makes team 0 a man short, so run a map both ways round (swap layout.spawn). qa_modes.js picks modes with ONLY=, not MODES=.
+- 1.2.222 TEST (owner: "Fix the reload flaws", four found in close-up pictures of 1.2.221). hands.js: the support hand is ONE connected hand built twice with the same vertices (hndTwo: HND_WRAP on the
+  gun, HND_GRAB closed; pistols HND_PWRAP); hndCurl(hand, 0..1) blends between them, anim221 closes it as the hand leaves u.handHome; drumArm uncurls first. The right hand got first finger joints.
+  makeHandL(x, y, z, fwd, ext): ext = extra sleeve (0.45 m on guns, the cut end showed on the HELLFIRE). MAGNUM: new part 'crane' (guns_e.py; hinge pin, yoke, ejector rod), u.crane / u.cylP: cylinder and
+  crane turn 1.82 rad round the hinge. Things mounted in front of the hinge on break-open guns (COACH bead, muzzle parts) tilt with the barrels (u.a2Bk). A2_HOLD = height of a held round over the hand.
+  KESTREL: the magazine goes up and left in the hand (magDir.y > 0.5), its rear sight stands on the housing (it hung in the air). qa_guns "hits the dummy" fails at random spots, also on old builds
+  (GUNS=<ids> to rerun). Never run 2 full qa_guns + a third browser at once: out of memory.
 - 1.2.221 PUBLIC (owner said send it) (owner: "tidy up fix or add any missing animations for things"). GUN PARTS: hqlib.py Gun.movers() + table MOVERS split the bolt / carrier (part bcg), charging handle (ch), hammers
   (ham, ham2) and the AWM's bolt out of the body on 21 guns (partcheck: 0 loose); hqGun userData has ch, bcg, ham, ham2, handRide (the hand that rides a pump / break-open barrels), frontAt (the RPG's
   front sight stands on the tube; it stood on the rocket and hung in the air once fired). anim221.js (after solhq, before perf216; state A2, table A2_G per gun): bolts cycle per shot, hand works the

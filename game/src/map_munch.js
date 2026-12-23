@@ -1,4 +1,4 @@
-/* ================================================================== CORE map (1.2.222): MUNCHIES
+/* ================================================================== CORE map (1.2.223): MUNCHIES
    A drive-through burger joint laid out from the first floor plan the owner sent (scale bar 50 ft; built 17% bigger so the
    kitchen aisles and doors are wide enough to fight in). Numbers in brackets are the plan's own legend.
      MID    - INDOOR DINING (7) with the DIGITAL ORDERING STREET (6), booths and long tables, glass on two sides;

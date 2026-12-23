@@ -701,7 +701,7 @@ function sndRespawnMe() {
   showBanner(`ROUND ${sn.round}`, sn.att === M.myTeam ? 'ATTACK · plant the bomb at A or B' : 'DEFEND · protect A and B');
 }
 function aliveCount(team) { let n = team === M.myTeam && M.me.alive ? 1 : 0; for (const e of enemies) if (e.team === team) n++; return n; }
-// 1.2.222: plant, defuse and pick up only on the same floor (not through the ceiling from upstairs)
+// 1.2.223: plant, defuse and pick up only on the same floor (not through the ceiling from upstairs)
 function sameFloor(a, b) { return Math.abs((a || 0) - (b || 0)) < 2.2; }
 function sndBotAct(e, dt) {
   if (M.mode !== 'snd' || !M.snd || M.snd.state !== 'live' && M.snd.state !== 'planted') return false;

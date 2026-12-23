@@ -48,7 +48,7 @@ def python357():
         g.xcyl('steel', 0.0055, 0.0015, (sx * 0.0178, -0.0122, 0.0208), 24)
         g.xcyl('steel', 0.0022, 0.0012, (sx * 0.0186, -0.0405, 0.0373), 14)
     # cylinder (swings out on the crane to the left)
-    g.use('cyl', (-0.01, 0.003, -0.049))
+    PV = (-0.009, -0.004); g.use('cyl', (PV[0], PV[1], -0.049))
     CY = 0.0215; R = 0.0195; z0, z1 = -0.0283, -0.0699
     cy = g.lathe('steel', [(z0, R - 0.001), (z0 - 0.001, R), (z1 + 0.003, R), (z1 + 0.0005, R - 0.0025), (z1, R - 0.004)], y=CY, seg=48)
     def cyc(g):
@@ -65,7 +65,13 @@ def python357():
         g.lathe('brass', [(z0 - 0.0003, 0.0047), (z0 - 0.0012, 0.0047), (z0 - 0.0012, 0.004)], x=math.cos(a) * 0.016, y=CY + math.sin(a) * 0.016, seg=16)
         g.lathe('metal', [(z1 + 0.006, 0.0046), (z1 + 0.0015, 0.0036), (z1 + 0.0006, 0.002)], x=math.cos(a) * 0.016, y=CY + math.sin(a) * 0.016, seg=12)   # bullets
     g.lathe('steel', [(z1 + 0.0005, 0.0048), (z1 - 0.004, 0.0048), (z1 - 0.0045, 0.004)], y=CY, seg=16)                                 # ejector rod collar
-    g.prof('steel', fillet([(-0.07, 0.006), (-0.0905, 0.006), (-0.0905, -0.006), (-0.074, -0.006)], 0.002, 2), 0.012, x=-0.004, bevel=0.0008)   # crane arm
+    g.lathe('steel', [(z1 - 0.003, 0.0026), (-0.146, 0.0026), (-0.147, 0.0033), (-0.1545, 0.0033), (-0.155, 0.0026)], y=CY, seg=16)          # ejector rod with its knurled tip (inside the shroud when closed)
+    # 1.2.222 crane: a yoke from the hinge at the bottom left of the frame up to the cylinder's axle; it swings out with the cylinder
+    g.use('crane', (PV[0], PV[1], -0.049))
+    L = math.hypot(PV[0], CY - PV[1])
+    g.box('steel', (0.0085, L, 0.0075), (PV[0] / 2, (CY + PV[1]) / 2, -0.0757), 0.0012, rz=math.atan2(-PV[0], CY - PV[1]) * -1)
+    g.lathe('steel', [(-0.0719, 0.0062), (-0.0722, 0.0066), (-0.0792, 0.0066), (-0.0795, 0.0062)], y=CY, seg=24)                             # eye round the axle
+    g.lathe('steel', [(-0.0715, 0.0044), (-0.0718, 0.0048), (-0.0885, 0.0048), (-0.0888, 0.0044)], x=PV[0], y=PV[1], seg=20)                # hinge pin
     g.use('irons', None)
     rs = g.prof('steel', fillet([(-0.0146, 0.0451), (-0.0222, 0.0451), (-0.0216, 0.0555), (-0.0158, 0.0555)], 0.0006, 2), 0.012, bevel=0.0004)
     if HQ2: g.slots(rs, lambda g: g.box('poly', (0.003, 0.006, 0.03), (0, 0.0558, -0.019), 0))

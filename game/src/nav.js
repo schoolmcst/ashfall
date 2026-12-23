@@ -7,7 +7,7 @@ const NX = [1, -1, 0, 0, 1, 1, -1, -1], NZ = [0, 0, 1, -1, 1, -1, 1, -1];
 let NN = ARENA * 2 / NCELL;
 let lvN = new Uint8Array(NN * NN), lvH = new Float32Array(NN * NN * NL), lvS = new Uint8Array(NN * NN * NL);   // floors per cell, their heights, stair flag
 let navBlocked = new Uint8Array(NN * NN);   // 1 = no walkable floor at ground level (spawns, grass, legacy checks)
-// 1.2.222: on a map that asks (navCeil) every floor also keeps how much open air there is above it, up to the next slab, wall or railing.
+// 1.2.223: on a map that asks (navCeil) every floor also keeps how much open air there is above it, up to the next slab, wall or railing.
 // A bot steps between two heights only where that air is open: not over a railing into a stairwell, not through the floor beside one.
 let lvC = null;
 function navGap(a, b) { if (!lvC) return true; const ha = lvH[a], hb = lvH[b]; return Math.abs(ha - hb) < 0.05 || lvC[ha < hb ? a : b] > Math.max(ha, hb) + 0.3; }

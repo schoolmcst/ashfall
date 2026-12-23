@@ -262,6 +262,7 @@ function buildAttachmentVisuals(wi) { const w = WEAPONS[wi]; attachVisuals(gunOb
 // where the hand sits right at the drum it also moves a few cm forward)
 const DRUM_ARM = new WeakMap();
 function drumArm(g, u) {
+  if (typeof hndCurl === 'function') hndCurl(u.handL, 0);
   if (!u.mag || u.pistol) return;
   g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(), M4 = new THREE.Matrix4(), v = new THREE.Vector3(), mb = new THREE.Box3(), t = new THREE.Box3();
   u.mag.traverse(c => { if (!c.geometry) return; c.geometry.computeBoundingBox(); mb.union(t.copy(c.geometry.boundingBox).applyMatrix4(M4.multiplyMatrices(inv, c.matrixWorld))); });
@@ -379,7 +380,7 @@ function attachVisuals(g, def, factory, wlen, ovr) {
     add(new THREE.BoxGeometry(0.0011, 0.0016, 0.0005), M.fiber, 0, top - 0.0012, fz + 0.0014);
   }
   function rearSight(eye, rz) {   // flip-up aperture: base on the rail, guard ears, a thin ring to look through
-    if (si && si.topAt && si.topAt(rz) < eye - 0.05) for (let z = rz - 0.005; z > si.frontZ + 0.036; z -= 0.005) if (si.topAt(z, 0.002) > eye - 0.045 && si.topAt(z + 0.01, 0.002) > eye - 0.045) { rz = z; break; }   // 1.2.218: nothing under it here (KESTREL): move up to where the gun is tall enough
+    if (si && si.topAt && si.topAt(rz) < eye - 0.05) for (let z = rz - 0.005; z > si.frontZ + 0.036; z -= 0.005) if (si.topAt(z, 0.002) > eye - 0.045) { rz = z - 0.011; break; }   // 1.2.218: nothing under it here (KESTREL): move up onto the first part that is tall enough (1.2.222: its back edge is one row of points)
     const t = si && si.topAt ? si.topAt(rz) : -1, base = Math.min(t > -0.5 ? t - 0.0005 : u.railY, eye - 0.016);   // stands on the gun under it
     add(new THREE.BoxGeometry(0.026, 0.006, 0.022), M.dark, 0, base + 0.003, rz);
     for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.0018, Math.max(0.002, eye - base - 0.006), 0.003), M.dark, sx * 0.0055, base + 0.006 + (eye - base - 0.006) / 2, rz);

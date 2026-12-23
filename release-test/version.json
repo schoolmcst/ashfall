@@ -1,11 +1,10 @@
 {
  "version": "1.2.222",
  "notes": [
-  "BETA: NEW MAP - MUNCHIES, a drive-through burger joint built from a real restaurant floor plan, now with a whole second story and a roof",
-  "Upstairs: the sky lounge round a giant burger, an arcade, a party room, the rooftop farm, the cure vault and a big terrace. Three stairs up, two more to the roof",
-  "Fight through the kitchen, the front counter and the dining hall, or go round by the porch, the power bikes and the drive-through lane",
-  "Bombs and flags now need you on the same floor: no more planting or grabbing through a ceiling"
+  "BETA: Reload hands fixed: the left hand is one solid hand that closes around magazines and shells",
+  "BETA: MAGNUM: the cylinder swings out on a real arm. COACH: the front sight stays on the barrels",
+  "BETA: HELLFIRE: no more cut-off sleeve. KESTREL: your hand lifts the magazine, and its rear sight sits on the gun"
  ],
- "sha256": "e5fb460e5969e99de485d629e84859bef554e09dd3c725fbf06f8cc32847e171",
+ "sha256": "4dc180155ceb242a9a8c657bfd23950424c76559c84dc8e82e1adb8b867dddb3",
  "minApp": "1.0.0"
 }
