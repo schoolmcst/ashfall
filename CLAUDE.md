@@ -152,6 +152,11 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.222 TEST (owner sent an architect's floor plan of a fast-food restaurant: "make this a map"). map_munch.js = MUNCHIES ('munchies', core, play 76 x 64 m, arena 44): the plan built
+  17% larger, walls placed from plan pixels (mAx / mAz = building, mBx / mBz = porch). All 9 legend areas: entry plaza, drive-through lane, outdoor dining, porch, power bikes, digital
+  ordering street, indoor dining, front counter, kitchen (+ freezer, restrooms, bike store, car park). Sites A = front counter, B = by the bikes. Its own canvas textures (mn*); the slanted lane's
+  hedge (mnHedge) is the boundary and spawnOk keeps spawns inside it. NOT in MCV_CFG (mapcover) or MPD_CFG (mapdress): it is indoor and dressed by hand. qa_modes.js: MAP=<id> plays every
+  mode on that map. TEST LESSON: NOW only advances in the rAF loop, so a script that steps tick(1/30) itself must also do NOW += 1/30; else flowField returns null and bots walk into walls.
 - 1.2.221 TEST (owner: "tidy up fix or add any missing animations for things"). GUN PARTS: hqlib.py Gun.movers() + table MOVERS split the bolt / carrier (part bcg), charging handle (ch), hammers
   (ham, ham2) and the AWM's bolt out of the body on 21 guns (partcheck: 0 loose); hqGun userData has ch, bcg, ham, ham2, handRide (the hand that rides a pump / break-open barrels), frontAt (the RPG's
   front sight stands on the tube; it stood on the rocket and hung in the air once fired). anim221.js (after solhq, before perf216; state A2, table A2_G per gun): bolts cycle per shot, hand works the
