@@ -152,7 +152,7 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
-- 1.2.222 TEST (owner: "Fix the reload flaws", four found in close-up pictures of 1.2.221). hands.js: the support hand is ONE connected hand built twice with the same vertices (hndTwo: HND_WRAP on the
+- 1.2.222 PUBLIC (owner said send it) (owner: "Fix the reload flaws", four found in close-up pictures of 1.2.221). hands.js: the support hand is ONE connected hand built twice with the same vertices (hndTwo: HND_WRAP on the
   gun, HND_GRAB closed; pistols HND_PWRAP); hndCurl(hand, 0..1) blends between them, anim221 closes it as the hand leaves u.handHome; drumArm uncurls first. The right hand got first finger joints.
   makeHandL(x, y, z, fwd, ext): ext = extra sleeve (0.45 m on guns, the cut end showed on the HELLFIRE). MAGNUM: new part 'crane' (guns_e.py; hinge pin, yoke, ejector rod), u.crane / u.cylP: cylinder and
   crane turn 1.82 rad round the hinge. Things mounted in front of the hinge on break-open guns (COACH bead, muzzle parts) tilt with the barrels (u.a2Bk). A2_HOLD = height of a held round over the hand.

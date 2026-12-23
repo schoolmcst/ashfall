@@ -1,14 +1,10 @@
 {
- "version": "1.2.221",
+ "version": "1.2.222",
  "notes": [
-  "BETA: ANIMATION UPDATE. Bolts, charging handles and hammers now move on 21 guns: they cycle with every shot, and your hand racks the gun after an empty reload",
-  "Reloads are in view now: shells go in one by one with real shells in your hand, the MAGNUM uses a speedloader, the COACH takes two shells, the RPG gets a new rocket",
-  "Your old gun goes down before the new one comes up when you swap",
-  "New hands for armor plates, heals, scorestreaks, the bomb, building, ladders, ziplines, swimming, floating in and crawling",
-  "Hands on the wheel in the golf cart and on the bars of the dirt bike",
-  "Soldiers kneel to plant, defuse and revive, sit and steer when driving, climb, crawl when downed and swim",
-  "LAST TOKE crates swing open. Fixed: the RPG front sight hung in the air after firing"
+  "BETA: Reload hands fixed: the left hand is one solid hand that closes around magazines and shells",
+  "BETA: MAGNUM: the cylinder swings out on a real arm. COACH: the front sight stays on the barrels",
+  "BETA: HELLFIRE: no more cut-off sleeve. KESTREL: your hand lifts the magazine, and its rear sight sits on the gun"
  ],
- "sha256": "ebfd21fd5754f620f632db50093e433c0365019d354f6438578d01d69df7577e",
+ "sha256": "4dc180155ceb242a9a8c657bfd23950424c76559c84dc8e82e1adb8b867dddb3",
  "minApp": "1.0.0"
 }
