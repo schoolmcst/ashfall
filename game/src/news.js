@@ -10,6 +10,19 @@ const NEWS = [
 ]
 },
 {
+"v": "1.2.221",
+"d": "2026-12-23",
+"n": [
+"BETA: ANIMATION UPDATE. Bolts, charging handles and hammers now move on 21 guns: they cycle with every shot, and your hand racks the gun after an empty reload",
+"Reloads are in view now: shells go in one by one with real shells in your hand, the MAGNUM uses a speedloader, the COACH takes two shells, the RPG gets a new rocket",
+"Your old gun goes down before the new one comes up when you swap",
+"New hands for armor plates, heals, scorestreaks, the bomb, building, ladders, ziplines, swimming, floating in and crawling",
+"Hands on the wheel in the golf cart and on the bars of the dirt bike",
+"Soldiers kneel to plant, defuse and revive, sit and steer when driving, climb, crawl when downed and swim",
+"LAST TOKE crates swing open. Fixed: the RPG front sight hung in the air after firing"
+]
+},
+{
 "v": "1.2.217",
 "d": "2026-12-22",
 "n": [
