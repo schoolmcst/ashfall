@@ -26,7 +26,7 @@ module.exports = async p => {
         const N = SIM * 20;
         for (let i = 0; i < N; i++) {
           if (G.state === 'paused') G.state = 'playing'; G.health = 1e9;
-          tick(1 / 20);
+          NOW += 1 / 20; tick(1 / 20);   // the paths are timed by NOW: without it bots get no path and walk straight into walls
           if (M.over) break;
           if (i % 20) continue;   // sample once a second
           const t = i / 20;

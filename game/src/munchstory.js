@@ -8,7 +8,7 @@ function mstLoad() { if (!MST.heard) { MST.heard = new Set(); try { for (const i
 function mstPlay(t) {
   if (ZS.playing) return; const h = mstLoad(); h.add(t.i); try { localStorage.setItem('ashfall.ztapes.munchies', JSON.stringify([...h])); } catch (e) {}
   try { tone(1200, 0.05, 0.08, 'square'); burst(0.3, 3000, 0.04, 'highpass'); } catch (e) {}
-  showBanner(t.title, h.size >= 6 ? 'all six tapes found · now you know why the last bus stopped here' : `tape ${h.size} of 6 found`); zsDialog(t.lines);
+  showBanner(t.title, `${h.size} of 6`); zsDialog(t.lines);
 }
 function mstKnock(o) {        // a fist on the inside of a steel lid
   tone(92, 0.12, 0.34, 'sine', 48, o); burst(0.07, 420, 0.3, 'lowpass', o); burst(0.035, 2400, 0.05, 'bandpass', o); MST.lid = 1; MST.knocks++;

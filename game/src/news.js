@@ -2,12 +2,12 @@
 const NEWS = [
 {
 "v": "1.2.223",
-"d": "2026-12-23",
+"d": "2026-12-24",
 "n": [
 "BETA: NEW MAP - MUNCHIES, a drive-through burger joint built from a real restaurant floor plan, with a whole second story and a roof",
-"MUNCHIES is part of the zombies story now: it is where the last bus out of Bayview stopped. Walk through the bus, read the missing board and the evidence board, and leave the chained freezer alone",
-"Six voice tapes are hidden in MUNCHIES: find what the night cook did, who lived upstairs and who walked back to Bayview",
-"Upstairs: the sky lounge round a giant burger, an arcade, a party room, the rooftop farm, the cure vault and a big terrace. Three stairs up, two more to the roof",
+"Something happened at MUNCHIES before you got here. Nobody left a note about it, but if you know the zombies story, look around",
+"Six voice tapes are hidden in MUNCHIES",
+"Upstairs: the sky lounge round a giant burger, an arcade, a party room, a rooftop farm and a big terrace. Three stairs up, two more to the roof",
 "Bombs and flags now need you on the same floor: no more planting or grabbing through a ceiling"
 ]
 },

@@ -52,8 +52,8 @@ function mnMats() {
     [['BURGERS', ['The Big Toke  7.10', 'Double Bake  8.40', 'Baked Bean  5.50']], ['SIDES', ['Cottonmouth Fries  4.20', 'Stoned Rings  3.90', 'Loaded Nugs  6.00']], ['SHAKES', ['Purple Haze  4.80', 'Mint Kush  4.80', 'Cookies  5.20']], ['COMBOS', ['No. 4  11.00', 'No. 20  12.50', 'The Whole Zip  28.00']]].forEach(([t, l], i) => {
       const x = 24 + i * 252; g.fillStyle = '#7dff6a'; g.font = 'bold 34px sans-serif'; g.fillText(t, x, 44); g.fillStyle = '#ffc93a'; g.fillRect(x, 70, 210, 4);
       g.fillStyle = '#f4f0e0'; g.font = '21px sans-serif'; l.forEach((s, k) => g.fillText(s, x, 108 + k * 46)); });
-    // the night cook took the shake off (map_munch_story.js)
-    g.strokeStyle = '#ff4a3a'; g.lineWidth = 6; g.beginPath(); g.moveTo(520, 112); g.lineTo(728, 102); g.stroke(); g.save(); g.translate(666, 88); g.rotate(-0.1); mnsT(g, 'OFF! - Nell', 0, 0, 26, 150, MNS_HAND, '#ff6a5a', 'center'); g.restore();
+    // a strip of tape over one of the shakes (map_munch_story.js)
+    g.save(); g.translate(628, 108); g.rotate(-0.025); g.fillStyle = '#d6c79c'; g.fillRect(-106, -17, 212, 34); g.fillStyle = 'rgba(120,96,50,0.25)'; g.fillRect(-106, -3, 212, 2); g.restore();
   }, 0.9);
   MAT.mnKiosk = mnCanvas(256, 448, (g, w, h) => {
     g.fillStyle = '#f2efe4'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f7a3c'; g.fillRect(0, 0, w, 70); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'bold 34px sans-serif'; g.fillText('ORDER', w / 2, 47);
@@ -285,7 +285,7 @@ function buildMunchies() {
   for (let a = 130; a < 1220; a += 180) ceilLight(mAx(a), MN_H, mAz(175), 1.6); for (let z = 440; z < 1140; z += 170) ceilLight(mAx(1236), MN_H, mAz(z), 1.2); for (const z of [760, 930, 1000]) ceilLight(mAx(1040), MN_H, mAz(z), 1.2);
 }
 defineMap({
-  id: 'munchies', size: 'core', planCut: 3.9, name: 'MUNCHIES', place: 'A drive-through burger joint, late afternoon', desc: 'Two floors and a roof. Fight through the dining room and the kitchen line, or take the stairs to the sky lounge, the arcade and the rooftop farm. The last bus out of Bayview stopped here, and something in the freezer is still knocking.',
+  id: 'munchies', size: 'core', planCut: 3.9, name: 'MUNCHIES', place: 'A drive-through burger joint, late afternoon', desc: 'Two floors and a roof. Fight through the dining room and the kitchen line, or take the stairs to the sky lounge, the arcade and the rooftop farm. The last bus of the night is still parked outside.',
   play: [-39.8, 36, -32.4, 31.8], arena: 44, build: buildMunchies,
   env: { top: 0x4f86c8, horizon: 0xf0d2a8, fog: 0.005, sun: [-34, 34, 30], sunCol: 0xffe0b4, sunI: 1.5, skySun: 0xffd090, hemiSky: 0xc4d4e8, hemiGround: 0x9a9080, exposure: 1.12 },
   grass: { count: 1800, color: 0x8fb860, avoid: (x, z) => !mnLawn(x, z) }, spawnMaxY: 0.5, navCeil: true, clean: true, spawnOk: p => p.z < -7 || p.x < mnHedge(p.z) - 1.5,
