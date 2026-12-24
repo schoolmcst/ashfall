@@ -1,7 +1,7 @@
 // QA: every offline mode (and the HOT BOX / HARDCORE / party modes added later) is started, played for SIM game seconds
 // with the player running and shooting at random, then ended and left. Checks: it starts (state playing/respawning),
 // nothing goes NaN, no error box, bots exist where the mode has them, scores move, the results screen shows, leaving goes
-// back to the menu, and the next match starts clean. Env: ONLY=tdm,ffa (modes), SIM=40 (seconds), MAPS=1 (also every map for tdm).
+// back to the menu, and the next match starts clean. Env: ONLY=tdm,ffa (modes), SIM=40 (seconds), MAPS=1 (also every map for tdm), MAP=<id> (all modes on that map).
 module.exports = async p => {
   const Q = require('./qa_lib')(p), { ev } = Q;
   await Q.hook();
@@ -31,7 +31,7 @@ module.exports = async p => {
     const t0 = Date.now();
     let res = {};
     try {
-      await ev(k => { G.noRender = true; startMatch(k, {}); }, k);
+      await ev(([k, map]) => { G.noRender = true; startMatch(k, map ? { custom: true, map } : {}); }, [k, process.env.MAP || '']);
       await p.waitForTimeout(300);
       res.start = await ev(() => ({ state: G.state, map: curMap, scr: curScreen, bots: enemies.filter(e => e.entry).length, ents: M && M.entries.length, mode: M && M.mode }));
       await ev(() => { G.loadT = 0; G.holdT = Math.min(G.holdT, 0.05); });

@@ -1,10 +1,12 @@
 {
- "version": "1.2.222",
+ "version": "1.2.223",
  "notes": [
-  "BETA: Reload hands fixed: the left hand is one solid hand that closes around magazines and shells",
-  "BETA: MAGNUM: the cylinder swings out on a real arm. COACH: the front sight stays on the barrels",
-  "BETA: HELLFIRE: no more cut-off sleeve. KESTREL: your hand lifts the magazine, and its rear sight sits on the gun"
+  "BETA: NEW MAP - MUNCHIES, a drive-through burger joint built from a real restaurant floor plan, with a whole second story and a roof",
+  "Something happened at MUNCHIES before you got here. Nobody left a note about it, but if you know the zombies story, look around",
+  "Six voice tapes are hidden in MUNCHIES",
+  "Upstairs: the sky lounge round a giant burger, an arcade, a party room, a rooftop farm and a big terrace. Three stairs up, two more to the roof",
+  "Bombs and flags now need you on the same floor: no more planting or grabbing through a ceiling"
  ],
- "sha256": "4dc180155ceb242a9a8c657bfd23950424c76559c84dc8e82e1adb8b867dddb3",
+ "sha256": "223bbcfaf77fb81579282893c097d7717b04e753ed8dd5638a9523d95d92a951",
  "minApp": "1.0.0"
 }

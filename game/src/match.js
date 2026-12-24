@@ -596,12 +596,12 @@ function updateCtf(dt) {
   const fl = M.ctf.flags;
   if (!netHostNow()) { netObjApply(); ctfVisual(fl); return; }
   for (const f of fl) if (f.state === 'carried' && f.carrier !== 'player' && !enemies.includes(f.carrier)) { f.state = 'dropped'; f.carrier = null; f.dropT = 20; showMsg(`${f.team === M.myTeam ? 'YOUR' : 'ENEMY'} FLAG DROPPED`); }
-  const actors = []; if (playerAlive()) actors.push({ who: 'player', team: M.myTeam, x: P.x, z: P.z, en: M.me }); for (const e of enemies) actors.push({ who: e, team: e.team, x: e.group.position.x, z: e.group.position.z, en: e.entry });
+  const actors = []; if (playerAlive()) actors.push({ who: 'player', team: M.myTeam, x: P.x, z: P.z, y: P.y, en: M.me }); for (const e of enemies) actors.push({ who: e, team: e.team, x: e.group.position.x, z: e.group.position.z, y: e.group.position.y, en: e.entry });
   for (const f of fl) {
-    if (f.state === 'carried') { const p = f.carrier === 'player' ? { x: P.x, z: P.z } : f.carrier.group.position; f.x = p.x; f.z = p.z; }
+    if (f.state === 'carried') { const p = f.carrier === 'player' ? { x: P.x, z: P.z, y: P.y } : f.carrier.group.position; f.x = p.x; f.z = p.z; f.y = p.y || 0; }
     if (f.state === 'dropped') { f.dropT -= dt; if (f.dropT <= 0) { resetFlag(f); showMsg(`${f.team === M.myTeam ? 'YOUR' : 'ENEMY'} FLAG RETURNED`); continue; } }
     for (const a of actors) {
-      const d = Math.hypot(a.x - f.x, a.z - f.z); if (d > 2.2) continue;
+      const d = Math.hypot(a.x - f.x, a.z - f.z); if (d > 2.2 || !sameFloor(a.y, f.y)) continue;
       if (a.team !== f.team && f.state !== 'carried') { f.state = 'carried'; f.carrier = a.who; showBanner(a.team === M.myTeam ? 'ENEMY FLAG TAKEN' : 'YOUR FLAG IS TAKEN', a.en.isPlayer ? 'get it home' : a.en.name); sfx.streak(); break; }
       if (a.team === f.team && f.state === 'dropped') { resetFlag(f); a.en.score += 50; if (a.en.isPlayer) { MS.returns++; popScore('+50', '', 'FLAG RETURN'); } showMsg(`${f.team === M.myTeam ? 'YOUR' : 'ENEMY'} FLAG RETURNED`); break; }
     }
@@ -667,7 +667,7 @@ function netObjApply() {
     });
   }
 }
-function resetFlag(f) { f.state = 'home'; f.carrier = null; f.x = f.home.x; f.z = f.home.z; }
+function resetFlag(f) { f.state = 'home'; f.carrier = null; f.x = f.home.x; f.z = f.home.z; f.y = f.home.y || 0; }
 
 /* ---------- search and destroy */
 function startRound() {
@@ -701,14 +701,16 @@ function sndRespawnMe() {
   showBanner(`ROUND ${sn.round}`, sn.att === M.myTeam ? 'ATTACK · plant the bomb at A or B' : 'DEFEND · protect A and B');
 }
 function aliveCount(team) { let n = team === M.myTeam && M.me.alive ? 1 : 0; for (const e of enemies) if (e.team === team) n++; return n; }
+// 1.2.223: plant, defuse and pick up only on the same floor (not through the ceiling from upstairs)
+function sameFloor(a, b) { return Math.abs((a || 0) - (b || 0)) < 2.2; }
 function sndBotAct(e, dt) {
   if (M.mode !== 'snd' || !M.snd || M.snd.state !== 'live' && M.snd.state !== 'planted') return false;
   const sn = M.snd, ex = e.group.position.x, ez = e.group.position.z;
   if (e.team === sn.att && !sn.bomb) {
     const s = LAYOUT.sites[sn.site];
-    if (Math.hypot(s.x - ex, s.z - ez) < 2.6 && !e.tgt) { e.act += dt; if (e.act >= 4) plantBomb(s, e.entry); return true; }
+    if (Math.hypot(s.x - ex, s.z - ez) < 2.6 && sameFloor(e.group.position.y, s.y) && !e.tgt) { e.act += dt; if (e.act >= 4) plantBomb(s, e.entry); return true; }
   } else if (e.team !== sn.att && sn.bomb) {
-    if (Math.hypot(sn.bomb.x - ex, sn.bomb.z - ez) < 1.8 && !e.tgt) { e.act += dt; if (e.act >= 6) defuseBomb(e.entry); return true; }
+    if (Math.hypot(sn.bomb.x - ex, sn.bomb.z - ez) < 1.8 && sameFloor(e.group.position.y, sn.bomb.y) && !e.tgt) { e.act += dt; if (e.act >= 6) defuseBomb(e.entry); return true; }
   }
   e.act = Math.max(0, e.act - dt * 2); return false;
 }
@@ -773,8 +775,8 @@ function playerInteract(dt, held) {
   const bar = $('ihold'); let txt = '', prog = -1;
   if (M.mode === 'snd' && M.snd && playerAlive()) {
     const sn = M.snd, att = sn.att === M.myTeam;
-    if (att && !sn.bomb && sn.state === 'live') { const s = LAYOUT.sites.find(s => Math.hypot(s.x - P.x, s.z - P.z) < 3); if (s) { txt = `HOLD ${usingPad() ? '(' + actName('reload') + ')' : '[E]'} TO PLANT AT ${s.n}`; if (held) { sn.plant += dt; prog = sn.plant / 4; if (sn.plant >= 4) { sn.plant = 0; if (netHostNow()) plantBomb(s, M.me); else { NET.sa = ['p', LAYOUT.sites.indexOf(s), (NET.saN = (NET.saN || 0) + 1)]; MS.plants++; popScore('+200', 'big', 'BOMB PLANTED'); } } } else sn.plant = 0; } }
-    if (!att && sn.bomb && sn.state === 'planted' && Math.hypot(sn.bomb.x - P.x, sn.bomb.z - P.z) < 2) { txt = `HOLD ${usingPad() ? '(' + actName('reload') + ')' : '[E]'} TO DEFUSE`; if (held) { sn.defuse += dt; prog = sn.defuse / 6; if (sn.defuse >= 6) { sn.defuse = 0; if (netHostNow()) defuseBomb(M.me); else { NET.sa = ['d', 0, (NET.saN = (NET.saN || 0) + 1)]; MS.defuses++; popScore('+200', 'big', 'BOMB DEFUSED'); } } } else sn.defuse = 0; }
+    if (att && !sn.bomb && sn.state === 'live') { const s = LAYOUT.sites.find(s => Math.hypot(s.x - P.x, s.z - P.z) < 3 && sameFloor(P.y, s.y)); if (s) { txt = `HOLD ${usingPad() ? '(' + actName('reload') + ')' : '[E]'} TO PLANT AT ${s.n}`; if (held) { sn.plant += dt; prog = sn.plant / 4; if (sn.plant >= 4) { sn.plant = 0; if (netHostNow()) plantBomb(s, M.me); else { NET.sa = ['p', LAYOUT.sites.indexOf(s), (NET.saN = (NET.saN || 0) + 1)]; MS.plants++; popScore('+200', 'big', 'BOMB PLANTED'); } } } else sn.plant = 0; } }
+    if (!att && sn.bomb && sn.state === 'planted' && Math.hypot(sn.bomb.x - P.x, sn.bomb.z - P.z) < 2 && sameFloor(P.y, sn.bomb.y)) { txt = `HOLD ${usingPad() ? '(' + actName('reload') + ')' : '[E]'} TO DEFUSE`; if (held) { sn.defuse += dt; prog = sn.defuse / 6; if (sn.defuse >= 6) { sn.defuse = 0; if (netHostNow()) defuseBomb(M.me); else { NET.sa = ['d', 0, (NET.saN = (NET.saN || 0) + 1)]; MS.defuses++; popScore('+200', 'big', 'BOMB DEFUSED'); } } } else sn.defuse = 0; }
   }
   if (M.mode === 'camp') { const r = campInteract(dt, held); if (r) { txt = r[0]; prog = r[1]; } }
   G.interactTxt = txt;
@@ -924,7 +926,7 @@ const _mk = new THREE.Vector3();
 function markerList() {
   const out = [];
   if (M.mode === 'hp' && M.hp && !M.hp.wait) { const z = LAYOUT.hp[M.hp.idx], s = M.hp.status; out.push({ x: z.x, y: 1.5, z: z.z, t: 'P', c: s === 'contested' ? '#ffd24a' : s === 'neutral' ? '#ffffff' : TEAM_COL[s === 'team' + M.myTeam ? 0 : 1] }); }
-  if (M.mode === 'ctf' && M.ctf) for (const f of M.ctf.flags) if (f.carrier !== 'player') out.push({ x: f.x, y: 2.8, z: f.z, t: f.team === M.myTeam ? (f.state === 'home' ? 'DEFEND' : 'RETURN') : (f.state === 'carried' ? 'ESCORT' : 'TAKE'), c: TEAM_COL[f.team === M.myTeam ? 0 : 1] });
+  if (M.mode === 'ctf' && M.ctf) for (const f of M.ctf.flags) if (f.carrier !== 'player') out.push({ x: f.x, y: (f.y || 0) + 2.8, z: f.z, t: f.team === M.myTeam ? (f.state === 'home' ? 'DEFEND' : 'RETURN') : (f.state === 'carried' ? 'ESCORT' : 'TAKE'), c: TEAM_COL[f.team === M.myTeam ? 0 : 1] });
   if (M.mode === 'ctf' && M.ctf && M.ctf.flags[1 - M.myTeam].carrier === 'player') { const h = M.ctf.flags[M.myTeam].home; out.push({ x: h.x, y: 2, z: h.z, t: 'CAPTURE', c: TEAM_COL[0] }); }
   m2Markers(out);
   try { pingMarkers(out); } catch (e) {}

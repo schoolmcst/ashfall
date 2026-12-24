@@ -152,6 +152,29 @@ The owner (GitHub `schoolmcst`) asks for changes in chat; you make them, test th
   shoot the friend locally, the friend follows CAMP.i and the end). Fixed: camp escort tick ran past its last waypoint.
   window.__A is built in ui.js BEFORE later files wrap functions: export lazy lambdas (ccPlayL etc.), not the functions.
   Tests: s_batch7b, s_zbay, s_editor, s_camp (MISSION=c2m1/2/3), mp_campcoop.
+- 1.2.223 TEST (owner sent an architect's floor plan of a fast-food restaurant: "make this a map"). map_munch.js = MUNCHIES ('munchies', core, play 76 x 64 m, arena 44): the plan built
+  17% larger, walls placed from plan pixels (mAx / mAz = building, mBx / mBz = porch). All 9 legend areas: entry plaza, drive-through lane, outdoor dining, porch, power bikes, digital
+  ordering street, indoor dining, front counter, kitchen (+ freezer, restrooms, bike store, car park). Sites A = front counter, B = by the bikes. Its own canvas textures (mn*); the slanted lane's
+  hedge (mnHedge) is the boundary and spawnOk keeps spawns inside it. NOT in MCV_CFG (mapcover) or MPD_CFG (mapdress): it is indoor and dressed by hand. qa_modes.js: MAP=<id> plays every
+  mode on that map. TEST LESSON: NOW only advances in the rAF loop, so a script that steps tick(1/30) itself must also do NOW += 1/30; else flowField returns null and bots walk into walls.
+  THE SECOND STORY (owner: "Find the plans and blue prints of the second story" -> none exists -> "then make your own"): map_munch_up.js (BEFORE map_munch in build.sh: defineMap uses MN_U / MN_T).
+  MN_U 4.48 = upstairs, MN_T 8.16 = roof; everything is built at height 0 inside mnLift(y, fn) (= BUILD_YOFF), lampLight after it at the real height (GL.lamps keeps the raw y). mnSlabs / mnFloor
+  cut the openings (MN_VOID over the ordering street, MN_SA dining stair, MN_SB back stair, MN_SD roof stairwell, MN_SKY skylight). Rooms: sky lounge, party room, arcade, rooftop farm, office,
+  cure vault, crew hall, crew room, stock room; outside the terrace on the porch roof and the kitchen roof. Ways up: dining stair, back stair, garden stair; to the roof: stairwell, steel stair.
+  hp 5 is in the lounge (y). New map options: navCeil (nav.js lvC / navGap: open air above each floor, bots do not step over a railing into a stairwell or through a floor), posts (botroles.js
+  powerSpots: where overwatch bots stand; without it bots guarded the stock room), clean (gfxmat.js: no rust / moss decals). match.js sameFloor(a, b): S&D plant / defuse, CTF flags (they keep y) and the
+  heist bag need the same floor. optdraw.js odLampTick: lamps on another floor count as farther away. A thin shadow sheet inside each slab stops the ragged sun line where walls meet the ceiling.
+  Measuring balance: your idle player makes team 0 a man short, so run a map both ways round (swap layout.spawn). qa_modes.js picks modes with ONLY=, not MODES=.
+  THE ZOMBIES STORY (owner: "Add in details that connect it with the zombies sorry", read as "story"): MUNCHIES is where THE LAST BUS from Bayview stopped (zmap_bay tape THE BUS STOP). Lore: forty HIGH TIDE
+  passengers with purple pre-rolls; GREENLINE's free Calm syrup was in the Purple Haze shake; NELL the night cook took it off the menu, chained the first one (4:20) in the freezer and pulled the bus's spark plugs (the
+  third good person after the chief and the purser); eleven people lived upstairs four nights until the green rain; RAKE (campaign chapter 2) got off at seat 1A and walked back to Bayview; the four left JAR NO. 1 in the
+  cure vault and planted the cure strain. OWNER ON THE FIRST VERSION: "Make some of the things more subtle like the bulletin board. That's way too direct."
+  So the lore above is for US: nothing in the map says it. No note explains, no sign names the infection or the cure, tapes are named TAPE 1-6 and only wonder aloud. Clues are ordinary things in the wrong place (a rota where only one name
+  keeps coming in, spark plugs in the pickle jar, a frame hung face to the wall, a sheet over a machine with a light on under it). The office corkboard mnsCork holds one scrap per zombies chapter among the staff notes; the only link is GREENLINE's
+  mark mnsMark (a thin line with a dot). Keep new story props this way. map_munch_story.js (after map_munch_up, before map_munch) = props + drawn sheets: mnsSheet lays papers out on ONE canvas per kind (mnsP paper 2048, mnsD see-through paint, mnsG lit), mnsPut(id, x,
+  y, z, w, face, tilt) places one (3 draw calls for all; MNS.full is set when a sheet runs over). mnsKeep(fn) marks colliders b.keep: polish190b leaves them whole. munchstory.js (after animbody) = the tick: freezer knocks (within 11 m), the scarecrow
+  turns only while you look away, six tapes with USE through zsDialog (ashfall.ztapes.munchies). Local only, no points. mnCurved (round booths) had no inside wall: fixed. STEP LESSON: gravity pulls you down before the step test, so at 30 fps the highest
+  step you can walk up is ~0.32 m, not 0.35: keep floors at 0.28-0.3. Test s_munchstory (tapes, knocks, scarecrow, walk through the bus).
 - 1.2.222 PUBLIC (owner said send it) (owner: "Fix the reload flaws", four found in close-up pictures of 1.2.221). hands.js: the support hand is ONE connected hand built twice with the same vertices (hndTwo: HND_WRAP on the
   gun, HND_GRAB closed; pistols HND_PWRAP); hndCurl(hand, 0..1) blends between them, anim221 closes it as the hand leaves u.handHome; drumArm uncurls first. The right hand got first finger joints.
   makeHandL(x, y, z, fwd, ext): ext = extra sleeve (0.45 m on guns, the cut end showed on the HELLFIRE). MAGNUM: new part 'crane' (guns_e.py; hinge pin, yoke, ejector rod), u.crane / u.cylP: cylinder and

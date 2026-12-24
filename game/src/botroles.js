@@ -23,7 +23,8 @@ const FFA_JOB = { rusher: 'slayer', camper: 'overwatch', flanker: 'lurk', roamer
 
 function nearestPt(x, z, maxY = 99) { let best = null, bd = 1e9; for (const s of buildSpawns()) { if ((s.y || 0) > maxY) continue; const d = (s.x - x) * (s.x - x) + (s.z - z) * (s.z - z); if (d < bd) { bd = d; best = s; } } return best ? { x: best.x, z: best.z, y: best.y || 0 } : { x, z, y: 0 }; }
 // high ground on this map: navPts and hardpoints that sit up off the floor
-function powerSpots() { const m = MAPS[curMap] || {}, out = []; for (const p of (m.navPts || []).concat(LAYOUT.hp || [])) if ((p.y || 0) >= 1.1) out.push(p); return out; }
+// (a map can name its own in `posts`: on one with a whole second floor most of the up-there points look at nothing)
+function powerSpots() { const m = MAPS[curMap] || {}, out = []; if (m.posts) return m.posts; for (const p of (m.navPts || []).concat(LAYOUT.hp || [])) if ((p.y || 0) >= 1.1) out.push(p); return out; }
 
 function botRoleInit(e, pos) {
   const en = e.entry, teams = M.def.teams;
