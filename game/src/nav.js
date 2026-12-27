@@ -24,6 +24,7 @@ function buildNav() {
     for (const [h, st] of cand) {
       if (h - last < 0.05) { if (st && n) lvS[c * NL + n - 1] = st; continue; }
       let ok = true;
+      if (lvC && near.some(b => b.bot <= h + 0.05 && b.top > h + 0.05 && b.top <= h + 0.36 && x > b.minx && x < b.maxx && z > b.minz && z < b.maxz)) continue;   // a floor laid on this floor: only the upper one counts
       for (const b of near) {
         if (b.bot >= h + BODY || b.top <= h + 0.36) continue;   // not at body height above this floor
         const inside = x > b.minx - 0.05 && x < b.maxx + 0.05 && z > b.minz - 0.05 && z < b.maxz + 0.05;
