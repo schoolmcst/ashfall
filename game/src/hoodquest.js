@@ -454,7 +454,7 @@ function hqDawnTick(dt) {
   if (!HQ.dawn || HQ.dawn >= 1) return; HQ.dawn = Math.min(1, HQ.dawn + dt / 45); const k = HQ.dawn * HQ.dawn * (3 - 2 * HQ.dawn), e = MAPS.lullaby.env, D = HQ_DAWN, mix = (a, b) => C(a).lerp(C(b), k), u = skyMat.uniforms;
   u.top.value = mix(e.top, D.top); u.horizon.value = mix(e.horizon, D.horizon); u.sunCol.value = mix(e.skySun, D.sunCol); if (u.night) u.night.value = 1 - k; if (u.low) u.low.value = k * 0.8; if (u.cloudK) u.cloudK.value = 0.3 + k * 0.6;
   sun.color = mix(e.sunCol, D.sunCol); sun.intensity = e.sunI + (D.sunI - e.sunI) * k; try { vmSun.color.copy(sun.color); GL.night = 1 - k; } catch (er) {} hemi.color = mix(e.hemiSky, D.hemiSky); hemi.groundColor = mix(e.hemiGround, D.hemiGround);
-  scene.fog.color.copy(mix(e.horizon, D.horizon)); scene.fog.density = e.fog + (D.fog - e.fog) * k; ENV_EXPOSURE = e.exposure + (D.exposure - e.exposure) * k; try { renderer.toneMappingExposure = ENV_EXPOSURE * (S.brightness || 1); } catch (er) {}
+  scene.fog.color.copy(mix(e.horizon, D.horizon)); scene.fog.density = e.fog + (D.fog - e.fog) * k; ENV_EXPOSURE = e.exposure + (D.exposure - e.exposure) * k; try { renderer.toneMappingExposure = ENV_EXPOSURE * (S.brightness || 100) / 100; } catch (er) {}
   if (Math.random() < dt * 1.4) { const f = 2400 + Math.random() * 1800, p = { x: P.x + rnd(-20, 20), z: P.z + rnd(-20, 20), y: HD_Y + 6 }; for (let i = 0; i < 3; i++) setTimeout(() => { try { tone(f * (1 + i * 0.08), 0.09, 0.05, 'sine', f * 1.2, at(p.x, p.z, 26, p.y)); } catch (er) {} }, i * 120); }
 }
 

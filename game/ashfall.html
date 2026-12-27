@@ -56777,7 +56777,7 @@ function hqDawnTick(dt) {
   if (!HQ.dawn || HQ.dawn >= 1) return; HQ.dawn = Math.min(1, HQ.dawn + dt / 45); const k = HQ.dawn * HQ.dawn * (3 - 2 * HQ.dawn), e = MAPS.lullaby.env, D = HQ_DAWN, mix = (a, b) => C(a).lerp(C(b), k), u = skyMat.uniforms;
   u.top.value = mix(e.top, D.top); u.horizon.value = mix(e.horizon, D.horizon); u.sunCol.value = mix(e.skySun, D.sunCol); if (u.night) u.night.value = 1 - k; if (u.low) u.low.value = k * 0.8; if (u.cloudK) u.cloudK.value = 0.3 + k * 0.6;
   sun.color = mix(e.sunCol, D.sunCol); sun.intensity = e.sunI + (D.sunI - e.sunI) * k; try { vmSun.color.copy(sun.color); GL.night = 1 - k; } catch (er) {} hemi.color = mix(e.hemiSky, D.hemiSky); hemi.groundColor = mix(e.hemiGround, D.hemiGround);
-  scene.fog.color.copy(mix(e.horizon, D.horizon)); scene.fog.density = e.fog + (D.fog - e.fog) * k; ENV_EXPOSURE = e.exposure + (D.exposure - e.exposure) * k; try { renderer.toneMappingExposure = ENV_EXPOSURE * (S.brightness || 1); } catch (er) {}
+  scene.fog.color.copy(mix(e.horizon, D.horizon)); scene.fog.density = e.fog + (D.fog - e.fog) * k; ENV_EXPOSURE = e.exposure + (D.exposure - e.exposure) * k; try { renderer.toneMappingExposure = ENV_EXPOSURE * (S.brightness || 100) / 100; } catch (er) {}
   if (Math.random() < dt * 1.4) { const f = 2400 + Math.random() * 1800, p = { x: P.x + rnd(-20, 20), z: P.z + rnd(-20, 20), y: HD_Y + 6 }; for (let i = 0; i < 3; i++) setTimeout(() => { try { tone(f * (1 + i * 0.08), 0.09, 0.05, 'sine', f * 1.2, at(p.x, p.z, 26, p.y)); } catch (er) {} }, i * 120); }
 }
 
@@ -56895,7 +56895,7 @@ function zwwBlow(w) {
     if (!e.zombie) continue; const g = e.group.position, dx = g.x - org.x, dy = g.y + 1 - org.y, dz = g.z - org.z, d = Math.hypot(dx, dy, dz);
     if (d > range || (dx * dir.x + dy * dir.y + dz * dir.z) / (d || 1) < cos || !gridClear(P.x, P.z, g.x, g.z, P.y || 0, g.y)) continue;
     const push = new THREE.Vector3(dx, 0, dz).normalize(), k = 1 - d / range * 0.4;
-    damageEnemy(e, e.boss ? e.maxHp * 0.015 / Math.max(1, zombGunMul(true)) : zwwDmg(w, 0.75 * k), false, push, true, 'player');
+    damageEnemy(e, e.boss ? e.maxHp * 0.015 / Math.max(1, zombGunMul(true)) : zwwDmg(w, 1.3 * k), false, push, true, 'player');
     if (enemies.includes(e) && !e.boss) { const s = 1.6 * k; if (gridClear(g.x, g.z, g.x + push.x * s, g.z + push.z * s, g.y, g.y)) { g.x += push.x * s; g.z += push.z * s; } e.stunT = Math.max(e.stunT || 0, 0.7); e.atkT = 0; }
   }
   const cols = [0xc8641e, 0xe0a030, 0x9a3a16, 0x6a8a2a];
@@ -56911,11 +56911,11 @@ function zwwBlow(w) {
 { const old = zwwClear; zwwClear = function () { old.apply(this, arguments); ZWWB.length = 0; }; }
 // which one it is this game: the crate deals any of them, the story always gives the leaf blower
 const zwwHas = () => !!(Z.wwOn && Z.guns && Z.guns.some(g => Z.wwOn.has(g)));
-{ const _zf = zwwGive; zwwGive = function (map) {
+{ const _zf = zwwGive; zwwGive = function (map, key) {
   if (curMap !== 'lullaby') return _zf.apply(this, arguments);
-  const crate = map !== undefined && map === curMap && !ZS.done, keys = Object.keys(ZWW); if (crate && zwwHas()) return false;
-  const old = Z.guns && Z.guns.findIndex(g => Z.wwOn && Z.wwOn.has(g)); Z.wwKey = crate && Math.random() < 0.6 ? keys[(Math.random() * keys.length) | 0] : 'lullaby'; const b = ZWW[Z.wwKey].base;
-  Z.wwOn = new Set(); if (old >= 0) { G.cur = old; Z.guns[old] = 'sidearm'; } return _zf.call(this, b ? Z.wwKey : map);
+  const crate = !key && map !== undefined && map === curMap && !ZS.done, keys = Object.keys(ZWW); if (crate && zwwHas()) return false;
+  const old = Z.guns && Z.guns.findIndex(g => Z.wwOn && Z.wwOn.has(g)); Z.wwKey = key || (crate && Math.random() < 0.6 ? keys[(Math.random() * keys.length) | 0] : 'lullaby');
+  Z.wwOn = new Set(); if (old >= 0) { G.cur = old; Z.guns[old] = 'sidearm'; } return _zf.call(this, Z.wwKey);
 }; }
 /* ===== 1.2.216 PERF 3: the living-map details in a few draws (fans, doors, hanging lamps, bottles, cans, papers, flag poles,
    extinguisher tops, radio handles, breakable wall tiles). Neon signs, light shafts and flag cloths stay as they are.

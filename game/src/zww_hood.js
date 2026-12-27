@@ -11,7 +11,7 @@ function zwwBlow(w) {
     if (!e.zombie) continue; const g = e.group.position, dx = g.x - org.x, dy = g.y + 1 - org.y, dz = g.z - org.z, d = Math.hypot(dx, dy, dz);
     if (d > range || (dx * dir.x + dy * dir.y + dz * dir.z) / (d || 1) < cos || !gridClear(P.x, P.z, g.x, g.z, P.y || 0, g.y)) continue;
     const push = new THREE.Vector3(dx, 0, dz).normalize(), k = 1 - d / range * 0.4;
-    damageEnemy(e, e.boss ? e.maxHp * 0.015 / Math.max(1, zombGunMul(true)) : zwwDmg(w, 0.75 * k), false, push, true, 'player');
+    damageEnemy(e, e.boss ? e.maxHp * 0.015 / Math.max(1, zombGunMul(true)) : zwwDmg(w, 1.3 * k), false, push, true, 'player');
     if (enemies.includes(e) && !e.boss) { const s = 1.6 * k; if (gridClear(g.x, g.z, g.x + push.x * s, g.z + push.z * s, g.y, g.y)) { g.x += push.x * s; g.z += push.z * s; } e.stunT = Math.max(e.stunT || 0, 0.7); e.atkT = 0; }
   }
   const cols = [0xc8641e, 0xe0a030, 0x9a3a16, 0x6a8a2a];
@@ -27,9 +27,9 @@ function zwwBlow(w) {
 { const old = zwwClear; zwwClear = function () { old.apply(this, arguments); ZWWB.length = 0; }; }
 // which one it is this game: the crate deals any of them, the story always gives the leaf blower
 const zwwHas = () => !!(Z.wwOn && Z.guns && Z.guns.some(g => Z.wwOn.has(g)));
-{ const _zf = zwwGive; zwwGive = function (map) {
+{ const _zf = zwwGive; zwwGive = function (map, key) {
   if (curMap !== 'lullaby') return _zf.apply(this, arguments);
-  const crate = map !== undefined && map === curMap && !ZS.done, keys = Object.keys(ZWW); if (crate && zwwHas()) return false;
-  const old = Z.guns && Z.guns.findIndex(g => Z.wwOn && Z.wwOn.has(g)); Z.wwKey = crate && Math.random() < 0.6 ? keys[(Math.random() * keys.length) | 0] : 'lullaby'; const b = ZWW[Z.wwKey].base;
-  Z.wwOn = new Set(); if (old >= 0) { G.cur = old; Z.guns[old] = 'sidearm'; } return _zf.call(this, b ? Z.wwKey : map);
+  const crate = !key && map !== undefined && map === curMap && !ZS.done, keys = Object.keys(ZWW); if (crate && zwwHas()) return false;
+  const old = Z.guns && Z.guns.findIndex(g => Z.wwOn && Z.wwOn.has(g)); Z.wwKey = key || (crate && Math.random() < 0.6 ? keys[(Math.random() * keys.length) | 0] : 'lullaby');
+  Z.wwOn = new Set(); if (old >= 0) { G.cur = old; Z.guns[old] = 'sidearm'; } return _zf.call(this, Z.wwKey);
 }; }

@@ -4,9 +4,9 @@ const path = require('path');
 module.exports = async p => {
   const out = process.env.SHOTS || '/tmp', r = {};
   const wait = async (fn, n = 30) => { for (let i = 0; i < n && !(await p.evaluate(fn)); i++) await p.waitForTimeout(1000); };
-  for (const map of ['blackwell', 'works']) {
+  for (const map of ['lullaby']) {
     const R = r[map] = {};
-    await p.evaluate(m => { const A = window.__A; localStorage.removeItem(m === 'works' ? 'ashfall.zstory.works.intro' : 'ashfall.zstory.intro'); A.ZL.net = 'solo'; A.ZL.map = m; A.ZL.story = true; A.S.zvoice = true; A.openZLobby(); const s = document.getElementById('hcSplash'); if (s) s.remove();
+    await p.evaluate(m => { const A = window.__A; localStorage.removeItem('ashfall.zstory.lullaby.intro'); A.ZL.net = 'solo'; A.ZL.map = m; A.ZL.story = true; A.S.zvoice = true; A.openZLobby(); const s = document.getElementById('hcSplash'); if (s) s.remove();
       window.__subs = 0; const el = () => document.getElementById('zSub'); window.__subT = setInterval(() => { const s = el(); const t = s ? s.textContent : ''; if (t && t !== window.__lastSub) { window.__lastSub = t; window.__subs++; } }, 150);
       A.zombAct('z-start'); A.G.health = 1e9; A.G.maxHp = 1e9; A.G.noRender = true; }, map);
     await p.waitForTimeout(20000);
@@ -21,7 +21,7 @@ module.exports = async p => {
     // a zombie far away gets recalled near
     await p.evaluate(() => { const A = window.__A; A.Z.toSpawn = 0; A.Z.breakT = 999; for (const e of A.enemies.slice()) if (e.zombie) { e.hp = 1; A.damageEnemy(e, 100, false, 'player'); } });
     await p.waitForTimeout(1500);
-    R.recall = await p.evaluate(() => { const A = window.__A, far = A.curMap === 'works' ? { x: 38, z: -37 } : { x: -36, z: -30 }; const e = A.makeZombie(far.x, far.z, 0); e.speed = 0; window.__far = e; return { startDist: +Math.hypot(far.x - A.P.x, far.z - A.P.z).toFixed(1), route: A.zombRouteDist(far.x, far.z, 0) }; });
+    R.recall = await p.evaluate(() => { const A = window.__A, far = A.curMap === 'lullaby' ? { x: 36, z: -37 } : { x: -36, z: -30 }; const e = A.makeZombie(far.x, far.z, 3.2); e.speed = 0; window.__far = e; return { startDist: +Math.hypot(far.x - A.P.x, far.z - A.P.z).toFixed(1), route: A.zombRouteDist(far.x, far.z, 0) }; });
     await p.evaluate(() => { window.__A.Z.active = true; });
     await wait(() => { const A = window.__A, e = window.__far; return Math.hypot(e.group.position.x - A.P.x, e.group.position.z - A.P.z) < 30; }, 25);
     R.recall.after = await p.evaluate(() => { const A = window.__A, e = window.__far; return { dist: +Math.hypot(e.group.position.x - A.P.x, e.group.position.z - A.P.z).toFixed(1), hpKept: e.hp === e.maxHp, recalled: A.Z.recalled || 0 }; });
@@ -34,7 +34,7 @@ module.exports = async p => {
     await p.evaluate(() => { clearInterval(window.__subT); window.__A.leaveGame(); }); await p.waitForTimeout(800);
   }
   // pictures: each animation, bought for real on THE WORKS
-  await p.evaluate(() => { const A = window.__A; A.ZL.map = 'works'; A.openZLobby(); A.zombAct('z-start'); A.G.health = 1e9; A.G.noRender = true; });
+  await p.evaluate(() => { const A = window.__A; A.ZL.map = 'lullaby'; A.openZLobby(); A.zombAct('z-start'); A.G.health = 1e9; A.G.noRender = true; });
   await p.waitForTimeout(6000);
   for (const [id, t] of [['double', 1.4], ['zoom', 0.9], ['revive', 1.2]]) {
     await p.evaluate(({ id, t }) => { const A = window.__A, pk = A.ZPERKS.find(q => q.id === id), s = pk.at, fx = Math.round(Math.sin(s.q * Math.PI / 2)), fz = Math.round(Math.cos(s.q * Math.PI / 2));
