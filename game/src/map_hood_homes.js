@@ -204,7 +204,7 @@ defineMap({
   grass: { count: 0 }, spawnMaxY: 4,
   layout: {
     spawn: [{ x: 0, z: 34, y: HD_Y }, { x: 0, z: -30, y: HD_Y }],
-    hp: [{ x: 0, z: 22, y: HD_Y }, hdLay(1, -9 + 9, -5.2), hdLay(4, -4, -5), { x: 0, z: -20, y: HD_Y }, { x: -30, z: 8, y: HD_Y }],
+    hp: [{ x: 0, z: 22, y: HD_Y }, hdLay(1, -9 + 9, -5.2), hdLay(4, -4, -5), { x: 2.6, z: -20, y: HD_Y }, { x: -30, z: 8, y: HD_Y }],
     flags: [{ x: 0, z: 30, y: HD_Y }, { x: 0, z: -28, y: HD_Y }], sites: [{ x: -9, z: 30, n: 'A', y: HD_Y }, { x: 9, z: 8, n: 'B', y: HD_Y }],
   },
   menu: { x: 0, z: 6, r: 14, y: HD_Y + 2.6 },

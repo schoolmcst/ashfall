@@ -103,9 +103,23 @@ function hqBuild() {
     const m = new THREE.Mesh(hqBall(0.115), new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: C(0xffc26a), emissiveIntensity: 0, roughness: 0.4 })); m.position.set(p.x, p.y, p.z); scene.add(m); HQ.stuff.push(m); if (best) best.hqPorch = n; HQ.porch[n] = { m, L: best };
   }
   if (!ZS.off) { hqStreet(R, deal); hqInside(); hqBelow(); hqLater(); hqExtras(); }
-  hqTrees(); hqLights();
+  hqTrees(); hqLampPools(); hqLights();
+}
+/* the light the street lamps throw: a pool on the road and a faint cone in the damp air. Pictures, not real lights, so all eight cost next to nothing */
+function hqLampPools() {
+  const pool = hqCanvas(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,190,110,.85)'); r.addColorStop(0.35, 'rgba(255,170,90,.42)'); r.addColorStop(1, 'rgba(255,150,70,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }).t;
+  const cone = hqCanvas(8, 64, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, 'rgba(255,200,130,.5)'); r.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); }).t;
+  const mk = (t, o) => new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, opacity: o, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  HQ.pool = { ground: mk(pool, 0), air: mk(cone, 0) };
+  const gA = new THREE.PlaneGeometry(13, 13), gB = new THREE.CylinderGeometry(0.16, 2.6, 4.7, 20, 1, true);
+  for (const [x, z, q, lit] of HD_LAMPS) {
+    if (!lit) continue; const [lx, lz] = P2(x, z, 0, q).at(0, 0.92);
+    const a = new THREE.Mesh(gA, HQ.pool.ground), b = new THREE.Mesh(gB, HQ.pool.air); a.rotation.x = -Math.PI / 2; a.position.set(lx, HD_Y + 0.17, lz); b.position.set(lx, HD_Y + 2.5, lz);
+    for (const m of [a, b]) { m.castShadow = m.receiveShadow = false; m.renderOrder = 2; m.raycast = () => {}; scene.add(m); HQ.stuff.push(m); }
+  }
 }
 function hqClear() {
+  HQ.pool = null;
   for (const b of HQ.blocks) { let i = boxes.indexOf(b.box); if (i >= 0) boxes.splice(i, 1); if (b.proxy) { i = wallMeshes.indexOf(b.proxy); if (i >= 0) wallMeshes.splice(i, 1); scene.remove(b.proxy); } }
   for (const b of HQ.solid || []) { const i = boxes.indexOf(b); if (i >= 0) boxes.splice(i, 1); } HQ.solid = [];
   for (const g of (HQ.stuff || []).concat(HQ.walkers.map(w => w.g), HQ.puddles.map(p => p.m), HQ.bottles.map(b => b.m))) scene.remove(g);
@@ -447,6 +461,8 @@ function hqLights() {
   const pow = ZS.off || zsHas('power'), day = HQ.dawn || 0; if (typeof GL === 'undefined') return;
   for (const L of GL.lamps) { if (L.p84dead) continue; const y = L.l.position.y, under = y < HD_Y, fire = L.i0 === 0.9 && Math.abs(L.x + 31.6) < 0.1; let k = under || fire || pow ? 1 : 0.1; if (!under && day) k *= 1 - day * 0.8; if (L.hqPorch) { const n = L.hqPorch, b = HQ.blink[n] > 0; k = !pow ? 0 : HQ.bad > 0 ? 0.1 : zsHas('hwind') && !zsHas('hsong') ? (b ? 2.6 : 0.12) : b ? 2.4 : k; if (n === 6 && !zsHas('hsong') && !ZS.off) k = 0; } L.l.intensity = L.i0 * k; }
   for (let n = 1; n <= 7; n++) { const o = HQ.porch[n]; if (!o) continue; const L = o.L, k = L ? L.l.intensity / L.i0 : pow ? 1 : 0; o.m.material.emissiveIntensity = clamp(k, 0, 2) * 1.6; }
+  if (HQ.pool) { const w = pow ? 1 - day : 0; HQ.pool.ground.opacity = w * 0.85; HQ.pool.air.opacity = w * 0.22; }
+  const ex = MAPS.lullaby.env.exposure * (pow ? 1 : 0.66); if (!day && ENV_EXPOSURE !== ex) { ENV_EXPOSURE = ex; renderer.toneMappingExposure = ex * (S.brightness || 100) / 100; }   // the blackout is darker than the night
   if (MAT.hdWarm) { MAT.hdWarm.emissiveIntensity = pow ? 1.5 * (1 - day * 0.6) : 0.05; MAT.hdCold.emissiveIntensity = pow ? 1.2 : 0.05; }
 }
 const HQ_DAWN = { top: 0x5a86b8, horizon: 0xf0b088, sunCol: 0xffc890, sunI: 1.9, hemiSky: 0x9ab0cc, hemiGround: 0x6a5a4a, exposure: 1.18, fog: 0.007 };
