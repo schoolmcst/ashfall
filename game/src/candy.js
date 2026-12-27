@@ -73,11 +73,11 @@ function mcPicker() {
 }
 
 /* ---------- upgrade camos */
-const ZU_CAMO = { blackwell: ['NIGHTSHADE', 0x9a4aff, 'veins'], works: ['HELLFIRE', 0xff6a14, 'cracks'], terminal9: ['JET STREAM', 0x3ab8ff, 'streaks'], mauiwowie: ['TROPIC THUNDER', 0xff3ab0, 'veins'], maryjane: ['RIPTIDE', 0x2ad8c8, 'cracks'], hightide: ['AFTERPARTY', 0x9aff2a, 'streaks'], hotbox: ['GREENHOUSE GAS', 0xc070ff, 'cracks'] };
+const ZU_CAMO = { lullaby: ['SPILT MILK', 0xb48aff, 'veins'] };
 const ZUC = { tex: {} };
 function zuCamoTex(map) {
   if (ZUC.tex[map]) return ZUC.tex[map];
-  const [, col, kind] = ZU_CAMO[map] || ZU_CAMO.blackwell, c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), R = makeRng(strHash('zuc' + map));
+  const [, col, kind] = ZU_CAMO[map] || ZU_CAMO.lullaby, c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), R = makeRng(strHash('zuc' + map));
   const hex = '#' + col.toString(16).padStart(6, '0');
   g.fillStyle = kind === 'streaks' ? '#0a1420' : kind === 'cracks' ? '#140805' : '#0c0614'; g.fillRect(0, 0, 256, 256);
   g.strokeStyle = hex; g.shadowColor = hex; g.shadowBlur = 8; g.lineCap = 'round';
@@ -91,12 +91,12 @@ function zuCamoTex(map) {
   return (ZUC.tex[map] = t);
 }
 function zuCamoMat(mt) {
-  const map = ZU_CAMO[curMap] ? curMap : 'blackwell', col = ZU_CAMO[map][1], tex = zuCamoTex(map), c = mt.clone();
+  const map = ZU_CAMO[curMap] ? curMap : 'lullaby', col = ZU_CAMO[map][1], tex = zuCamoTex(map), c = mt.clone();
   if (c.isMeshStandardMaterial || c.isMeshPhysicalMaterial) { c.map = tex; c.color = new THREE.Color(0xffffff); c.emissive = new THREE.Color(col); c.emissiveMap = tex; c.emissiveIntensity = 1.1; c.metalness = 0.55; c.roughness = 0.35; c.needsUpdate = true; }
   else if (c.color) c.color.set(col);
   return c;
 }
-function zuCamoTick(dt) { for (const k in ZUC.tex) { const t = ZUC.tex[k]; t.offset.x += dt * (k === 'terminal9' ? 0.12 : 0.03); t.offset.y += dt * (k === 'works' ? 0.05 : 0.02); } }
+function zuCamoTick(dt) { for (const k in ZUC.tex) { const t = ZUC.tex[k]; t.offset.x += dt * 0.03; t.offset.y += dt * 0.02; } }
 (() => { const s = document.createElement('style'); s.textContent = `#mcHud{position:absolute;right:28px;bottom:150px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
 .mc-c{display:flex;flex-direction:column;align-items:flex-end;padding:6px 10px 6px 34px;position:relative;background:rgba(0,0,0,.5);border:1px solid var(--cc,#555)}.mc-c i{position:absolute;left:8px;top:50%;width:18px;height:12px;margin-top:-6px;background:var(--cc);border-radius:3px;box-shadow:0 0 8px var(--cc)}.mc-c i::before,.mc-c i::after{content:"";position:absolute;top:2px;width:6px;height:8px;background:var(--cc);clip-path:polygon(0 50%,100% 0,100% 100%)}.mc-c i::before{left:-5px}.mc-c i::after{right:-5px;transform:scaleX(-1)}
 .mc-c b{font-size:12px;letter-spacing:.16em;color:#fff}.mc-c small{font-size:9px;letter-spacing:.2em;color:var(--cc)}.mc-c.none{opacity:.5;padding-left:10px}.mc-c.none small{color:#aaa}.mc-t{font-size:10px;letter-spacing:.16em;color:#fff;text-shadow:0 0 4px #000}

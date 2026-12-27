@@ -161,16 +161,6 @@ function buildShip() {
   shipLamp(-13, -31.5, 3.2); shipLamp(13.5, -31.5, 3.2, 0xfff0d0, 1.0, 13, false); shipLamp(-9, -40.5, 3.0);
   for (const [x, z] of [[-13, -40.5], [13, -40.5]]) shipBollard(x, z);
 }
-defineMap({
-  id: 'maryjane', size: 'large', hidden: true, zombiesOnly: true, planCut: 3.0, name: 'THE MARY JANE', place: 'Cargo freighter at sea, night', desc: 'The freighter that carried the Nightshade seeds to the world. A stern deck, the crew block, grow containers and an engine room on the cargo deck, the forecastle at the bow.',
-  play: [-25, 25, -42, 41], build: buildShip,
-  env: { top: 0x0a1020, horizon: 0x2a3a50, fog: 0.012, sun: [-30, 40, -30], sunCol: 0xa0b8e0, sunI: 0.8, skySun: 0x6a7a9a, hemiSky: 0x7a88a0, hemiGround: 0x2a3030, exposure: 1.45 },
-  grass: { count: 0 }, spawnMaxY: 0.5,
-  layout: { spawn: [{ x: 0, z: 34 }, { x: 0, z: -20 }], hp: [{ x: 0, z: 19 }, { x: 0, z: 0 }, { x: -6, z: 34 }], flags: [{ x: 0, z: 34 }, { x: 0, z: -20 }], sites: [{ x: -17, z: -10 }, { x: 16, z: -14 }] },
-  menu: { x: 0, z: 30, r: 9, y: 2.4 },
-  navPts: [{ x: 0, z: 34 }, { x: 0, z: 19 }, { x: -18, z: 18 }, { x: 18, z: 18 }, { x: -17, z: -8 }, { x: -21, z: -3 }, { x: 0, z: -10 }, { x: 16, z: -14 }, { x: 22.5, z: -14 }, { x: 0, z: -33 }, { x: 0, z: -39 }, { x: 10, z: -32 }],
-  views: [[0, 1.7, 38, 0, 3, 20], [-6, 1.7, 23, 4, 1.2, 15], [-22, 1.7, 13, -20, 1.5, 24], [20, 1.7, 13, 16, 1.2, 24], [0, 1.7, 9, -17, 1.5, -10], [-19.6, 1.7, -14.6, -21, 1.0, -22], [16, 1.7, -3.5, 16, 1.5, -20], [0, 1.7, -24, 0, 6, -38], [-1, 1.7, -36, -2.6, 1.2, -39], [6, 1.7, -28, 10, 1, -33]],
-});
 function mjTick(dt) {
   if (curMap !== 'maryjane') return;
   for (const f of SHIP.flick) { if (f.steady) continue; f.t -= dt; if (f.t <= 0) { f.on = !f.on; f.t = f.on ? rnd(0.4, 5) : rnd(0.03, 0.2); f.l.intensity = f.on ? f.i : f.i * 0.1; } }

@@ -5,9 +5,8 @@
    100 a headshot kill, 130 a melee kill. Spend them at the MYSTERY CRATE (950: a random gun) and the AMMO CRATE
    (250: full ammo). No loadout: everyone starts the same. */
 MODES.zomb = { name: 'ZOMBIES', short: 'ZOMBIES', icon: 'ZMB', desc: 'Survive round after round of the dead. Start with a pistol, earn points, and buy guns from the Mystery Crate.', teams: false, respawn: 0, score: 0, time: 0, unit: 'ROUNDS' };
-const ZL = { on: false, map: 'blackwell', net: 'solo', code: '' };
+const ZL = { on: false, map: 'lullaby', net: 'solo', code: '' };
 ZL.story = true; try { ZL.story = localStorage.getItem('ashfall.zstoryon') !== 'off'; } catch (e) {}
-try { const zm = localStorage.getItem('ashfall.zmap'); if (['blackwell', 'works', 'terminal9', 'mauiwowie', 'maryjane', 'hightide', 'bayview', 'hotbox'].includes(zm)) ZL.map = zm; } catch (e) {}
 try { ZL.net = localStorage.getItem('ashfall.znet') === 'coop' ? 'coop' : 'solo'; ZL.code = localStorage.getItem('ashfall.zcode') || ''; } catch (e) {}
 const Z = { zid: 0, targets: [], round: 0, toSpawn: 0, spawnT: 0, breakT: 0, active: false, guns: [], crate: null, ammo: null, boxT: 0, best: { round: 0, pts: 0 } };
 try { Object.assign(Z.best, JSON.parse(localStorage.getItem('ashfall.zbest') || '{}')); } catch (e) {}
@@ -24,9 +23,9 @@ function renderZLobby(focusSel) {
   const ph = document.querySelector('#lobby .cod-foot .padhint'); if (ph) ph.innerHTML = 'START  PLAY';
   $('lobSel').innerHTML =
     `<div class="cod-play"><button class="btn primary lob-go cod-go" data-act="z-start"><small>${zcStartLabel()[0]}</small><b>${zcStartLabel()[1]}</b></button></div>` + zcLobbyRows() +
-    `<div class="cod-row cod-map"><small>MAP · ${zc.chapter}</small><b>${m ? m.name : ''}</b><span>${zc.mapLine}</span><div class="arw"><button class="mini" data-act="z-map-" aria-label="Previous map">&lsaquo;</button><button class="mini" data-act="z-map+" aria-label="Next map">&rsaquo;</button></div></div>` +
-    `<div class="cod-row"><small>MODE</small><b>${zsWanted() ? 'STORY' : 'CLASSIC · NO STORY'}</b><span>${zsWanted() ? 'quests, a boss, tapes and the survivors\' scenes' : 'just the rounds: no quests, boss or scenes · launch pads work from the start'}${ZC.on && !zcHost() ? ' · the host picks' : ''}</span><div class="arw"><button class="mini" data-act="z-story" aria-label="Story or classic">&lsaquo;</button><button class="mini" data-act="z-story" aria-label="Story or classic">&rsaquo;</button></div></div>` +
-    (zc.classic ? `<div class="cod-row"><small>ENDLESS</small><b style="color:#c070ff">NO STORY · NO DOORS</b><span>the rounds never stop · best round ${zstOf(mid).best} · it counts on the zombies leaderboard</span></div>` : `<div class="cod-row"${zsWanted() ? '' : ' style="opacity:.45"'}><small>STORY · ${zc.chapter} · 7 CHAPTERS</small><b style="color:#7adf6a">${sx.text.title}</b><span>${zmapStoryDone(mid) ? 'COMPLETE ✓ · ' : ''}TAPES FOUND ${zmapTapes(mid)} / ${sx.tapes.length} · ${sx.chapters.map((c, i) => `${i + 1} ${c.name}`).join(' · ')}</span></div>`) +
+    `<div class="cod-row cod-map"><small>MAP · ${zc.chapter}</small><b>${m ? m.name : ''}</b><span>${zc.mapLine}</span>${ZMAP_LIST.length > 1 ? `<div class="arw"><button class="mini" data-act="z-map-" aria-label="Previous map">&lsaquo;</button><button class="mini" data-act="z-map+" aria-label="Next map">&rsaquo;</button></div>` : ''}</div>` +
+    `<div class="cod-row"><small>MODE</small><b>${zsWanted() ? 'STORY' : 'CLASSIC · NO STORY'}</b><span>${zsWanted() ? 'a long story to find, a boss and the survivors\' scenes' : 'just the rounds: no puzzles, boss or scenes · the street lights are on'}${ZC.on && !zcHost() ? ' · the host picks' : ''}</span><div class="arw"><button class="mini" data-act="z-story" aria-label="Story or classic">&lsaquo;</button><button class="mini" data-act="z-story" aria-label="Story or classic">&rsaquo;</button></div></div>` +
+    (zc.classic ? `<div class="cod-row"><small>ENDLESS</small><b style="color:#c070ff">NO STORY · NO DOORS</b><span>the rounds never stop · best round ${zstOf(mid).best} · it counts on the zombies leaderboard</span></div>` : `<div class="cod-row"${zsWanted() ? '' : ' style="opacity:.45"'}><small>STORY · ${zc.chapter} · ${sx.chapters.length - 1} CHAPTERS</small><b style="color:#7adf6a">${sx.text.title}</b><span>${zmapStoryDone(mid) ? 'COMPLETE ✓ · ' : ''}KEEPSAKES FOUND ${zmapTapes(mid)} / ${sx.tapes.length} · nobody will tell you what to do. Look around</span></div>`) +
     `<div class="cod-row"><small>CHARACTER</small><b style="color:${zvChar(ZL.char).col}">${zvChar(ZL.char).full}</b><span>${zvChar(ZL.char).bio}</span><div class="arw"><button class="mini" data-act="z-char-" aria-label="Previous character">&lsaquo;</button><button class="mini" data-act="z-char+" aria-label="Next character">&rsaquo;</button></div></div>` +
     
     (typeof mcRow === 'function' ? mcRow() : '') +
@@ -72,7 +71,7 @@ function zombStart(cfg) {
   const sp = LAYOUT.spawn[0]; Object.assign(P, { x: sp.x, z: sp.z, y: sp.y || 0 }); P.yaw = Math.atan2(sp.x, sp.z);
   Object.assign(Z, { zid: 0, round: 0, toSpawn: 0, spawnT: 0, breakT: ZC.on && ZC.inGame ? 6 : 4, active: false, guns: ['sidearm'], boxT: 0 });
   zombEquip(); G.grenades = 2; G.points = 500; G.score = 0; try { mcReset(); } catch (e) {}
-  Z.up = new Set(); Z.wwOn = new Set(); Z.statDone = false; zdInit(); zombEquip();
+  Z.up = new Set(); Z.wwOn = new Set(); Z.wwKey = null; Z.statDone = false; zdInit(); zombEquip();
   zombCrates();
   zombWarm();
   if (ZC.on && ZC.inGame) zcStartLocal();
@@ -322,7 +321,7 @@ function zombCrateTick(dt) {
 function zombBuyBox() {
   if (Z.boxT > 0) return;
   G.points -= zboxCost(); if (typeof MC !== 'undefined') MC.freeBox = false; Z.boxT = 1.4;
-  const ww = zwwFor(curMap); if (ww && Z.round >= 3 && !Z.guns.includes(ww.base) && Math.random() < 0.07) { setTimeout(() => zwwGive(curMap), 900); return; }   // rarely: the map's wonder weapon
+  const ww = zwwFor(curMap); if (ww && Z.round >= 3 && !zwwHas() && Math.random() < 0.07) { setTimeout(() => zwwGive(curMap), 900); return; }   // rarely: the map's wonder weapon
   const have = new Set(Z.guns), pool = Z_POOL().filter(d => !have.has(d.id)), d = pool[(Math.random() * pool.length) | 0];
   if (Z.guns.length < 2) Z.guns.unshift(d.id); else Z.guns[G.cur] = d.id;
   zombEquip(Z.guns.indexOf(d.id));

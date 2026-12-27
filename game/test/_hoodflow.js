@@ -1,0 +1,5 @@
+// one-way steps on LULLABY LANE: places you can walk into but the dead cannot walk back out of
+module.exports = async p => p.evaluate(() => { window.__A.G.noRender = true; window.__A.loadMap('lullaby'); return window.GS_EV(`(() => {
+  const s = LAYOUT.spawn[0], n0 = nodeOf(s.x, s.z, s.y || HD_Y), F = flowField(s.x, s.z, s.y || HD_Y), out = [], seen = new Uint8Array(NN * NN * NL), q = [n0]; seen[n0] = 1; let lost = 0;
+  for (let i = 0; i < q.length; i++) { const k = q[i], c = (k / NL) | 0, cx = c % NN, cz = (c / NN) | 0; if (F[k] < 0) lost++; for (let d = 0; d < 4; d++) { const c2 = (cz + NZ[d]) * NN + cx + NX[d], l2 = stepTo(c2, lvH[k], lvS[k], NX[d], NZ[d]); if (l2 < 0 || !navGap(k, c2 * NL + l2)) continue; const k2 = c2 * NL + l2; if (F[k] >= 0 && F[k2] < 0) out.push([+(( cx + 0.5) * NAVC - ARENA).toFixed(1), +((cz + 0.5) * NAVC - ARENA).toFixed(1), +lvH[k].toFixed(2), lvS[k], '->', +lvH[k2].toFixed(2), lvS[k2], 'd' + d]); if (!seen[k2]) { seen[k2] = 1; q.push(k2); } } }
+  return { n: q.length, lost, out: out.slice(0, 40).map(o => o.join(' ')) }; })()`.replace(/NAVC/g, '0.5')); });

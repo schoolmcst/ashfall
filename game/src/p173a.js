@@ -149,8 +149,8 @@ function p73EeHtml() {
   if (!M || M.mode !== 'zomb' || typeof ZS === 'undefined' || ZS.off || typeof ZS_CHAPTERS === 'undefined') return '';
   const c = zsChapterNow();
   return `<h4>${ZS_TEXT.title} · THE STORY</h4>` + ZS_CHAPTERS.map((ch, i) => { const st = i < c || ZS.done ? 'd' : i === c ? 'n' : '';
-    const extra = i === c ? (i === 0 ? ` (${zsFuses()}/3)` : i === 2 ? ` (${zsStashes()}/3)` : '') : '';
-    return `<div class="${st}"><i>${st === 'd' ? '✓' : st === 'n' ? '▸' : '·'}</i>${i + 1}. ${ch.name}${st === 'n' ? ' · ' + ch.goal + extra : ''}</div>`; }).join('') + (ZS.done ? '<div class="n"><i>★</i>STORY COMPLETE</div>' : '');
+    const extra = i === c ? zsExtra() : '';
+    return `<div class="${st}"><i>${st === 'd' ? '✓' : st === 'n' ? '▸' : '·'}</i>${st ? `${i + 1}. ${ch.name}` : `${i + 1}. . . .`}${st === 'n' ? ' · ' + zsGoal() + extra : ''}</div>`; }).join('') + (ZS.done ? '<div class="n"><i>★</i>STORY COMPLETE</div>' : '');
 }
 function p73EeBox() {
   const side = $('pzSide'); let box = $('p73Ee'); const html = p73EeHtml();

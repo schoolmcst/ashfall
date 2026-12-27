@@ -50,9 +50,9 @@ function onbReady() {
 function onbNewModes() {
   onbCard(`<small>NEW IN THE BETA</small><b>FOUR NEW WAYS TO PLAY</b>
 <div class="onb-tiles"><button class="onb-t" data-onb="br"><b>LAST TOKE</b><span>battle royale · loot crates · the closing Nightshade cloud</span></button><button class="onb-t" data-onb="ph"><b>PROP HUNT</b><span>hide as a crate or a bong, or hunt them</span></button>
-<button class="onb-t" data-onb="hb"><b>THE HOTBOX</b><span>endless zombies, no story, no doors</span></button><button class="onb-t" data-onb="gr"><b>THE GROW OP</b><span>grow strains in real time for XP and camos</span></button></div>
+<button class="onb-t" data-onb="hb"><b>LULLABY LANE</b><span>zombies on a quiet street, with a long story to find</span></button><button class="onb-t" data-onb="gr"><b>THE GROW OP</b><span>grow strains in real time for XP and camos</span></button></div>
 <p>Online LAST TOKE and PROP HUNT are now on your QUICK PLAY playlist.</p><div class="onb-acts"><button class="btn primary" data-onb="ok">LET'S GO</button></div>`,
-    { br: () => startMatch('br', { map: 'random' }), ph: () => startMatch('ph', { map: 'random' }), hb: () => { ZL.map = 'hotbox'; try { localStorage.setItem('ashfall.zmap', 'hotbox'); } catch (e) {} openZLobby(); }, gr: () => openGrow(), ok: () => {} });
+    { br: () => startMatch('br', { map: 'random' }), ph: () => startMatch('ph', { map: 'random' }), hb: () => { openZLobby(); }, gr: () => openGrow(), ok: () => {} });
 }
 const ONBS = { training: false, readyShown: false };
 function onbCheck() {

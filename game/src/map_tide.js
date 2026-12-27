@@ -197,16 +197,6 @@ function buildTide() {
   shipLamp(-13, -27, 3.2); shipLamp(9.5, -28, 3.4, 0xfff0d0, 1.0, 13, false); shipLamp(-9, -40.5, 3.0);
   for (const [x, z] of [[-13, -40.5], [13, -40.5]]) shipBollard(x, z);
 }
-defineMap({
-  id: 'hightide', size: 'large', hidden: true, zombiesOnly: true, planCut: 3.0, name: 'THE HIGH TIDE', place: 'Party cruise liner at sea, night', desc: 'The Mary Jane\'s sister ship: a 420 party cruise. The lido deck and its pool, the grand atrium, the buffet and the casino, Club 420 and the Kush Theatre, the VIP lounge at the bow.',
-  play: [-25, 25, -42, 41], build: buildTide,
-  env: { top: 0x120a26, horizon: 0x3a2050, fog: 0.011, sun: [30, 40, -30], sunCol: 0xc0a8e0, sunI: 0.75, skySun: 0x8a6aaa, hemiSky: 0x8a7aa8, hemiGround: 0x2a2030, exposure: 1.5 },
-  grass: { count: 0 }, spawnMaxY: 0.5,
-  layout: { spawn: [{ x: 2, z: 34 }, { x: 0, z: -20 }], hp: [{ x: 0, z: 19 }, { x: 0, z: 0 }, { x: 4, z: 31 }], flags: [{ x: 2, z: 34 }, { x: 0, z: -20 }], sites: [{ x: -17, z: -10 }, { x: 16, z: -14 }] },
-  menu: { x: 2, z: 30, r: 9, y: 2.4 },
-  navPts: [{ x: 2, z: 34 }, { x: 0, z: 19 }, { x: -18, z: 18 }, { x: 18, z: 18 }, { x: -16, z: -14 }, { x: -17, z: 5 }, { x: 0, z: -10 }, { x: 16, z: -14 }, { x: 22.5, z: -14 }, { x: 0, z: -33 }, { x: 0, z: -39 }, { x: 10, z: -32 }],
-  views: [[2, 1.7, 39, -8, 1, 30], [-6, 1.7, 23, 4, 1.2, 15], [-12, 1.7, 13, -21, 1.2, 22], [12, 1.7, 13, 20, 1.2, 22], [-9.5, 1.7, -8, -18, 1.5, -15], [0, 1.7, 8, 2, 2, -12], [16, 1.7, -3.5, 16, 1.5, -22], [0, 1.7, -24, 0, 6, -38], [-1, 1.7, -36, -2.6, 1.2, -39], [6, 1.7, -28, 10, 1, -33]],
-});
 function tideTick(dt) {
   if (curMap !== 'hightide') return;
   TIDE.t += dt;

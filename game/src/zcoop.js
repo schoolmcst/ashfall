@@ -157,7 +157,7 @@ function zcPublish() {
 /* ---------- starting, ending */
 function zcHostStart() {
   if (!zcHost()) return;
-  const mp = zmapIs(ZL.map) ? ZL.map : 'blackwell';
+  const mp = zmapIs(ZL.map) ? ZL.map : ZMAP_FIRST;
   ZC.mp = mp; ZC.st = 'play'; ZC.zk = []; ZC.zt = [];
   zcEnterGame(mp, 1 + ((Math.random() * 1e9) | 0));
 }
@@ -455,7 +455,6 @@ function zcReadShared(R, host) {
       try {
         if (v[0] === 'b') { sfx.explode(at(p.x, p.z, 34)); explosionFx(new THREE.Vector3(p.x, p.y, p.z), 1); }
         else if (v[0] === 'm') sfx.thud(at(p.x, p.z, 14));
-        else if (v[0] === 'cook' && zcHost()) zsStartCook();
         else if (typeof v[0] === 'string' && v[0].startsWith('pu')) zpuFromEvent(v[0], R.n);
         else if (typeof v[0] === 'string' && v[0].startsWith('wr')) zwinFromEvent(v[0]);
         else if (v[0] === 'ammo') { WEAPONS.forEach(w => { w.ammo = w.magSize; w.reserve = w.reserveMax || w.def.reserve; }); G.grenades = Math.max(G.grenades, 2); showMsg(`${R.n} BOUGHT AMMO FOR THE SQUAD`); sfx.ui(); }
