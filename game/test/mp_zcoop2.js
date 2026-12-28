@@ -22,9 +22,16 @@ const { mpPages } = require('./mp_lib.js');
   log.flags = [await g(host, '[...ZS.flags].sort().join()'), await g(cli, '[...ZS.flags].sort().join()')]; log.chapter = [await g(host, 'zsChapterNow()'), await g(cli, 'zsChapterNow()')];
   await g(cli, `hqSend('a4', hsAt(4, 5, 2)); 0`); await g(host, `hqSend('v0_5', P); 0`); await A.waitForTimeout(6000);
   log.events = { kettle: await g(host, 'HQ.run[4] > 0'), wheel: await g(cli, 'HQ.valves[0].v') };
-  await g(host, `for (const f of ['hbook','hr5','hwind','hsong','hroutine','hring','hvalve','hbell']) zsFlag(f); 0`); await A.waitForTimeout(12000);
+  await g(host, `for (const f of ['hbook','hr5','hwind','hsong','hroutine']) zsFlag(f); 0`); await A.waitForTimeout(5000);
+  // the circle: the ember waits at the gap for both, and the friend can be the one who passes it on
+  await g(host, `HQ.walkT = 31; HQ.lapT = HQ_LAP; setInterval(() => { if (zsChapterNow() === 5) { P.x = 1; P.z = -14; P.y = HD_Y; } }, 50); 0`); await A.waitForTimeout(6000); log.circle = { cli: await g(cli, 'hqLap() >= 0.98'), use: await g(cli, `(() => { const it = HQ.list.find(i => i.id === 'pass'); if (!it.on()) return 'NOT ON'; it.use(); return 'ok'; })()`) };
+  await A.waitForTimeout(6000); log.circle.host = await g(host, 'hqPass()'); log.circle.lap = await g(host, 'hqLap() < 0.98');
+  await g(host, `for (const f of ['hring','hvalve','hbell']) zsFlag(f); 0`); await A.waitForTimeout(12000);
   log.boss = { host: await g(host, '!!ZS.boss'), cli: await g(cli, 'enemies.filter(e => e.boss).length'), chapter: await g(cli, 'zsChapterNow()') };
   await g(host, `hqDropKeys(3, -36, 0); ZS.boss = null; for (const e of enemies.slice()) if (e.boss) { scene.remove(e.group); enemies.splice(enemies.indexOf(e), 1); } 0`); await A.waitForTimeout(6000); log.keys = await g(cli, '!!HQ.keys');
+  // the pan: the friend puts it on and turns the flame down; what goes in counts for both
+  await g(host, `for (const f of ['blood','hseed','hplant','hcan','hwat1','hwat2','hgnm','hwat3','hleaf','hhoney','hmilk']) zsFlag(f); 0`); await A.waitForTimeout(6000); await g(cli, `hqSend('k', hqStove7()); 0`); await A.waitForTimeout(5000);
+  log.pan = { host: await g(host, 'ZS.cook >= 0 && HQ.flame === 1'), cli: await g(cli, 'ZS.cook >= 0 && HQ.flame === 1') }; await g(cli, `hqSend('s0', hqStove7()); 0`); await g(host, `ZS.cookT = 21; HQ.heat = 0.6; 0`); await A.waitForTimeout(6000); log.pan.down = await g(host, 'HQ.flame === 0'); log.pan.wants = await g(cli, 'hqWants()'); await g(cli, `zsFlag('hin1'); 0`); await A.waitForTimeout(6000); log.pan.bud = await g(host, "zsHas('hin1')");
   console.log(JSON.stringify(log, null, 1)); console.log(errs.length ? 'ERRORS:\n' + errs.slice(0, 10).join('\n') : 'NO ERRORS');
   await close(); process.exit(0);
 })();

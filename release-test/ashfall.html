@@ -8155,11 +8155,7 @@ defineMap({
      hoodprops.js       everything that moves, hums or talks
    HEIGHTS: the whole street stands HD_Y above zero, so cellars and the storm drain are real rooms at height 0. Everything above ground is built at
    height 0 inside mnLift(HD_Y): ground 0, house floors HD_F, upstairs HD_U. Underground is built at real height.
-   THE STORY IS NEVER EXPLAINED IN THE GAME (owner's taste: "make some of the things more subtle"). For us: GREENLINE built the lane as a rent-free test
-   street. Their Calm was in the milk, left on every step at 4:20 each morning. At 4:20 each night the whole street got up, asleep, stood in a ring
-   on the green and went back to bed. No. 6 is a show home nobody ever lived in; under it is the room where somebody watched. WREN, nine, No. 3, did
-   not drink milk. She stayed awake, drew what she saw and played hide and seek alone, with a rabbit and a red balloon. One night the milk
-   came purple and the ring did not go home. The watcher left the monitors on, and took her out through the drain. */
+   THE STORY IS NEVER EXPLAINED IN THE GAME (owner's taste: "make some of the things more subtle"); it is written down for us at the top of hoodstory.js. */
 const HD_Y = 3.2, HD_F = 0.25, HD_U = 3.2, HD_W = 13, HD_D = 12;                       // street height; floor, upstairs, house width and depth
 const HD = { ph: [], t: 0 };
 // the houses: where the middle of the front wall is, which way it faces, and whether the plan is mirrored
@@ -8218,7 +8214,7 @@ function hdMats() {
     hdPink: std(0xe2a0aa, 0.85), hdMint: std(0x9fd2bc, 0.6), hdTeal: std(0x2f7f86, 0.5, { metalness: 0.2 }), hdCream: std(0xf0e6cc, 0.45), hdSkin: std(0xc9956f, 0.8), hdWool: std(0xb9a58e, 1), hdNight: std(0x5b6f96, 1), hdPj: std(0xa87f8e, 1), hdPj2: std(0x7f9a86, 1),
     hdCopper: std(0xb87448, 0.3, { metalness: 0.9 }), hdSteel: std(0xb8bec2, 0.25, { metalness: 0.9 }), hdBlack: std(0x0e0e10, 0.5), hdPiano: std(0x141012, 0.18), hdIvory: std(0xf2eedc, 0.4), hdGreen: std(0x4d7a35, 0.9), hdGnomeR: std(0xb23a2e, 0.7),
     hdWarm: std(0xfff0d0, 0.5, { emissive: C(0xffc26a), emissiveIntensity: 1.5 }), hdCold: std(0xe8f2ff, 0.5, { emissive: C(0xc8dcff), emissiveIntensity: 1.2 }), hdFar: std(0x0c0e14, 0.9), hdFarLit: std(0x1a1408, 0.9, { emissive: C(0xc88a3a), emissiveIntensity: 0.5 }),
-    hdPool: std(0x59b7d8, 0.22), hdHoney: std(0xd8962a, 0.2), hdFire: std(0xff9a40, 0.8, { emissive: C(0xff7a20), emissiveIntensity: 1.2 }), hdWater: std(0x1c2c28, 0.08, { transparent: true, opacity: 0.86, metalness: 0.3 }),
+    hdBud: std(0x86a84a, 0.95, { emissive: C(0x1a2a08), emissiveIntensity: 0.5 }), hdLeafFlat: std(0x4f9a3a, 0.8, { side: THREE.DoubleSide, emissive: C(0x1f5a1a), emissiveIntensity: 0.3 }), hdGrow: std(0x3a1840, 0.4, { emissive: C(0xd060ff), emissiveIntensity: 1.7 }), hdPool: std(0x59b7d8, 0.22), hdHoney: std(0xd8962a, 0.2), hdFire: std(0xff9a40, 0.8, { emissive: C(0xff7a20), emissiveIntensity: 1.2 }), hdWater: std(0x1c2c28, 0.08, { transparent: true, opacity: 0.86, metalness: 0.3 }),
     hdCurt1: std(0xb98a6a, 1), hdCurt2: std(0x7d94a8, 1), hdCurt3: std(0xd8c4a0, 1), hdCurt4: std(0x8f5f63, 1),
   });
   // leaves: a card of small twigs with holes between them
@@ -8262,7 +8258,7 @@ function hdSheets() {
     ['fridge3', 220, 160, (g, w, h) => { P(g, w, h, '#f6d8b4'); mnsLines(g, ['W. says she is', 'full again.', 'ask Dr?', ''], 14, 38, 32, 25, 196, hand, '#4a2a14', 'left', 'normal'); }],
     ['stepnote', 220, 130, (g, w, h) => { P(g, w, h, '#fdfaf0'); mnsLines(g, ['one less today', 'please. Away', 'till Sunday.'], 16, 40, 32, 26, 190, hand, '#26304a', 'left', 'normal'); }],
     ['music', 300, 220, (g, w, h) => { P(g, w, h, '#f8f2e0'); for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) { g.fillStyle = '#444'; g.fillRect(16, 34 + r * 48 + i * 7, w - 32, 1.4); } const R = makeRng(4); for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) { const x = 34 + i * 28, y = 34 + r * 48 + (R() * 5 | 0) * 6; g.fillStyle = '#222'; g.beginPath(); g.ellipse(x, y, 5, 4, -0.3, 0, TAU); g.fill(); g.fillRect(x + 4, y - 20, 1.6, 20); } mnsT(g, 'Hush', w / 2, 22, 20, 200, ser, '#222', 'center', 'italic'); }],
-    ['lawnad', 260, 180, (g, w, h) => { P(g, w, h, '#ffd23a'); mnsT(g, 'LAWNS CUT', w / 2, 60, 38, 236, 'sans-serif', '#1a1a1a', 'center'); mnsT(g, 'any age of lawn', w / 2, 98, 24, 230, hand, '#1a1a1a', 'center', 'normal'); mnsT(g, 'ask at No. 1', w / 2, 144, 26, 230, hand, '#1a1a1a', 'center', 'normal'); }],
+    ['lawnad', 260, 180, (g, w, h) => { P(g, w, h, '#ffd23a'); mnsT(g, 'GRASS CUT', w / 2, 60, 38, 236, 'sans-serif', '#1a1a1a', 'center'); mnsT(g, 'both kinds', w / 2, 98, 24, 230, hand, '#1a1a1a', 'center', 'normal'); mnsT(g, 'ask at No. 1', w / 2, 144, 26, 230, hand, '#1a1a1a', 'center', 'normal'); }],
     ['bees', 200, 120, (g, w, h) => { P(g, w, h, '#ffe8a0'); mnsT(g, 'MIND THE BEES', w / 2, 52, 24, 180, 'sans-serif', '#5a3a08', 'center'); mnsT(g, 'they were here first', w / 2, 88, 20, 180, hand, '#5a3a08', 'center', 'normal'); }],
     ['pets', 260, 180, (g, w, h) => { P(g, w, h, '#c8b088'); mnsLines(g, ['BISCUIT', 'good dog'], w / 2, 76, 50, 44, 230, ser, '#3a2a18', 'center'); }],
     ['map', 420, 420, (g, w, h) => { P(g, w, h, '#eef2ee'); g.strokeStyle = '#8a968e'; g.lineWidth = 34; g.beginPath(); g.moveTo(210, 410); g.lineTo(210, 160); g.stroke(); g.beginPath(); g.arc(210, 120, 52, 0, TAU); g.lineWidth = 26; g.stroke(); [[110, 340], [310, 340], [110, 240], [310, 240], [100, 130], [320, 130], [210, 34]].forEach(([x, y], i) => { g.fillStyle = i === 5 ? '#fff' : '#cdd6cf'; g.fillRect(x - 32, y - 24, 64, 48); g.strokeStyle = '#556'; g.lineWidth = 2; g.strokeRect(x - 32, y - 24, 64, 48); mnsT(g, String(i + 1), x, y + 10, 26, 40, 'sans-serif', '#445', 'center'); if (i !== 5) { g.strokeStyle = '#7a4ab0'; g.lineWidth = 3; g.setLineDash([7, 6]); g.beginPath(); g.moveTo(x, y); g.lineTo(210, 120); g.stroke(); g.setLineDash([]); } }); }],
@@ -8273,7 +8269,8 @@ function hdSheets() {
     ['label', 200, 130, (g, w, h) => { P(g, w, h, '#f4f2e8'); mnsLeaf(g, 100, 74, 40, '#3f7a4a'); mnsMark(g, 56, 100, 70, 1); }],
     ['tvfake', 320, 220, (g, w, h) => { const q = g.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#5aa0d0'); q.addColorStop(1, '#e8b870'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.beginPath(); g.arc(230, 70, 26, 0, TAU); g.fill(); g.fillStyle = '#3a7a4a'; g.beginPath(); g.moveTo(0, h); g.lineTo(100, 110); g.lineTo(190, h); g.fill(); mnsT(g, 'sample picture', w / 2, h - 12, 18, 200, 'sans-serif', 'rgba(255,255,255,.8)', 'center', 'normal'); }],
     ['books', 400, 180, (g, w, h) => { const R = makeRng(12); g.fillStyle = '#5a3a22'; g.fillRect(0, 0, w, h); let x = 4; while (x < w - 6) { const b = 12 + R() * 18, t = 120 + R() * 50; g.fillStyle = ['#8a3a30', '#3a5a7a', '#c8a050', '#4a6a4a', '#6a4a7a', '#d8d0b8'][R() * 6 | 0]; g.fillRect(x, h - t, b, t); g.fillStyle = 'rgba(255,240,200,.6)'; g.fillRect(x + 3, h - t + 16, b - 6, 5); x += b + 1; } }],
-    ['cards', 200, 260, (g, w, h) => { P(g, w, h, '#f7f4ea'); mnsT(g, 'BRIDGE NIGHT', w / 2, 44, 24, 180, 'sans-serif', '#3a3a3a', 'center'); mnsLines(g, ['No. 1', 'No. 2', 'No. 4', 'No. 5', 'No. 7 never comes'], 22, 84, 34, 23, 160, hand, '#26304a', 'left', 'normal'); }],
+    ['cards', 200, 260, (g, w, h) => { P(g, w, h, '#f7f4ea'); mnsT(g, 'TWENTY PAST', w / 2, 40, 24, 180, 'sans-serif', '#3a3a3a', 'center'); mnsLines(g, ['on the green.', 'bring a cushion.', '1, 2, 4, 5 yes', '3: Nan + tin', '7 brings the milk'], 16, 82, 36, 22, 172, hand, '#26304a', 'left', 'normal'); }],
+    ['strain', 200, 130, (g, w, h) => { P(g, w, h, '#efe6cc'); mnsLeaf(g, 40, 84, 34, '#3f7a4a'); mnsLines(g, ['Lullaby', 'sleeps like', 'it sounds'], 84, 42, 34, 24, 108, hand, '#2f4a34', 'left', 'normal'); }],
   ]);
   mnsSheet('hdD', 2048, 1024, [   // chalk, stains, worn paint (see-through)
     ['hop', 180, 500, (g, w, h) => { g.strokeStyle = 'rgba(244,240,250,.75)'; g.lineWidth = 6; g.lineCap = 'round'; const sq = (x, y, n) => { g.strokeRect(x, y, 70, 70); mnsT(g, n, x + 35, y + 52, 48, 60, hand, 'rgba(244,240,250,.75)', 'center'); }; [[55, 420, 1], [55, 346, 2], [18, 272, 3], [92, 272, 4], [55, 198, 2], [18, 124, 0], [92, 124, 4]].forEach(a => sq(...a)); g.beginPath(); g.arc(90, 70, 46, Math.PI, 0); g.stroke(); }],
@@ -8426,6 +8423,8 @@ function hdGround() {
   batchAdd('hdLawn', hdDisc(4.9, 0.78, 40), mat4(0, 0.075, -20, -Math.PI / 2), false); batchAdd('mud', hdDisc(3.75, 2.95, 48), mat4(0, 0.088, -20, -Math.PI / 2), false); batchAdd('concrete', hdDisc(1.05, 0.5, 24), mat4(0, 0.09, -20, -Math.PI / 2), false);
   for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; B('concrete', 0.18, 0.16, 1.12, Math.cos(a) * 4.95, 0.06, -20 + Math.sin(a) * 4.95, 0, -a, 0, false); }
   { const R = makeRng(420); for (let i = 0; i < 46; i++) { const a = R() * TAU, r = 3.0 + R() * 0.7; batchAdd('dark', new THREE.CircleGeometry(0.05 + R() * 0.03, 7), mat4(Math.cos(a) * r, 0.1, -20 + Math.sin(a) * r, -Math.PI / 2, 0, R() * 3, 1, 1.9, 1), false); } }
+  // twelve places round it: eleven upturned crates and one knitted cushion
+  for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 12 * TAU + 0.35, x = Math.cos(a) * 4.32, z = -20 + Math.sin(a) * 4.32; if (i < 11) { B(i % 3 ? 'hdTeal' : 'wood', 0.42, 0.26, 0.32, x, 0.21, z, 0, -a + Math.PI / 2 + (i % 4 - 1.5) * 0.1, 0); if (i % 4 === 1) hdJar(x, z, 0.34, 1); } else hdCushion(x, z, 0.09, -a); }
   // road paint, tar, drains
   for (let z = 42; z > -6; z -= 5) B('hdTrim', 0.11, 0.006, 1.7, 0, 0.036, z, 0, 0, 0, false); for (const [x, z] of [[-3.5, 34], [3.5, 14], [-3.5, 0], [3.5, -5]]) { B('hdBlack', 0.9, 0.02, 0.44, x, 0.036, z, 0, 0, 0, false); for (let i = 0; i < 6; i++) B('steel', 0.05, 0.025, 0.42, x - 0.36 + i * 0.145, 0.04, z, 0, 0, 0, false); }
   hdFlat('oil', 1.6, 24, 0.045, 1.8); hdFlat('oil', -1.8, 6, 0.045, 1.4, 1); hdFlat('hop', -4.9, 11, 0.056, 0.95); hdFlat('chalkring', 1.2, 9, 0.045, 3.2); hdFlat('arrowk', -4.9, 4.4, 0.056, 0.8, Math.PI / 2);
@@ -8465,7 +8464,7 @@ function hdYards() {
 
   /* No. 1: vegetable rows, a shed, washing, the van */
   for (let r = 0; r < 4; r++) { const z = 42 - r * 2.3; B('soil', 9, 0.16, 0.95, -36.5, 0.06, z, 0, 0, 0, false); for (let i = 0; i < 13; i++) { const x = -40.6 + i * 0.68; if (r === 1) islePlant(x, z, 0.1, 0.55 + (i % 4) * 0.06, i % 5 ? 'leafGreen' : 'purpleLeaf'); else if (r === 3) { batchAdd('paintOrange', new THREE.SphereGeometry(0.15 + (i % 3) * 0.05, 10, 8), mat4(x, 0.2, z, 0, i, 0, 1, 0.78, 1), false); CYL('hdGreen', 0.015, 0.02, 0.08, 5, x, 0.36, z, 0, 0, 0.3, false); } else { batchAdd('hdGreen', new THREE.SphereGeometry(0.15, 8, 6), mat4(x, 0.18, z, 0, i, 0, 1, 0.7, 1), false); if (r === 0) CYL('wood', 0.012, 0.012, 1.1, 4, x, 0.6, z, 0, 0, 0, false); } } }
-  hdShed(-43.2, 27, 1, 'hdSide1', 1); laundryLine(-31, 24.5, -31, 32.5, 2.1); for (const z of [24.5, 32.5]) CYL('wood', 0.05, 0.05, 2.2, 6, -31, 1.1, z); wheelbarrow(-33.4, 37.6, 0, 1); scarecrow(-41.8, 38.6, 0, 1); hdTreeBig(-40, 22.6, 6.6, 0.9); for (const [x, z, y] of [[-29.5, 38.6, 3], [-29, 40.4, 3]]) hdLawnChair(x, z, y); hdFirePit(-31.6, 40.6);
+  hdShed(-43.2, 27, 1, 'hdSide1', 1); hdTent(-43.9, 28.05, 1); laundryLine(-31, 24.5, -31, 32.5, 2.1); for (const z of [24.5, 32.5]) CYL('wood', 0.05, 0.05, 2.2, 6, -31, 1.1, z); wheelbarrow(-33.4, 37.6, 0, 1); scarecrow(-41.8, 38.6, 0, 1); hdTreeBig(-40, 22.6, 6.6, 0.9); for (const [x, z, y] of [[-29.5, 38.6, 3], [-29, 40.4, 3]]) hdLawnChair(x, z, y); hdFirePit(-31.6, 40.6);
   hdBed2(-13.5, 25, -12.6, 30.4, 'hdPink'); hdBed2(-13.5, 33.6, -12.6, 37, 'paintOrange'); hdGnome(-12.1, 31.2, 0, 1); hdPut('lawnad', -6.52, 1.0, 26.2, 0.5, 1); wheelbarrow(-9, 27.6, 0, 2);
   /* No. 2: the garage, a trampoline, a grill, a kennel */
   hdGarage(21.4, 41.2); hdTramp(38, 38); const g = P2(30, 26.5, 0, 3); g.cyl('hdBlack', 0.3, 0.2, 0.32, 14, 0, 0.8, 0); g.cyl('hdBlack', 0.06, 0.3, 0.18, 14, 0, 1.05, 0); for (const a of [0, 2.1, 4.2]) g.beam('steel', 0, 0.7, 0, Math.cos(a) * 0.35, 0, Math.sin(a) * 0.35, 0.03, 0.03); g.col(0.7, 1.1, 0.7); diningSet(33.4, 26, 0, 1); hdKennel(43, 30, 3); tirePile(44, 42.6, 0); woodPile(44.4, 24, 0, 3); hdTreeBig(41, 22.4, 7, 1); satDish(28, 22, 0, 3, 1); basketHoop(6.95, 41, 3);
@@ -8516,14 +8515,39 @@ function hdTreeHouse(x, z) {
   // the platform: 5.6 x 5.2, a hut on its west half
   const T = HD_TH, x0 = x - 3.1, x1 = x + 2.5, z0 = z - 2.6, z1 = z + 2.6; mnCut(x0, x1, z0, z1, [[x - 0.6, x + 0.6, z - 0.6, z + 0.6]], (a, b, c, d) => slab((a + b) / 2, (c + d) / 2, b - a, d - c, T, 'wood', 0.14)); for (const [px, pz] of [[x0 + 0.2, z0 + 0.2], [x1 - 0.2, z0 + 0.2], [x0 + 0.2, z1 - 0.2], [x1 - 0.2, z1 - 0.2]]) { CYL('wood', 0.09, 0.1, T, 7, px, T / 2, pz); PZ(px, 0, pz, 0.24, T - 0.14, 0.24, { walk: false }); beam('wood', px, T - 1, pz, px + Math.sign(x - px) * 0.9, T - 0.12, pz, 0.08, 0.08, false); }
   stairs(x + 1.75, z + 2.6 + 0.42 * 10 + 0.02, 'n', 1.0, 0, T, 'wood', { open: true }); rail(x0, z0, x1, z0, T, { key: 'wood' }); rail(x1, z0, x1, z1, T, { key: 'wood' }); rail(x - 1.3, z1, x + 1.2, z1, T, { key: 'wood' });
-  const w = (a, b, c, d, hs) => wall(a, b, c, d, 1.95, 'wood', { y: T, t: 0.1, holes: hs || [] }); w(x0, z0, x0, z1, [{ at: 2.6, w: 1.2, b: 0.8, h: 0.7, open: true }]); w(x0, z1, x - 1.2, z1); w(x0, z0, x - 1.2, z0, [{ at: 1, w: 0.7, b: 0.9, h: 0.6, open: true }]); w(x - 1.2, z0, x - 1.2, z1, [{ at: 4.2, w: 1.4, b: 0, h: 1.8, open: true }]); for (const s of [-1, 1]) beam('sheet', x - 2.15, T + 2.6, z + 0.0, x - 2.15 + 0.001, T + 1.9, z + s * 2.95, 2.3, 0.05, true); PZ(x - 2.15, T + 1.95, z, 2.1, 0.7, 5.4, { walk: false });
+  const w = (a, b, c, d, hs) => wall(a, b, c, d, 1.95, 'wood', { y: T, t: 0.1, holes: hs || [] }); w(x0, z0, x0, z1, [{ at: 2.6, w: 1.4, b: 0.85, h: 1.0, open: true }]); w(x0, z1, x - 1.2, z1); w(x0, z0, x - 1.2, z0, [{ at: 1, w: 0.7, b: 0.9, h: 0.6, open: true }]); w(x - 1.2, z0, x - 1.2, z1, [{ at: 4.2, w: 1.4, b: 0, h: 1.8, open: true }]); for (const s of [-1, 1]) beam('sheet', x - 2.15, T + 2.6, z + 0.0, x - 2.15 + 0.001, T + 1.9, z + s * 2.95, 2.3, 0.05, true); PZ(x - 2.15, T + 1.95, z, 2.1, 0.7, 5.4, { walk: false });
   rug(x - 2.1, z + 0.3, T, 1.3, 1.6, 'hdPink'); B('hdNight', 0.6, 0.12, 0.4, x - 2.5, T + 0.08, z - 1.9, 0, 0.3); B('hdPj', 1.2, 0.1, 0.9, x - 2.2, T + 0.06, z - 1.7, 0, -0.1); B('wood', 0.5, 0.4, 0.5, x - 1.6, T + 0.2, z + 0.1); hdFlat('mat', x - 1.6, z + 0.1, T + 0.41, 0.42, 0.2); CYL('hdMilk', 0.03, 0.03, 0.09, 9, x - 1.45, T + 0.45, z - 0.1); [['kidB', z - 1.6], ['kidA', z - 0.2], ['kidC', z + 1.6]].forEach(([id, zz], i) => { if (Math.abs(zz - z) > 0.65 || i !== 1) hdPut(id, x - 1.265, T + 1.15 - (i === 2 ? 0.05 : 0), Math.min(zz, z + 0.8), 0.5, 3); }); hdPut('tally', x0 + 0.06, T + 0.5, z - 1.8, 0.7, 1); batchAdd('hdWarm', new THREE.SphereGeometry(0.06, 8, 6), mat4(x - 2.1, T + 1.75, z + 0.2), false);
 }
 function hdGreenhouse(x, z) {      // 8 x 5 m of glass, long side along x, doors at both ends
   const L = 8, W = 5.4, h = 2.3, gl = (cx, cy, cz, w, hh, d) => { B('windowGlass', w, hh, d, cx, cy, cz, 0, 0, 0, false); }; for (const s of [-1, 1]) { blk(x, z + s * W / 2, L, 0.18, 0.55, 'brick', { walk: false }); PZ(x, 0, z + s * W / 2, L, 2.6, 0.2, { walk: false }); rayAdd(new THREE.BoxGeometry(L, h, 0.05), mat4(x, h / 2, z + s * W / 2)); gl(x, 1.42, z + s * W / 2, L, 1.75, 0.03); for (let i = 0; i <= 8; i++) B('hdTrim', 0.06, 1.8, 0.07, x - L / 2 + i * L / 8, 1.42, z + s * W / 2); for (let i = 0; i <= 8; i++) beam('hdTrim', x - L / 2 + i * L / 8, h, z + s * W / 2, x - L / 2 + i * L / 8, 3.5, z, 0.05, 0.06, false); beam('windowGlass', x, h, z + s * W / 2, x, 3.5, z, L, 0.03, false); }
   B('hdTrim', L, 0.1, 0.12, x, 3.52, z); for (const e of [-1, 1]) for (const s of [-1, 1]) { const cz = z + s * (W / 4 + 0.37); blk(x + e * L / 2, cz, 0.18, W / 2 - 0.75, 0.55, 'brick', { walk: false }); PZ(x + e * L / 2, 0, cz, 0.2, 2.6, W / 2 - 0.75, { walk: false }); gl(x + e * L / 2, 1.42, cz, 0.03, 1.75, W / 2 - 0.75); B('hdTrim', 0.07, 2.1, 0.07, x + e * L / 2, 1.05, z + s * 0.78); B('hdTrim', 0.07, 0.07, W / 2 - 0.7, x + e * L / 2, h, cz); } mnFloor(x - L / 2, x + L / 2, z - W / 2, z + W / 2, 'brick', 1.2, [], 0.012);
-  for (const s of [-1, 1]) { blk(x, z + s * 2.05, 7.2, 0.95, 0.75, 'wood', { walk: false }); B('soil', 7, 0.06, 0.8, x, 0.76, z + s * 2.05, 0, 0, 0, false); for (let i = 0; i < 11; i++) { const px = x - 3.2 + i * 0.64; if (s < 0 && i === 5) continue; if (s > 0) islePlant(px, z + s * 2.05, 0.76, 0.5 + (i % 3) * 0.08, 'purpleLeaf'); else { hdPot(px, z + s * 2.05, 0.76, i % 2 ? 'hdPink' : 'paintYellow'); } } } B('hdCopper', 0.2, 0.2, 0.2, x + 2.9, 0.9, z + 1.62); hdPut('seed', x - L / 2 + 0.06, 1.5, z - 1.7, 0.34, 1);
+  for (const s of [-1, 1]) { blk(x, z + s * 2.05, 7.2, 0.95, 0.75, 'wood', { walk: false }); B('soil', 7, 0.06, 0.8, x, 0.76, z + s * 2.05, 0, 0, 0, false); for (let i = 0; i < 11; i++) { const px = x - 3.2 + i * 0.64; if (s < 0 && i === 5) continue; if (s > 0) islePlant(px, z + s * 2.05, 0.76, 0.5 + (i % 3) * 0.08, 'purpleLeaf'); else { CYL('terracotta', 0.15, 0.11, 0.2, 12, px, 0.86, z + s * 2.05); hdBush(px, z + s * 2.05, 0.95, 0.62 + (i % 3) * 0.06); } } } B('hdCopper', 0.2, 0.2, 0.2, x + 2.9, 0.9, z + 1.62); hdPut('seed', x - L / 2 + 0.06, 1.5, z - 1.7, 0.34, 1);
 }
+/* what the lane grew, dried, rolled and kept. All of it is decoration: no colliders */
+function hdBush(x, z, y = 0, s = 0.6, key = 'leafGreen', bud = 'hdBud') {      // a plant in flower: fan leaves low down, a fat bud on every tip
+  CYL('hdGreen', 0.012, 0.02, 1.0 * s, 5, x, y + 0.5 * s, z, 0, 0, 0, false);
+  for (let t = 0; t < 4; t++) for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + t * 0.7 + x, r = (0.42 - t * 0.08) * s, ex = x + Math.cos(a) * r, ez = z + Math.sin(a) * r, y0 = y + (0.25 + t * 0.2) * s, y1 = y0 + 0.2 * s; beam(key, x, y0, z, ex, y1, ez, 0.12 * s, 0.008, false); for (const e of [-0.5, 0.5]) beam(key, x + Math.cos(a) * r * 0.45, y0 + 0.09 * s, z + Math.sin(a) * r * 0.45, x + Math.cos(a + e) * r * 0.95, y1 - 0.02, z + Math.sin(a + e) * r * 0.95, 0.07 * s, 0.006, false); if (t < 3 && k % 2 === 0) batchAdd(bud, new THREE.ConeGeometry(0.045 * s, 0.17 * s, 6), mat4(ex, y1 + 0.06 * s, ez), false); }
+  batchAdd(bud, new THREE.ConeGeometry(0.075 * s, 0.4 * s, 7), mat4(x, y + 1.12 * s, z), false);
+}
+function hdJar(x, z, y = 0, k = 0, s = 1) {      // a jar of buds. k: 0 green, 1 empty with a little left, 2 purple
+  CYL('hdBottle', 0.055 * s, 0.055 * s, 0.13 * s, 14, x, y + 0.066 * s, z, 0, 0, 0, false); CYL('steel', 0.05 * s, 0.05 * s, 0.022 * s, 14, x, y + 0.14 * s, z, 0, 0, 0, false);
+  for (let i = 0; i < (k === 1 ? 2 : 9); i++) { const a = i * 2.4, r = (i % 3) * 0.013 * s; batchAdd(k === 2 ? 'purpleLeaf' : 'hdBud', new THREE.DodecahedronGeometry(0.023 * s), mat4(x + Math.cos(a) * r * 1.5, y + (0.022 + (i / 3 | 0) * 0.036) * s, z + Math.sin(a) * r, a, i, 0, 1, 1.25, 1), false); }
+}
+function hdBong(x, z, y = 0, key = 'hdTeal') { batchAdd('hdBottle', new THREE.CylinderGeometry(0.028, 0.085, 0.12, 18), mat4(x, y + 0.062, z), false); CYL('hdWater', 0.05, 0.08, 0.05, 16, x, y + 0.028, z, 0, 0, 0, false); CYL('hdBottle', 0.027, 0.027, 0.26, 14, x, y + 0.25, z, 0, 0, 0, false); for (const h of [0.14, 0.37]) CYL(key, 0.031, 0.031, 0.02, 14, x, y + h, z, 0, 0, 0, false); beam('hdBottle', x + 0.02, y + 0.05, z, x + 0.12, y + 0.17, z, 0.016, 0.016, false); CYL(key, 0.026, 0.012, 0.04, 10, x + 0.125, y + 0.185, z, 0, 0, 0, false); }
+function hdTray(x, z, y = 0, q = 0) {      // a rolling tray: papers, a grinder, one rolled, one half done
+  const p = P2(x, z, y, q); p.b('wood', 0.34, 0.012, 0.22, 0, 0.008, 0, false); for (const s of [-1, 1]) { p.b('wood', 0.34, 0.03, 0.012, 0, 0.016, s * 0.106, false); p.b('wood', 0.012, 0.03, 0.22, s * 0.166, 0.016, 0, false); }
+  p.b('hdMilk', 0.075, 0.012, 0.03, -0.1, 0.022, 0.06, false); p.b('hdDoorG', 0.077, 0.006, 0.032, -0.1, 0.03, 0.06, false); p.cyl('hdSteel', 0.028, 0.028, 0.034, 16, 0.1, 0.032, -0.04, false); p.lie('hdMilk', 0.005, 0.085, 8, 0, 0.022, 0.0, false); p.b('hdMilk', 0.08, 0.002, 0.034, -0.08, 0.017, -0.05, false); for (let i = 0; i < 7; i++) { const [bx, bz] = p.at(-0.1 + (i % 4) * 0.014, -0.055 + (i % 3) * 0.01); batchAdd('hdBud', new THREE.DodecahedronGeometry(0.009), mat4(bx, y + 0.024, bz, i, i, 0), false); }
+}
+function hdDry(x0, z0, x1, z1, y, n = 9, key = 'hdBud') {      // branches hung upside down to dry: a bare stalk, fat buds, a few leaves gone limp
+  beam('hdMilk', x0, y, z0, x1, y, z1, 0.008, 0.008, false); for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n, x = x0 + (x1 - x0) * u, z = z0 + (z1 - z0) * u, L = 0.3 + (i * 7 % 4) * 0.03, sw = ((i * 5) % 3 - 1) * 0.02; beam('wood', x, y + 0.03, z, x + sw, y - L, z, 0.01, 0.01, false); beam('wood', x, y + 0.03, z, x + 0.035, y - 0.03, z, 0.008, 0.008, false);
+    for (let k = 0; k < 7; k++) { const a = k * 2.4 + i, f = k / 6, r = k === 6 ? 0 : 0.034, s = 0.022 + (k % 3) * 0.004; batchAdd(key, new THREE.DodecahedronGeometry(s), mat4(x + sw * f + Math.cos(a) * r, y - 0.09 - f * (L - 0.09), z + Math.sin(a) * r, a, k, 0, 1, 1.7, 1), false); }
+    for (let k = 0; k < 4; k++) { const a = k * 1.9 + i, yy = y - 0.1 - k * 0.055; beam('hdGreen', x, yy, z, x + Math.cos(a) * 0.07, yy - 0.07, z + Math.sin(a) * 0.07, 0.016, 0.004, false); } }
+}
+function hdTent(x, z, q) {      // a small grow tent, its flap rolled up
+  const p = P2(x, z, 0, q); for (const s of [-1, 1]) p.b('hdBlack', 0.02, 1.5, 0.7, s * 0.55, 0.78, 0); p.b('hdBlack', 1.1, 1.5, 0.02, 0, 0.78, -0.35); p.b('hdBlack', 1.12, 0.02, 0.7, 0, 1.53, 0); p.b('hdFoil', 1.06, 1.46, 0.01, 0, 0.78, -0.335, false); p.lie('hdBlack', 0.05, 1.1, 10, 0, 1.46, 0.36, false); p.b('hdGrow', 0.8, 0.04, 0.3, 0, 1.38, 0, false); p.b('soil', 0.95, 0.12, 0.5, 0, 0.1, 0); for (const u of [-0.32, 0, 0.32]) { const [bx, bz] = p.at(u, 0); hdBush(bx, bz, 0.15, 0.62); } p.col(1.12, 1.5, 0.7);
+}
+function hdCushion(x, z, y, a) { batchAdd('hdPink', new THREE.SphereGeometry(0.24, 16, 8), mat4(x, y + 0.06, z, 0, a, 0, 1, 0.32, 1), false); batchAdd('hdGreen', new THREE.TorusGeometry(0.14, 0.014, 6, 20), mat4(x, y + 0.13, z, Math.PI / 2, 0, 0), false); batchAdd('hdDoorY', new THREE.TorusGeometry(0.08, 0.014, 6, 18), mat4(x, y + 0.138, z, Math.PI / 2, 0, 0), false); }
 /* upholstery and tables that look sat in */
 function hdSofa(x, z, y = 0, q = 0, col = 'hdNight', w = 2.0) {
   const p = P2(x, z, y, q), n = w > 1.3 ? 2 : 1, cw = (w - 0.44) / n, pil = (k, a, b, h, d, u, v, f, rx = 0) => { const [X, Z] = p.at(u, f); const g = new THREE.SphereGeometry(0.5, 14, 10), pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const r = c => Math.sign(c) * Math.pow(Math.abs(c) * 2, 0.45) / 2; pa.setXYZ(i, r(pa.getX(i)), r(pa.getY(i)), r(pa.getZ(i))); } g.computeVertexNormals(); batchAdd(k, g, mat4(X, y + v, Z, 0, p.a, 0).multiply(mat4(0, 0, 0, rx, 0, 0, a, h, d))); void b; };
@@ -8615,9 +8639,10 @@ function hdHome1() {
   // bedroom: the sheets
   hdBedM(H, -4.9, 9.6, F, 'R', 'hdCurt1', { made: false, feet: true }); hdDresserM(H, -1.2, 11.5, F, 'F'); H.T(wardrobe, -0.42, 8.4, F, 'L'); H.T(sideLamp, -5.9, 8.2, F, 'R'); H.lay('feet', -3.2, 8.2, F + 0.03, 0.42, 'B'); H.lay('feet', -3.1, 7.1, F + 0.03, 0.42, 'B'); H.pic('formA', -6.38, 7.2, F + 1.5, 0.36, 'R'); hdCeil(H, -3, 9, F + 2.75, 'signal');
   // wash room, and a cupboard with a light on in it
-  H.K(5.5, 7.4, 1.6, 0.08, 2.4, 'hdWpPlain', { y: F, walk: false }); H.K(4.7, 8.55, 0.08, 0.7, 2.4, 'hdWpPlain', { y: F, walk: false }); H.K(5.5, 8.9, 1.6, 0.08, 2.4, 'hdWpPlain', { y: F, walk: false }); H.B('growLamp', 1.1, 0.04, 0.3, 5.6, F + 2.2, 8.15); H.B('soil', 1.4, 0.1, 0.8, 5.65, F + 0.3, 8.2); H.B('wood', 1.44, 0.28, 0.84, 5.65, F + 0.14, 8.2); for (let i = 0; i < 6; i++) { const [x, z] = H.P(5.2 + (i % 3) * 0.44, 8.0 + (i > 2 ? 0.42 : 0)); islePlant(x, z, F + 0.34, 0.62, i % 2 ? 'leafGreen' : 'purpleLeaf'); } hdTub(H, 1, 10.4, F, 'R'); hdLoo(H, 0.5, 8, F, 'R'); H.K(5.9, 10.6, 0.7, 0.66, 0.88, 'hdMilk', { y: F, walk: false }); H.C('glassDark', 0.2, 0.2, 0.02, 18, 5.54, F + 0.45, 10.6); H.T(rugRolls, 6, 11.5, F, 'L');
+  H.K(5.5, 7.4, 1.6, 0.08, 2.4, 'hdWpPlain', { y: F, walk: false }); H.K(4.7, 8.55, 0.08, 0.7, 2.4, 'hdWpPlain', { y: F, walk: false }); H.K(5.5, 8.9, 1.6, 0.08, 2.4, 'hdWpPlain', { y: F, walk: false }); H.B('hdGrow', 1.1, 0.04, 0.3, 5.6, F + 2.2, 8.15); H.B('soil', 1.4, 0.1, 0.8, 5.65, F + 0.3, 8.2); H.B('wood', 1.44, 0.28, 0.84, 5.65, F + 0.14, 8.2); for (let i = 0; i < 6; i++) { const [x, z] = H.P(5.2 + (i % 3) * 0.44, 8.0 + (i > 2 ? 0.42 : 0)); islePlant(x, z, F + 0.34, 0.62, i % 2 ? 'leafGreen' : 'purpleLeaf'); } hdTub(H, 1, 10.4, F, 'R'); hdLoo(H, 0.5, 8, F, 'R'); H.K(5.9, 10.6, 0.7, 0.66, 0.88, 'hdMilk', { y: F, walk: false }); H.C('glassDark', 0.2, 0.2, 0.02, 18, 5.54, F + 0.45, 10.6); H.T(rugRolls, 6, 11.5, F, 'L');
   H.T(hdFloorLamp, -6.0, 4.5, F, 'F'); H.T(hdPapers, -4.5, 3.9, F + 0.44, 'F', 4); H.T(hdPapers, -5.2, 2.5, F, 'F', 9); hdShelf(H, -5.2, 6.12, F + 1.45, 'F', 3, 1.2); H.T(hdUmb, -0.1, 0.45, F, 'F'); H.T(hdWireless, 4.95, 0.42, F + 0.91, 'B'); hdTelephone(H, 1.62, 1.6, F + 1.45, 'R', true); hdShelf(H, -0.08, 10.2, F + 1.6, 'L', 11, 0.9); hdMirror(H, 0.08, 9.4, F + 1.6, 'R'); H.T(hdBasket, 5.2, 11.4, F, 'F'); H.T(hdPapers, -5.9, 8.2, F + 0.6, 'F', 2); H.T(crate, -5.6, 11.5, F, 'F');
   H.lamp(-2.8, 3, F + 2.4, 0xffc27a, 1.0, 9); H.lamp(4, 3.2, F + 2.4, 0xffd8a0, 0.8, 8); H.lamp(5.4, 8.2, F + 1.7, 0xc060ff, 0.9, 6); H.lamp(-1, -1.2, 2.3, 0xffb060, 0.9, 9); H.ball('hdWarm', 0.1, -0.2, 2.2, -0.12);
+  H.T(hdTray, -4.0, 4.0, F + 0.44, 'F'); H.T(hdBong, -3.85, 3.75, F + 0.44, 'hdDoorR'); for (let i = 0; i < 6; i++) H.T(hdJar, 2.0 + i * 0.13, 0.4, F + 0.91, 'B'); { const [x0, z0] = H.P(-6.2, 11.6), [x1, z1] = H.P(-2.2, 11.6); hdDry(x0, z0, x1, z1, F + 2.35, 12); }
 }
 /* ---------- No. 2: the Pruitts */
 function hdHome2() {
@@ -8633,6 +8658,7 @@ function hdHome2() {
   hdBedM(H, -4.6, 3, U, 'R', 'hdPink', { made: false, feet: true }); hdDresserM(H, -1.2, 0.5, U, 'B'); H.T(wardrobe, -0.85, 4.6, U, 'L'); H.T(sideLamp, -5.8, 4.5, U, 'R'); hdBedM(H, 0.7, 1.6, U, 'B', 'hdDoorB', { w: 0.95, made: false }); hdBedM(H, 3.7, 1.6, U, 'B', 'hdDoorR', { w: 0.95, made: false, feet: true }); H.T(bookshelf, 4.3, 5.4, U, 'L'); H.lay('kidE', 2.2, 4.6, U + 0.03, 0.5); H.T(workbench, -4.8, 11.3, U, 'F'); H.T(clothesRack, -1.1, 10.4, U, 'L'); hdTub(H, 4.8, 11.4, U, 'F'); hdLoo(H, 0.3, 11.3, U, 'F'); H.K(2.0, 11.5, 0.9, 0.5, 0.82, 'hdDoorW', { y: U, walk: false }); H.pic('famA', -2.2, 6.95, U + 1.6, 0.42, 'B'); hdCeil(H, 1, 7.7, U + 2.6); hdCeil(H, -3.4, 3, U + 2.6, 'signal');
   H.T(hdFloorLamp, 4.4, 6.8, F, 'F'); H.T(hdPapers, 1.2, 5.4, F, 'F', 6); H.T(hdUmb, 3.7, 0.4, F, 'F'); hdShelf(H, -0.48, 3.4, F + 1.55, 'R', 5, 1.3); hdTelephone(H, -0.72, 4.4, F + 1.45, 'L', false); H.T(hdWireless, -3.2, 0.42, F + 0.91, 'B'); hdShelf(H, 0.28, 10.6, F + 1.5, 'L', 17, 1.0); H.T(crateStack, 5.6, 11.4, F, 'F'); hdMirror(H, 2.0, 11.86, U + 1.55, 'F'); H.T(hdBasket, 1.1, 11.5, U, 'F'); hdShelf(H, 1.6, 6.78, U + 1.5, 'F', 7, 1.1); hdShelf(H, -0.52, 2.6, U + 1.5, 'L', 13, 0.9); H.T(hdPapers, -5.6, 2.0, U, 'F', 4);
   H.lamp(2, 3, F + 2.4, 0xffd090, 0.9, 9); H.lamp(-3, 3.4, F + 2.4, 0xfff0d0, 0.8, 8); H.lamp(1, 7.7, U + 2.2, 0xffd8a0, 0.7, 9); H.lamp(2.6, -1.1, 2.3, 0xffb060, 0.9, 9); H.ball('hdWarm', 0.1, 3.5, 2.2, -0.12); H.lamp(-2, 9.6, F + 2.3, 0xffd0a0, 0.6, 8);
+  H.T(hdTray, -2.75, 5.15, F + 0.78, 'F'); H.T(hdBong, 5.5, 9.0, F + 0.76, 'hdDoorB'); for (let i = 0; i < 3; i++) H.T(hdJar, -3.35 + i * 0.13, 0.36, F + 0.91, 'B', i === 1 ? 2 : 0); { const [x0, z0] = H.P(-6.1, 11.5), [x1, z1] = H.P(-3.2, 11.5); hdDry(x0, z0, x1, z1, U + 2.35, 9); }
 }
 /* ---------- No. 3: Wren's house. The plan is mirrored */
 function hdHome3() {
@@ -8648,12 +8674,11 @@ function hdHome3() {
   hdBedM(H, -4.6, 3, U, 'R', 'hdCurt3', { made: false, feet: true }); hdDresserM(H, -1.1, 0.5, U, 'B'); H.T(wardrobe, -0.85, 4.8, U, 'L'); for (const d of [1.7, 4.4]) { H.T(sideLamp, -5.9, d, U, 'R'); H.C('hdBottle', 0.032, 0.028, 0.11, 9, -5.72, U + 0.61, d + 0.1); }
   // Wren's room: a bed that is made, a chair by the window, a tally under the sill, drawings, the rabbit's empty chair, fairy lights
   hdBedM(H, 0.75, 5.2, U, 'F', 'hdDoorY', { w: 0.95 }); H.T(bookshelf, 4.3, 5.2, U, 'L'); { const [x, z] = H.P(2.3, 1.1), p = P2(x, z, U, H.fq('F')); p.b('hdPink', 0.42, 0.04, 0.4, 0, 0.44, 0); p.b('hdPink', 0.42, 0.45, 0.04, 0, 0.7, -0.19); for (const [u, v] of [[-0.18, -0.17], [0.18, -0.17], [-0.18, 0.17], [0.18, 0.17]]) p.b('hdPink', 0.04, 0.44, 0.04, u, 0.22, v, false); p.col(0.42, 0.5, 0.42); } H.pic('tally', 2.3, 0.2, U + 0.55, 0.9, 'B'); H.pic('kidA', 0.6, 0.2, U + 1.55, 0.5, 'B'); H.pic('kidC', -0.28, 2.3, U + 1.5, 0.42, 'R'); H.pic('kidD', -0.28, 3.1, U + 1.35, 0.4, 'R'); H.pic('kidE', 4.63, 2.6, U + 1.5, 0.5, 'L'); hdRugR(H, 2.4, 3.4, U, 1.05, 'hdPink'); H.K(4.25, 1.2, 0.6, 1.1, 0.5, 'hdPink', { y: U, walk: false }); H.B('hdMint', 0.5, 0.42, 0.42, 4.3, U + 0.72, 1.1); H.B('hdRoof3', 0.56, 0.05, 0.5, 4.3, U + 0.96, 1.1); for (let i = 0; i < 22; i++) { const [x, z] = H.P(-0.2 + i * 0.225, 0.22 + (i % 2) * 0.02); batchAdd(['hdWarm', 'hdFire'][i % 2], new THREE.SphereGeometry(0.022, 6, 5), mat4(x, U + 2.4 - Math.sin(i / 21 * Math.PI * 3) ** 2 * 0.16, z), false); }
-  // spare room, bathroom
-  H.T(crateStack, -5.4, 11.2, U, 'F'); H.T(crateStack, -1.2, 11.2, U, 'F'); hdBike2(H, -3.4, 11.3, U); hdTub(H, 4.6, 11.4, U, 'F'); hdLoo(H, 0.3, 11.3, U, 'F'); H.K(2.2, 11.5, 0.9, 0.5, 0.82, 'hdDoorW', { y: U, walk: false }); hdCeil(H, 1, 7.7, U + 2.6); H.pic('famB', -4, 6.95, U + 1.6, 0.42, 'B');
+  // Nan's room: a bed, a chair with a cushion like the one on the green, reading glasses, jars where other people keep perfume
+  hdBedM(H, -4.9, 10.7, U, 'F', 'hdCurt1', { w: 0.95 }); H.K(-1.5, 11.5, 1.1, 0.46, 0.85, 'wood', { y: U, walk: false }); for (let r = 0; r < 3; r++) H.B('hdOak', 1.0, 0.23, 0.015, -1.5, U + 0.18 + r * 0.26, 11.262, false); for (let i = 0; i < 4; i++) H.T(hdJar, -1.95 + i * 0.13, 11.6, U + 0.86, 'F'); H.T(hdArm, -3.1, 11.2, U, 'F', 'hdGreen'); { const [x, z] = H.P(-3.1, 11.05); hdCushion(x, z, U + 0.46, 0); } H.T(sideLamp, -3.95, 11.5, U, 'F'); hdRugR(H, -3.1, 9.8, U, 0.85, 'hdGreen'); H.lay('strain', -3.6, 10.2, U + 0.03, 0.3, 'F'); H.T(hdBasket, -0.6, 10.6, U, 'F'); { const [x0, z0] = H.P(-5.9, 9.2), [x1, z1] = H.P(-1.0, 9.2); hdDry(x0, z0, x1, z1, U + 2.35, 13); } hdTub(H, 4.6, 11.4, U, 'F'); hdLoo(H, 0.3, 11.3, U, 'F'); H.K(2.2, 11.5, 0.9, 0.5, 0.82, 'hdDoorW', { y: U, walk: false }); hdCeil(H, 1, 7.7, U + 2.6); H.pic('famB', -4, 6.95, U + 1.6, 0.42, 'B');
   H.T(hdFloorLamp, 4.4, 6.8, F, 'F'); H.T(hdPapers, 0.9, 4.0, F, 'F', 3); H.T(hdUmb, 3.7, 0.4, F, 'F'); hdShelf(H, -0.48, 2.8, F + 1.6, 'R', 19, 1.2); hdTelephone(H, -0.72, 4.2, F + 1.45, 'L', true); hdShelf(H, -4.2, 7.12, F + 1.6, 'F', 23, 1.1); H.T(hdBasket, -3.6, 11.4, F, 'F'); H.T(hdWireless, -2.9, 0.42, F + 0.91, 'B'); hdShelf(H, 1.6, 6.78, U + 1.45, 'F', 9, 1.4); hdMirror(H, 2.2, 11.86, U + 1.55, 'F'); H.T(hdBasket, 5.9, 9.2, U, 'F', false); hdShelf(H, -3, 0.2, U + 1.9, 'B', 4, 0.8);
   H.lamp(2, 3.4, F + 2.4, 0xffcf98, 0.9, 9); H.lamp(-3.6, 3.4, F + 2.4, 0xfff0d8, 0.8, 8); H.lamp(2.4, 1.6, U + 1.9, 0xffb878, 0.8, 7); H.lamp(1, 7.7, U + 2.2, 0xffd8a0, 0.6, 8); H.lamp(2.6, -0.9, 2.3, 0xffb060, 0.9, 9); H.ball('hdWarm', 0.1, 3.5, 2.2, -0.12);
 }
-const hdBike2 = (H, a, d, y) => { const [x, z] = H.P(a, d); const was = BUILD_YOFF; BUILD_YOFF += y; try { hdBike(x, z, H.fq('F'), 'hdTeal'); } finally { BUILD_YOFF = was; } };
 /* ---------- No. 4: the beekeeper. Bungalow, mirrored */
 function hdHome4() {
   const H = hdHouse(4), F = HD_F; hdShell(H, { out: 'hdSide4', roof: 'hdRoof1', cu: 'hdCurt3', ridge: 'd', rise: 2.6, wp: { live: 'hdWpDamask', kit: 'hdWpTile', back: 'hdWpRose', side: 'hdWpStripe' }, f: [hdW(-4.4), hdO(-1), hdZ(4)], b: [hdW(-3.6), hdO(3)], l: [hdZ(3), hdW(9)], r: [hdW(3), hdZ(8.6)] });
@@ -8666,6 +8691,7 @@ function hdHome4() {
   hdBedM(H, -4.7, 9.7, F, 'R', 'hdCurt4', { made: false, feet: true }); hdDresserM(H, -1.2, 11.5, F, 'F'); H.T(sideLamp, -5.9, 8.4, F, 'R'); H.T(wardrobe, -0.42, 8.6, F, 'L'); H.T(workbench, 5.7, 9.6, F, 'L'); hdHiveIn(H, 1.2, 11.2, F); { const [x, z] = H.P(0.6, 7.6), p = P2(x, z, F, H.fq('R')); p.b('hdMilk', 0.46, 0.7, 0.26, 0, 1.15, 0); for (const s of [-1, 1]) { p.b('hdMilk', 0.17, 0.8, 0.2, s * 0.12, 0.4, 0); p.b('hdMilk', 0.13, 0.66, 0.15, s * 0.32, 1.12, 0); } p.cyl('hdCream', 0.32, 0.34, 0.03, 18, 0, 1.68, 0); p.cyl('hdCream', 0.14, 0.16, 0.12, 14, 0, 1.75, 0); p.cyl('hdBlack', 0.15, 0.15, 0.2, 12, 0, 1.56, 0, false); p.col(0.5, 1.8, 0.35); } H.T(goodsShelf, 5.4, 11.5, F, 'F');
   H.T(hdFloorLamp, -2.0, 5.85, F, 'F'); H.T(hdPapers, -4.5, 3.8, F + 0.44, 'F', 3); H.T(hdUmb, 0.3, 0.4, F, 'F'); hdTelephone(H, 1.62, 1.4, F + 1.45, 'R', false); hdShelf(H, 2.8, 6.12, F + 1.55, 'F', 21, 1.2); H.T(hdBasket, -5.7, 11.4, F, 'F'); hdShelf(H, -0.08, 10.4, F + 1.55, 'L', 2, 0.9); hdMirror(H, -3.4, 6.3, F + 1.55, 'B'); H.T(hdWireless, 5.7, 9.0, F + 0.92, 'L'); H.T(hdPlant, -1.4, 5.8, F, 'F'); H.T(crateStack, 3.6, 11.4, F, 'F');
   H.lamp(-2.6, 3, F + 2.4, 0xffc88a, 0.9, 9); H.lamp(4, 3, F + 2.4, 0xffe0b0, 0.8, 8); H.lamp(3, 9, F + 2.4, 0xffd8a0, 0.6, 8); H.lamp(-1, -1, 2.3, 0xffb060, 0.9, 9); H.ball('hdWarm', 0.1, -0.1, 2.2, -0.12); hdCeil(H, 3, 9, F + 2.75);
+  H.T(hdTray, -4.05, 3.95, F + 0.44, 'F'); for (let i = 0; i < 4; i++) H.T(hdJar, 4.75 + i * 0.13, 0.36, F + 0.91, 'B');
 }
 const hdHiveIn = (H, a, d, y) => { for (let i = 0; i < 3; i++) H.B(['hdMilk', 'hdMint', 'hdCream'][i], 0.5, 0.26, 0.5, a, y + 0.14 + i * 0.27, d, true); };
 /* ---------- No. 5: the music teacher */
@@ -8678,8 +8704,9 @@ function hdHome5() {
   hdSink(H, -3.4, 0.5, F, 'B', 'hdDoorP'); hdStove(H, -1.0, 1.8, F, 'L'); hdPan(H, -1.1, 1.95, F + 0.9, false); hdFridge(H, -1.0, 3.0, F, 'L', [['stepnote', 0, 1.5, 0.3]]); H.T(hdTable, -4.0, 4.6, F, 'R'); H.T(hdPlant, -6, 6.7, F, 'F'); hdCeil(H, -3.4, 3.4, U - 0.25);
   for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) { const [x, z] = H.P(-5.2 + i * 1.3, 9.2 + r * 1.2), p = P2(x, z, F, H.fq('F')); p.b('hdDoorK', 0.4, 0.04, 0.38, 0, 0.45, 0); p.b('hdDoorK', 0.4, 0.42, 0.03, 0, 0.72, -0.18); for (const [u, v] of [[-0.17, -0.16], [0.17, -0.16], [-0.17, 0.16], [0.17, 0.16]]) p.b('steel', 0.025, 0.44, 0.025, u, 0.22, v, false); p.col(0.4, 0.5, 0.4); } H.T(hdSofa, 3.4, 8.0, F, 'B', 'hdDoorP'); H.T(bookshelf, 6.1, 11, F, 'L'); H.T(hdPlant, 0.9, 11.4, F, 'F');
   hdBedM(H, -4.6, 3, U, 'R', 'hdDoorP', { made: false, feet: true }); hdDresserM(H, -1.2, 0.5, U, 'B'); H.T(wardrobe, -0.85, 5, U, 'L'); H.T(sideLamp, -5.9, 4.5, U, 'R'); H.T(deskPC, 2.3, 0.6, U, 'B'); H.T(bookshelf, 0.0, 3, U, 'R'); H.T(bookshelf, 4.3, 3.6, U, 'L'); H.T(hdArm, 0.6, 5.9, U, 'R', 'hdCurt4'); H.pic('milkad', 4.63, 1.6, U + 1.5, 0.5, 'L'); H.T(crateStack, -4.8, 11.2, U, 'F'); H.T(clothesRack, -1.2, 10.6, U, 'L'); hdTub(H, 4.6, 11.4, U, 'F'); hdLoo(H, 0.3, 11.3, U, 'F'); hdCeil(H, 1, 7.7, U + 2.6); H.T(satDish, 6.0, 7.7, U + 6, 'R');
-  H.T(hdFloorLamp, 0.4, 5.6, F, 'F'); H.T(hdPapers, 2.9, 3.0, F, 'F', 5); H.T(hdPapers, 2.6, 3.4, F, 'R', 7); H.T(hdUmb, 3.7, 0.4, F, 'F'); hdTelephone(H, -0.72, 4.2, F + 1.45, 'L', false); hdShelf(H, -3, 7.12, F + 1.6, 'F', 25, 1.2); H.T(hdWireless, -2.7, 0.42, F + 0.91, 'B'); hdShelf(H, 0.28, 9.0, F + 1.5, 'L', 6, 0.9); hdMirror(H, 2.2, 11.86, U + 1.55, 'F'); H.T(hdBasket, 1.4, 11.5, U, 'F'); hdShelf(H, -0.52, 2.8, U + 1.5, 'L', 15, 1.0); H.T(hdPapers, 1.7, 1.5, U, 'F', 8);
+  H.T(hdFloorLamp, 0.4, 5.6, F, 'F'); H.T(hdPapers, 2.9, 3.0, F, 'F', 5); H.T(hdPapers, 2.6, 3.4, F, 'R', 7); H.T(hdUmb, 3.7, 0.4, F, 'F'); hdTelephone(H, -0.72, 4.2, F + 1.45, 'L', false); hdShelf(H, -5.0, 7.12, F + 1.6, 'F', 25, 1.2); H.T(hdWireless, -2.7, 0.42, F + 0.91, 'B'); hdShelf(H, 0.28, 9.0, F + 1.5, 'L', 6, 0.9); hdMirror(H, 2.2, 11.86, U + 1.55, 'F'); H.T(hdBasket, 1.4, 11.5, U, 'F'); hdShelf(H, -0.52, 2.8, U + 1.5, 'L', 15, 1.0); H.T(hdPapers, 1.7, 1.5, U, 'F', 8);
   H.lamp(2, 2.8, F + 2.4, 0xffc890, 1.0, 9); H.lamp(-3.4, 3.4, F + 2.4, 0xfff0d8, 0.7, 8); H.lamp(1, 7.7, U + 2.2, 0xffd8a0, 0.6, 8); H.lamp(2.6, -1.1, 2.3, 0xffb060, 0.9, 9); H.ball('hdWarm', 0.1, 3.5, 2.2, -0.12); H.lamp(-3, 9.8, F + 2.3, 0xffd8b0, 0.5, 8);
+  H.T(hdTray, -4.2, 4.4, F + 0.78, 'R'); for (let i = 0; i < 4; i++) H.T(hdJar, -4.3 + i * 0.13, 0.36, F + 0.91, 'B', i % 2 ? 2 : 0);
 }
 /* ---------- No. 6: the show home. Price tags, empty book spines, wax fruit. The bookcase in the back room is not only a bookcase (hoodprops.js moves it) */
 function hdHome6() {
@@ -8687,7 +8714,7 @@ function hdHome6() {
   hdPorch(H, -0.4, 5.6, 1.9, 'hdTrim', 'hdRoof2', 2.6); H.floor(-0.6, 6.4, 0.1, 7.15, F, 'hdOak'); H.floor(-5.05, -0.65, 0.1, 7.15, F, 'hdLino'); H.floor(-6.4, -5.05, 0.1, 1.5, F, 'hdLino'); H.floor(-6.4, 0.4, 7.25, 11.9, F, 'hdOak'); H.floor(0.4, 6.4, 7.25, 11.9, F, 'hdCarp');
   const tag = (a, d, y, f, id = 'price') => H.pic(id, a, d, y, 0.13, f, 0.02);
   // living room: a television made of cardboard, the family that came with the frames
-  { const [x, z] = H.P(0.9, 6.8), p = P2(x, z, F, H.fq('F')); p.b('hdMilk', 1.7, 0.45, 0.45, 0, 0.23, 0); p.b('hdCork', 1.2, 0.76, 0.03, 0, 0.87, 0); const [sx, sz] = p.at(0, 0.02); hdPut('tvfake', sx, F + 0.88, sz, 1.1, H.fq('F')); p.b('hdCork', 0.03, 0.5, 0.3, 0.3, 0.7, -0.15, false); p.col(1.7, 0.5, 0.45); } H.T(hdSofa, 1.6, 3.4, F, 'B', 'hdMilk'); tag(1.1, 3.0, F + 0.7, 'F'); H.T(hdArm, 4.0, 5.2, F, 'L', 'hdMilk'); H.T(coffeeTable, 1.6, 4.9, F, 'F'); H.C('hdMint', 0.14, 0.08, 0.08, 16, 1.6, F + 0.48, 4.9); for (let i = 0; i < 4; i++) H.ball(['hdGnomeR', 'paintYellow', 'hdGreen', 'paintOrange'][i], 0.055, 1.54 + (i % 2) * 0.1, F + 0.54, 4.86 + (i >> 1) * 0.09); for (let i = 0; i < 5; i++) H.pic('stock', 2.0 + i * 0.62, 7.1, F + 1.5 + (i % 2) * 0.28, 0.42, 'F'); H.T(hdPlant, -0.2, 0.6, F, 'F'); tag(-0.2, 0.32, F + 0.3, 'F'); hdCeil(H, 2, 3, U - 0.25, 'hdCold');
+  { const [x, z] = H.P(0.9, 6.8), p = P2(x, z, F, H.fq('F')); p.b('hdMilk', 1.7, 0.45, 0.45, 0, 0.23, 0); p.b('hdCork', 1.2, 0.76, 0.03, 0, 0.87, 0); const [sx, sz] = p.at(0, 0.02); hdPut('tvfake', sx, F + 0.88, sz, 1.1, H.fq('F')); p.b('hdCork', 0.03, 0.5, 0.3, 0.3, 0.7, -0.15, false); p.col(1.7, 0.5, 0.45); } H.T(hdSofa, 1.6, 3.4, F, 'B', 'hdMilk'); tag(1.1, 3.0, F + 0.7, 'F'); H.T(hdArm, 4.0, 5.2, F, 'L', 'hdMilk'); H.T(coffeeTable, 1.6, 4.9, F, 'F'); H.C('hdMint', 0.14, 0.08, 0.08, 16, 1.6, F + 0.48, 4.9); for (let i = 0; i < 4; i++) H.ball(['hdGnomeR', 'paintYellow', 'hdGreen', 'paintOrange'][i], 0.055, 1.54 + (i % 2) * 0.1, F + 0.54, 4.86 + (i >> 1) * 0.09); for (let i = 0; i < 5; i++) H.pic('stock', 2.0 + i * 0.62, 7.1, F + 1.5 + (i % 2) * 0.28, 0.42, 'F'); { const [x, z] = H.P(-0.2, 0.6); CYL('hdMilk', 0.2, 0.15, 0.34, 14, x, F + 0.18, z); hdBush(x, z, F + 0.34, 0.85, 'hdTurf', 'hdMint'); PZ(x, F, z, 0.36, 1, 0.36, { walk: false }); } tag(-0.2, 0.32, F + 0.3, 'F'); hdCeil(H, 2, 3, U - 0.25, 'hdCold');
   // kitchen: taps that go nowhere, a fridge that was never plugged in
   hdSink(H, -2.7, 0.5, F, 'B', 'hdMilk', 1.9); tag(-3.1, 0.86, F + 0.6, 'B'); hdStove(H, -1.0, 1.9, F, 'L', 'hdMilk'); tag(-1.32, 1.9, F + 0.72, 'L'); hdFridge(H, -1.0, 3.0, F, 'L', [], 'hdMilk'); tag(-1.36, 3, F + 1.4, 'L'); H.T(hdTable, -3.0, 5.2, F, 'F'); for (const [u, v] of [[-0.35, -0.2], [0.35, -0.2], [-0.35, 0.2], [0.35, 0.2]]) { H.C('hdMilk', 0.11, 0.08, 0.02, 14, -3 + u, F + 0.78, 5.2 + v); H.B('hdDoorY', 0.1, 0.03, 0.07, -3 + u, F + 0.8, 5.2 + v); } hdCeil(H, -3, 3.4, U - 0.25, 'hdCold');
   // back rooms: the bookcase wall, a nursery with nobody expected
@@ -8710,6 +8737,7 @@ function hdHome7() {
   for (let i = 0; i < 3; i++) hdBedM(H, -5.2 + i * 1.75, 1.6, U, 'B', 'hdMilk', { w: 0.85 }); for (let i = 0; i < 2; i++) hdBedM(H, 0.6 + i * 2.6, 1.6, U, 'B', 'hdMilk', { w: 0.85 }); for (let i = 0; i < 2; i++) hdBedM(H, -5.2 + i * 3.4, 10.7, U, 'F', 'hdMilk', { w: 0.85 }); hdTub(H, 4.6, 11.4, U, 'F'); hdLoo(H, 0.3, 11.3, U, 'F'); for (let i = 0; i < 7; i++) { H.B('hdMilk', 0.3, 0.05, 0.22, -5.4 + i * 0.36, U + 0.03, 6.6); } hdCeil(H, 1, 7.7, U + 2.6, 'signal');
   hdTelephone(H, -0.72, 4.6, F + 1.45, 'L', false); H.T(hdUmb, 3.7, 0.4, F, 'F'); H.T(crateStack, 3.2, 11.4, F, 'F'); hdMirror(H, 2.2, 11.86, U + 1.55, 'F'); H.T(hdBasket, 1.4, 11.5, U, 'F', false); H.T(hdPapers, -3.2, 11.3, F + 0.78, 'F', 6);
   H.lamp(2, 3, F + 2.4, 0xffd8a8, 0.8, 9); H.lamp(-3, 3.4, F + 2.4, 0xeaf4ff, 0.9, 8); H.lamp(1, 7.7, U + 2.2, 0xffd8a8, 0.5, 8); H.lamp(0, 9.8, F + 2.2, 0xb070ff, 0.7, 8); H.lamp(2.6, -1.2, 2.3, 0xffb060, 0.8, 9); H.ball('hdWarm', 0.1, 3.5, 2.2, -0.12);
+  for (let i = 0; i < 9; i++) { const [x, z] = H.P(-4.94 + i * 0.145, 7.14), p = P2(x, z, F, H.fq('F')); p.cyl('hdCopper', 0.008, 0.008, 0.05, 6, 0, 1.36, 0.03, false); if (i !== 3) { p.b(['hdDoorR', 'hdTeal', 'hdDoorY', 'hdDoorG', 'hdDoorP', 'hdNight', 'hdCurt1', 'hdPink', 'hdDoorK'][i], 0.12, 0.19, 0.022, 0, 1.24, 0.03, false); p.b('hdCream', 0.115, 0.18, 0.012, 0.004, 1.24, 0.03, false); } }
 }
 const hdBottleAt = (H, a, d, y, k) => { const [x, z] = H.P(a, d); hdBottle(x, z, y, k); };
 
@@ -8721,11 +8749,12 @@ function hdUnder() {
   for (let z = -10; z < 37; z += 4.6) { for (const s of [-1, 1]) { B('brick', 0.22, 2.9, 0.5, s * 1.6, 1.45, z); beam('brick', s * 1.6, 2.2, z, s * 0.8, 2.86, z, 0.5, 0.2, false); } } pipeRun(-1.5, -11, -1.5, 36.6, 2.5, 0.1); pipeRun(1.52, 0, 1.52, 29, 2.35, 0.07, 'hdCopper'); for (const z of [36.8]) for (let i = 0; i < 9; i++) CYL('steel', 0.04, 0.04, 2.9, 6, -1.4 + i * 0.35, 1.45, z);
   for (const z of [30.5, 12, -4]) { lampLight(0, 2.4, z, 0xffb060, 0.7, 10); B('hdWarm', 0.12, 0.1, 0.22, 1.5, 2.5, z, 0, 0, 0, false); B('dark', 0.02, 0.16, 0.26, 1.58, 2.5, z, 0, 0, 0, false); } lampLight(0, 2.5, -20, 0xa8c0ff, 0.6, 9); wallLadder(0, -23.86, 0, 0, 2.9); for (const [x, z] of [[-2.8, -13], [2.8, -22.8]]) barrelAt(x, z); hdPut('arrowk', -1.68, 1.5, 16, 0.5, 1); hdPut('arrowk', -1.68, 1.4, 10.8, 0.5, 1); hdFlat('feet', 0.9, -14.5, 0.05, 0.5); hdFlat('feet', 0.9, -9, 0.05, 0.5);
   // behind No. 3's wall: a den with a rug, a biscuit tin and a night light. Somebody small lived here for a while
-  rug(-15.6, 7.8, 0, 3, 3.2, 'hdPink'); B('hdNight', 1.6, 0.12, 0.9, -16.4, 0.1, 9.6, 0, 0.1); B('hdPj', 1.4, 0.1, 0.8, -16.3, 0.2, 9.6, 0, -0.1); B('hdMilk', 0.5, 0.14, 0.3, -17.2, 0.24, 9.6); crate(-14, 6, 0.6, 0, 0.5); CYL('hdGnomeR', 0.13, 0.13, 0.1, 14, -14, 0.55, 6); hdFlat('mat', -14.8, 7.2, 0.035, 0.42, 0.4); for (const [id, z, y] of [['kidB', 6.2, 1.4], ['kidA', 7.4, 1.5], ['kidC', 8.6, 1.45], ['kidE', 9.7, 1.35]]) hdPut(id, -17.98, y, z, 0.55, 1); hdPut('tally', -15.4, 1.3, 5.22, 1.1, 0); for (let i = 0; i < 26; i++) batchAdd('hdWarm', new THREE.SphereGeometry(0.024, 6, 5), mat4(-17.9 + i * 0.19, 2.55 - Math.sin(i / 25 * Math.PI * 3) ** 2 * 0.2, 10.55), false); lampLight(-15.6, 1.9, 8, 0xffb070, 0.9, 7); for (let i = 0; i < 6; i++) B('wood', 0.1, 2.9, 0.1, -2.6 - i * 2, 1.45, 6.86, 0, 0, 0, false);
+  rug(-15.6, 7.8, 0, 3, 3.2, 'hdPink'); B('hdNight', 1.6, 0.12, 0.9, -16.4, 0.1, 9.6, 0, 0.1); B('hdPj', 1.4, 0.1, 0.8, -16.3, 0.2, 9.6, 0, -0.1); B('hdMilk', 0.5, 0.14, 0.3, -17.2, 0.24, 9.6); crate(-14, 6, 0.6, 0, 0.5); hdFlat('mat', -14.8, 7.2, 0.035, 0.42, 0.4); for (const [id, z, y] of [['kidB', 6.2, 1.4], ['kidA', 7.4, 1.5], ['kidC', 8.6, 1.45], ['kidE', 9.7, 1.35]]) hdPut(id, -17.98, y, z, 0.55, 1); hdPut('tally', -15.4, 1.3, 5.22, 1.1, 0); for (let i = 0; i < 26; i++) batchAdd('hdWarm', new THREE.SphereGeometry(0.024, 6, 5), mat4(-17.9 + i * 0.19, 2.55 - Math.sin(i / 25 * Math.PI * 3) ** 2 * 0.2, 10.55), false); lampLight(-15.6, 1.9, 8, 0xffb070, 0.9, 7); for (let i = 0; i < 6; i++) B('wood', 0.1, 2.9, 0.1, -2.6 - i * 2, 1.45, 6.86, 0, 0, 0, false);
   // No. 2's cellar: a boiler, the train set
   f(U.cellar2, 'concrete'); const c = U.cellar2; for (const z of [c[2] + 0.03, c[3] - 0.03]) batchAdd('hdDrain', scaledBox(c[1] - c[0], 3, 0.06, 2), mat4((c[0] + c[1]) / 2, 1.5, z), false); { const p = P2(24.6, 26.4, 0, 3); p.cyl('steel', 0.5, 0.5, 1.7, 16, 0, 1.0, 0); p.cyl('steel', 0.12, 0.12, 1.1, 10, 0, 2.35, 0); p.b('hdFire', 0.3, 0.2, 0.02, 0, 0.55, 0.5, false); p.b('hdBlack', 0.4, 0.3, 0.02, 0, 0.55, 0.49, false); p.col(1.1, 1.9, 1.1); } PZ(21, 0, 33.6, 3.2, 0.9, 2.2, { walk: false }); B('wood', 3.2, 0.06, 2.2, 21, 0.86, 33.6); B('hdTurf', 3.1, 0.02, 2.1, 21, 0.9, 33.6, 0, 0, 0, false); for (const [a, b] of [[-1.5, -1], [1.5, -1], [-1.5, 1], [1.5, 1]]) B('wood', 0.09, 0.85, 0.09, 21 + a, 0.42, 33.6 + b); batchAdd('hdBlack', new THREE.TorusGeometry(0.8, 0.02, 5, 40), mat4(21, 0.93, 33.6, Math.PI / 2, 0, 0, 1.5, 1, 0.5), false);
   { const hs = [[-1.1, 0.55], [1.1, 0.55], [-1.1, 0], [1.1, 0], [-1.1, -0.6], [1.1, -0.6], [0, -0.85]]; hs.forEach(([a, b], i) => { B('hdSide' + (i + 1), 0.24, 0.16, 0.2, 21 + a, 0.99, 33.6 + b, 0, 0, 0, false); batchAdd('hdRoof1', new THREE.ConeGeometry(0.2, 0.12, 4), mat4(21 + a, 1.13, 33.6 + b, 0, Math.PI / 4, 0), false); }); for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; CYL('hdMilk', 0.012, 0.016, 0.05, 6, 21 + Math.cos(a) * 0.24, 0.94, 33.35 + Math.sin(a) * 0.2, 0, 0, 0, false); } }   // the lane in miniature. Eleven figures on the green
   workbench(18.2, 36.9, 0, 2); toolChest(24.9, 29.4, 0, 3); goodsShelf(21.3, 36.95, 0, 2); goodsShelf(23.3, 36.95, 0, 2); elecBox(25.5, 35.6, 0, 3); for (const x of [17.6, 21.4]) { ceilLight(x, 2.88, 31, 1.2); } lampLight(19.5, 2.5, 31, 0xffe8c0, 0.9, 11);
+  for (const z of [30.2, 31]) hdDry(17.8, z, 20.6, z, 2.55, 10); for (let i = 0; i < 9; i++) hdJar(20.6 + (i % 5) * 0.2, 36.8, 0.98 + (i / 5 | 0) * 0.42, i % 4 === 3 ? 2 : 0, 1.2);
   // under No. 6: the room with the screens
   f(U.watch, 'hdCarpB'); const w = U.watch; for (const z of [w[2] + 0.03, w[3] - 0.03]) batchAdd('hdWpGrey', scaledBox(w[1] - w[0], 3, 0.06, 2.4), mat4((w[0] + w[1]) / 2, 1.5, z), false); batchAdd('hdWpGrey', scaledBox(0.06, 3, w[3] - w[2], 2.4), mat4(w[1] - 0.03, 1.5, (w[2] + w[3]) / 2), false);
   { PZ(25.2, 0, -14.6, 0.9, 0.78, 6, { walk: false }); B('hdDoorK', 0.9, 0.05, 6, 25.2, 0.76, -14.6); for (const z of [-17.4, -14.6, -11.8]) B('hdDoorK', 0.7, 0.74, 0.06, 25.2, 0.37, z); hdPut('map', 20.6, 1.6, w[2] + 0.07, 1.5, 0); hdPut('chart', 22.6, 1.6, w[2] + 0.07, 1.4, 0); officeChair(23.9, -14.6, 0, 1); CYL('hdCream', 0.04, 0.035, 0.09, 10, 25, 0.83, -13.1, 0, 0, 0, false); for (let i = 0; i < 9; i++) CYL('hdCream', 0.04, 0.035, 0.09, 10, 24.95 + (i % 3) * 0.12, 0.83 + (i / 3 | 0) * 0.09, -17.3, 0, 0, 0, false); hdFlat('kidF', 25, -15.9, 0.79, 0.01); B('hdDoorK', 0.8, 0.4, 1.9, 18.6, 0.2, -20.7); B('hdNight', 0.78, 0.1, 1.5, 18.6, 0.44, -20.5); fileCab(16, -13, 0, 1); fileCab(16, -13.7, 0, 1); fileCab(16, -14.4, 0, 1); }
@@ -8734,7 +8763,7 @@ function hdUnder() {
   const d = U.dairy; f(d, 'hdDairy'); for (const z of [d[2] + 0.03]) batchAdd('hdDairy', scaledBox(d[1] - d[0], 2.88, 0.06, 1.6), mat4(0, 1.44, z), false); for (const s of [-1, 1]) { batchAdd('hdDairy', scaledBox(0.06, 2.88, d[3] - d[2], 1.6), mat4(s * (d[1] - 0.03), 1.44, (d[2] + d[3]) / 2), false); batchAdd('hdDairy', scaledBox(d[1] - 1.5, 2.88, 0.06, 1.6), mat4(s * (d[1] + 1.5) / 2, 1.44, d[3] - 0.03), false); B('hdTeal', 0.02, 0.12, d[3] - d[2], s * (d[1] - 0.07), 1.2, (d[2] + d[3]) / 2, 0, 0, 0, false); }
   for (const [x, z] of [[-5, -32.6], [5, -32.6], [5, -40.4]]) { blk(x, z, 0.5, 0.5, 2.9, 'hdDairy', { walk: false, tile: 1.6 }); } for (const [x, z, k] of [[9.8, -30, 0], [9.8, -33.2, 1], [9.8, -36.4, 0], [9.8, -39.6, 1]]) { CYL('hdSteel', 1.1, 1.1, 1.9, 24, x, 1.35, z); batchAdd('hdSteel', new THREE.SphereGeometry(1.1, 22, 8, 0, TAU, 0, Math.PI / 2), mat4(x, 2.3, z, 0, 0, 0, 1, 0.3, 1)); for (const y of [0.7, 2.0]) CYL('hdCopper', 1.12, 1.12, 0.05, 24, x, y, z, 0, 0, 0, false); for (const a of [0.8, 2.4, 4, 5.5]) CYL('steel', 0.05, 0.05, 0.5, 6, x + Math.cos(a) * 0.8, 0.22, z + Math.sin(a) * 0.8, 0, 0, 0, false); CYL(k ? 'mnsPurple' : 'hdCold', 0.13, 0.13, 0.03, 14, x - 1.1, 1.5, z, 0, 0, Math.PI / 2, false); PZ(x, 0, z, 2, 2.6, 2, { walk: false }); rayAdd(new THREE.CylinderGeometry(1.1, 1.1, 2.6, 12), mat4(x, 1.3, z)); pipeRun(x, z, x, z - 2, 2.7, 0.06, 'hdCopper'); }
   { const z0 = -42, z1 = -30, x = -1.2; PZ(x, 0, (z0 + z1) / 2, 0.8, 0.95, z1 - z0, { walk: false }); B('hdSteel', 0.8, 0.12, z1 - z0, x, 0.86, (z0 + z1) / 2); B('rubber', 0.5, 0.02, z1 - z0, x, 0.93, (z0 + z1) / 2, 0, 0, 0, false); for (let z = z0 + 0.5; z < z1; z += 2.2) for (const s of [-1, 1]) B('hdSteel', 0.07, 0.8, 0.07, x + s * 0.33, 0.4, z); for (let i = 0; i < 34; i++) hdBottle(x + (i % 2) * 0.13 - 0.06, z0 + 0.3 + i * 0.34, 0.94, i < 12 ? 0 : i < 22 ? 1 : 2); B('hdSteel', 1.1, 0.9, 1.0, x, 1.7, -38.2); for (let i = 0; i < 4; i++) CYL('steel', 0.02, 0.03, 0.24, 6, x - 0.06 + (i % 2) * 0.13, 1.18, -38.5 + (i >> 1) * 0.4, 0, 0, 0, false); B('hdSteel', 0.1, 1.3, 0.1, x - 0.5, 1.4, -38.2); B('hdSteel', 0.1, 1.3, 0.1, x + 0.5, 1.4, -38.2); }
-  for (let i = 0; i < 5; i++) for (let k = 0; k < 2 + (i * 3) % 3; k++) hdMilkCrate(-11.3, -28 - i * 0.8, k * 0.26, 1, i % 2 ? [2, 2, 2, 2, 2, 2] : [1, 1, 1, 1, 1, 1], k === 0); PZ(-11.3, 0, -29.7, 0.6, 1, 4); { const p = P2(-9.6, -44.6, 0, 0); p.b('hdDoorW', 1.7, 0.8, 0.7, 0, 0.4, 0); p.col(1.7, 0.85, 0.7); for (let i = 0; i < 7; i++) p.cyl('hdBottle', 0.05, 0.05, 0.16, 10, -0.66 + i * 0.22, 0.9, 0, false); for (let i = 0; i < 7; i++) p.cyl(i === 2 ? 'hdMilk' : 'mnsDim', 0.042, 0.042, 0.06 + (i * 5 % 4) * 0.02, 10, -0.66 + i * 0.22, 0.87, 0, false); } hdPut('milkad', -3, 1.5, d[2] + 0.07, 0.8, 0); for (const x of [-7, 0.8, 6]) for (const z of [-30, -37]) { B('hdCold', 1.5, 0.05, 0.12, x, 2.84, z, 0, 0, 0, false); } lampLight(-6, 2.4, -36, 0xd8e8ff, 0.9, 12); lampLight(5, 2.4, -34, 0xd8e8ff, 0.8, 12); lampLight(9, 1.4, -34.5, 0x9a50ff, 0.7, 8);
+  for (let i = 0; i < 5; i++) for (let k = 0; k < 2 + (i * 3) % 3; k++) hdMilkCrate(-11.3, -28 - i * 0.8, k * 0.26, 1, i % 2 ? [2, 2, 2, 2, 2, 2] : [1, 1, 1, 1, 1, 1], k === 0); PZ(-11.3, 0, -29.7, 0.6, 1, 4); { const p = P2(-9.6, -44.6, 0, 0); p.b('hdDoorW', 1.7, 0.8, 0.7, 0, 0.4, 0); p.col(1.7, 0.85, 0.7); for (let i = 0; i < 7; i++) p.cyl('hdBottle', 0.05, 0.05, 0.16, 10, -0.66 + i * 0.22, 0.9, 0, false); for (let i = 0; i < 7; i++) p.cyl(i === 2 ? 'hdMilk' : 'mnsDim', 0.042, 0.042, 0.06 + (i * 5 % 4) * 0.02, 10, -0.66 + i * 0.22, 0.87, 0, false); } hdPut('milkad', -3, 1.5, d[2] + 0.07, 0.8, 0); hdDry(-10.8, -40.6, -10.8, -34.2, 2.5, 18, 'purpleLeaf'); hdDry(-10.2, -40.6, -10.2, -34.2, 2.5, 18, 'purpleLeaf'); for (const x of [-7, 0.8, 6]) for (const z of [-30, -37]) { B('hdCold', 1.5, 0.05, 0.12, x, 2.84, z, 0, 0, 0, false); } lampLight(-6, 2.4, -36, 0xd8e8ff, 0.9, 12); lampLight(5, 2.4, -34, 0xd8e8ff, 0.8, 12); lampLight(9, 1.4, -34.5, 0x9a50ff, 0.7, 8);
 }
 function buildLullaby() {
   hdMats(); HD.hoop = HD.tramp = HD.swing = null;
@@ -11806,16 +11835,14 @@ function statsTab(d) { const t = ['OVERVIEW', 'WEAPONS', 'MODES']; statTab = t[(
 /* generated by tools/mknews.py: patch history for the NEWS panel (newest first) */
 const NEWS = [
 {
-"v": "1.2.224",
-"d": "2026-12-27",
+"v": "1.2.225",
+"d": "2026-12-28",
 "n": [
-"BETA: ZOMBIES starts over. All the old zombies maps are gone and there is one new, much bigger one: LULLABY LANE, a dead-end street at twenty past four in the morning",
-"BETA: Seven houses you can walk through from top to bottom, with yards, garages, a tree house, a greenhouse, a pond garden and whatever is under the road",
-"BETA: A long new story with ten chapters. Nobody will explain it to you, so look at what is out of place. The secrets move every game",
-"BETA: A new boss, new keepsakes to find, eight doors that look like what they are, and the mystery box now deals wonder weapons from every old map",
-"BETA: New wonder weapon: THE LEAF BLOWER",
-"BETA: The story works in co-op, and you can still switch it off and just play rounds",
-"BETA: New map MUNCHIES, a two-floor fast-food place, is in the normal modes"
+"BETA: LULLABY LANE is a weed story now, from the first jar to the last joint. Every chapter is still there",
+"BETA: The street grew up: grow tents, drying lines, jars, a greenhouse of real plants and a circle of seats on the green",
+"BETA: New ways through the story: search inside the houses, take your place in the circle, look after a plant that wants something else every round, and mind the pan",
+"BETA: Two new keepsakes to find, and something to do after the ending if you stay awake",
+"BETA: Zombies can now take more maps with their own Easter eggs"
 ]
 },
 {
@@ -31305,7 +31332,7 @@ function zvTick(dt) {
   if (G.kills >= ZV.kills + 25) { ZV.kills = G.kills; zvSay('streak', 0.4); }
 }
 /* ================================================================== ZOMBIES STORY: the engine
-   One map, one story: LULLABY LANE. What happens there (texts, places, puzzles) lives in hoodstory.js and hoodquest.js;
+   Each zombies map can have one story: its words in ZMAPCFG[id].story, its puzzles in ZQUEST[id] (LULLABY LANE: hoodstory.js, hoodquest.js; the kit: zquest.js);
    this file keeps what any story needs: the flags of what has been done, scenes in the survivors' voices, the chapter
    line on screen, the intro, the reward at the end, and co-op.
    Flags only ever get added, so co-op stays simple: everyone sends the ones they set (qi), the host merges them and sends
@@ -31393,7 +31420,7 @@ function zsComplete() {
   try { sfx.streak(); } catch (e) {}
   for (const p of ZPERKS) ZP.have.add(p.id); zpApply(); zpHud(true);
   const w = WEAPONS[G.cur]; if (w && Z.up) { Z.up.add(w.def.id); zombEquip(G.cur); }
-  G.points += 5000; zsCheckChapter(); try { zstStory(); setTimeout(() => zwwGive('lullaby'), 4000); } catch (e) {}   // the map's wonder weapon is the reward
+  G.points += 5000; zsCheckChapter(); try { zstStory(); setTimeout(() => zwwGive((zqNow() || {}).reward || curMap), 4000); } catch (e) {}   // the map's wonder weapon is the reward
   setTimeout(() => zsDialog(ZS_END, () => showBanner(ZS_TEXT.cont, ZS_TEXT.contSub)), 1500);
 }
 // co-op: the host merges what everyone did; everyone else follows the host's flags, the boss's drop and the hold progress
@@ -31550,11 +31577,22 @@ function zbDone() {
 /* ================================================================== LULLABY LANE: the words
    Everything the survivors say on the neighborhood map, and the map's zombies set (doors, perks, wall guns, windows).
    The rule for this story: NOBODY EXPLAINS IT. The four only say what they see and how it makes them feel; they guess, and
-   they are often wrong. No note, sign or label says what happened here either. What really happened (for us, not for players):
-   a drinks company tested its syrup on one quiet street, in the milk, at twenty past four every morning; the milkman of the
-   last house delivered it; the ones who drank it walked to the green in their sleep and stood in a ring. No. 6 was never a
-   home: people sat under it and watched. Wren, nine, of No. 3 poured hers in the flower bed and stayed awake to count them.
-   The night the milk came purple one of the watchers took her out through the drain and up to the road. She is alive.
+   they are often wrong. No note, sign or label says what happened here either. The weed is right out in the open (it is that kind of
+   street); the plot is not. What really happened (for us, not for players):
+   Lullaby Lane was a growers' street. Every house kept a few plants of one sleepy strain, LULLABY; at twenty past four every afternoon
+   the twelve grown-ups met in a circle on the green, each on their own seat, and the milkman of No. 7 brought round green milk (warm
+   milk, honey, one bud) for the grown-ups at bedtime. Then GREENLINE bought the round and its purple syrup went into the bottles instead.
+   Now they got up asleep, at 4:20 in the morning, walked to the same circle and passed round something that was not there. No. 6 was
+   never a home: people sat under it and watched. NAN of No. 3, the best grower on the lane, poured hers in the flower bed; the gap in the
+   circle and the gap in the greenhouse row are hers. Wren, nine, her granddaughter, sat up at the window and counted them. The night the
+   milk came purple Nan took Wren out through the drain, then came back alone for the others (the footprints: two out, one back). Both are
+   alive. The children are never near the weed: not in Wren's room, not in the den, not in No. 5's classroom. Hers was always just milk.
+   WHERE IT CAME FROM: Bayview, the last bus, MUNCHIES (the placemat in the watch room), then the truck runs dry here.
+   WHERE IT GOES (threads left loose on purpose for later maps; none of them names a place):
+     - nine hooks for nine delivery books at No. 7, and this lane is only one of them ("How many streets does he do?");
+     - at dawn somebody far beyond the hedges plays the five notes back on a porch light (hoodquest.js 'hfar'), so somebody else is awake;
+     - they leave with Nan's seed line (Lullaby) and the milk float, which is electric; Nan and Wren are one street ahead of them;
+     - zmapStoryDone('lullaby') tells a later map that this story was finished; hfar is the flag for having seen the light.
    The puzzles are in hoodquest.js. */
 const hsAt = (n, a, d, y = HD_F) => { const p = hdAt(n, a, d); return { x: p.x, z: p.z, y: +(HD_Y + y).toFixed(3) }; };
 const hsWall = (n, a, d, f, y = HD_F) => Object.assign(hsAt(n, a, d, y), { q: hdFace(n, f) });
@@ -31596,78 +31634,82 @@ ZMAPCFG.lullaby = {
   story: {
     // more: the goal line changes inside a chapter (hoodquest.js picks one: hqSub)
     chapters: [
-      { name: 'TWENTY PAST FOUR', goal: 'not one light on the whole street. somebody here will have owned a generator.' },
-      { name: 'EMPTIES', goal: 'the bottles are still out.', more: ['those belong back on the float.', 'there is a book hanging in the cab.'] },
+      { name: 'TWENTY PAST FOUR', goal: 'not one light on the whole street. and all these plants are sitting in the dark.' },
+      { name: 'EMPTIES', goal: 'the doorsteps are bare. nobody here throws a good bottle away.', more: ['those belong back on the float.', 'there is a book hanging in the cab.'] },
       { name: 'READY OR NOT', goal: 'somebody is humming.' },
       { name: 'LULLABY', goal: 'the rabbit had a key sewn into it. a very small one.', more: ['it plays, and the porches answer. somebody should say good evening back.'] },
       { name: 'THE HOUSE THAT IS FOR SALE', goal: 'everything in here has a price on it. nearly everything.', more: ['somebody was comfortable down there.', 'an ordinary evening. everybody at home, all at once.'] },
-      { name: 'THE GREEN', goal: 'let them pass. stay with them.' },
+      { name: 'THE CIRCLE', goal: 'let them pass. stay with them.', more: ['something small is going round.'] },
       { name: 'PINTS', goal: 'three wheels in the dark. each one belongs to somebody upstairs.' },
       { name: 'PLEASE RING FOR ATTENTION', goal: 'there is a bell on the counter.', more: ['THE MILKMAN', 'he has dropped something.'] },
-      { name: 'WARM MILK', goal: 'somebody small kept a biscuit tin.', more: ['there is one gap in a very neat row.', 'a little water every morning. not twice in one day.', 'something sweet for it. somebody on this street would have had plenty.', 'one bottle down there was never touched.', 'the pan is out already. do not let it boil over.'] },
+      { name: 'GREEN MILK', goal: 'the cushion on the green matches a room somewhere.', more: ['there is one gap in a very neat row.', 'it will say what it wants. one thing at a time.', 'it was always made with something sweet.', 'one bottle down there never went purple.', 'low and slow. do not let it boil over.'] },
       { name: 'THE LAST ROUND', goal: 'seven doors.', more: ['it is getting light. go and see if anybody is up in the tree.'] },
       { name: 'MORNING', goal: 'stay as long as you like.' },
     ],
     scenes: [
-      [['sparks', 'I checked the switches. I checked the other switches. The whole street is off!'], ['tank', 'Garage on the corner, the big blue house. Somebody was halfway through a repair.'], ['doc', 'A generator wants petrol and a spark. It has neither. So look around.'], ['smokes', 'Nice houses, man. Everybody left the front door open. Who does that?'], ['tank', 'Nobody. Nobody does that.']],
-      [['sparks', 'There! Look at that! Every porch at once! Oh, it is pretty. Why is it so quiet?'], ['smokes', 'All these houses, and every clock in every one of them says the same thing.'], ['doc', 'Power cut. They stop together.'], ['tank', 'Doc. Some of those are wind-up.'], ['smokes', '... Anyway. Somebody left their milk bottles out. My grandma would have had a fit.']],
-      [['tank', 'Seven names on that round. Six sets of bottles.'], ['doc', 'And one house takes a small one. A child, then.'], ['sparks', 'Shh! Shh. Did you hear that?'], ['smokes', 'I did not hear anything, man, and I would like to keep it that way.'], ['sparks', 'Somebody hummed. It was a little tune. It stopped when I stopped.']],
-      [['smokes', 'Okay, that is a nursery. That is a kid\'s room, and the bed is made.'], ['doc', 'Every other bed on this street has the covers thrown back. This one has not been slept in for weeks.'], ['tank', 'There are scratches under the window. Bunches of five. Somebody sat in that chair and counted.'], ['sparks', 'Counted what?'], ['tank', 'You can see the whole street from there.']],
-      [['smokes', 'The door just... opened. Nobody touched it. I was looking right at it.'], ['sparks', 'The fruit is wax! The TV is cardboard! I love it! I hate it!'], ['doc', 'It is a show home. Nobody has ever lived here.'], ['tank', 'Then who does this umbrella belong to? It is dripping.']],
-      [['sparks', 'Um. Everybody. Front window. Do not shoot. Do NOT shoot.'], ['tank', 'They are not running. They are not even looking at us.'], ['doc', 'Bare feet. Nightclothes. Look at their eyes, they are... they are asleep.'], ['smokes', 'Where are they going, man?'], ['doc', 'I do not know. But they have been there before. They have worn a path.']],
-      [['smokes', 'Eleven of them. They just stood there. That one lady was smiling.'], ['tank', 'Then the lid moved. You all saw that. It moved from underneath.'], ['sparks', 'There are wheels down there! With numbers on! I am good at wheels!'], ['doc', 'I keep thinking about that gap. Eleven people, and they left a space for one more.']],
-      [['doc', 'White tiles. Drains in the floor. I have worked in places like this.'], ['tank', 'It is cold. The street has been dead for days and somebody is still keeping it cold.'], ['smokes', 'There is a bell. There is a little sign that says please. I am not ringing it. Somebody else ring it.'], ['sparks', 'Which of us is the least superstitious?'], ['tank', '... Give me room.']],
-      [['tank', 'He never said a word. Not one. He was still trying to hand me a bottle.'], ['smokes', 'His keys have a little cow on them, man.'], ['doc', 'Sit down a minute. All of you. Drink some water. Not the milk.'], ['sparks', 'There was a tin. In the little den, behind the wall. I looked inside. It is not biscuits.'], ['smokes', 'Let me see. Oh. Oh, that kid knew what she was doing.']],
-      [['smokes', 'Smell that. Honey, and a little green, and... that is it. That is just what my grandma made.'], ['doc', 'Seven bottles. While it is warm.'], ['tank', 'We are doing his round?'], ['doc', 'We are doing it properly.'], ['sparks', 'It is nearly light! Go, go, go! Mind the step at number three!']],
+      [['sparks', 'I checked the switches. I checked the other switches. The whole street is off!'], ['smokes', 'Man, there are plants in EVERY window. Look at them. Poor things. In the dark.'], ['tank', 'Garage on the corner, the big blue house. Somebody was halfway through a repair.'], ['doc', 'A generator wants petrol and a spark. It has neither. So look around.'], ['smokes', 'I am doing this for the plants. I want that written down.']],
+      [['sparks', 'There! Every porch at once! And the grow lamps! The whole lane just went purple! Oh, it is pretty.'], ['smokes', 'I have found it. This is where I retire. Seven houses and every one of them is a grower.'], ['doc', 'Then why has nobody come out to say hello?'], ['tank', 'Every clock says twenty past four. Some of those are wind-up.'], ['smokes', 'That is just good manners, man. ... Hey. The milk bottles. There are rings on the step and no bottles.']],
+      [['tank', 'Seven names on that round. Six sets of bottles.'], ['smokes', 'Milk to the door, at bedtime, on a street like this? That was not just milk, man. My grandma had that every evening. One bud and some honey. She slept like a stone.'], ['doc', 'And one house takes a small one, separate. For a child. That one was just milk.'], ['sparks', 'Shh! Shh. Somebody hummed. It was a little tune. It stopped when I stopped.']],
+      [['smokes', 'Okay, that is a kid\'s room, and the bed is made.'], ['doc', 'Every other bed on this street has the covers thrown back. This one has not been slept in for weeks.'], ['tank', 'There are scratches under the window. Bunches of five. Somebody sat in that chair and counted.'], ['sparks', 'Counted what?'], ['tank', 'You can see the whole street from there. You can see the green.']],
+      [['smokes', 'The door just... opened. Nobody touched it. I was looking right at it.'], ['sparks', 'The fruit is wax! The TV is cardboard! The pot plant is PLASTIC! It has four leaves!'], ['smokes', 'Four. On this street. Somebody should have noticed that.'], ['doc', 'It is a show home. Nobody has ever lived here.'], ['tank', 'Then who does this umbrella belong to? It is dripping.']],
+      [['sparks', 'Um. Everybody. Front window. Do not shoot. Do NOT shoot.'], ['tank', 'They are not running. They are not even looking at us.'], ['doc', 'Bare feet. Nightclothes. They are... they are asleep.'], ['smokes', 'Where are they going, man?'], ['doc', 'I do not know. But they have been there before. They have worn a path. They have brought cushions.']],
+      [['smokes', 'That was a rotation. They were asleep, and they still kept the rotation. Nobody hogged it. Nobody!'], ['tank', 'Then the lid moved. You all saw that. It moved from underneath.'], ['sparks', 'There are wheels down there! With numbers on! I am good at wheels!'], ['doc', 'Twelve seats. Eleven people. And the one with the cushion is empty.']],
+      [['doc', 'White tiles. Drains in the floor. I have worked in places like this.'], ['smokes', 'Those are buds on that line. Purple all the way through. I have never said this in my life, man, but do not touch the weed.'], ['tank', 'The street has been dead for days and somebody is still keeping this place cold.'], ['smokes', 'There is a bell. There is a little sign that says please. I am not ringing it.'], ['tank', '... Give me room.']],
+      [['tank', 'He never said a word. He was still trying to hand me a bottle.'], ['smokes', 'His keys have a little cow on them, man.'], ['doc', 'Sit down a minute. All of you. Drink some water. Not the milk.'], ['sparks', 'If the milk used to be nice, could we not just... make it nice again? The way it was?'], ['smokes', 'My grandma\'s way. One bud, honey, clean milk. But not a bud off that line. We would want somebody\'s own.'], ['tank', 'There is a cushion out there nobody sat on. Start with whoever that belongs to.']],
+      [['smokes', 'Smell that. Honey, and a little green. That is it. That is my grandma\'s kitchen, right there.'], ['doc', 'Seven bottles. While it is warm. Leave the small one plain.'], ['tank', 'We are doing his round?'], ['doc', 'We are doing it properly.'], ['sparks', 'It is nearly light! Go, go, go! Mind the step at number three!']],
       [],
     ],
     tapes: [
       { at: hsAt(3, 2.3, 0.75, HD_U), title: 'A WINDOW SILL', lines: [['tank', 'Fives. All the way along. The last bunch only has four in it.']] },
       { at: hsAt(1, -5.8, 7.2), title: 'A FORM ON THE BEDROOM WALL', lines: [['doc', 'How did you sleep. Tick a box. There is a stack of these and every one is ticked very well.'], ['doc', 'The sheets are black with mud.']] },
-      { at: hsAt(2, -1.5, 3), title: 'A NOTE FOR THE STEP', lines: [['smokes', 'One less today, please. Aw. Somebody went on holiday.'], ['tank', 'Their suitcases are upstairs, Smokes. Still on top of the wardrobe.']] },
+      { at: hsAt(2, -1.5, 3), title: 'A NOTE FOR THE STEP', lines: [['smokes', 'One less today, please. Aw. Somebody went on a tolerance break.'], ['tank', 'Their suitcases are upstairs, Smokes. Still on top of the wardrobe.']] },
       { at: hsAt(3, -1.3, 4.2), title: 'A TELEPHONE OFF THE HOOK', lines: [['sparks', 'Hello? Hello! ... It is not dead. It is not a tone, either. It just sounds like a room.']] },
-      { at: hsAt(4, 0.9, 1.2), title: 'ELEVEN CLOCKS', lines: [['smokes', 'Man had eleven clocks and an alarm on every one of them.'], ['doc', 'You only do that when you are frightened of sleeping through something.']] },
+      { at: hsAt(4, 0.9, 1.2), title: 'ELEVEN CLOCKS', lines: [['smokes', 'Man had eleven clocks and an alarm on every one of them.'], ['doc', 'You only do that when you are frightened of sleeping through something.'], ['smokes', 'Or if you really, really care about twenty past four.']] },
       { at: hsAt(4, 1.3, 7.6), title: 'A BEE SUIT', lines: [['sparks', 'AAH! ... It is a suit. It is just standing there. Who leaves a suit standing up like that!']] },
       { at: hsAt(5, 1.6, 2.6), title: 'SHEET MUSIC', lines: [['doc', 'It is a lullaby. She has copied it out nine times. Every copy stops at the same bar.']] },
       { at: hsAt(5, -3.9, 9.8), title: 'SIX SMALL CHAIRS', lines: [['tank', 'Six chairs for the little ones, all in rows. Six coats still in the hall.']] },
-      { at: hsAt(1, -0.6, 2.1), title: 'BRIDGE NIGHT', lines: [['smokes', 'Bridge night. Numbers one, two, four and five. Seven never comes.'], ['sparks', 'Nobody wrote down six!'], ['smokes', 'Nobody ever met six.']] },
-      { at: { x: 21, z: 31.6, y: 0 }, title: 'A MODEL RAILWAY', lines: [['sparks', 'It is the street! It is this street! He made all the houses! He did the little people and everything!'], ['tank', 'Why are they all standing on the green?'], ['sparks', '... It is just a train set. Can it just be a train set?']] },
-      { at: { x: -30.6, z: 14.2, y: HD_Y }, title: 'A SANDPIT', lines: [['tank', 'Bucket. Spade. Sand is dry on top and there is something poured out underneath. It has gone hard.']] },
+      { at: hsAt(1, -0.6, 2.1), title: 'TWENTY PAST', lines: [['smokes', 'On the green, bring a cushion. One, two, three, four, five. And seven brings the milk! That is a club, man. That is the best club I ever heard of.'], ['sparks', 'Nobody wrote down six!'], ['smokes', 'Nobody ever met six.']] },
+      { at: { x: 21, z: 31.6, y: 0 }, title: 'A MODEL RAILWAY', lines: [['sparks', 'It is the street! It is this street! He made all the houses! He did the tiny plants and everything!'], ['tank', 'Why are they all standing on the green?'], ['sparks', '... It is just a train set. Can it just be a train set?']] },
+      { at: { x: -30.6, z: 14.2, y: HD_Y }, title: 'A SANDPIT', lines: [['tank', 'Bucket. Spade. Sand is dry on top and there is something poured out underneath. It has gone hard. It has gone purple.']] },
       { at: { x: -20, z: -27.2, y: HD_Y }, title: 'A SMALL STONE', lines: [['smokes', 'It is for a cat. The cat got the leftovers, I guess.'], ['doc', 'Cats do love milk.']] },
       { at: { x: 23.6, z: -20.6, y: 0 }, title: 'SEVEN LINES', lines: [['doc', 'Seven lines on a chart. Six of them drop off together, every night, like somebody turned a dial.'], ['doc', 'The third one never does.']] },
       { at: hsAt(7, 4.4, 6.5), title: 'A CAP ON A HOOK', lines: [['tank', 'Four white coats, all pressed. One chair. No pictures, but there were.'], ['smokes', 'Seven beds upstairs, man. All made. All the same. He lived alone.']] },
       { at: { x: -14.6, z: 7.4, y: 0 }, title: 'A PAPER PLACEMAT', lines: [['smokes', 'I know this place. We have been to this place. With the shakes.'], ['tank', 'Everybody has been to that place.']] },
-      { at: { x: -1.1, z: -14.4, y: 0 }, title: 'FOOTPRINTS', lines: [['tank', 'Two sets going this way. One big. One very small.'], ['doc', 'And coming back?'], ['tank', 'Just the one.']] },
+      { at: { x: -1.1, z: -14.4, y: 0 }, title: 'FOOTPRINTS', lines: [['tank', 'Two sets going this way. One in sensible shoes. One very small.'], ['doc', 'And coming back?'], ['tank', 'Just the sensible shoes.']] },
+      { at: hsAt(3, -3.4, 10.4, HD_U), title: 'READING GLASSES', lines: [['smokes', 'Look at those jars. Labelled, dated, cured. Whoever slept here was the best grower on this lane and I would like to shake their hand.'], ['doc', 'The chair has no cushion.'], ['sparks', 'It has that one.'], ['doc', 'It had two.']] },
+      { at: hsAt(7, -4.4, 6.4), title: 'NINE HOOKS', lines: [['tank', 'Eight books, all different colours. One hook with nothing on it.'], ['sparks', 'That one is ours! It is out in the cab!'], ['smokes', 'Then what are the other eight for? ... How many streets does he do, man?']] },
     ],
     intro: [
       ['tank', 'That is it. That is the last of the petrol. End of the road.'],
       ['smokes', 'Literally, man. There is a sign.'],
       ['doc', 'It is a street. Seven houses. Somebody may be home.'],
+      ['smokes', 'Hold on. Hold on. Does anybody else smell that? That is not hedges.'],
       ['sparks', 'It is so nice here! Look, they have a milk cart! A real one!'],
       ['tank', 'Its lights are still on. How long do those batteries last?'],
       ['doc', 'Not as long as this. Stay close.'],
     ],
     end: [
       ['sparks', 'There is a new one. On the wall. This was not here before.'],
-      ['doc', 'Four people and a truck. That one is you, Penny. She has given you a very big gun.'],
-      ['smokes', 'She got my hair right.'],
+      ['doc', 'Four people and a truck. That one is you, Penny. You have been given a very big gun.'],
+      ['smokes', 'My hair is right.'],
       ['tank', 'The paint is wet.'],
-      ['sparks', 'Then she was here! She was just here! She saw us! Do we go after her?'],
-      ['doc', 'No. She has managed perfectly well without us. Leave the rabbit where she can find it.'],
+      ['sparks', 'Then somebody was here! They were just here! They saw us! Do we go after them?'],
+      ['doc', 'They have managed perfectly well without us. Leave the rabbit where it can be found.'],
+      ['smokes', 'I would like to meet whoever grew that plant, though. That was somebody\'s life\'s work, man.'],
       ['tank', 'Listen.'],
       ['smokes', 'I do not hear anything.'],
       ['tank', 'Birds.'],
     ],
     rounds: {
       2: [['tank', 'They came out of the houses. In slippers.'], ['smokes', 'Do not tell me that, man.']],
-      4: [['sparks', 'Is it me or does every lawn here have exactly the same grass?'], ['doc', 'Somebody mows them all.'], ['sparks', 'Who?']],
+      4: [['sparks', 'Is it me or does every lawn here have exactly the same grass?'], ['smokes', 'Front gardens, sure. Have you looked round the BACK?']],
       6: [['smokes', 'I could live here. Little porch. Little chair. Something growing out the back.'], ['tank', 'You would last a week.'], ['smokes', 'It would be a good week.']],
       8: [['doc', 'Has anybody seen a single photograph from this year?'], ['tank', 'I have not seen a calendar that got past last month.']],
-      9: [['sparks', 'The bins are out. All the bins are out. Except one house did not put its bin out.'], ['smokes', 'Maybe they had no rubbish.'], ['sparks', 'Everybody has rubbish!']],
+      9: [['sparks', 'Every garden has a compost heap. Except one house. One house has a bin with NOTHING in it.'], ['smokes', 'Maybe they had no rubbish.'], ['sparks', 'Everybody has rubbish!']],
       11: [['tank', 'When I was a kid we used to play out until the street lights came on.'], ['doc', 'And then?'], ['tank', 'Then you went home. That was the whole rule.']],
-      13: [['smokes', 'Doc, you ever sleepwalk?'], ['doc', 'Once. My mother found me in the kitchen with my coat on.'], ['smokes', 'Where were you going?'], ['doc', 'I never knew. I remember being annoyed that she stopped me.']],
+      13: [['smokes', 'Doc, you ever sleepwalk?'], ['doc', 'Once. My mother found me in the kitchen with my coat on.'], ['smokes', 'I did it once. They found me in the fridge.'], ['doc', 'That was not sleepwalking, Leroy.']],
       16: [['sparks', 'I keep counting the houses. I keep getting seven. Then I keep getting six.'], ['tank', 'Stop counting the houses.']],
-      20: [['doc', 'Round twenty. If this were a real street somebody would have complained about the noise.'], ['smokes', 'I would like to be complained at, man. I miss it.']],
+      20: [['doc', 'Round twenty. If this were a real street somebody would have complained about the noise.'], ['smokes', 'Or the smell. I would like to be complained at, man. I miss it.']],
     },
     text: {
       title: 'LULLABY LANE', place: 'A DEAD-END STREET · ZOMBIES', introSub: 'EVERY DOOR IS OPEN', introEm: 'twenty past four in the morning',
@@ -31677,18 +31719,42 @@ ZMAPCFG.lullaby = {
     },
   },
 };
+// a line each time the ember comes round to the gap
+const HS_PASS = [
+  ['smokes', 'Uh. Thank you? ... There was nothing in it, man. My fingers are warm, but there was nothing in it.'],
+  ['doc', 'They are breathing in together. All eleven of them. Keep going.'],
+  ['tank', 'The lady on my left patted my arm. She did not look at me. She just patted my arm.'],
+  ['sparks', 'I think this was the good bit of their day.'],
+];
+// the end of it all: a minute on the milk float, and a light a long way off
+const HS_SMOKE = [
+  ['smokes', 'There were four. On the dash. Rolled better than I roll. I checked them, Doc. They are green all the way through.'],
+  ['doc', 'Go on, then. One. For medical reasons.'],
+  ['sparks', 'It tastes like honey! It tastes like that kitchen!'],
+  ['tank', '...'],
+  ['smokes', 'Tank? You good?'],
+  ['tank', 'I am thinking about how a milk float runs on batteries.'],
+  ['sparks', 'And we have a generator.'],
+  ['tank', 'And we have a generator.'],
+];
+const HS_FAR = [
+  ['sparks', 'Over there. Past the hedges. Past ALL the hedges. That is somebody\'s porch.'],
+  ['tank', 'Five blinks. Then it waits. Then five blinks.'],
+  ['doc', 'I know that tune. We rang those bells.'],
+  ['smokes', 'Man... somebody is saying good evening back.'],
+];
 // what the others say when nothing has happened for a while: first a nudge, then something plainer
 const HS_NUDGE = [
-  [['sparks', 'Petrol! There is always petrol! In a shed, by a barbecue, behind the tyres...'], ['tank', 'One of us should check the sheds and garages for a can. And somebody on this street kept a spark plug in a jar, I would put money on it.']],
-  [['smokes', 'You know what bugs me? The bottles. Just sitting on the steps like that.'], ['doc', 'One set of empties on every doorstep but one. Then back to the milk float at the end of the road.']],
+  [['sparks', 'There is always petrol! In a shed, by a barbecue, behind the tyres...'], ['smokes', 'I have been going through the stash jars. For research. One of them rattled, man.']],
+  [['smokes', 'You know what bugs me? Rings on the steps, no bottles. What would I do with a spare bottle? ... Do not answer that.'], ['doc', 'Go indoors and look at what each house was keeping things in. Then the milk float, at the end of the road.']],
   [['sparks', 'It is humming again! It is coming from... it keeps moving!'], ['doc', 'Follow the humming. And look for something red, floating.']],
-  [['doc', 'That music box is still on her toy chest. Upstairs, the yellow door.'], ['tank', 'Watch which porch lights blink, in order. Then go and ring those bells, in that order.']],
-  [['tank', 'The house with the prices. Look for things that somebody actually used.'], ['doc', 'A kettle, a piano, a record, a television. If all four were going at once, it would look like everybody was at home.']],
-  [['smokes', 'They are on the green again, man. I think they want company.'], ['doc', 'Go and stand with them. Stay close until they are finished.']],
-  [['sparks', 'The wheels have house numbers on! What numbers do houses have?'], ['doc', 'It is the delivery book. Turn each wheel to what that house was owed.']],
-  [['tank', 'Somebody has to ring that bell.'], ['tank', 'He goes back to the tanks when he is hurt. The one with the light on. Empty it.']],
-  [['smokes', 'That kid grew something. If it was me, I would put it with the others, under glass.'], ['doc', 'A seed in the greenhouse. Water it from the barrel, one new round at a time. Then honey from the hives, a clean bottle from the dairy, and the stove at number seven.']],
-  [['sparks', 'Seven warm bottles, seven doorsteps! Run!'], ['doc', 'Take the bottles from the stove at number seven and get one to every house. Then the tree house.']],
+  [['doc', 'That key is far too small for a door. What else do you wind up?'], ['tank', 'The porches blink in an order. Somebody could ring the bells in the same one.']],
+  [['tank', 'The house with the prices. Somebody has been using it. People leave things.'], ['doc', 'We watched four houses having an ordinary evening. All at the same time.']],
+  [['smokes', 'They are on the green again, man. I think they want company.'], ['smokes', 'It is a circle. You know how a circle works. When it gets to you, you pass it on.']],
+  [['sparks', 'The wheels have house numbers on! And there are bottle tops on the ledge! Somebody was keeping count!'], ['doc', 'That number is in the delivery book. Every house was owed something.']],
+  [['tank', 'Somebody has to ring that bell.'], ['tank', 'He goes back to the tanks when he is hurt. One of them has a light on.']],
+  [['smokes', 'Whoever sat on that cushion grew something. You can tell. Look for a room with the same colours.'], ['smokes', 'Plants tell you what they want, man. Is it dry? Is it leaning? Is something eating it? Then honey, and milk that is actually white, and somebody\'s stove.']],
+  [['sparks', 'Seven warm bottles, seven doorsteps! Run!'], ['doc', 'They are on the table at number seven. One each. And then I would look in on the tree house.']],
   [],
 ];
 /* ================================================================== ZOMBIES EXTRAS: power-ups and wall stashes
@@ -56023,63 +56089,46 @@ function mstTick(dt) {
 }
 { const _t = tick; tick = function (dt) { const r = _t.apply(this, arguments); try { mstTick(dt); } catch (e) { if (!MST.err) { MST.err = 1; console.warn('munchstory', e); } } return r; }; }
 window.MST_GET = () => ({ MST, MNS });
-/* ================================================================== LULLABY LANE: the puzzles
-   Ten chapters, each one something ordinary a street does: get the lights on, take in the empties, hide and seek, a music
-   box, a house viewing, a walk in the night, the pint order, a bell on a counter, warm milk, one last round.
-   How it works: everything that can be used is an entry in HQ.list {id, at, r, on(), txt(), use()}. What has happened is
-   only ever a set of flags (ZS.flags); hqSync() makes the street match the flags, so a co-op friend who joins late sees the
-   same street. Things that are not kept (a bell rung, a kettle put on, a wheel turned) go to everyone as events (hqSend).
-   Every game deals the secrets again from HQ.seed: where things hide, the tune, the pint order, which wheels, which tanks. */
-const HQ = { list: [], blocks: [], seed: 0, n: -1, t: 0, tickT: 0, run: {}, valves: [], walkers: [], puddles: [], bottles: [], porch: [], knocks: 0 };
-const HQ_HOUSES = [1, 2, 3, 4, 5, 7], HQ_NOTE = { 1: 392, 2: 440, 3: 523.25, 4: 587.33, 5: 659.25, 7: 329.63, 6: 233.08 };
-const HQ_AIR = [523.25, 440, 392, 440, 523.25, 587.33, 523.25, 392, 440, 392, 329.63];                                   // the lullaby itself (ours)
-const HQ_RUN = 75, HQ_ROUND = 170, HQ_RING = { x: 0, z: -20, y: HD_Y, r: 9, secs: 50 };
-const HQ_TANKS = [-30, -33.2, -36.4, -39.6];
-const hqOn = () => curMap === 'lullaby' && M && M.mode === 'zomb' && !ZS.off;
+/* ================================================================== ZOMBIES QUESTS: the kit every zombies map's Easter egg is built from
+   zstory.js knows about flags, chapters, scenes and co-op; this file knows about things you can walk up to and use. A map brings its
+   words in ZMAPCFG[id].story (see hoodstory.js) and its puzzles in ZQUEST[id] (see hoodquest.js). To add a map:
+     1. defineMap({ id, zombiesOnly: true, ... }) and put the id in ZMAP_LIST (zmaps.js): the lobby shows a map picker by itself.
+     2. ZMAPCFG[id] = { chapter, mapLine, info, doors, walls, path, up, perks, stash, windows, story: { chapters, scenes, tapes, intro, end, rounds, text } }
+     3. ZQUEST[id] = {
+          build(R, deal, pick)   put the things in place. R = random from this game's seed (the same for everybody in co-op)
+          chapter()              which chapter it is, worked out from the flags only
+          sub() count() bar()    optional: which goal line inside the chapter, [done, of], { t, k } for the bar
+          sync(first)            optional: a flag was added, make the world match (also runs for a friend who joins late)
+          event(type, p)         optional: something not kept (hqSend('b3', p) reaches everybody); 1 to 10 letters or digits
+          tick(dt) slow() always(dt)   optional: every frame, ten times a second, every frame also with the story off
+          clear() dropKeys(x, z, y) nudges reward   optional: tidy up, the boss's drop, [first hint, plainer hint] per chapter, wonder weapon key
+        }
+   Flags are 'power', 'blood' or h + 2 to 10 letters, digits or _. A later map can ask zmapStoryDone('lullaby') whether an earlier story was finished.
+   A map without a ZQUEST entry still plays: it has no story then. test/s_zquest.js plays a two-chapter story made of nothing but this. */
+const ZQUEST = {};
+const HQ = { map: '', list: [], blocks: [], stuff: [], solid: [], seed: 0, n: -1, t: 0, tickT: 0 };           // the quest being played; a map keeps its own things in here too
+const zqNow = () => ZQUEST[curMap] || null;
+const zqCall = (k, d, ...a) => { const q = zqNow(); return q && q[k] ? q[k](...a) : d; };
+const hqChapter = () => zqCall('chapter', 0), hqSub = () => zqCall('sub', 0), hqCount = () => zqCall('count', null), hqBar = () => ZS.off ? null : zqCall('bar', null);
+const hqDropKeys = (x, z, y) => zqCall('dropKeys', null, x, z, y);
 const hqAll = (...ids) => ids.every(zsHas), hqNum = (pre, list) => list.filter(i => zsHas(pre + i)).length;
 const hqKnown = id => id === 'power' || id === 'blood' || /^h[a-z0-9_]{2,10}$/.test(id);
-const hqBell = n => hsAt(n, n === 1 || n === 4 ? -0.05 : 3.55, -0.13, HD_F + 1.2), hqStep = n => hsAt(n, n === 1 || n === 4 ? -2.0 : 1.55, -0.55, 0);
-const hqStove7 = () => hsAt(7, -1.18, 2.55, HD_F + 0.92);
 
-/* ---------- which chapter, which part of it, and how far */
-function hqChapter() {
-  return !zsHas('power') ? 0 : !zsHas('hbook') ? 1 : !zsHas('hr5') ? 2 : !zsHas('hsong') ? 3 : !zsHas('hroutine') ? 4 : !zsHas('hring') ? 5 : !zsHas('hvalve') ? 6 : !zsHas('blood') ? 7 : !zsHas('hcook') ? 8 : !zsHas('hend') ? 9 : 10;
+function hqBuild() {
+  const R = makeRng(HQ.seed = window.HQ_SEED || (zcInGame() ? strHash(curMap + ZC.gid) : (Math.random() * 1e9) | 0) + 1);
+  const deal = (a, n) => { const l = a.slice(), o = []; while (o.length < n) o.push(l.splice((R() * l.length) | 0, 1)[0]); return o; }, pick = a => a[(R() * a.length) | 0];
+  Object.assign(HQ, { map: curMap, list: [], blocks: [], stuff: [], solid: [], n: -1, t: 0, tickT: 0, lastR: 0, said: 0, sheet: null, glint: null });
+  if (!zqNow()) { ZS.off = true; return; }
+  zqNow().build(R, deal, pick); if (!ZS.off) hqKeepsakes();
 }
-const hqGen = () => { let g = 0; while (zsHas('hlf' + g)) g++; return g; };
-const hqWet = () => hqNum('hwat', [1, 2, 3]);
-function hqSub() {
-  switch (zsChapterNow()) {
-    case 1: return zsHas('hfloat') ? 2 : hqNum('hb', HQ_HOUSES) === 6 ? 1 : 0;
-    case 3: return zsHas('hwind') ? 1 : 0;
-    case 4: return zsHas('hscreen') ? 2 : hqAll('hm1', 'hm2', 'hm3', 'hm4') ? 1 : 0;
-    case 7: return HQ.keys ? 2 : zsHas('hbell') ? 1 : 0;
-    case 8: return !zsHas('hseed') ? 0 : !zsHas('hplant') ? 1 : !zsHas('hleaf') ? 2 : !zsHas('hhoney') ? 3 : !zsHas('hmilk') ? 4 : 5;
-    case 9: return zsHas('hdawn') ? 1 : 0;
-  }
-  return 0;
-}
-function hqCount() {
-  const c = zsChapterNow(), s = hqSub();
-  if (c === 0) return [hqNum('h', ['gas', 'plug']), 2];
-  if (c === 1 && !s) return [hqNum('hb', HQ_HOUSES), 6];
-  if (c === 2) return [hqNum('hr', [1, 2, 3, 4, 5]), 5];
-  if (c === 3 && s) return [HQ.prog || 0, HQ.tune.length];
-  if (c === 4 && !s) return [hqNum('hm', [1, 2, 3, 4]), 4];
-  if (c === 4 && s === 2) return [hqRunning(), 4];
-  if (c === 8 && s === 2) return [hqWet(), 3];
-  if (c === 9 && !s && HQ.left > 0) return [hqNum('hl' + hqGen() + '_', [1, 2, 3, 4, 5, 6, 7]), 7];
-  return null;
-}
-const hqRunning = () => [1, 2, 4, 5].filter(n => HQ.run[n] > 0).length;
-// the bar under the top edge: holding a spot, or the time left on the last round
-function hqBar() {
-  if (ZS.off || curMap !== 'lullaby') return null;
-  if (ZS.cook >= 0 && ZS.cook < 1) return { t: zsChapterNow() === 5 ? 'STAY WITH THEM' : HQ.stir > 15 ? 'IT IS CATCHING · STIR IT' : 'KEEP IT WARM', k: ZS.cook };
-  if (HQ.left > 0 && zsChapterNow() === 9 && !zsHas('hdawn')) return { t: 'BEFORE IT GETS LIGHT · ' + Math.ceil(HQ.left), k: HQ.left / HQ_ROUND };
-  return null;
+function hqClear() {
+  const q = ZQUEST[HQ.map]; if (q && q.clear) q.clear(); HQ.map = '';
+  for (const b of HQ.blocks) { let i = boxes.indexOf(b.box); if (i >= 0) boxes.splice(i, 1); if (b.proxy) { i = wallMeshes.indexOf(b.proxy); if (i >= 0) wallMeshes.splice(i, 1); scene.remove(b.proxy); } }
+  for (const b of HQ.solid) { const i = boxes.indexOf(b); if (i >= 0) boxes.splice(i, 1); } for (const g of HQ.stuff) scene.remove(g);
+  HQ.stuff = []; HQ.list = []; HQ.blocks = []; HQ.solid = []; HQ.glint = null; hqSheet(null);
 }
 
-/* ---------- little builders */
+/* ---------- builders */
 const hqM = (c, r = 0.6, o) => new THREE.MeshStandardMaterial(Object.assign({ color: C(c), roughness: r }, o || {}));
 const hqGlow = (c, k = 1.4) => new THREE.MeshStandardMaterial({ color: 0x080808, emissive: C(c), emissiveIntensity: k, roughness: 0.5 });
 function hqG(x, y, z, ry = 0) {
@@ -56089,16 +56138,13 @@ function hqG(x, y, z, ry = 0) {
 }
 const hqBox = (w, h, d) => new THREE.BoxGeometry(w, h, d), hqCyl = (a, b, h, n = 12) => new THREE.CylinderGeometry(a, b, h, n), hqBall = (r, n = 12) => new THREE.SphereGeometry(r, n, Math.max(6, n - 3));
 function hqCanvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (draw) draw(g, w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return { c, g, t }; }
-function hqBottle(g, x, y, z, milk = 1) {                                                            // a pint bottle: 0 empty, 1 milk
-  g.put(new THREE.LatheGeometry([[0.001, 0], [0.036, 0], [0.038, 0.02], [0.038, 0.12], [0.03, 0.155], [0.018, 0.185], [0.018, 0.215], [0.022, 0.222], [0.001, 0.222]].map(p => new THREE.Vector2(p[0], p[1])), 14), HQ.mats.glass, x, y, z);
-  if (milk) g.put(hqCyl(0.034, 0.034, 0.13, 12), 'hdMilk', x, y + 0.075, z); g.put(hqCyl(0.021, 0.021, 0.01, 10), 'steel', x, y + 0.223, z);
-}
 // something you can use. o: r (reach), on (shown and usable), txt (words, a string or a function), use, g (its model), say
 function hqAdd(id, at, o) { const it = Object.assign({ id, at, r: 1.6, on: () => true }, o); HQ.list.push(it); return it; }
 const hqTxt = it => typeof it.txt === 'function' ? it.txt() : it.txt;
 // a line from the survivor you play (or a fixed one), never on top of a scene
 function hqSay(lines) { if (!ZS.playing) zsDialog(Array.isArray(lines[0]) ? lines : [[ZL.char, lines]]); }
 const hqNoteAt = (f, p, d = 0.6, v = 0.16, type = 'triangle', ref = 14) => { try { tone(f, d, v, type, f, at(p.x, p.z, ref, p.y)); } catch (e) {} };
+function hqTake(id, t, sub) { if (!zsFlag(id)) return; try { sfx.pickup(); } catch (e) {} showBanner(t, sub || ''); zsCheckChapter(); }
 
 /* ---------- things that shut a way until the story opens it (never for sale) */
 function hqBlock(id, open, x, z, w, d, y, h, make, move) {
@@ -56111,13 +56157,132 @@ function hqUnblock(b, quiet) {
   boxGridDirty = true; buildNav(); Z.navGen = (Z.navGen || 0) + 1; if (quiet) b.k = 1;
   try { const p = b.g.position; burst(0.8, 300, 0.3, 'lowpass', at(p.x, p.z, 20, p.y)); tone(70, 0.9, 0.16, 'sawtooth', 48, at(p.x, p.z, 20, p.y)); } catch (e) {}
 }
+const hqSolid = (x, z, w, d, y, h) => { const b = mkBox(x, z, w, d, h, { y, walk: false }); boxes.push(b); HQ.solid.push(b); };
+
+/* ---------- things nobody has to find: what people left behind (the map's tapes), and the twinkle that gives small things away */
+function hqKeepsakes() {
+  ZS_TAPES.forEach((t, i) => hqAdd('see' + i, t.at, { r: 1.25, low: 1, glint: ZS.heard.has(i) ? 0 : 1, see: i, txt: `${t.title} · PRESS # TO LOOK`, on: () => !ZS.playing, use: it => { it.glint = 0; if (!ZS.heard.has(i)) { G.points += 100; ZS.heard.add(i); try { localStorage.setItem(ZS_TEXT.keyTapes, JSON.stringify([...ZS.heard])); } catch (e) {} } zsDialog(t.lines); } }));
+  const tw = hqCanvas(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 30); r.addColorStop(0, 'rgba(255,250,230,1)'); r.addColorStop(0.18, 'rgba(255,240,200,.55)'); r.addColorStop(1, 'rgba(255,230,180,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); g.strokeStyle = 'rgba(255,250,235,.9)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(32, 4); g.lineTo(32, 60); g.moveTo(8, 32); g.lineTo(56, 32); g.stroke(); });
+  HQ.glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: tw.t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); HQ.glint.scale.set(0.16, 0.16, 1); scene.add(HQ.glint); HQ.stuff.push(HQ.glint);
+}
+// a faint twinkle on the nearest thing worth a look, only from close by
+function hqGlintTick() {
+  const s = HQ.glint; if (!s) return; let best = null, bd = 5.5; for (const it of HQ.list) { if (it.glint === 0 || !it.on()) continue; const d = Math.hypot(P.x - it.at.x, P.z - it.at.z); if (d < bd && Math.abs((P.y || 0) - it.at.y) < 2.2) { bd = d; best = it; } }
+  if (!best) { s.material.opacity = 0; return; } s.position.set(best.at.x, best.at.y + (best.see !== undefined ? 0.85 : 0.28), best.at.z); s.material.opacity = Math.max(0, Math.sin(HQ.t * 2.1)) ** 6 * 0.8 * clamp((5.5 - bd) / 2, 0, 1); s.material.rotation = HQ.t * 0.4;
+}
+// a picture held up to read (the delivery book, a drawing); it goes away when you walk off or press USE
+function hqSheet(c, p) {
+  let d = $('hqSheet'); if (!c) { if (d) d.style.display = 'none'; HQ.sheet = null; return; }
+  if (!d) { d = document.createElement('div'); d.id = 'hqSheet'; ($('hud') || document.body).appendChild(d); const st = document.createElement('style'); st.textContent = '#hqSheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%) rotate(-1.2deg);pointer-events:none;box-shadow:0 18px 60px rgba(0,0,0,.75);z-index:5}#hqSheet canvas{display:block;width:min(560px,62vw);height:auto}'; document.head.appendChild(st); }
+  const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); d.innerHTML = ''; d.appendChild(k); d.style.display = ''; HQ.sheet = { x: p.x, z: p.z, t: NOW }; try { burst(0.12, 2600, 0.12, 'highpass'); } catch (e) {}
+}
+
+/* ---------- making the world match the flags, every frame, and events that are not kept */
+function hqSync() {
+  const first = HQ.n < 0; HQ.n = ZS.flags.size; HQ.lastR = Z.round; HQ.said = 0;
+  for (const b of HQ.blocks) if (!b.done && (Array.isArray(b.open) ? b.open : [b.open]).every(zsHas)) hqUnblock(b, first);
+  for (const it of HQ.list) if (it.g) it.g.visible = it.show ? !!it.show() : !!it.on();
+  zqCall('sync', 0, first); zsHud(true);
+}
+function hqTick(dt) {
+  if (!HQ.map || HQ.map !== curMap) return; HQ.t += dt;
+  for (const b of HQ.blocks) if (b.done && b.k < 1) { b.k = Math.min(1, b.k + dt / 1.6); b.move(b.g, b.k * b.k * (3 - 2 * b.k)); } else if (b.done && !b.set) { b.set = 1; b.move(b.g, 1); }
+  try { zqCall('always', 0, dt); } catch (e) {}
+  if (ZS.off) return;
+  if (HQ.n !== ZS.flags.size) hqSync();
+  if ((HQ.tickT -= dt) <= 0) { HQ.tickT = 0.1; zqCall('slow'); if (HQ.sheet && (Math.hypot(P.x - HQ.sheet.x, P.z - HQ.sheet.z) > 2.6 || NOW - HQ.sheet.t > 25)) hqSheet(null); for (const it of HQ.list) if (it.g && it.show) it.g.visible = !!it.show(); }
+  zqCall('tick', 0, dt); hqGlintTick();
+}
+function hqSend(type, p) { hqEvent(type, p || P); if (zcInGame()) zcEvent('hq' + type, p || P); }
+const hqEvent = (type, p) => { if (!ZS.off) zqCall('event', 0, type, p); };
+{ const _hqShared = zcReadShared;
+zcReadShared = function (R, host) {
+  const ev = R.pr && R.pr.ev; if (Array.isArray(ev) && R.seenEv !== undefined && R.inGame) for (const v of ev) if (Array.isArray(v) && typeof v[0] === 'string' && v[0].startsWith('hq') && (+v[4] || 0) > R.seenEv) try { hqEvent(v[0].slice(2, 12), { x: netNum(v[1], -ARENA, ARENA), y: netNum(v[2], -5, 20), z: netNum(v[3], -ARENA, ARENA) }); } catch (e) {}
+  return _hqShared.apply(this, arguments);
+}; }
+// a nudge from the others: three rounds with nothing new, then something plainer
+function hqNudge(r) {
+  if (ZS.done) return false; const s = r - (HQ.lastR || 0), N = ((zqNow() || {}).nudges || [])[zsChapterNow()] || []; let l = null;
+  if (s >= 3 && HQ.said === 0) { l = N[0]; HQ.said = 1; } else if (s >= 5 && HQ.said === 1) { l = N[1]; HQ.said = 2; } else if (s >= 8 && (s - 8) % 3 === 0) l = N[1];
+  if (l) setTimeout(() => zsDialog([l]), 3500); return !!l;
+}
+
+/* ---------- what is in reach (the zombies prompt line asks this first) */
+function hqPrompt(use) {
+  if (!HQ.map || HQ.map !== curMap || ZS.off || ZC.down || ZC.dead) return '';
+  if (HQ.sheet) { if (use) hqSheet(null); return `PRESS ${actName('use')} TO PUT IT BACK`; }
+  let best = null, bd = 99; for (const it of HQ.list) { if (!zsNear(it.at, it.r) || !it.on()) continue; const d = Math.hypot(P.x - it.at.x, P.z - it.at.z) + (it.low ? 1 : 0) + (it.id.startsWith('fake') ? 0.8 : 0); if (d < bd) { bd = d; best = it; } }
+  if (!best) return ''; const t = hqTxt(best); if (use && best.use) best.use(best); return t.replace(/#/g, actName('use'));
+}
+const HQ_GET = () => HQ;
+/* ================================================================== LULLABY LANE: the puzzles
+   Ten chapters, each one something ordinary a street does: get the lights on, take in the empties, hide and seek, a music
+   box, a house viewing, a circle in the night, the pint order, a bell on a counter, green milk, one last round.
+   How it works: everything that can be used is an entry in HQ.list {id, at, r, on(), txt(), use()}. What has happened is
+   only ever a set of flags (ZS.flags); hqSync() makes the street match the flags, so a co-op friend who joins late sees the
+   same street. Things that are not kept (a bell rung, a kettle put on, a wheel turned) go to everyone as events (hqSend).
+   Every game deals the secrets again from HQ.seed: where things hide, the tune, the pint order, which wheels, which tanks. */
+const HQ_HOUSES = [1, 2, 3, 4, 5, 7], HQ_NOTE = { 1: 392, 2: 440, 3: 523.25, 4: 587.33, 5: 659.25, 7: 329.63, 6: 233.08 };
+const HQ_AIR = [523.25, 440, 392, 440, 523.25, 587.33, 523.25, 392, 440, 392, 329.63];                                   // the lullaby itself (ours)
+const HQ_RUN = 75, HQ_ROUND = 170, HQ_RING = { x: 0, z: -20, y: HD_Y, r: 9, secs: 50 };
+const HQ_TANKS = [-30, -33.2, -36.4, -39.6];
+const hqBell = n => hsAt(n, n === 1 || n === 4 ? -0.05 : 3.55, -0.13, HD_F + 1.2), hqStep = n => hsAt(n, n === 1 || n === 4 ? -2.0 : 1.55, -0.55, 0);
+const hqStove7 = () => hsAt(7, -1.18, 2.55, HD_F + 0.92);
+
+/* ---------- which chapter, which part of it, and how far */
+function hlChapter() {
+  return !zsHas('power') ? 0 : !zsHas('hbook') ? 1 : !zsHas('hr5') ? 2 : !zsHas('hsong') ? 3 : !zsHas('hroutine') ? 4 : !zsHas('hring') ? 5 : !zsHas('hvalve') ? 6 : !zsHas('blood') ? 7 : !zsHas('hcook') ? 8 : !zsHas('hend') ? 9 : 10;
+}
+const hqGen = () => { let g = 0; while (zsHas('hlf' + g)) g++; return g; };
+const hqWet = () => hqNum('hwat', [1, 2, 3]), hqPass = () => hqNum('hpass', [1, 2, 3, 4]);
+const hqLap = () => ZS.cook < 0 ? -1 : clamp(ZS.cook * 4 - hqPass(), 0, 1);                       // how far round the ember is this time; 1 = it is waiting for you
+const hqWants = () => ZS.cook >= 0.33 && !zsHas('hin1') ? 1 : ZS.cook >= 0.66 && zsHas('hin1') && !zsHas('hin2') ? 2 : 0;      // what the pan is waiting for
+function hlSub() {
+  switch (zsChapterNow()) {
+    case 1: return zsHas('hfloat') ? 2 : hqNum('hb', HQ_HOUSES) === 6 ? 1 : 0;
+    case 3: return zsHas('hwind') ? 1 : 0;
+    case 4: return zsHas('hscreen') ? 2 : hqAll('hm1', 'hm2', 'hm3', 'hm4') ? 1 : 0;
+    case 5: return ZS.cook >= 0 ? 1 : 0;
+    case 7: return HQ.keys ? 2 : zsHas('hbell') ? 1 : 0;
+    case 8: return !zsHas('hseed') ? 0 : !zsHas('hplant') ? 1 : !zsHas('hleaf') ? 2 : !zsHas('hhoney') ? 3 : !zsHas('hmilk') ? 4 : 5;
+    case 9: return zsHas('hdawn') ? 1 : 0;
+  }
+  return 0;
+}
+function hlCount() {
+  const c = zsChapterNow(), s = hqSub();
+  if (c === 0) return [hqNum('h', ['gas', 'plug']), 2];
+  if (c === 1 && !s) return [hqNum('hb', HQ_HOUSES), 6];
+  if (c === 2) return [hqNum('hr', [1, 2, 3, 4, 5]), 5];
+  if (c === 3 && s) return [HQ.prog || 0, HQ.tune.length];
+  if (c === 4 && !s) return [hqNum('hm', [1, 2, 3, 4]), 4];
+  if (c === 4 && s === 2) return [hqRunning(), 4];
+  if (c === 5 && hqPass()) return [hqPass(), 4];
+  if (c === 8 && s === 2) return [hqWet(), 3];
+  if (c === 9 && !s && HQ.left > 0) return [hqNum('hl' + hqGen() + '_', [1, 2, 3, 4, 5, 6, 7]), 7];
+  return null;
+}
+const hqRunning = () => [1, 2, 4, 5].filter(n => HQ.run[n] > 0).length;
+// the bar under the top edge: holding a spot, or the time left on the last round
+function hlBar() {
+  if (ZS.cook >= 0 && ZS.cook < 1) { if (zsChapterNow() === 5) return hqLap() >= 0.98 ? { t: 'IT HAS STOPPED', k: 1 } : null; return { t: HQ.spill > 0 ? 'IT BOILED OVER' : hqWants() ? 'THE PAN IS WAITING' : HQ.heat < 0.42 ? 'BARELY WARM' : HQ.heat < 0.76 ? 'A SLOW STEAM' : 'IT IS CLIMBING', k: ZS.cook }; }
+  if (HQ.left > 0 && zsChapterNow() === 9 && !zsHas('hdawn')) return { t: 'BEFORE IT GETS LIGHT · ' + Math.ceil(HQ.left), k: HQ.left / HQ_ROUND };
+  return null;
+}
+
+/* ---------- little builders */
+function hqBottle(g, x, y, z, milk = 1) {                                                            // a pint bottle: 0 empty, 1 milk
+  g.put(new THREE.LatheGeometry([[0.001, 0], [0.036, 0], [0.038, 0.02], [0.038, 0.12], [0.03, 0.155], [0.018, 0.185], [0.018, 0.215], [0.022, 0.222], [0.001, 0.222]].map(p => new THREE.Vector2(p[0], p[1])), 14), HQ.mats.glass, x, y, z);
+  if (milk) g.put(hqCyl(0.034, 0.034, 0.13, 12), 'hdMilk', x, y + 0.075, z); g.put(hqCyl(0.021, 0.021, 0.01, 10), 'steel', x, y + 0.223, z);
+}
+
+/* ---------- things that shut a way until the story opens it (never for sale) */
 
 /* ---------- a new game: deal the secrets, put everything in its place */
-function hqBuild() {
-  const R = makeRng(HQ.seed = window.HQ_SEED || (zcInGame() ? strHash('hood' + ZC.gid) : (Math.random() * 1e9) | 0) + 1);
-  const deal = (a, n) => { const l = a.slice(), o = []; while (o.length < n) o.push(l.splice((R() * l.length) | 0, 1)[0]); return o; }, pick = a => a[(R() * a.length) | 0];
-  Object.assign(HQ, { list: [], blocks: [], stuff: [], n: -1, t: 0, tickT: 0, run: {}, valves: [], walkers: [], puddles: [], bottles: [], porch: [], prog: 0, tuneT: 0, left: 0, stir: 0, keys: null, inv: 0, bossT: 0, dawn: 0, wetRound: 99, lastR: 0, sheet: null, blink: {}, gnomes: new Set(), hooped: false, hum: 2, walkT: -1, look: null });
-  HQ.mats = HQ.mats || { glass: new THREE.MeshStandardMaterial({ color: 0xdfeef0, transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.1 }), red: hqM(0xb8281e, 0.35), brass: hqM(0xb58a3c, 0.3, { metalness: 0.85 }), fur: hqM(0xd9c6ac, 1), ear: hqM(0xd99a9a, 1), skin: hqM(0xc9b4a4, 0.8), gown: [0xdfe3ea, 0xe6d9dc, 0xd3dfe6, 0xe8e2cf].map(c => hqM(c, 0.95, { side: THREE.DoubleSide })), hair: [0x5a4a3c, 0x9a948c, 0x2c2622, 0x8a6a42].map(c => hqM(c, 1)), dark: hqM(0x17181b, 0.6), purple: new THREE.MeshStandardMaterial({ color: 0x4a1a70, emissive: C(0x7a2cff), emissiveIntensity: 0.55, roughness: 0.15, transparent: true, opacity: 0.8 }) };
+function hlBuild(R, deal, pick) {
+  Object.assign(HQ, { run: {}, pow: 0, wet: undefined, walkEnd: 0, lapN: -1, lapT: 0, heat: 0, flame: 0, spill: 0, farT: 12, valves: [], walkers: [], puddles: [], bottles: [], porch: [], prog: 0, tuneT: 0, left: 0, stir: 0, keys: null, inv: 0, bossT: 0, dawn: 0, wetRound: 99, blink: {}, gnomes: new Set(), hooped: false, hum: 2, walkT: -1, look: null });
+  HQ.where = {}; for (const n of HQ_HOUSES) HQ.where[n] = pick(HQ_EMPTY[n]);
+  HQ.mats = HQ.mats || { glass: new THREE.MeshStandardMaterial({ color: 0xdfeef0, transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.1 }), red: hqM(0xb8281e, 0.35), brass: hqM(0xb58a3c, 0.3, { metalness: 0.85 }), fur: hqM(0xd9c6ac, 1), ear: hqM(0xd99a9a, 1), skin: hqM(0xc9b4a4, 0.8), gown: [0x7f9cc4, 0xc98a9c, 0x8fb08a, 0xcfae72, 0x9a86bc, 0x6fa7a8].map(c => hqM(c, 0.95, { side: THREE.DoubleSide })), hair: [0x5a4a3c, 0x9a948c, 0x2c2622, 0x8a6a42].map(c => hqM(c, 1)), dark: hqM(0x17181b, 0.6), purple: new THREE.MeshStandardMaterial({ color: 0x4a1a70, emissive: C(0x7a2cff), emissiveIntensity: 0.55, roughness: 0.15, transparent: true, opacity: 0.8 }) };
   HQ.pints = { 1: 2 + ((R() * 3) | 0), 2: 3 + ((R() * 4) | 0), 3: 2 + ((R() * 2) | 0), 4: 1 + ((R() * 2) | 0), 5: 2 + ((R() * 5) | 0), 7: 0 };
   HQ.tune = []; while (HQ.tune.length < 5) { const n = pick(HQ_HOUSES); if (n !== HQ.tune[HQ.tune.length - 1]) HQ.tune.push(n); }
   HQ.vh = deal([1, 2, 3, 4, 5], 3); HQ.lit = deal([1, 2, 3], 2);
@@ -56128,7 +56293,7 @@ function hqBuild() {
     const m = new THREE.Mesh(hqBall(0.115), new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: C(0xffc26a), emissiveIntensity: 0, roughness: 0.4 })); m.position.set(p.x, p.y, p.z); scene.add(m); HQ.stuff.push(m); if (best) best.hqPorch = n; HQ.porch[n] = { m, L: best };
   }
   if (!ZS.off) { hqStreet(R, deal); hqInside(); hqBelow(); hqLater(); hqExtras(); }
-  hqTrees(); hqLampPools(); hqLights();
+  hqLampPools(); hqLights();
 }
 /* the light the street lamps throw: a pool on the road and a faint cone in the damp air. Pictures, not real lights, so all eight cost next to nothing */
 function hqLampPools() {
@@ -56143,16 +56308,33 @@ function hqLampPools() {
     for (const m of [a, b]) { m.castShadow = m.receiveShadow = false; m.renderOrder = 2; m.raycast = () => {}; scene.add(m); HQ.stuff.push(m); }
   }
 }
-function hqClear() {
-  HQ.pool = null;
-  for (const b of HQ.blocks) { let i = boxes.indexOf(b.box); if (i >= 0) boxes.splice(i, 1); if (b.proxy) { i = wallMeshes.indexOf(b.proxy); if (i >= 0) wallMeshes.splice(i, 1); scene.remove(b.proxy); } }
-  for (const b of HQ.solid || []) { const i = boxes.indexOf(b); if (i >= 0) boxes.splice(i, 1); } HQ.solid = [];
-  for (const g of (HQ.stuff || []).concat(HQ.walkers.map(w => w.g), HQ.puddles.map(p => p.m), HQ.bottles.map(b => b.m))) scene.remove(g);
-  HQ.stuff = []; HQ.list = []; HQ.blocks = []; HQ.walkers = []; HQ.puddles = []; HQ.bottles = []; HQ.porch = []; hqSheet(null);
+function hlClear() {
+  HQ.pool = null; for (const g of HQ.walkers.map(w => w.g).concat(HQ.puddles.map(p => p.m), HQ.bottles.map(b => b.m))) scene.remove(g);
+  HQ.walkers = []; HQ.puddles = []; HQ.bottles = []; HQ.porch = [];
+  HQ.ember = null; HQ.railK = 0; if (MAT.hdGrow) MAT.hdGrow.emissiveIntensity = 1.7;
   if (MAT.hdWarm) { MAT.hdWarm.emissiveIntensity = 1.5; MAT.hdCold.emissiveIntensity = 1.2; }
   if (HQ.dawn > 0 && MAPS[curMap]) { HQ.dawn = 0; try { applyEnv(MAPS[curMap].env); } catch (e) {} }
 }
-const hqSolid = (x, z, w, d, y, h) => { const b = mkBox(x, z, w, d, h, { y, walk: false }); boxes.push(b); HQ.solid.push(b); };
+
+/* ---------- the empties: nobody on this lane throws a good bottle away. Two places in every house, one of them used */
+const HQ_EMPTY = {
+  1: [{ at: { x: -42.6, y: HD_Y + 0.05, z: 27.6 }, t: 'MILK BOTTLES · THERE IS A CUTTING ROOTING IN EACH OF THEM', s: 'the cuttings can go in the sink', k: 'cut' }, { at: hsAt(1, -4.45, 3.75, HD_F + 0.45), t: 'MILK BOTTLES · ONE OF THEM HAS GROWN A STEM AND A BOWL', s: 'it still smells of last weekend', k: 'bong' }],
+  2: [{ at: hsAt(2, -3.3, 5.6, HD_F + 0.78), t: 'MILK BOTTLES · ONE OF THEM HAS A STEM AND A BOWL IN IT', s: 'the water could do with changing', k: 'bong' }, { at: hsAt(2, -4.6, 9.6, HD_F + 0.78), t: 'MILK BOTTLES · FULL OF ROACHES AND LOLLY STICKS', s: 'somebody was saving those for something', k: 'ash' }],
+  3: [{ at: hsAt(3, -4.4, 0.42, HD_F + 0.91), t: 'MILK BOTTLES · FLOWERS IN ALL BUT ONE', s: 'the flowers are fresher than the milk', k: 'flower' }, { at: hsAt(3, -5.1, 11.35, HD_F + 0.88), t: 'MILK BOTTLES · DRYING UPSIDE DOWN ON THE MACHINE', s: 'washed twice, by the look of them', k: 'dry' }],
+  4: [{ at: hsAt(4, 3.4, 4.3, HD_F + 0.78), t: 'MILK BOTTLES · HALF FULL OF HONEY AND SOMETHING GREEN', s: 'sticky', k: 'honey' }, { at: hsAt(4, 1.12, 4.8, HD_F + 0.9), t: 'MILK BOTTLES · A CLOCK SPRING IN EVERY ONE', s: 'he can find another jar', k: 'ash' }],
+  5: [{ at: hsAt(5, 0.95, 4.6, HD_F + 0.95), t: 'MILK BOTTLES · FILLED TO DIFFERENT HEIGHTS, IN A ROW', s: 'she had tuned them', k: 'tune' }, { at: hsAt(5, -2.4, 0.42, HD_F + 0.91), t: 'MILK BOTTLES · FEATHERS AND A METRONOME KEY IN THEM', s: 'one each', k: 'ash' }],
+  7: [{ at: hsAt(7, -4.4, -0.55), t: 'MILK BOTTLES · THE ONLY ONES THAT WERE PUT OUT PROPERLY', s: 'rinsed, and in a straight line', k: '' }, { at: hsAt(7, 5.2, -0.6), t: 'MILK BOTTLES · THE ONLY ONES THAT WERE PUT OUT PROPERLY', s: 'rinsed, and in a straight line', k: '' }],
+};
+function hqEmptyLook(g, n, w) {      // what the house has been using them for
+  const N = Math.min(4, Math.max(2, HQ.pints[n])); for (let i = 0; i < N; i++) {
+    const x = (i - (N - 1) / 2) * 0.1, z = (i % 2) * 0.05, k = w.k; if (k === 'dry') { const b = new THREE.Group(); b.put = (geo, m, px, py, pz) => { const o = new THREE.Mesh(geo, typeof m === 'string' ? MAT[m] : m); o.position.set(px, py, pz); b.add(o); return o; }; hqBottle(b, 0, 0, 0, 0); b.rotation.x = Math.PI; b.position.set(x, 0.225, z); g.add(b); continue; }
+    hqBottle(g, x, 0, z, 0); if (k === 'cut') { g.put(hqCyl(0.034, 0.034, 0.08), 'hdWater', x, 0.05, z); g.put(hqCyl(0.005, 0.005, 0.3, 5), 'hdGreen', x, 0.25, z, 0.05); for (let f = 0; f < 7; f++) g.put(hqBox(0.018, 0.002, 0.11), 'hdBud', x + Math.sin(f * 0.9) * 0.05, 0.36 + (f % 3) * 0.025, z + Math.cos(f * 0.9) * 0.05, -0.3, f * 0.9); }
+    if (k === 'bong' && !i) { g.put(hqCyl(0.034, 0.034, 0.05), 'hdWater', x, 0.035, z); g.put(hqCyl(0.008, 0.008, 0.13, 8), 'hdCopper', x - 0.05, 0.12, z, 0, 0, 0.8); g.put(hqCyl(0.022, 0.01, 0.035, 10), 'hdCopper', x - 0.1, 0.17, z); g.put(hqBall(0.014, 6), 'hdBud', x - 0.1, 0.185, z); }
+    if (k === 'ash') for (let f = 0; f < 5; f++) g.put(hqCyl(0.005, 0.006, 0.05, 6), ['hdMilk', 'hdCork', 'hdCopper'][(f + i) % 3], x + Math.cos(f * 1.3) * 0.016, 0.03 + f * 0.012, z + Math.sin(f * 1.3) * 0.016, f, 0, f * 0.7);
+    if (k === 'flower' && i < N - 1) { g.put(hqCyl(0.004, 0.004, 0.22, 5), 'hdGreen', x, 0.27, z, 0, 0, i * 0.1); g.put(hqBall(0.03, 8), i % 2 ? 'hdPink' : 'hdDoorY', x - i * 0.01, 0.39, z); }
+    if (k === 'honey') { g.put(hqCyl(0.034, 0.034, 0.07), 'hdHoney', x, 0.045, z); g.put(hqBall(0.018, 6), 'hdBud', x, 0.09, z); } if (k === 'tune') g.put(hqCyl(0.034, 0.034, 0.03 + i * 0.03), 'hdWater', x, 0.022 + i * 0.015, z);
+  }
+}
 
 /* ---------- above ground: petrol, the spark plug, empties, the float, the rabbit, the porches */
 function hqStreet(R, deal) {
@@ -56160,20 +56342,22 @@ function hqStreet(R, deal) {
   { const [x, z, y] = [[-43.4, 26.4, Y + 0.05], [-34.7, 36.9, Y], [30.9, 27.4, Y]][(R() * 3) | 0], g = hqG(x, y, z, 0.5);          // a jerry can
     g.put(hqBox(0.34, 0.4, 0.16), mt.red, 0, 0.21, 0); g.put(hqBox(0.24, 0.26, 0.17), hqM(0x8e1c14, 0.4), 0, 0.2, 0); for (const u of [-0.08, 0, 0.08]) g.put(hqBox(0.02, 0.07, 0.03), mt.red, u, 0.46, 0); g.put(hqBox(0.22, 0.02, 0.03), mt.red, 0, 0.5, 0); g.put(hqCyl(0.03, 0.03, 0.08), 'steel', 0.13, 0.44, 0, 0, 0, -0.5);
     hqAdd('hgas', { x, y, z }, { g, on: () => !zsHas('hgas'), txt: 'A PETROL CAN · HALF FULL · PRESS # TO TAKE IT', use: () => hqTake('hgas', 'A PETROL CAN', 'about an hour in it') }); }
-  { const p = [hsAt(1, 4.95, 0.42, HD_F + 0.92), hsAt(2, -2.62, 5.6, HD_F + 0.78), hsAt(1, 3.3, 4.6, HD_F + 0.78)][(R() * 3) | 0], g = hqG(p.x, p.y, p.z);     // a pickle jar with a spark plug in the brine
-    g.put(hqCyl(0.06, 0.06, 0.15, 18), new THREE.MeshStandardMaterial({ color: 0xa8c060, transparent: true, opacity: 0.45, roughness: 0.05 }), 0, 0.08, 0); g.put(hqCyl(0.062, 0.062, 0.025, 18), 'hdGreen', 0, 0.165, 0); for (let i = 0; i < 4; i++) g.put(hqCyl(0.014, 0.014, 0.09, 8), 'hdGreen', Math.cos(i * 1.7) * 0.03, 0.07, Math.sin(i * 1.7) * 0.03, 0.2 * i, 0, 0.3); g.put(hqCyl(0.009, 0.009, 0.06, 8), 'hdMilk', 0.01, 0.06, 0.03, 0.3, 0, 0.5); g.put(hqCyl(0.012, 0.012, 0.025, 6), 'steel', 0.02, 0.03, 0.035, 0.3, 0, 0.5);
-    hqAdd('hplug', p, { g, on: () => !zsHas('hplug'), txt: 'A JAR OF PICKLES · ONE OF THEM IS A SPARK PLUG · PRESS # TO FISH IT OUT', use: () => hqTake('hplug', 'A SPARK PLUG', 'it smells of vinegar') }); }
+  { const p = [hsAt(1, 4.95, 0.42, HD_F + 0.92), hsAt(2, -2.62, 5.6, HD_F + 0.78), hsAt(1, 3.3, 4.6, HD_F + 0.78)][(R() * 3) | 0], g = hqG(p.x, p.y, p.z);     // a jar of buds with a spark plug in it
+    g.put(hqCyl(0.06, 0.06, 0.15, 18), mt.glass, 0, 0.08, 0); g.put(hqCyl(0.062, 0.062, 0.025, 18), 'steel', 0, 0.165, 0); for (let i = 0; i < 11; i++) g.put(new THREE.DodecahedronGeometry(0.018), i % 4 ? 'hdBud' : 'hdGreen', Math.cos(i * 1.7) * 0.032, 0.025 + (i / 4 | 0) * 0.036, Math.sin(i * 1.7) * 0.032, i, i * 2, 0); g.put(hqCyl(0.009, 0.009, 0.06, 8), 'hdMilk', 0.01, 0.06, 0.03, 0.3, 0, 0.5); g.put(hqCyl(0.012, 0.012, 0.025, 6), 'steel', 0.02, 0.03, 0.035, 0.3, 0, 0.5);
+    hqAdd('hplug', p, { g, on: () => !zsHas('hplug'), txt: 'A JAR OF BUDS · ONE OF THEM IS A SPARK PLUG · PRESS # TO PICK IT OUT', use: () => hqTake('hplug', 'A SPARK PLUG', 'it smells wonderful') }); }
   { const g = hqG(16.3, Y + 0.03, 38.55); hqSolid(16.3, 38.55, 0.95, 0.6, Y, 0.85);                      // the generator
     g.put(hqBox(0.62, 0.36, 0.44), 'hdBlack', 0, 0.42, 0); g.put(hqBox(0.42, 0.16, 0.4), mt.red, -0.06, 0.68, 0); g.put(hqCyl(0.045, 0.045, 0.03), 'steel', -0.06, 0.775, 0); g.put(hqCyl(0.15, 0.15, 0.1, 18), 'steel', 0.37, 0.42, 0, 0, 0, Math.PI / 2); g.put(hqCyl(0.11, 0.11, 0.02, 18), 'hdBlack', 0.43, 0.42, 0, 0, 0, Math.PI / 2); g.put(hqBox(0.2, 0.2, 0.03), 'hdMilk', -0.12, 0.42, 0.235); for (const u of [-0.17, -0.07]) g.put(hqCyl(0.03, 0.03, 0.02, 10), 'hdBlack', u, 0.43, 0.255, Math.PI / 2);
     for (const s of [-1, 1]) { for (const u of [-1, 1]) g.put(hqCyl(0.02, 0.02, 0.76, 8), 'steel', u * 0.42, 0.4, s * 0.27); g.put(hqCyl(0.02, 0.02, 0.86, 8), 'steel', 0, 0.78, s * 0.27, 0, 0, Math.PI / 2); g.put(hqCyl(0.02, 0.02, 0.86, 8), 'steel', 0, 0.08, s * 0.27, 0, 0, Math.PI / 2); } HQ.genLamp = g.put(hqBall(0.018, 8), hqGlow(0xff3020, 1.5), -0.02, 0.5, 0.255); HQ.gen = g;
     hqAdd('gen', { x: 16.3, y: Y, z: 38.9 }, { r: 1.9, glint: 0, on: () => !zsHas('power'), txt: () => !zsHas('hgas') ? 'A GENERATOR · THE TANK IS DRY' + (zsHas('hplug') ? '' : ' AND SOMEBODY TOOK THE SPARK PLUG OUT') : !zsHas('hplug') ? 'A GENERATOR · THERE IS A HOLE WHERE THE SPARK PLUG GOES' : 'A GENERATOR · PRESS # TO PULL THE CORD', use: () => { if (!hqAll('hgas', 'hplug')) return; zsFlag('power'); zsCheckChapter(); } }); }
-  // the empties, on the step of every house but one
-  for (const n of HQ_HOUSES) { const p = hqStep(n); p.y = groundAt(p.x, p.z, Y + 1.2); const g = hqG(p.x, p.y, p.z, n); g.put(hqBox(0.3, 0.015, 0.22), 'steel', 0, 0.01, 0); for (const [u, v] of [[-0.07, -0.05], [0.07, -0.05], [-0.07, 0.05], [0.07, 0.05]].slice(0, Math.min(4, Math.max(1, HQ.pints[n])))) hqBottle(g, u, 0.015, v, 0); for (const s of [-1, 1]) g.put(hqBox(0.01, 0.2, 0.01), 'steel', s * 0.14, 0.1, 0); g.put(hqBox(0.29, 0.01, 0.01), 'steel', 0, 0.2, 0);
-    hqAdd('hb' + n, p, { g, r: 1.5, on: () => zsHas('power') && !zsHas('hb' + n), show: () => !zsHas('hb' + n), txt: 'EMPTY BOTTLES · PRESS # TO TAKE THEM IN', use: () => hqTake('hb' + n, `NO. ${n}`, n === 3 ? 'one of them has flower petals in it' : 'rinsed and put out neatly') }); }
+  // the empties. Clean rings on the doorsteps say how many stood there; the bottles themselves have gone indoors
+  for (const n of HQ_HOUSES) {
+    const st = hqStep(n); st.y = groundAt(st.x, st.z, Y + 1.2); if (n !== 7) { const m = hqG(st.x, st.y + 0.006, st.z, n); for (let i = 0; i < HQ.pints[n]; i++) { const o = m.put(new THREE.RingGeometry(0.03, 0.04, 20), HQ.mats.ring || (HQ.mats.ring = hqM(0xe8e8de, 0.9, { transparent: true, opacity: 0.6 })), (i % 3 - 1) * 0.11, 0, (i / 3 | 0) * 0.11, -Math.PI / 2); o.castShadow = false; } }
+    const w = HQ.where[n], p = Object.assign({}, w.at); if (n === 7) p.y = groundAt(p.x, p.z, Y + 1.2); const g = hqG(p.x, p.y, p.z, n === 7 ? 0 : n); hqEmptyLook(g, n, w);
+    hqAdd('hb' + n, Object.assign({}, p, { y: n === 1 && w.k === 'cut' ? p.y : n === 7 ? p.y : Y + HD_F }), { g, r: 1.5, on: () => zsHas('power') && !zsHas('hb' + n), show: () => !zsHas('hb' + n), txt: w.t + ' · PRESS #', use: () => hqTake('hb' + n, 'EMPTIES', w.s) }); }
   { const g = hqG(-0.18, Y + 0.7, 40.21); for (const [u, v] of [[-0.12, -0.12], [0, -0.12], [0.12, -0.12], [-0.12, 0.1], [0, 0.1], [0.12, 0.1]]) hqBottle(g, u, 0.02, v, 0);
-    hqAdd('hfloat', { x: 1.1, y: Y, z: 40.2 }, { g, r: 1.8, glint: 0, on: () => zsHas('power') && !zsHas('hfloat'), show: () => zsHas('hfloat'), txt: () => { const k = hqNum('hb', HQ_HOUSES); return k < 6 ? `THE MILK FLOAT · ONE CRATE IS EMPTY${k ? ` · ${k} OF 6 SETS IN YOUR BAG` : ''}` : 'THE MILK FLOAT · PRESS # TO PUT THE EMPTIES BACK'; }, use: () => { if (hqNum('hb', HQ_HOUSES) === 6) { hqTake('hfloat', 'EVERY SLOT IN THE CRATE IS FULL', 'something in the cab goes click'); } } }); }
+    hqAdd('hfloat', { x: 1.1, y: Y, z: 40.2 }, { g, r: 1.8, glint: 0, on: () => zsHas('power') && !zsHas('hfloat'), show: () => zsHas('hfloat'), txt: () => { const k = hqNum('hb', HQ_HOUSES); return k < 6 ? `THE MILK FLOAT · ONE CRATE HAS NOTHING IN IT${k ? ` · ${k} OF 6 SETS IN YOUR BAG` : ''}` : 'THE MILK FLOAT · PRESS # TO PUT THE EMPTIES BACK'; }, use: () => { if (hqNum('hb', HQ_HOUSES) === 6) { hqTake('hfloat', 'EVERY SLOT IN THE CRATE IS FULL', 'something in the cab goes click'); } } }); }
   { const g = hqG(0.25, Y + 1.18, 41.35, 0), b = hqCanvas(512, 360, hqBookPage); g.put(hqBox(0.36, 0.03, 0.26), 'leatherBrown' in MAT ? 'leatherBrown' : 'wood', 0, 0, 0, -0.5); g.put(new THREE.PlaneGeometry(0.34, 0.24), new THREE.MeshStandardMaterial({ map: b.t, roughness: 0.9 }), 0, 0.018, 0.005, -Math.PI / 2 - 0.5 + Math.PI, Math.PI, Math.PI); HQ.bookC = b.c;
-    hqAdd('hbook', { x: 0.7, y: Y, z: 41.6 }, { g, r: 1.8, on: () => zsHas('hfloat'), txt: () => HQ.sheet ? '' : `THE DELIVERY BOOK · PRESS # TO ${zsHas('hbook') ? 'READ IT AGAIN' : 'READ IT'}`, use: () => { hqSheet(b.c, { x: 0.7, z: 41.6 }); if (zsFlag('hbook')) zsCheckChapter(); } }); }
+    hqAdd('hbook', { x: 0.7, y: Y, z: 41.6 }, { g, r: 1.8, on: () => zsHas('hfloat') && (!zsHas('hend') || zsHas('hsmoke')), txt: () => HQ.sheet ? '' : `THE DELIVERY BOOK · PRESS # TO ${zsHas('hbook') ? 'READ IT AGAIN' : 'READ IT'}`, use: () => { hqSheet(b.c, { x: 0.7, z: 41.6 }); if (zsFlag('hbook')) zsCheckChapter(); } }); }
   // hide and seek: four places, then her own chair
   const spots = [hsAt(1, -3.6, 7.6), { x: -31, y: Y, z: 5 }, { x: -33.6, y: Y, z: -31 }, hsAt(5, 2.4, 3.6, HD_U), hsAt(2, 2.2, 3.6, HD_U), hsAt(4, -2.4, 7.8), { x: 35, y: Y + 0.22, z: 11.4 }, { x: -31.7, y: Y, z: 27.6 }, { x: -39.9, y: Y, z: 3.2 }];
   const hide = deal(spots, 4).concat([hsAt(3, 2.3, 1.12, HD_U + 0.46)]); HQ.hide = hide;
@@ -56211,7 +56395,6 @@ function hqRabbitFound(i) {
   try { sfx.pickup(); [523, 659, 784].forEach((f, k) => setTimeout(() => tone(f, 0.25, 0.08, 'triangle'), k * 110)); } catch (e) {}
   showBanner(i < 4 ? 'FOUND' : 'A SMALL BRASS KEY', i < 4 ? '...' : 'the kind that winds something up'); setTimeout(() => zsDialog(HQ_SEEK[i]), 700); G.points += 250; HQ.hum = 6; zsCheckChapter();
 }
-function hqTake(id, t, sub) { if (!zsFlag(id)) return; try { sfx.pickup(); } catch (e) {} showBanner(t, sub || ''); zsCheckChapter(); }
 
 /* ---------- indoors: the music box, the show home, four ordinary evenings */
 function hqInside() {
@@ -56226,13 +56409,13 @@ function hqInside() {
   // ... the four things in it that are not for sale
   { const p = hsAt(6, 3.95, 0.5), g = hqG(p.x, p.y, p.z); g.put(hqCyl(0.012, 0.012, 0.85, 8), 'wood', 0, 0.46, 0, 0.16); g.put(new THREE.ConeGeometry(0.07, 0.62, 10), 'hdNight', 0, 0.36, 0.0, Math.PI + 0.16); g.put(new THREE.CircleGeometry(0.28, 20), new THREE.MeshStandardMaterial({ color: 0x20262c, roughness: 0.04, metalness: 0.3, transparent: true, opacity: 0.55 }), 0, 0.012, 0.03, -Math.PI / 2); g.put(new THREE.TorusGeometry(0.04, 0.011, 6, 12, Math.PI), 'wood', 0.04, 0.88, 0.07);
     hqReal(1, p, g, 'AN UMBRELLA · THE FLOOR UNDER IT IS WET', 'It is still dripping.'); }
-  { const p = hsAt(6, 1.32, 4.72, HD_F + 0.45), g = hqG(p.x, p.y, p.z); g.put(hqCyl(0.042, 0.036, 0.095, 16), 'hdTeal', 0, 0.05, 0); g.put(hqCyl(0.036, 0.036, 0.005, 14), hqM(0x3a2414, 0.2), 0, 0.09, 0); g.put(new THREE.TorusGeometry(0.026, 0.007, 6, 12), 'hdTeal', 0.05, 0.05, 0); HQ.mug = p;
-    hqReal(2, p, g, 'A MUG OF TEA · TOO HOT TO HOLD', 'Two sugars, by the smell. Somebody was just here.'); }
+  { const p = hsAt(6, 1.32, 4.72, HD_F + 0.45), g = hqG(p.x, p.y, p.z); g.put(hqCyl(0.075, 0.05, 0.018, 20), 'hdTeal', 0, 0.01, 0); g.put(hqCyl(0.006, 0.0045, 0.085, 8), 'hdMilk', 0.04, 0.026, 0, 0, 0.4, Math.PI / 2 - 0.12); g.put(hqBall(0.007, 8), hqGlow(0xff5a18, 3), -0.002, 0.021, 0.018); for (let i = 0; i < 3; i++) g.put(hqCyl(0.004, 0.005, 0.02, 6), 'hdCork', -0.03 + i * 0.012, 0.024, -0.03, 1, i, 0); HQ.mug = p;
+    hqReal(2, p, g, 'A JOINT IN A SAUCER · STILL GOING', 'Nobody lets one of those burn down by itself. Somebody was just here.'); }
   { const p = hsAt(6, -3.25, 3.7, HD_U), g = hqG(p.x, p.y, p.z, 0.7); for (const s of [-1, 1]) { g.put(hqBox(0.09, 0.03, 0.26), 'hdCurt2', s * 0.08, 0.018, s * 0.03); const t = g.put(hqBall(0.05, 10), 'hdCurt2', s * 0.08, 0.045, 0.07 + s * 0.03); t.scale.set(0.95, 0.7, 1.4); g.put(hqBox(0.1, 0.016, 0.27), 'mud', s * 0.08, 0.008, s * 0.03); }
     hqReal(3, p, g, 'SLIPPERS · THERE IS FRESH MUD ON THEM', 'Every other shoe in this house still has a sticker on the sole.'); }
   { const p = hsAt(6, 1.15, 7.08, HD_F + 1.95), g = hqG(p.x, p.y, p.z, hdFace(6, 'F') * Math.PI / 2); g.put(hqCyl(0.17, 0.17, 0.05, 24), 'wood', 0, 0, 0, Math.PI / 2); g.put(hqCyl(0.15, 0.15, 0.055, 24), 'hdMilk', 0, 0, 0, Math.PI / 2); for (let i = 0; i < 12; i++) g.put(hqBox(0.008, 0.02, 0.004), mt.dark, Math.sin(i / 12 * TAU) * 0.125, Math.cos(i / 12 * TAU) * 0.125, 0.029, 0, 0, -i / 12 * TAU); HQ.hands = [0.075, 0.115, 0.12].map((L, i) => { const h = new THREE.Group(), m = new THREE.Mesh(hqBox(i > 1 ? 0.003 : 0.008, L, 0.003), i > 1 ? mt.red : mt.dark); m.position.y = L / 2; h.add(m); h.position.z = 0.03 + i * 0.002; g.add(h); return h; });
     hqReal(4, Object.assign({}, p, { y: Y + HD_F }), g, 'A CLOCK · THIS ONE IS GOING', 'And it is right.'); }
-  for (const [a, d, y, t] of [[0.9, 6.3, HD_F, 'A TELEVISION · IT IS CARDBOARD'], [-1.6, 3, HD_F, 'A FRIDGE · IT WAS NEVER PLUGGED IN'], [-2.9, 1.1, HD_F, 'TAPS · THERE ARE NO PIPES'], [-3, 5.2, HD_F, 'FOUR PLACES LAID · THE KNIVES ARE GLUED DOWN'], [3.6, 4.9, HD_F, 'AN ARMCHAIR · STILL IN ITS PLASTIC'], [1.4, 3.4, HD_U, 'A CHILD\'S BED · THE PRICE IS ON THE PILLOW'], [4.9, 9.2, HD_F, 'BOOKS · ONLY THE SPINES'], [-3.4, 9.8, HD_U, 'A NURSERY · NOBODY WAS EXPECTED']]) hqAdd('fake' + t, hsAt(6, a, d, y), { r: 1.0, glint: 0, on: () => zsHas('hsong') && !zsHas('hroutine'), txt: t, use: () => { const p = hsAt(6, a, d, y); try { burst(0.08, 500, 0.25, 'lowpass', at(p.x, p.z, 10, p.y)); } catch (e) {} } });
+  for (const [a, d, y, t] of [[0.9, 6.3, HD_F, 'A TELEVISION · IT IS CARDBOARD'], [-1.6, 3, HD_F, 'A FRIDGE · IT WAS NEVER PLUGGED IN'], [-2.9, 1.1, HD_F, 'TAPS · THERE ARE NO PIPES'], [-3, 5.2, HD_F, 'FOUR PLACES LAID · THE KNIVES ARE GLUED DOWN'], [3.6, 4.9, HD_F, 'AN ARMCHAIR · STILL IN ITS PLASTIC'], [1.4, 3.4, HD_U, 'A CHILD\'S BED · THE PRICE IS ON THE PILLOW'], [4.9, 9.2, HD_F, 'BOOKS · ONLY THE SPINES'], [-3.4, 9.8, HD_U, 'A NURSERY · NOBODY WAS EXPECTED'], [-0.2, 0.8, HD_F, 'A POT PLANT · PLASTIC · WHOEVER MADE IT HAD NEVER SEEN ONE']]) hqAdd('fake' + t, hsAt(6, a, d, y), { r: 1.0, glint: 0, on: () => zsHas('hsong') && !zsHas('hroutine'), txt: t, use: () => { const p = hsAt(6, a, d, y); try { burst(0.08, 500, 0.25, 'lowpass', at(p.x, p.z, 10, p.y)); } catch (e) {} } });
   // ... and the bookcase over the cellar stairs
   { const p = hdAt(6, -5.02, 0.82); hqBlock('case', ['hm1', 'hm2', 'hm3', 'hm4'], p.x, p.z, 1.46, 0.3, Y + HD_F, 2.5, g => { g.put(hqBox(1.44, 2.45, 0.04), 'wood', 0, 1.23, -0.1); for (const u of [-0.7, 0.7]) g.put(hqBox(0.05, 2.45, 0.28), 'wood', u, 1.23, 0.02); for (let i = 0; i < 6; i++) g.put(hqBox(1.4, 0.035, 0.27), 'wood', 0, 0.06 + i * 0.475, 0.02); const R = makeRng(6); for (let r = 0; r < 5; r++) { let u = -0.64; while (u < 0.6) { const w = 0.03 + R() * 0.035, h = 0.26 + R() * 0.12; g.put(hqBox(w, h, 0.17), ['hdDoorR', 'hdTeal', 'hdDoorY', 'hdCream', 'hdDoorP', 'hdDoorK'][(R() * 6) | 0], u + w / 2, 0.08 + r * 0.475 + h / 2, 0.03); u += w + 0.004; } } }, (g, k) => { g.position.z = p.z + hdKitchenDir(6) * 1.5 * k; }); }
   hqScreens();
@@ -56250,7 +56433,7 @@ function hqScreens() {
   const c = HQ.scr = hqCanvas(1024, 512), g = hqG(25.2, 0.79, -14.6), mat = new THREE.MeshBasicMaterial({ map: c.t });
   for (let i = 0; i < 8; i++) { const col = i % 4, row = i >> 2, z = (col - 1.5) * 0.92, y = 0.27 + row * 0.55; g.put(hqBox(0.42, 0.52, 0.72), 'hdCream', 0.12, y, z); g.put(hqBox(0.02, 0.44, 0.6), 'hdBlack', -0.095, y, z); const pl = new THREE.PlaneGeometry(0.54, 0.39), uv = pl.attributes.uv; for (let k = 0; k < 4; k++) uv.setXY(k, (col + uv.getX(k)) / 4, (1 - row + uv.getY(k)) / 2); g.put(pl, mat, -0.107, y, z, 0, -Math.PI / 2); }
   hqDrawScreens(0);
-  hqAdd('hscreen', { x: 24.2, y: 0, z: -14.6 }, { r: 2.4, glint: 0, show: () => true, on: () => hqAll('hm1', 'hm2', 'hm3', 'hm4') && !zsHas('hscreen'), txt: 'A WARM CHAIR · SEVEN SCREENS AND ONE THAT ONLY SHOWS SNOW · PRESS # TO WATCH', use: () => { if (!zsFlag('hscreen')) return; zsCheckChapter(); setTimeout(() => zsDialog([['smokes', 'That is number four\'s kitchen. That is... are we on television?'], ['doc', 'They are not live. Look at the lamps. This is an evening. Any evening.'], ['tank', 'A kettle. A record going round. Somebody at the piano, and the news on at number two.'], ['sparks', 'It looks nice. It looks like everybody is home.'], ['tank', 'And the picture jumps when all four are going. Every time. Then it goes to the green.']]), 900); } });
+  hqAdd('hscreen', { x: 24.2, y: 0, z: -14.6 }, { r: 2.4, glint: 0, show: () => true, on: () => hqAll('hm1', 'hm2', 'hm3', 'hm4') && !zsHas('hscreen'), txt: 'A WARM CHAIR · SEVEN SCREENS AND ONE THAT ONLY SHOWS SNOW · PRESS # TO WATCH', use: () => { if (!zsFlag('hscreen')) return; zsCheckChapter(); setTimeout(() => zsDialog([['smokes', 'That is number four\'s kitchen. That is... are we on television?'], ['doc', 'They are not live. Look at the lamps. This is an evening. Any evening.'], ['tank', 'A kettle. A record going round. Somebody at the piano, and the news on at number two.'], ['smokes', 'And smoke coming out of every one of them, man. What a street.'], ['tank', 'The picture jumps when all four are going. Every time. Then they all get up and go out to the green.']]), 900); } });
 }
 // what the screens show: an evening at each house (drawn, a few times a second)
 function hqDrawScreens(t) {
@@ -56281,11 +56464,13 @@ function hqBelow() {
   // three wheels. The number over each is a house; the dial is yours to set
   [[1.5, 24.5, 3], [-1.5, 1.4, 1], [1.5, -7.7, 3]].forEach(([x, z, q], i) => {
     const v = { v: 0, h: HQ.vh[i], c: hqCanvas(128, 160), spin: 0 }, g = hqG(x, 1.35, z, q * Math.PI / 2); g.put(hqBox(0.6, 1.1, 0.06), 'hdSteel', 0, 0.1, -0.02); g.put(hqCyl(0.05, 0.05, 0.16), 'hdCopper', 0, -0.1, 0.08, Math.PI / 2); v.w = new THREE.Group(); v.w.position.set(0, -0.1, 0.17); g.add(v.w); const add = (geo, rz) => { const m = new THREE.Mesh(geo, mt.red); m.rotation.z = rz || 0; m.castShadow = true; v.w.add(m); }; add(new THREE.TorusGeometry(0.17, 0.022, 8, 24)); for (let k = 0; k < 3; k++) add(hqBox(0.33, 0.026, 0.02), k * Math.PI / 3);
-    g.put(new THREE.PlaneGeometry(0.32, 0.4), new THREE.MeshStandardMaterial({ map: v.c.t, roughness: 0.5, emissive: C(0xffffff), emissiveMap: v.c.t, emissiveIntensity: 0.25 }), 0, 0.38, 0.016); g.put(hqCyl(0.045, 0.045, 1.6, 10), 'hdCopper', 0, 0.8, -0.0); v.g = g; HQ.valves.push(v); hqDial(v);
+    g.put(new THREE.PlaneGeometry(0.32, 0.4), new THREE.MeshStandardMaterial({ map: v.c.t, roughness: 0.5, emissive: C(0xffffff), emissiveMap: v.c.t, emissiveIntensity: 0.25 }), 0, 0.38, 0.016); g.put(hqCyl(0.045, 0.045, 1.6, 10), 'hdCopper', 0, 0.8, -0.0); g.put(hqBox(0.56, 0.02, 0.1), 'hdSteel', 0, -0.44, 0.05); const cap = hqM([0, 0xc8302a, 0x3a70b8, 0xd8b23a, 0x3a9a5a, 0x8a4ab0][v.h], 0.25, { metalness: 0.7 }); for (let k = 0; k < HQ.pints[v.h]; k++) { const o = g.put(hqCyl(0.026, 0.028, 0.008, 12), cap, -0.2 + k * 0.074, -0.424, 0.06 + (k % 2) * 0.012); o.rotation.z = (k % 3 - 1) * 0.12; }      // foil tops, as many as that house was owed
+    v.g = g; HQ.valves.push(v); hqDial(v);
     hqAdd('wheel' + i, { x: x * 0.7, y: 0, z }, { g, r: 1.5, glint: 0, show: () => true, on: () => zsHas('hring') && !zsHas('hvalve'), txt: () => `A WHEEL · ${v.v} · PRESS # TO TURN IT`, use: () => hqSend(`v${i}_${(v.v + 1) % 8}`, P) });
   });
   { const g = hqG(-9.6, 0.86, -44.42); g.put(hqCyl(0.055, 0.06, 0.02, 18), mt.brass, 0, 0.01, 0); const b = g.put(new THREE.SphereGeometry(0.05, 16, 8, 0, TAU, 0, Math.PI / 2), mt.brass, 0, 0.022, 0); b.scale.y = 0.85; g.put(hqCyl(0.007, 0.007, 0.03, 6), 'steel', 0, 0.075, 0);
     hqAdd('hbell', { x: -9.6, y: 0, z: -43.6 }, { g, r: 1.8, on: () => zsHas('hvalve') && !zsHas('hbell'), show: () => true, txt: 'PLEASE RING FOR ATTENTION · PRESS #', use: () => { if (!zsFlag('hbell')) return; for (let i = 0; i < 3; i++) hqNoteAt([1976, 3951, 5925][i], P, 1.6, 0.12 / (i + 1), 'sine', 30); zsCheckChapter(); } }); }
+  hqAdd('pass', { x: Math.cos(HQ_GAP) * 3.35, y: Y, z: -20 + Math.sin(HQ_GAP) * 3.35 }, { r: 1.5, glint: 0, on: () => zsChapterNow() === 5 && hqLap() >= 0.98, txt: 'IT IS YOUR TURN · PRESS # TO PASS IT ON', use: () => { const n = hqPass() + 1; if (n > 4 || !zsFlag('hpass' + n)) return; G.points += 250; HQ.puffT = 1.2; hqNoteAt([392, 440, 523, 659][n - 1], P, 1.1, 0.16); hqSay(HS_PASS[n - 1]); } });
   // the tanks he goes back to
   HQ.tanks = HQ_TANKS.map((z, i) => { const m = hqGlow(0x7a2cff, 0.4), g = hqG(8.62, 1.5, z); g.put(hqCyl(0.15, 0.15, 0.04, 16), m, 0, 0, 0, 0, 0, Math.PI / 2); g.put(hqCyl(0.03, 0.03, 0.16, 8), 'hdCopper', -0.05, -0.62, 0, 0, 0, Math.PI / 2); g.put(hqBox(0.03, 0.05, 0.16), mt.red, -0.1, -0.56, 0); return { m, z, left: 1 }; });
   HQ.tanks.forEach((T, i) => hqAdd('tank' + i, { x: 8.3, y: 0, z: T.z }, { r: 1.5, glint: 0, show: () => true, on: () => HQ.inv > 0 && HQ.lit[HQ.inv - 1] === i, txt: 'THE LAMP ON THIS TANK IS LIT · PRESS # TO OPEN THE TAP', use: () => { if (zsFlag('hp' + HQ.inv)) hqSend('d' + i, P); } }));
@@ -56295,19 +56480,35 @@ function hqDial(v) { const { g, c, t } = v.c, w = c.width, h = c.height; g.fillS
 /* ---------- chapters 9 and 10: the plant, the pan, the last round, the tree house */
 function hqLater() {
   const Y = HD_Y, mt = HQ.mats;
-  { const g = hqG(-14, 0.6, 6, 0.4); g.put(hqCyl(0.135, 0.135, 0.02, 18), 'hdGnomeR', 0.2, -0.48, 0.12, 0.2); g.put(hqBox(0.1, 0.06, 0.004), 'hdCream', 0, 0.03, 0, -0.3); const s = g.put(hqBall(0.014, 8), hqM(0x7a6a4a, 0.5), 0.05, 0.012, 0.03); s.scale.y = 0.7; hqAdd('hseed', { x: -14, y: 0, z: 6.2 }, { g, r: 1.6, on: () => zsHas('blood') && !zsHas('hseed'), txt: 'A BISCUIT TIN · NO BISCUITS · PRESS # TO LOOK INSIDE', use: () => hqTake('hseed', 'ONE SEED', 'wrapped in a page from a colouring book') }); }
-  const px = -36.4, pz = -33.05; HQ.plant = hqG(px, Y + 0.76, pz); { const g = HQ.plant; g.put(hqCyl(0.12, 0.09, 0.18, 14), 'terracotta', 0, 0.09, 0); g.put(hqCyl(0.11, 0.11, 0.01, 14), 'soil', 0, 0.178, 0); const top = HQ.sprout = new THREE.Group(); top.position.y = 0.18; g.add(top); const leaf = new THREE.MeshStandardMaterial({ color: 0x4f9a3a, roughness: 0.8, side: THREE.DoubleSide, emissive: C(0x1f5a1a), emissiveIntensity: 0.35 }); const st = new THREE.Mesh(hqCyl(0.008, 0.014, 0.5, 7), leaf); st.position.y = 0.25; top.add(st); for (let i = 0; i < 6; i++) { const a = i * 2.4, y = 0.1 + i * 0.07; for (let f = -3; f <= 3; f++) { const L = 0.2 - Math.abs(f) * 0.035, m = new THREE.Mesh(new THREE.PlaneGeometry(0.026, L), leaf); m.geometry.translate(0, L / 2, 0); m.position.set(Math.cos(a) * 0.05, y, Math.sin(a) * 0.05); m.rotation.set(0, -a + Math.PI / 2, 0); m.rotateX(1.0); m.rotateZ(f * 0.36); top.add(m); } } const bud = new THREE.Mesh(hqBall(0.05), hqM(0x7fbf4a, 0.9, { emissive: C(0x3a7a1a), emissiveIntensity: 0.5 })); bud.scale.y = 1.6; bud.position.y = 0.54; top.add(bud); HQ.bud = bud; }
-  hqAdd('hplant', { x: px, y: Y, z: pz + 1 }, { r: 1.7, g: HQ.plant, show: () => zsHas('hplant'), on: () => zsHas('hseed') && !zsHas('hleaf'), txt: () => { const n = hqWet(); if (!zsHas('hplant')) return 'ELEVEN POTS AND ONE GAP · PRESS # TO PLANT IT'; if (n >= 3) return 'IT GREW OVERNIGHT · PRESS # TO TAKE ONE LEAF'; if (!zsHas('hcan')) return 'THE SOIL IS DRY · THERE WAS A CAN BY THE RAIN BARREL'; return Z.round > HQ.wetRound ? 'PRESS # TO WATER IT' : 'STILL DAMP · COME BACK NEXT ROUND'; }, use: () => { const n = hqWet(); if (!zsHas('hplant')) { HQ.wetRound = Z.round - 1; return hqTake('hplant', 'PLANTED', 'it only needs a little water'); } if (n >= 3) return hqTake('hleaf', 'ONE LEAF', 'she only ever took one'); if (zsHas('hcan') && Z.round > HQ.wetRound) { HQ.wetRound = Z.round; hqTake('hwat' + (n + 1), 'WATERED', n < 2 ? 'something moved in the soil' : 'look at it go'); } } });
-  { const x = -27.7, z = -20.2, g = hqG(x, Y, z, 0.8); g.put(hqCyl(0.12, 0.13, 0.24, 16), 'hdTeal', 0, 0.13, 0); g.put(hqCyl(0.014, 0.022, 0.32, 8), 'hdTeal', 0.21, 0.2, 0, 0, 0, -0.85); g.put(hqCyl(0.045, 0.02, 0.04, 12), 'hdTeal', 0.33, 0.31, 0, 0, 0, -0.85); g.put(new THREE.TorusGeometry(0.1, 0.01, 6, 16, Math.PI), 'hdTeal', -0.02, 0.24, 0); hqAdd('hcan', { x, y: Y, z }, { g, r: 1.5, on: () => zsHas('hplant') && !zsHas('hcan'), show: () => !zsHas('hcan'), txt: 'A WATERING CAN · A CHILD\'S ONE · PRESS # TO FILL IT', use: () => hqTake('hcan', 'A WATERING CAN', 'full to the top') }); }
-  hqAdd('hhoney', { x: 41, y: Y, z: 0.6 }, { r: 1.8, on: () => zsHas('hseed') && !zsHas('hhoney'), txt: 'A HIVE · THE ONLY THING ON THE STREET STILL AT WORK · PRESS # TO ASK NICELY', use: () => { hqTake('hhoney', 'A COMB OF HONEY', 'they did not mind'); for (let i = 0; i < 14; i++) puff(41 + rnd(-0.5, 0.5), Y + 1.2 + rnd(0, 0.5), 0.6 + rnd(-0.5, 0.5), { color: 0xe8b830, size: 0.05, grow: 0.1, life: 2.4, vx: rnd(-1, 1), vy: rnd(0.2, 1), vz: rnd(-1, 1), op: 0.9 }); } });
-  { const g = hqG(-9.05, 0.85, -44.35); hqBottle(g, 0, 0, 0, 1); hqAdd('hmilk', { x: -9.1, y: 0, z: -43.6 }, { g, r: 1.7, on: () => zsHas('hseed') && !zsHas('hmilk'), show: () => !zsHas('hmilk'), txt: 'ONE BOTTLE SET APART · THE LABEL ONLY SAYS "WREN" · PRESS # TO TAKE IT', use: () => hqTake('hmilk', 'A BOTTLE OF MILK', 'just milk') }); }
-  { const p = hqStove7(), q = Object.assign({}, p, { y: Y + HD_F }), pan = HQ.panM = hqG(p.x, p.y, p.z); pan.put(hqCyl(0.098, 0.098, 0.006, 20), 'hdMilk', 0, 0.09, 0); pan.visible = false; const ready = () => hqAll('hleaf', 'hhoney', 'hmilk') && !zsHas('hcook');
-    hqAdd('cook', q, { r: 2.0, on: () => zsHas('blood') && !zsHas('hcook'), show: () => ZS.cook >= 0, g: pan, glint: 0, txt: () => !ready() ? 'A CLEAN PAN · THE RING IS STILL WARM' : ZS.cook < 0 ? 'THE STOVE · PRESS # TO WARM THE MILK' : HQ.stir > 7 ? 'PRESS # TO STIR IT' : 'KEEP IT MOVING', use: () => { if (ready()) hqSend(ZS.cook < 0 ? 'k' : 's', p); } });
+  const tin = (x, y, z, id, o, col = 'hdGnomeR') => { const g = hqG(x, y, z, 0.4); g.put(hqCyl(0.135, 0.135, 0.085, 22), col, 0, 0.045, 0); g.put(hqCyl(0.14, 0.14, 0.02, 22), 'hdCream', 0, 0.095, 0); g.put(hqBox(0.09, 0.004, 0.06), 'hdPink', 0, 0.107, 0); hqAdd(id, { x, y: o.y === undefined ? y : o.y, z }, Object.assign({ g, r: 1.5, show: () => true }, o)); };
+  { const a = hsAt(3, -1.2, 11.45, HD_U + 0.86), b = hsAt(4, 2.5, 0.42, HD_F + 0.91); tin(a.x, a.y, a.z, 'hseed', { y: Y + HD_U, on: () => zsHas('blood') && !zsHas('hseed'), txt: 'A BISCUIT TIN · NO BISCUITS, AND NO SEWING THINGS EITHER · PRESS # TO LOOK', use: () => hqTake('hseed', 'ONE SEED', 'folded up in a page of a seed catalogue') });
+    tin(b.x, b.y, b.z, 'tinA', { y: Y + HD_F, low: 1, glint: 0, on: () => zsHas('blood') && !zsHas('hseed'), txt: 'A BISCUIT TIN · SEWING THINGS. OF COURSE' }, 'hdDoorB'); tin(-14, 0.56, 6, 'tinB', { y: 0, low: 1, glint: 0, on: () => zsHas('blood') && !zsHas('hseed'), txt: 'A BISCUIT TIN · CRAYONS' }, 'hdDoorY'); }
+  const px = -36.4, pz = -33.05, twoDay = () => Z.round > HQ.wetRound; HQ.plant = hqG(px, Y + 0.76, pz); { const g = HQ.plant; g.put(hqCyl(0.12, 0.09, 0.18, 14), 'terracotta', 0, 0.09, 0); g.put(hqCyl(0.11, 0.11, 0.01, 14), 'soil', 0, 0.178, 0); const top = HQ.sprout = new THREE.Group(); top.position.y = 0.18; g.add(top); const m1 = (geo, k, x, y, z, rx = 0, ry = 0, rz = 0, par = top) => { const m = new THREE.Mesh(geo, MAT[k]); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; par.add(m); return m; }, bud = new THREE.Group(); top.add(bud);
+    m1(hqCyl(0.008, 0.014, 0.62, 7), 'hdGreen', 0, 0.31, 0); for (let t = 0; t < 4; t++) for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + t * 0.7, L = 0.24 - t * 0.045, b = new THREE.Group(); b.position.set(0, 0.14 + t * 0.125, 0); b.rotation.set(0, -a, 0.42); top.add(b); m1(hqCyl(0.004, 0.006, L * 0.6, 5), 'hdGreen', L * 0.3, 0, 0, 0, 0, Math.PI / 2, b); for (let f = -3; f <= 3; f++) { const l = L * (0.72 - Math.abs(f) * 0.13), g2 = new THREE.CircleGeometry(0.5, 7); g2.scale(l, 0.034, 1); g2.translate(l / 2, 0, 0); g2.rotateX(-Math.PI / 2); m1(g2, 'hdLeafFlat', L * 0.55, 0, 0, 0, f * 0.42, -0.12, b); } if (t && k % 2 === 0) m1(new THREE.ConeGeometry(0.024, 0.1, 7), 'hdBud', Math.cos(a) * L * 0.55, 0.25 + t * 0.125, Math.sin(a) * L * 0.55, 0, 0, 0, bud); }
+    for (let k = 0; k < 9; k++) { const o = m1(new THREE.DodecahedronGeometry(0.034 - k * 0.0022), 'hdBud', Math.cos(k * 2.4) * 0.016, 0.58 + k * 0.022, Math.sin(k * 2.4) * 0.016, k, k, 0, bud); o.scale.y = 1.3; } HQ.bud = bud; }
+  hqAdd('hplant', { x: px, y: Y, z: pz + 1 }, { r: 1.7, g: HQ.plant, show: () => zsHas('hplant'), on: () => zsHas('hseed') && !zsHas('hleaf'),
+    txt: () => { const n = hqWet(), idle = 'IT IS BUSY GROWING · LET IT BE FOR NOW'; if (!zsHas('hplant')) return 'TEN IN A ROW, AND A GAP · PRESS # TO FILL IT'; if (n >= 3) return 'IT IS READY · PRESS # TO TAKE ONE BUD'; if (n && !twoDay()) return idle; return n === 0 ? (zsHas('hcan') ? 'DRY AS TOAST · PRESS # TO GIVE IT A DRINK' : 'DRY AS TOAST') : n === 1 ? 'IT IS LEANING RIGHT OVER · IT WANTS SOMETHING' : zsHas('hgnm') ? 'SOMEBODY HAS BEEN NIBBLING IT · PRESS # TO PUT THE GNOME ON WATCH' : 'SOMEBODY HAS BEEN NIBBLING IT · IT COULD DO WITH COMPANY'; },
+    use: () => { const n = hqWet(); if (!zsHas('hplant')) return hqTake('hplant', 'PLANTED', 'number eleven'); if (n >= 3) return hqTake('hleaf', 'ONE BUD', 'the rest is not ours'); if (n === 0 && zsHas('hcan')) hqTake('hwat1', 'IT DRANK ALL OF IT', 'something moved in the soil'); else if (n === 2 && twoDay() && zsHas('hgnm')) hqTake('hwat3', 'ON WATCH', 'it only wanted the company. look at it go'); } });
+  { const x = -27.7, z = -20.2, g = hqG(x, Y, z, 0.8); g.put(hqCyl(0.12, 0.13, 0.24, 16), 'hdTeal', 0, 0.13, 0); g.put(hqCyl(0.014, 0.022, 0.32, 8), 'hdTeal', 0.21, 0.2, 0, 0, 0, -0.85); g.put(hqCyl(0.045, 0.02, 0.04, 12), 'hdTeal', 0.33, 0.31, 0, 0, 0, -0.85); g.put(new THREE.TorusGeometry(0.1, 0.01, 6, 16, Math.PI), 'hdTeal', -0.02, 0.24, 0); hqAdd('hcan', { x, y: Y, z }, { g, r: 1.5, on: () => zsHas('hplant') && !zsHas('hcan'), show: () => !zsHas('hcan'), txt: 'A WATERING CAN · PRESS # TO FILL IT', use: () => hqTake('hcan', 'A WATERING CAN', 'full to the top') }); }
+  // the grow lamp hangs on a rail at the wrong end of the bench; the plant leans toward it until somebody slides it over
+  { const g = HQ.rail = hqG(px + 2.9, Y + 1.95, pz); g.put(hqBox(0.62, 0.07, 0.3), 'hdSteel', 0, 0, 0); g.put(hqBox(0.54, 0.02, 0.24), 'hdGrow', 0, -0.04, 0); for (const u of [-0.22, 0.22]) g.put(hqCyl(0.006, 0.006, 0.42, 5), 'steel', u, 0.24, 0); const r = hqG(px + 1.4, Y + 2.4, pz); r.put(hqBox(3.7, 0.03, 0.03), 'steel'); g.put(hqCyl(0.004, 0.004, 0.7, 5), 'hdMilk', -0.28, -0.35, 0.13); g.put(hqBall(0.022, 8), 'wood', -0.28, -0.7, 0.13);
+    hqAdd('hwat2', { x: px + 2.6, y: Y, z: pz + 1 }, { r: 1.3, glint: 0, show: () => true, on: () => hqWet() === 1 && twoDay(), txt: 'A GROW LAMP ON A RAIL · PRESS # TO SLIDE IT ALONG', use: () => hqTake('hwat2', 'THERE YOU ARE', 'it stood up straight. you could nearly hear it') }); }
+  { const mk = (x, y, z, q) => { const g = hqG(x, y, z, q); g.put(hqCyl(0.07, 0.12, 0.22, 12), 'hdDoorB', 0, 0.13, 0); g.put(hqBall(0.075), 'hdSkin', 0, 0.3, 0.01); const b = g.put(hqBall(0.07), 'hdMilk', 0, 0.245, 0.055); b.scale.set(1, 1.25, 0.5); g.put(hqBall(0.02, 7), 'hdPink', 0, 0.31, 0.085); g.put(hqCyl(0.004, 0.085, 0.24), 'hdGnomeR', 0, 0.45, 0, 0, 0, 0.06); g.put(hqCyl(0.005, 0.008, 0.62, 6), 'wood', 0.16, 0.42, 0.16, 0.7, 0, -0.35); g.put(hqCyl(0.0015, 0.0015, 0.5, 4), 'hdMilk', 0.26, 0.38, 0.37); return g; };
+    const x = -32.6, z = -9.6; hqAdd('hgnm', { x, y: Y, z }, { g: mk(x, Y, z, -2.2), r: 1.5, glint: 0, show: () => !zsHas('hgnm'), on: () => hqWet() === 2 && !zsHas('hgnm'), txt: 'A GNOME, FISHING IN A BIRD BATH · PRESS # TO OFFER HIM A BETTER JOB', use: () => hqTake('hgnm', 'A GNOME', 'he did not say no') }); HQ.guard = mk(px + 0.34, Y + 0.78, pz + 0.16, 0.3); HQ.guard.visible = false; }
+  hqAdd('hhoney', { x: 41, y: Y, z: 0.6 }, { r: 1.8, on: () => zsHas('hseed') && !zsHas('hhoney'), txt: 'A HIVE · THE ONLY ONES ON THE LANE STILL AT WORK · PRESS # TO ASK NICELY', use: () => { hqTake('hhoney', 'A COMB OF HONEY', 'they did not mind'); for (let i = 0; i < 14; i++) puff(41 + rnd(-0.5, 0.5), Y + 1.2 + rnd(0, 0.5), 0.6 + rnd(-0.5, 0.5), { color: 0xe8b830, size: 0.05, grow: 0.1, life: 2.4, vx: rnd(-1, 1), vy: rnd(0.2, 1), vz: rnd(-1, 1), op: 0.9 }); } });
+  { const g = hqG(-9.05, 0.85, -44.35); hqBottle(g, 0, 0, 0, 1); hqAdd('hmilk', { x: -9.1, y: 0, z: -43.6 }, { g, r: 1.7, on: () => zsHas('hseed') && !zsHas('hmilk'), show: () => !zsHas('hmilk'), txt: 'ONE BOTTLE, SET APART FROM THE REST · THIS ONE IS WHITE · PRESS # TO TAKE IT', use: () => hqTake('hmilk', 'A BOTTLE OF MILK', 'just milk') }); }
+  { const p = hqStove7(), q = Object.assign({}, p, { y: Y + HD_F }), pan = HQ.panM = hqG(p.x, p.y, p.z); pan.put(hqCyl(0.098, 0.098, 0.006, 20), 'hdMilk', 0, 0.09, 0); pan.visible = false; HQ.bubbles = []; for (let i = 0; i < 9; i++) HQ.bubbles.push(pan.put(hqBall(0.011, 6), 'hdMilk', Math.cos(i * 2.4) * 0.03 * Math.sqrt(i + 1), 0.093, Math.sin(i * 2.4) * 0.03 * Math.sqrt(i + 1))); HQ.milkTop = pan.children[0]; HQ.greenMilk = hqM(0xb9d68a, 0.5);
+    HQ.fire = hqG(p.x, p.y, p.z); { const m = new THREE.MeshBasicMaterial({ color: 0x4a8cff, transparent: true, opacity: 0.75, depthWrite: false }); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, o = HQ.fire.put(new THREE.ConeGeometry(0.012, 0.05, 6), m, Math.cos(a) * 0.09, 0.02, Math.sin(a) * 0.09); o.castShadow = false; } } HQ.fire.visible = false; const ready = () => hqAll('hleaf', 'hhoney', 'hmilk') && !zsHas('hcook');
+    hqAdd('cook', q, { r: 2.0, on: () => zsHas('blood') && !zsHas('hcook'), show: () => ZS.cook >= 0, g: pan, glint: 0, txt: () => !ready() ? 'A CLEAN PAN · THE RING IS STILL WARM' : ZS.cook < 0 ? 'THE STOVE · PRESS # TO PUT THE MILK ON' : hqWants() ? `${hqWants() === 1 ? 'IT IS WARM ENOUGH FOR THE BUD' : 'IT HAS GONE GREEN · IT COULD BE SWEETER'} · PRESS # TO PUT IT IN` : HQ.flame ? 'PRESS # TO TURN THE FLAME DOWN' : 'PRESS # TO TURN THE FLAME UP', use: () => { if (!ready()) return; if (ZS.cook < 0) return hqSend('k', p); const w = hqWants(); if (w) { hqTake('hin' + w, w === 1 ? 'IN IT GOES' : 'AND THE HONEY', w === 1 ? 'slowly. it does not like to be hurried' : 'that is somebody\'s kitchen, that smell'); } else hqSend(HQ.flame ? 's0' : 's1', p); } });
     const g = hqG(p.x, p.y - 0.92 + 0.0, p.z); g.visible = false; const c = hsAt(7, -3, 5.4, HD_F + 0.78), cr = hqG(c.x, c.y, c.z); for (let i = 0; i < 7; i++) hqBottle(cr, -0.3 + (i % 4) * 0.13, 0, i > 3 ? 0.12 : 0, 1);
-    hqAdd('round', Object.assign({}, c, { y: Y + HD_F }), { g: cr, r: 1.9, on: () => zsHas('hcook') && !zsHas('hdawn') && !(HQ.left > 0), txt: 'SEVEN BOTTLES, STILL WARM · PRESS # TO START THE ROUND', use: () => hqSend('r', c) }); }
+    hqAdd('round', Object.assign({}, c, { y: Y + HD_F }), { g: cr, r: 1.9, on: () => zsHas('hcook') && !zsHas('hdawn') && !(HQ.left > 0), txt: 'SEVEN BOTTLES, STILL WARM, SLIGHTLY GREEN · PRESS # TO START THE ROUND', use: () => hqSend('r', c) }); }
   for (const n of [1, 2, 3, 4, 5, 6, 7]) { const p = n === 6 ? hsAt(6, 1.55, -0.55, 0) : hqStep(n); p.y = groundAt(p.x, p.z, Y + 1.2); const g = hqG(p.x, p.y, p.z); hqBottle(g, 0, 0, 0, 1); hqAdd('drop' + n, p, { g, r: 1.9, show: () => zsHas(`hl${hqGen()}_${n}`), on: () => HQ.left > 0 && !zsHas('hdawn') && !zsHas(`hl${hqGen()}_${n}`), txt: `NO. ${n} · PRESS # TO LEAVE A BOTTLE`, use: () => { if (zsFlag(`hl${hqGen()}_${n}`)) { hqNoteAt(HQ_NOTE[n], p, 1.2, 0.2, 'triangle', 30); HQ.blink[n] = 1.2; try { sfx.pickup(); } catch (e) {} } } }); }
   { const x = -38.42, z = 9.4, y = Y + HD_TH, d = hqCanvas(512, 384, hqDrawing), g = hqG(x, y + 1.15, z, -Math.PI / 2); g.put(new THREE.PlaneGeometry(0.62, 0.465), new THREE.MeshStandardMaterial({ map: d.t, roughness: 0.95, side: THREE.DoubleSide }), 0, 0, 0); hqAdd('hend', { x: -38.9, y, z }, { g, r: 2.0, on: () => zsHas('hdawn') && !zsHas('hend'), show: () => zsHas('hdawn'), txt: 'A NEW DRAWING · PRESS # TO LOOK', use: () => { hqSheet(d.c, { x: -38.9, z }); if (zsFlag('hend')) zsCheckChapter(); } });
     const r = hqG(x - 0.5, y, z - 0.6, 1.9); hqRabbit(r); r.visible = false; HQ.lastRabbit = r; }
+  // afterwards: four of them, rolled and laid out on the dash of the float; and from the tree house, a long way off, somebody's porch
+  { const x = -0.5, z = 41.35, g = hqG(x, Y + 1.14, z, 0.2); g.put(hqBox(0.2, 0.008, 0.14), 'wood', 0, 0, 0); for (let i = 0; i < 4; i++) g.put(hqCyl(0.0065, 0.0045, 0.09, 8), 'hdMilk', -0.06 + i * 0.04, 0.011, 0, Math.PI / 2, 0, (i - 1.5) * 0.06); hqAdd('hsmoke', { x: 0.7, y: Y, z: 41.6 }, { g, r: 1.9, on: () => zsHas('hend') && !zsHas('hsmoke'), txt: 'FOUR, ROLLED VERY NEATLY · THERE ARE FOUR OF YOU · PRESS # TO SIT DOWN A MINUTE', use: () => { if (zsFlag('hsmoke')) hqSend('j', P); } }); }
+  { const o = HQ.far = hqG(-104, Y + 8.5, 8); HQ.farM = new THREE.SpriteMaterial({ map: hqCanvas(64, 64, (c, w) => { const r = c.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,240,200,1)'); r.addColorStop(0.2, 'rgba(255,190,100,.8)'); r.addColorStop(1, 'rgba(255,150,60,0)'); c.fillStyle = r; c.fillRect(0, 0, w, w); }).t, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, opacity: 0 }); const sp = new THREE.Sprite(HQ.farM); sp.scale.set(7, 7, 1); o.add(sp); o.visible = true;
+    hqAdd('hfar', { x: -39.4, y: Y + HD_TH, z: 9.0 }, { r: 1.4, low: 1, glint: 0, on: () => zsHas('hend') && !HQ.sheet && !ZS.playing, txt: 'A PORCH LIGHT, A LONG WAY OFF · PRESS # TO WATCH IT', use: () => { HQ.farT = 0; if (zsFlag('hfar')) G.points += 420; zsDialog(HS_FAR); } }); }
 }
 // four people and a truck, in felt pen
 function hqDrawing(g, w, h) {
@@ -56319,16 +56520,7 @@ function hqDrawing(g, w, h) {
 
 /* ---------- things nobody has to find: what people left behind, gnomes, the hoop */
 function hqExtras() {
-  ZS_TAPES.forEach((t, i) => hqAdd('see' + i, t.at, { r: 1.25, low: 1, glint: ZS.heard.has(i) ? 0 : 1, see: i, txt: `${t.title} · PRESS # TO LOOK`, on: () => !ZS.playing, use: it => { it.glint = 0; if (!ZS.heard.has(i)) { G.points += 100; ZS.heard.add(i); try { localStorage.setItem(ZS_TEXT.keyTapes, JSON.stringify([...ZS.heard])); } catch (e) {} } zsDialog(t.lines); } }));
   [[-12.1, 31.2], [-28.4, 17.4], [29.2, 1], [-28.6, -22]].forEach(([x, z], i) => hqAdd('gnome' + i, { x, y: HD_Y, z }, { r: 1.2, low: 1, glint: 0, on: () => !HQ.gnomes.has(i), txt: 'A GARDEN GNOME · PRESS # TO TURN IT ROUND', use: () => { HQ.gnomes.add(i); hqNoteAt([392, 494, 587, 784][HQ.gnomes.size - 1], { x, z, y: HD_Y }, 1, 0.2, 'square', 12); if (HQ.gnomes.size === 4) { showBanner('THE GNOMES APPROVE', '+2000 points · full ammo'); G.points += 2000; WEAPONS.forEach(w => { w.ammo = w.magSize; w.reserve = w.reserveMax || w.def.reserve; }); for (let k = 0; k < 22; k++) setTimeout(() => { if (M && M.mode === 'zomb') tone(HQ_AIR[k % 11] * (k % 2 ? 1 : 0.5), 0.3, 0.07, 'square'); }, 600 + k * 260); } } }));
-  const tw = hqCanvas(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 30); r.addColorStop(0, 'rgba(255,250,230,1)'); r.addColorStop(0.18, 'rgba(255,240,200,.55)'); r.addColorStop(1, 'rgba(255,230,180,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); g.strokeStyle = 'rgba(255,250,235,.9)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(32, 4); g.lineTo(32, 60); g.moveTo(8, 32); g.lineTo(56, 32); g.stroke(); });
-  HQ.glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: tw.t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); HQ.glint.scale.set(0.16, 0.16, 1); scene.add(HQ.glint); HQ.stuff.push(HQ.glint);
-}
-// a picture held up to read (the delivery book, a drawing); it goes away when you walk off or press USE
-function hqSheet(c, p) {
-  let d = $('hqSheet'); if (!c) { if (d) d.style.display = 'none'; HQ.sheet = null; return; }
-  if (!d) { d = document.createElement('div'); d.id = 'hqSheet'; ($('hud') || document.body).appendChild(d); const st = document.createElement('style'); st.textContent = '#hqSheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%) rotate(-1.2deg);pointer-events:none;box-shadow:0 18px 60px rgba(0,0,0,.75);z-index:5}#hqSheet canvas{display:block;width:min(560px,62vw);height:auto}'; document.head.appendChild(st); }
-  const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); d.innerHTML = ''; d.appendChild(k); d.style.display = ''; HQ.sheet = { x: p.x, z: p.z, t: NOW }; try { burst(0.12, 2600, 0.12, 'highpass'); } catch (e) {}
 }
 
 /* ---------- the roadblocks you buy: a fallen tree, a removal van's load, garden gates, boards */
@@ -56356,51 +56548,39 @@ zdArrows = function () {
   const R = makeRng(5), m = grp.userData.mat; m.map = hqCanvas(128, 128, g => { g.lineCap = 'round'; for (let k = 0; k < 5; k++) { g.strokeStyle = ['rgba(240,190,215,.55)', 'rgba(250,245,240,.5)'][k % 2]; g.lineWidth = 6; const j = () => (R() - 0.5) * 7; g.beginPath(); g.moveTo(64 + j(), 116 + j()); g.lineTo(64 + j(), 18 + j()); g.stroke(); for (const e of [-1, 1]) { g.beginPath(); g.moveTo(64 + j(), 16 + j()); g.lineTo(64 + e * 32 + j(), 52 + j()); g.stroke(); } } g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 900; i++) { g.globalAlpha = R() * 0.7; g.fillRect(R() * 128, R() * 128, 2, 2); } }).t; m.needsUpdate = true;
   grp.children.forEach((c, i) => { c.scale.setScalar(0.72); c.position.x += Math.sin(i * 2.2) * 0.14; c.rotation.z += Math.sin(i * 3.1) * 0.12; }); return grp;
 };
-function hqTrees() { HQ.solid = HQ.solid || []; }
 
 /* ---------- making the street match the flags */
-function hqSync() {
-  const first = HQ.n < 0; HQ.n = ZS.flags.size; HQ.lastR = Z.round; HQ.said = 0;
-  let nav = false;
-  for (const b of HQ.blocks) if (!b.done && (Array.isArray(b.open) ? b.open : [b.open]).every(zsHas)) hqUnblock(b, first);
-  for (const it of HQ.list) if (it.g) it.g.visible = it.show ? !!it.show() : !!it.on();
+function hlSync(first) {
   if (zsHas('power') && !HQ.pow) { HQ.pow = 1; HQ.genLamp.material.emissive = C(0x30ff50); if (!first) { try { burst(0.7, 220, 0.4, 'lowpass', at(16.3, 38.5, 30, HD_Y)); tone(52, 1.6, 0.3, 'sawtooth', 96, at(16.3, 38.5, 30, HD_Y)); } catch (e) {} } }
   const w = hqWet(); if (w && !HQ.wet) HQ.wetRound = Math.max(HQ.wetRound === 99 ? 0 : HQ.wetRound, Z.round); if (w !== HQ.wet) { if (HQ.wet !== undefined && w) HQ.wetRound = Z.round; HQ.wet = w; }
-  if (zsHas('hplant') && HQ.wetRound === 99) HQ.wetRound = Z.round - 1;
-  HQ.sprout.scale.setScalar([0.12, 0.4, 0.75, 1.25][w]); HQ.bud.visible = w > 2 && !zsHas('hleaf');
+  HQ.sprout.scale.setScalar([0.22, 0.5, 0.82, 1.18][w]); HQ.bud.visible = w > 2 && !zsHas('hleaf'); HQ.sprout.rotation.z = w === 1 ? -0.55 : 0; HQ.railTo = w > 1 ? 1 : 0; if (first && w > 1) HQ.railK = 1; HQ.guard.visible = w > 2;
+  if (zsHas('hin1')) HQ.milkTop.material = HQ.greenMilk;
   if (zsHas('hroutine') && HQ.walkT < 0 && !zsHas('hring')) hqWalkersOut();
   if (zsHas('hring')) { HQ.walkEnd = HQ.walkEnd || 0.01; }
   if (zsHas('hvalve')) for (const v of HQ.valves) v.done = 1;
   if (zsHas('blood') && HQ.keys) { scene.remove(HQ.keys.g); HQ.keys = null; ZS.bloodItem = null; }
   if (zsHas('hdawn') && !HQ.dawn) { HQ.dawn = 0.0001; HQ.left = 0; if (zsHostSide()) { for (const e of enemies.slice()) if (e.zombie && !e.proxy) damageEnemy(e, 1e8, false, null, true, null); Z.toSpawn = 0; } }
   if (zsHas('hend') && !ZS.done) { HQ.lastRabbit.visible = true; zsComplete(); }
-  zsHud(true); hqLights();
-}
-// a nudge from the others: three rounds with nothing new, then something plainer
-function hqNudge(r) {
-  if (ZS.done) return false; const s = r - (HQ.lastR || 0), N = HS_NUDGE[zsChapterNow()] || []; let l = null;
-  if (s >= 3 && HQ.said === 0) { l = N[0]; HQ.said = 1; } else if (s >= 5 && HQ.said === 1) { l = N[1]; HQ.said = 2; } else if (s >= 8 && (s - 8) % 3 === 0) l = N[1];
-  if (l) setTimeout(() => zsDialog([l]), 3500); return !!l;
+  hqLights();
 }
 
 /* ---------- events that are not kept: a bell, a kettle, a wheel, the round, a thrown bottle */
-function hqSend(type, p) { hqEvent(type, p || P); if (zcInGame()) zcEvent('hq' + type, p || P); }
-function hqEvent(type, p) {
-  if (curMap !== 'lullaby' || ZS.off) return; const k = type[0], n = parseInt(type.slice(1), 10);
+function hlEvent(type, p) {
+  const k = type[0], n = parseInt(type.slice(1), 10);
   if (k === 'b' && HQ_NOTE[n]) hqRang(n);
   else if (k === 'a' && [1, 2, 4, 5].includes(n)) { HQ.run[n] = HQ_RUN; try { burst(0.06, 1800, 0.2, 'bandpass', at(p.x, p.z, 14, p.y)); } catch (e) {} zsHud(); }
   else if (k === 'v') { const v = HQ.valves[n], q = +type.split('_')[1]; if (v && q >= 0 && q < 8 && !zsHas('hvalve')) { v.v = q; v.spin = 1; hqDial(v); try { tone(180, 0.3, 0.14, 'sawtooth', 150, at(p.x, p.z, 16, 1)); burst(0.25, 900, 0.12, 'bandpass', at(p.x, p.z, 16, 1)); } catch (e) {} if (HQ.valves.every(o => o.v === HQ.pints[o.h]) && zsHostSide()) setTimeout(() => { if (HQ.valves.length && HQ.valves.every(o => o.v === HQ.pints[o.h]) && zsFlag('hvalve')) { showBanner('THE WATER IS GOING DOWN', 'something has opened, further along'); try { burst(3.5, 500, 0.4, 'lowpass'); } catch (e) {} zsCheckChapter(); } }, 1400); } }
-  else if (k === 'k') { if (zsHostSide() && ZS.cook < 0) { ZS.cook = 0; ZS.cookT = 0; Z.toSpawn += 14; Z.active = true; } HQ.stir = 0; showBanner('WARM MILK', 'stay by the stove · keep stirring'); }
-  else if (k === 's') { HQ.stir = 0; try { burst(0.3, 1400, 0.1, 'bandpass', at(p.x, p.z, 10, p.y)); } catch (e) {} }
+  else if (k === 'k') { if (zsHostSide() && ZS.cook < 0) { ZS.cook = 0; ZS.cookT = 0; Z.toSpawn += 14; Z.active = true; } HQ.heat = 0; HQ.flame = 1; showBanner('GREEN MILK', 'low and slow'); }
+  else if (k === 's') { HQ.flame = n ? 1 : 0; try { burst(n ? 0.35 : 0.08, n ? 900 : 2400, 0.14, 'bandpass', at(p.x, p.z, 10, p.y)); } catch (e) {} }
+  else if (k === 'j') hqSmoke();
   else if (k === 'r') { HQ.left = HQ_ROUND; showBanner('THE LAST ROUND', 'seven doors before it gets light'); }
   else if (k === 'd') { const T = HQ.tanks[n]; if (T) { T.pour = 4; HQ.inv = 0; showBanner('IT ALL RUNS OUT ACROSS THE FLOOR', ''); try { burst(3, 700, 0.35, 'lowpass', at(8.3, T.z, 24, 0)); } catch (e) {} } }
   else if (k === 't') hqThrow(p);
 }
-const _hqShared = zcReadShared;
-zcReadShared = function (R, host) {
-  const ev = R.pr && R.pr.ev; if (Array.isArray(ev) && R.seenEv !== undefined && R.inGame) for (const v of ev) if (Array.isArray(v) && typeof v[0] === 'string' && v[0].startsWith('hq') && (+v[4] || 0) > R.seenEv) try { hqEvent(v[0].slice(2, 12), { x: netNum(v[1], -ARENA, ARENA), y: netNum(v[2], -5, 20), z: netNum(v[3], -ARENA, ARENA) }); } catch (e) {}
-  return _hqShared.apply(this, arguments);
-};
+// the last thing on the lane, if anybody wants it: a minute off
+function hqSmoke() {
+  showBanner('TWENTY PAST FOUR', 'somewhere'); G.points += 4200; G.health = Math.max(G.health, G.maxHp || 100); HQ.puffT = 26; setTimeout(() => { if (curMap === 'lullaby') zsDialog(HS_SMOKE); }, 1600); HQ_AIR.forEach((f, i) => setTimeout(() => { if (curMap === 'lullaby') hqNoteAt(f / 2, { x: 0, y: HD_Y + 1, z: 40 }, 1.4, 0.12, 'triangle', 20); }, 3000 + i * 640));
+}
 // ding dong. While the music box plays, the order matters
 function hqRang(n) {
   const p = hqBell(n); hqNoteAt(HQ_NOTE[n] * 2, p, 0.9, 0.24, 'sine', 24); setTimeout(() => hqNoteAt(HQ_NOTE[n] * 1.587, p, 1.2, 0.2, 'sine', 24), 330); HQ.blink[n] = 0.8;
@@ -56414,10 +56594,10 @@ function hqRang(n) {
 function hqWalkersOut() {
   HQ.walkT = 0; const mt = HQ.mats, from = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 7], R = makeRng(HQ.seed + 3);
   from.forEach((n, i) => {
-    const g = new THREE.Group(), s = i === 5 ? 0.94 : 0.94 + R() * 0.12, gown = mt.gown[(R() * 4) | 0], hair = mt.hair[(R() * 4) | 0], add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, par = g) => { const m = geo ? new THREE.Mesh(geo, mat) : new THREE.Group(); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; par.add(m); return m; };
+    const g = new THREE.Group(), s = i === 5 ? 0.94 : 0.94 + R() * 0.12, gown = mt.gown[i % 6], hair = mt.hair[(R() * 4) | 0], add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, par = g) => { const m = geo ? new THREE.Mesh(geo, mat) : new THREE.Group(); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; par.add(m); return m; };
     const pts = [[0.24, 0.24], [0.235, 0.4], [0.2, 0.7], [0.17, 0.98], [0.19, 1.2], [0.17, 1.36], [0.07, 1.42]].map(p => new THREE.Vector2(p[0], p[1])), l = new THREE.LatheGeometry(pts, 26), a = l.attributes.position; for (let k = 0; k < a.count; k++) { const x = a.getX(k), y = a.getY(k), z = a.getZ(k), an = Math.atan2(z, x), f = 1 + Math.sin(an * 7 + i) * 0.06 * clamp((1.1 - y) / 0.8, 0, 1); a.setXYZ(k, x * f, y, z * f * 0.78); } l.computeVertexNormals(); add(l, gown, 0, 0, 0);
     const head = add(null, null, 0, 1.55, 0.02, 0.24); const sk = add(hqBall(0.105, 18), mt.skin, 0, 0, 0, 0, 0, 0, head); sk.scale.set(0.88, 1.15, 1); add(hqCyl(0.045, 0.05, 0.12, 10), mt.skin, 0, 1.45, 0); add(new THREE.ConeGeometry(0.014, 0.04, 6), mt.skin, 0, -0.01, 0.108, 1.2, 0, 0, head); for (const e of [-1, 1]) { add(hqBox(0.034, 0.005, 0.006), mt.dark, e * 0.038, 0.012, 0.094, 0, e * 0.2, 0, head); add(hqBall(0.017, 8), mt.skin, e * 0.092, -0.01, 0, 0, 0, 0, head); } add(hqBox(0.034, 0.004, 0.005), mt.ear, 0, -0.06, 0.092, 0, 0, 0, head);
-    const cap = add(new THREE.SphereGeometry(0.112, 18, 10, 0, TAU, 0, 1.75), hair, 0, 0.018, -0.016, -0.34, 0, 0, head); cap.scale.set(0.92, 1.1, 1.02); if (R() < 0.5) add(new THREE.BoxGeometry(0.17, 0.26, 0.05), hair, 0, -0.1, -0.085, 0.06, 0, 0, head); else if (R() < 0.4) add(new THREE.ConeGeometry(0.105, 0.3, 14), gown, 0, 0.13, -0.05, -0.7, 0, 0, head);
+    const cap = add(new THREE.SphereGeometry(0.112, 18, 10, 0, TAU, 0, 1.75), hair, 0, 0.018, -0.016, -0.34, 0, 0, head); cap.scale.set(0.92, 1.1, 1.02); if (R() < 0.5) add(new THREE.BoxGeometry(0.17, 0.26, 0.05), hair, 0, -0.1, -0.085, 0.06, 0, 0, head); else if (R() < 0.45) for (let k = 0; k < 7; k++) { const a = -0.5 + (k % 4) * 0.62, y = k > 3 ? 0.1 : 0.03; add(hqCyl(0.021, 0.021, 0.085, 10), mt.gown[(i + 1) % 6], Math.sin(a - 0.45) * 0.116, y, -Math.cos(a - 0.45) * 0.108 + (k > 3 ? 0.05 : 0), 0, 0, Math.PI / 2, head); }      // still in curlers
     const arms = [-1, 1].map(e => { const o = new THREE.Group(); o.position.set(e * 0.17, 1.32, 0); g.add(o); add(hqCyl(0.05, 0.065, 0.42, 10), gown, 0, -0.2, 0, 0, 0, 0, o); add(hqCyl(0.026, 0.032, 0.2, 8), mt.skin, 0, -0.48, 0, 0, 0, 0, o); const h = add(hqBall(0.034, 8), mt.skin, 0, -0.6, 0.005, 0, 0, 0, o); h.scale.set(0.7, 1.5, 1); o.rotation.z = e * 0.07; return o; });
     const legs = [-1, 1].map(e => { const o = new THREE.Group(); o.position.set(e * 0.085, 0.5, 0); g.add(o); add(hqCyl(0.035, 0.04, 0.44, 8), mt.skin, 0, -0.24, 0, 0, 0, 0, o); add(hqBox(0.075, 0.05, 0.21), mt.skin, 0, -0.475, 0.05, 0, 0, 0, o); return o; });
     const d = hqStep(n), sl = (i + 0.5) / 12 * TAU + 0.35, tx = Math.cos(sl) * 3.35, tz = -20 + Math.sin(sl) * 3.35, sx = Math.sign(d.x || 1) * (2 + (i % 3) * 0.7), way = n === 7 ? [[d.x + 1, d.z + 1.2], [2.6, -27], [tx, tz]] : n === 5 ? [[d.x, d.z], [-9 + i, -18], [tx, tz]] : [[d.x + (i % 2) * -0.8 * Math.sign(d.x), d.z + (i % 2) * 0.6], [sx, d.z + 0.5], [sx, -9], [tx, tz]];
@@ -56431,7 +56611,7 @@ function hqWalkTick(dt) {
   for (const w of HQ.walkers) {
     const back = done && HQ.walkEnd > 9; w.u = clamp(w.u + (back ? -1.2 : 1) * w.v * dt, 0, w.len); let r = w.u, k = 0; while (k < w.seg.length - 1 && r > w.seg[k]) { r -= w.seg[k]; k++; } const a = w.way[k], b = w.way[k + 1], f = clamp(r / (w.seg[k] || 1), 0, 1), x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f, mv = w.u > 0 && w.u < w.len;
     const y = groundAt(x, z, HD_Y + 0.7); w.g.position.set(x, Math.max(HD_Y, y), z); let yaw = mv ? Math.atan2((b[0] - a[0]) * (back ? -1 : 1), (b[1] - a[1]) * (back ? -1 : 1)) : w.face; let dy = yaw - w.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); w.g.rotation.y += dy * Math.min(1, dt * 3);
-    w.ph += dt * (mv ? 4.6 : 0.8); const s = Math.sin(w.ph); w.legs[0].rotation.x = mv ? s * 0.34 : 0; w.legs[1].rotation.x = mv ? -s * 0.34 : 0; w.arms[0].rotation.x = mv ? -s * 0.1 : 0.02; w.arms[1].rotation.x = mv ? s * 0.1 : 0.02; w.g.rotation.z = Math.sin(w.ph * (mv ? 1 : 0.7)) * 0.025; w.head.rotation.x = 0.24 + (done && !back ? -0.55 * Math.min(1, HQ.walkEnd) : 0); if (back && w.u <= 0) w.g.visible = false;
+    w.ph += dt * (mv ? 4.6 : 0.8); const s = Math.sin(w.ph); w.legs[0].rotation.x = mv ? s * 0.34 : 0; w.legs[1].rotation.x = mv ? -s * 0.34 : 0; w.arms[0].rotation.x = mv ? -s * 0.1 : 0.02; w.up = (w.up || 0) + ((w.has ? 1 : 0) - (w.up || 0)) * Math.min(1, dt * 5); w.arms[1].rotation.x = mv ? s * 0.1 : 0.02 - 1.62 * w.up; w.g.rotation.z = Math.sin(w.ph * (mv ? 1 : 0.7)) * 0.025; w.head.rotation.x = 0.24 + (done && !back ? -0.55 * Math.min(1, HQ.walkEnd) : 0); if (back && w.u <= 0) w.g.visible = false;
   }
   if (done && HQ.walkEnd > 45) { for (const w of HQ.walkers) scene.remove(w.g); HQ.walkers = []; HQ.walkT = -2; }
 }
@@ -56473,7 +56653,7 @@ function hqThrow(p) {
   const b = enemies.find(e => e.boss), o = b ? b.group.position : { x: 3, y: 0, z: -40 }, g = new THREE.Group(); g.put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, typeof mat === 'string' ? MAT[mat] : mat); m.position.set(x, y - 0.11, z); g.add(m); return m; }; hqBottle(g, 0, 0, 0, 0); g.put(hqCyl(0.034, 0.034, 0.13, 12), HQ.mats.purple, 0, 0.075, 0); scene.add(g); g.position.set(o.x, o.y + 1.7, o.z);
   HQ.bottles.push({ m: g, a: g.position.clone(), b: new THREE.Vector3(p.x, p.y + 0.05, p.z), t: 0 }); try { burst(0.2, 900, 0.2, 'bandpass', at(o.x, o.z, 20, o.y)); } catch (e) {}
 }
-function hqDropKeys(x, z, y) {
+function hlDropKeys(x, z, y) {
   if (HQ.keys || zsHas('blood')) return; const g = hqG(x, y, z), br = HQ.mats.brass; g.put(new THREE.TorusGeometry(0.05, 0.006, 6, 20), br, 0, 0.02, 0, Math.PI / 2); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; g.put(hqBox(0.012, 0.005, 0.07), br, Math.sin(a) * 0.08, 0.012 + i * 0.002, Math.cos(a) * 0.08, 0, a, 0); } g.put(hqBox(0.03, 0.03, 0.045), 'hdMilk', 0.11, 0.02, 0.03); g.put(hqBox(0.032, 0.02, 0.02), HQ.mats.dark, 0.11, 0.026, 0.035);
   HQ.keys = ZS.bloodItem = { at: { x, y, z }, g }; hqAdd('blood', { x, y, z }, { r: 1.8, on: () => !!HQ.keys && !zsHas('blood'), txt: `${ZS_TEXT.drop} · PRESS # TO TAKE IT`, use: () => hqTake('blood', ZS_TEXT.drop, 'one for every house, and one for a white door') });
   setTimeout(() => { try { growSeed(hqStrain(), 'it was in his coat pocket'); } catch (e) {} }, 3500); zsHud(true);
@@ -56488,6 +56668,7 @@ function hqLights() {
   for (let n = 1; n <= 7; n++) { const o = HQ.porch[n]; if (!o) continue; const L = o.L, k = L ? L.l.intensity / L.i0 : pow ? 1 : 0; o.m.material.emissiveIntensity = clamp(k, 0, 2) * 1.6; }
   if (HQ.pool) { const w = pow ? 1 - day : 0; HQ.pool.ground.opacity = w * 0.85; HQ.pool.air.opacity = w * 0.22; }
   const ex = MAPS.lullaby.env.exposure * (pow ? 1 : 0.66); if (!day && ENV_EXPOSURE !== ex) { ENV_EXPOSURE = ex; renderer.toneMappingExposure = ex * (S.brightness || 100) / 100; }   // the blackout is darker than the night
+  if (MAT.hdGrow) MAT.hdGrow.emissiveIntensity = pow ? 1.7 : 0.03;
   if (MAT.hdWarm) { MAT.hdWarm.emissiveIntensity = pow ? 1.5 * (1 - day * 0.6) : 0.05; MAT.hdCold.emissiveIntensity = pow ? 1.2 : 0.05; }
 }
 const HQ_DAWN = { top: 0x5a86b8, horizon: 0xf0b088, sunCol: 0xffc890, sunI: 1.9, hemiSky: 0x9ab0cc, hemiGround: 0x6a5a4a, exposure: 1.18, fog: 0.007 };
@@ -56500,16 +56681,9 @@ function hqDawnTick(dt) {
 }
 
 /* ---------- every frame */
-function hqTick(dt) {
-  if (curMap !== 'lullaby' || !HQ.stuff) return;
-  if (!HQ.porch.length) return; HQ.t += dt;
-  for (const b of HQ.blocks) if (b.done && b.k < 1) { b.k = Math.min(1, b.k + dt / 1.6); b.move(b.g, b.k * b.k * (3 - 2 * b.k)); } else if (b.done && !b.set) { b.set = 1; b.move(b.g, 1); }
-  try { hqBounce(); } catch (e) {}
-  if (ZS.off) return;
-  if (HQ.n !== ZS.flags.size) hqSync();
+function hlTick(dt) {
   for (const n in HQ.blink) if (HQ.blink[n] > 0) HQ.blink[n] -= dt; if (HQ.bad > 0) HQ.bad -= dt;
   hqDawnTick(dt); hqWalkTick(dt); hqBossTick(dt);
-  if ((HQ.tickT -= dt) <= 0) { HQ.tickT = 0.1; hqLights(); if (HQ.sheet && (Math.hypot(P.x - HQ.sheet.x, P.z - HQ.sheet.z) > 2.6 || NOW - HQ.sheet.t > 25)) hqSheet(null); for (const it of HQ.list) if (it.g && it.show) it.g.visible = !!it.show(); }
   // the tune: one porch, one note, over and over
   if (zsHas('hwind') && !zsHas('hsong')) { HQ.dancer.rotation.y += dt * 1.6; const was = Math.floor(HQ.tuneT / 0.8); HQ.tuneT += dt; const now = Math.floor(HQ.tuneT / 0.8); if (now !== was && now >= 0 && now < HQ.tune.length) { const n = HQ.tune[now]; HQ.blink[n] = 0.55; hqNoteAt(HQ_NOTE[n], hqBell(n), 0.8, 0.26, 'triangle', 40); hqNoteAt(HQ_NOTE[n] * 2, hsAt(3, 4.05, 1.62, HD_U + 0.5), 0.5, 0.12, 'sine', 12); } if (HQ.tuneT > HQ.tune.length * 0.8 + 3.6) HQ.tuneT = -0.4; }
   // the rabbit hums
@@ -56522,11 +56696,15 @@ function hqTick(dt) {
   if (HQ.mug && zsHas('hsong') && Math.random() < dt * 3) puff(HQ.mug.x, HQ.mug.y + 0.12, HQ.mug.z, { color: 0xdfe6ea, size: 0.03, grow: 0.1, life: 1.3, vy: 0.16, op: 0.25 });
   if (HQ.pow) { HQ.gen.position.y = HD_Y + 0.03 + Math.sin(HQ.t * 70) * 0.002; if ((HQ.genT = (HQ.genT || 0) - dt) <= 0) { HQ.genT = 0.5; if (Math.hypot(P.x - 16.3, P.z - 38.5) < 22) try { tone(48, 0.55, 0.1, 'sawtooth', 50, at(16.3, 38.5, 5, HD_Y)); } catch (e) {} } if (Math.random() < dt * 2) puff(16.8, HD_Y + 0.5, 38.4, { color: 0x6a6a6a, size: 0.08, grow: 0.4, life: 1.4, vx: 0.3, vy: 0.3, op: 0.25 }); }
   for (const v of HQ.valves) if (v.spin > 0) { v.spin = Math.max(0, v.spin - dt * 3); v.w.rotation.z -= dt * 5; }
-  hqHold(dt);
+  hqHold(dt); hqEmberTick(dt);
+  HQ.railK = (HQ.railK || 0) + ((HQ.railTo || 0) - (HQ.railK || 0)) * Math.min(1, dt * 2.5); HQ.rail.position.x = -36.4 + 2.9 * (1 - HQ.railK);
+  if (HQ.puffT > 0) { HQ.puffT -= dt; if (Math.random() < dt * 5) { const a = P.yaw || 0; puff(P.x - Math.sin(a) * 0.9 + rnd(-0.2, 0.2), (P.y || 0) + 1.5, P.z - Math.cos(a) * 0.9 + rnd(-0.2, 0.2), { color: 0xd8dcd8, size: 0.16, grow: 0.7, life: 3.4, vy: 0.22, op: 0.22 }); } }
+  // a long way off, somebody plays the five notes back
+  if (zsHas('hend')) { HQ.farT += dt; const T = HQ.farT % 38, i = Math.floor(T / 0.8), on = i < HQ.tune.length; HQ.farM.opacity = on ? Math.max(0.15, Math.sin((T / 0.8 % 1) * Math.PI)) : 0.12; if (on && i !== HQ.farI) hqNoteAt(HQ_NOTE[HQ.tune[i]] / 2, HQ.far.position, 1.6, 0.2, 'sine', 70); HQ.farI = on ? i : -1; }
   if (HQ.left > 0 && !zsHas('hdawn')) { HQ.left -= dt; const g = hqGen(); if (hqNum('hl' + g + '_', [1, 2, 3, 4, 5, 6, 7]) === 7) { if (zsHostSide() && zsFlag('hdawn')) { showBanner('GOOD MORNING', ''); zsCheckChapter(); setTimeout(() => zsDialog([['sparks', 'They are sitting down. On the kerb. All of them, they are just... sitting down.'], ['doc', 'Let them.'], ['tank', 'There is a light on in the tree.']]), 2500); } } else if (HQ.left <= 0) { HQ.left = 0; showBanner('THE MILK HAS GONE COLD', 'there is more in the pan'); if (zsHostSide()) zsFlag('hlf' + g); } }
   for (let i = HQ.bottles.length - 1; i >= 0; i--) { const b = HQ.bottles[i]; b.t += dt / 0.95; const k = Math.min(1, b.t); b.m.position.lerpVectors(b.a, b.b, k); b.m.position.y += Math.sin(k * Math.PI) * Math.min(1.1, 2.7 - Math.max(b.a.y, 1.6)); b.m.rotation.x += dt * 11; if (k >= 1) { scene.remove(b.m); HQ.bottles.splice(i, 1); hqSpill(b.b); } }
   for (let i = HQ.puddles.length - 1; i >= 0; i--) { const q = HQ.puddles[i]; q.t -= dt; q.m.scale.setScalar(Math.min(1, (7 - q.t) * 4)); q.m.material.opacity = Math.min(0.75, q.t * 0.6); if (q.t <= 0) { scene.remove(q.m); q.m.material.dispose(); HQ.puddles.splice(i, 1); continue; } if (Math.hypot(P.x - q.x, P.z - q.z) < 1.6 && Math.abs((P.y || 0) - q.y) < 0.7 && NOW - (HQ.burnT || 0) > 0.55 && G.state === 'playing') { HQ.burnT = NOW; G.killer = null; hurtPlayer(12, q.x, q.z); } }
-  hqGlintTick(); hqHoopTick();
+  hqHoopTick();
 }
 function hqSpill(p) { try { burst(0.3, 5200, 0.3, 'highpass', at(p.x, p.z, 20, p.y)); for (let i = 0; i < 8; i++) puff(p.x + rnd(-0.4, 0.4), p.y + 0.15, p.z + rnd(-0.4, 0.4), { color: 0x9a5cff, size: 0.2, grow: 0.8, life: 0.7, vy: 0.6, op: 0.6 }); } catch (e) {} const m = new THREE.Mesh(new THREE.CircleGeometry(1.5, 26), HQ.mats.purple.clone()); m.rotation.x = -Math.PI / 2; const y = groundAt(p.x, p.z, p.y + 0.5); m.position.set(p.x, y + 0.03, p.z); scene.add(m); HQ.puddles.push({ m, x: p.x, y, z: p.z, t: 7 }); }
 // what one evening looks and sounds like
@@ -56538,32 +56716,41 @@ function hqEvening(n, dt) {
   if (n === 4) { const p = HQ.kettle; if (Math.random() < dt * 14) puff(p.x, p.y + 0.24, p.z, { color: 0xe8eef0, size: 0.06, grow: 0.35, life: 1.1, vy: 0.5, op: 0.4 }); if ((HQ.n4 = (HQ.n4 || 0) - dt) <= 0) { HQ.n4 = 0.5; hqNoteAt(HQ_RUN - HQ.run[4] > 6 ? 2350 : 300, p, 0.55, 0.06, 'sine', 9); } }
   if (n === 5 && (HQ.n5 = (HQ.n5 || 0) - dt) <= 0) { HQ.n5 = 0.55; const i = Math.floor(T / 0.55), p = hsAt(5, 1.6, 3.2); if (i % 13 < 11) { hqNoteAt(HQ_AIR[i % 13], p, 1.1, 0.17, 'triangle', 12); if (i % 4 === 0) hqNoteAt(HQ_AIR[i % 13] / 4, p, 1.4, 0.12, 'triangle', 12); } }
 }
-// holding a spot (the host counts; the others see the bar): the green, then the stove
+// the green, and the pan (the host counts; the others work out the same picture from ZS.cook and the flags)
+const HQ_LAP = 11, HQ_GAP = (11.5 / 12) * TAU + 0.35, HQ_STOVE = 60;
+function hqNearRing() { const H = HQ_RING; return (Math.hypot(P.x - H.x, P.z - H.z) < H.r && Math.abs((P.y || 0) - H.y) < 2.4 && !ZC.down && !ZC.dead) || (zcInGame() && [...ZC.rem.values()].some(R => R.inGame && R.a && !R.dn && Math.hypot(R.x - H.x, R.z - H.z) < H.r)); }
 function hqHold(dt) {
-  const c = zsChapterNow(), H = c === 5 ? HQ_RING : c === 8 ? Object.assign({ r: 7, secs: 90 }, hsAt(7, -2.4, 3)) : null; if (c === 8 && ZS.cook >= 0) { HQ.stir += dt; HQ.panM.visible = true; if (Math.random() < dt * 6) { const p = hqStove7(); puff(p.x, p.y + 0.15, p.z, { color: HQ.stir > 15 ? 0x6a5a4a : 0xf0f0e8, size: 0.07, grow: 0.3, life: 1.2, vy: 0.4, op: 0.3 }); } }
-  if (!H || !zsHostSide()) return;
-  const near = (Math.hypot(P.x - H.x, P.z - H.z) < H.r && Math.abs((P.y || 0) - H.y) < 2.4 && !ZC.down && !ZC.dead) || (zcInGame() && [...ZC.rem.values()].some(R => R.inGame && R.a && !R.dn && Math.hypot(R.x - H.x, R.z - H.z) < H.r));
-  if (c === 5) { if (HQ.walkT < 30 || (!near && ZS.cook < 0)) return; if (ZS.cook < 0) { ZS.cook = 0; ZS.cookT = 0; } } else if (ZS.cook < 0) return;
-  if (near && !(c === 8 && HQ.stir > 15)) ZS.cookT += dt; ZS.cook = Math.min(0.999, ZS.cookT / H.secs);
-  if (Math.random() < dt * 0.6 && Z.toSpawn < 4) { Z.toSpawn += 2; Z.active = true; }
-  if (ZS.cookT >= H.secs) { ZS.cook = -1; ZS.cookT = 0; if (c === 5) { if (zsFlag('hring')) { showBanner('THEY ALL LOOKED UP', ''); try { burst(1.4, 260, 0.4, 'lowpass', at(0, -20, 40, HD_Y)); } catch (e) {} zsCheckChapter(); } } else if (zsFlag('hcook')) { showBanner('IT SMELLS LIKE SOMEBODY\'S HOUSE', ''); zsCheckChapter(); } }
+  const c = zsChapterNow(), host = zsHostSide();
+  if (host && (c === 5 || c === 8) && ZS.cook >= 0 && Math.random() < dt * 0.6 && Z.toSpawn < 4) { Z.toSpawn += 2; Z.active = true; }
+  if (c === 5) {      // something small and bright goes round the ring, hand to hand. It stops at the gap until somebody passes it on
+    const n = hqPass(); if (host) { if (HQ.lapN !== n) { HQ.lapN = n; HQ.lapT = 0; } if (n >= 4) { ZS.cook = -1; if (zsFlag('hring')) { showBanner('THEY ALL LOOKED UP', ''); try { burst(1.4, 260, 0.4, 'lowpass', at(0, -20, 40, HD_Y)); } catch (e) {} zsCheckChapter(); } return; } if (HQ.walkT >= 30 && hqNearRing()) HQ.lapT = Math.min(HQ_LAP, HQ.lapT + dt); else if (ZS.cook < 0) return; ZS.cook = Math.min(0.999, (n + HQ.lapT / HQ_LAP) / 4); }
+    return;
+  }
+  if (c !== 8 || ZS.cook < 0) { HQ.fire.visible = false; return; }
+  // the pan: the flame is up or down, the heat drifts after it, and only a slow steam does any good
+  HQ.heat = clamp(HQ.heat + (HQ.flame ? 0.055 : -0.04) * dt, 0, 1); HQ.panM.visible = true; HQ.fire.visible = true; HQ.fire.scale.y = HQ.flame ? 1 + Math.sin(HQ.t * 21) * 0.12 : 0.3; if (HQ.spill > 0) HQ.spill -= dt;
+  const good = HQ.heat >= 0.42 && HQ.heat < 0.76, hot = HQ.heat >= 0.76, p = hqStove7(); HQ.bubbles.forEach((b, i) => { b.visible = HQ.heat > 0.3 + i * 0.06; b.scale.setScalar(0.6 + Math.abs(Math.sin(HQ.t * (3 + i * 0.4) + i)) * (hot ? 1.5 : 0.8)); }); HQ.milkTop.position.y = 0.088 + HQ.heat * 0.01 + (hot ? (HQ.heat - 0.76) * 0.09 : 0);
+  if (Math.random() < dt * (hot ? 16 : good ? 6 : 1.5)) puff(p.x, p.y + 0.15, p.z, { color: zsHas('hin1') ? 0xe4f0d0 : 0xf0f0e8, size: 0.07, grow: 0.3, life: 1.2, vy: hot ? 0.8 : 0.4, op: 0.3 });
+  if ((HQ.simT = (HQ.simT || 0) - dt) <= 0) { HQ.simT = hot ? 0.16 : good ? 0.5 : 1.1; hqNoteAt(170 + HQ.heat * 420 + Math.random() * 60, p, 0.07, hot ? 0.1 : 0.05, 'sine', 9); }
+  if (HQ.heat >= 1) { HQ.heat = 0.8; HQ.flame = 0; HQ.spill = 3; if (host) ZS.cookT = Math.max(ZS.cookT > HQ_STOVE * 0.67 ? HQ_STOVE * 0.67 : ZS.cookT > HQ_STOVE / 3 + 0.5 ? HQ_STOVE / 3 + 0.5 : 0, ZS.cookT - 9); try { burst(1.1, 3800, 0.3, 'highpass', at(p.x, p.z, 14, p.y)); } catch (e) {} for (let i = 0; i < 10; i++) puff(p.x + rnd(-0.2, 0.2), p.y + 0.1, p.z + rnd(-0.2, 0.2), { color: 0xe8eed8, size: 0.14, grow: 0.6, life: 1, vy: 0.7, op: 0.5 }); }
+  if (!host) return; if (good && !hqWants()) ZS.cookT += dt; ZS.cook = Math.min(0.999, ZS.cookT / HQ_STOVE);
+  if (ZS.cookT >= HQ_STOVE && zsHas('hin2')) { ZS.cook = -1; ZS.cookT = 0; if (zsFlag('hcook')) { showBanner('IT SMELLS LIKE SOMEBODY\'S HOUSE', ''); zsCheckChapter(); } }
 }
-// a faint twinkle on the nearest thing worth a look, only from close by
-function hqGlintTick() {
-  const s = HQ.glint; if (!s) return; let best = null, bd = 5.5; for (const it of HQ.list) { if (it.glint === 0 || !it.on()) continue; const d = Math.hypot(P.x - it.at.x, P.z - it.at.z); if (d < bd && Math.abs((P.y || 0) - it.at.y) < 2.2) { bd = d; best = it; } }
-  if (!best) { s.material.opacity = 0; return; } s.position.set(best.at.x, best.at.y + (best.see !== undefined ? 0.85 : 0.28), best.at.z); s.material.opacity = Math.max(0, Math.sin(HQ.t * 2.1)) ** 6 * 0.8 * clamp((5.5 - bd) / 2, 0, 1); s.material.rotation = HQ.t * 0.4;
+// where the ember is: which of the eleven has it, and the hand that holds it out
+function hqEmberTick(dt) {
+  if (!HQ.ember) { const g = HQ.ember = hqG(0, 0, 0); g.put(hqCyl(0.007, 0.005, 0.1, 8), 'hdMilk', 0, 0, 0.05, Math.PI / 2); g.put(hqBall(0.011, 8), hqGlow(0xff5a18, 4), 0, 0, 0.102); const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: HQ.farM.map, color: 0xff8a40, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.7 })); h.scale.set(0.3, 0.3, 1); h.position.z = 0.1; g.add(h); g.visible = false; HQ.halo = h; }
+  const f = zsChapterNow() === 5 ? hqLap() : -1, g = HQ.ember; g.visible = f >= 0; for (const w of HQ.walkers) w.has = 0; if (f < 0) return; HQ.halo.material.opacity = 0.5 + Math.sin(HQ.t * 3) * 0.25;
+  if (f >= 0.98) { g.position.set(Math.cos(HQ_GAP) * 3.0, HD_Y + 1.34 + Math.sin(HQ.t * 2) * 0.02, -20 + Math.sin(HQ_GAP) * 3.0); g.rotation.y = Math.PI / 2 - HQ_GAP; const w = HQ.walkers[10]; if (w) w.has = 1; }
+  else { const i = Math.min(10, Math.floor(f / 0.98 * 11)), w = HQ.walkers[i]; if (w) { w.has = 1; w.g.updateMatrixWorld(); g.position.copy(w.arms[1].localToWorld(new THREE.Vector3(0, -0.62, 0.03))); g.rotation.y = w.g.rotation.y; if (i !== HQ.emI) { HQ.emI = i; const e = w.head.getWorldPosition(new THREE.Vector3()); hqNoteAt(HQ_AIR[i] / 2, e, 0.7, 0.09, 'sine', 26); setTimeout(() => { if (curMap === 'lullaby') for (let k = 0; k < 3; k++) puff(e.x, e.y, e.z, { color: 0xd8dce0, size: 0.06, grow: 0.35, life: 2, vy: 0.25, op: 0.28 }); }, 500); } } }
 }
 function hqHoopTick() { if (HQ.hooped || !HD.hoop) return; for (const g of grenadesInFlight) { const p = g.m && g.m.position; if (p && Math.hypot(p.x - HD.hoop[0], p.z - HD.hoop[2]) < 0.34 && Math.abs(p.y - HD.hoop[1]) < 0.3 && g.vy < 0) { HQ.hooped = true; G.points += 1000; showBanner('SWISH', '+1000 points'); try { sfx.streak(); } catch (e) {} } } }
 function hqBounce() { if (!HD.tramp || G.state !== 'playing' || !P.onGround) return; if (Math.hypot(P.x - HD.tramp[0], P.z - HD.tramp[1]) < 1.6 && P.y > HD_Y + 0.5 && P.y < HD_Y + 1.1) { P.vy = 8.6; P.onGround = false; P.y += 0.03; try { tone(120, 0.25, 0.2, 'sine', 260); } catch (e) {} } }
 
-/* ---------- what is in reach (the zombies prompt line asks this first) */
-function hqPrompt(use) {
-  if (curMap !== 'lullaby' || ZS.off || ZC.down || ZC.dead) return '';
-  if (HQ.sheet) { if (use) hqSheet(null); return `PRESS ${actName('use')} TO PUT IT BACK`; }
-  let best = null, bd = 99; for (const it of HQ.list) { if (!zsNear(it.at, it.r) || !it.on()) continue; const d = Math.hypot(P.x - it.at.x, P.z - it.at.z) + (it.low ? 1 : 0) + (it.id.startsWith('fake') ? 0.8 : 0); if (d < bd) { bd = d; best = it; } }
-  if (!best) return ''; const t = hqTxt(best); if (use && best.use) best.use(best); return t.replace(/#/g, actName('use'));
-}
-const HQ_GET = () => HQ;
+/* ---------- the lane plugs into the engine (zquest.js) */
+ZQUEST.lullaby = {
+  build: hlBuild, clear: hlClear, chapter: hlChapter, sub: hlSub, count: hlCount, bar: hlBar, sync: hlSync, event: hlEvent, tick: hlTick, dropKeys: hlDropKeys,
+  slow: hqLights, always: hqBounce, nudges: HS_NUDGE, reward: 'lullaby',
+};
 /* ================================================================== BAYVIEW's WONDER WEAPON (1.2.87): THE GREEN LIGHTNING
    Built from the Greenline lab's cure sprayer: fires a bolt of green lightning at the first zombie in front of you,
    which then jumps to the next nearest zombie, and the next - up to 7 (12 upgraded), each within 7 m of the last.

@@ -1,14 +1,12 @@
 {
- "version": "1.2.224",
+ "version": "1.2.225",
  "notes": [
-  "BETA: ZOMBIES starts over. All the old zombies maps are gone and there is one new, much bigger one: LULLABY LANE, a dead-end street at twenty past four in the morning",
-  "BETA: Seven houses you can walk through from top to bottom, with yards, garages, a tree house, a greenhouse, a pond garden and whatever is under the road",
-  "BETA: A long new story with ten chapters. Nobody will explain it to you, so look at what is out of place. The secrets move every game",
-  "BETA: A new boss, new keepsakes to find, eight doors that look like what they are, and the mystery box now deals wonder weapons from every old map",
-  "BETA: New wonder weapon: THE LEAF BLOWER",
-  "BETA: The story works in co-op, and you can still switch it off and just play rounds",
-  "BETA: New map MUNCHIES, a two-floor fast-food place, is in the normal modes"
+  "BETA: LULLABY LANE is a weed story now, from the first jar to the last joint. Every chapter is still there",
+  "BETA: The street grew up: grow tents, drying lines, jars, a greenhouse of real plants and a circle of seats on the green",
+  "BETA: New ways through the story: search inside the houses, take your place in the circle, look after a plant that wants something else every round, and mind the pan",
+  "BETA: Two new keepsakes to find, and something to do after the ending if you stay awake",
+  "BETA: Zombies can now take more maps with their own Easter eggs"
  ],
- "sha256": "b2570e4dfc398b3c4dd0bed139092322960fa0828300ceb4c78a2a3636fc94e2",
+ "sha256": "959279d1849a6479d59b6b8ed0446d31a8e66edaf728882c33c1691d6499d459",
  "minApp": "1.0.0"
 }

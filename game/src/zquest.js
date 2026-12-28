@@ -31,7 +31,7 @@ function hqBuild() {
   zqNow().build(R, deal, pick); if (!ZS.off) hqKeepsakes();
 }
 function hqClear() {
-  if (HQ.map) zqCall('clear'); HQ.map = '';
+  const q = ZQUEST[HQ.map]; if (q && q.clear) q.clear(); HQ.map = '';
   for (const b of HQ.blocks) { let i = boxes.indexOf(b.box); if (i >= 0) boxes.splice(i, 1); if (b.proxy) { i = wallMeshes.indexOf(b.proxy); if (i >= 0) wallMeshes.splice(i, 1); scene.remove(b.proxy); } }
   for (const b of HQ.solid) { const i = boxes.indexOf(b); if (i >= 0) boxes.splice(i, 1); } for (const g of HQ.stuff) scene.remove(g);
   HQ.stuff = []; HQ.list = []; HQ.blocks = []; HQ.solid = []; HQ.glint = null; hqSheet(null);

@@ -38,8 +38,8 @@ module.exports = async p => {
   for (let i = 1; i <= 4; i++) await go('hm' + i); await ev(`T_.step(2.5); 0`); r.reach.watch = await reach(); await shot('4_screens', 22.6, 1.65, -14.6, 25.2, 1.3, -14.6); await go('hscreen');
   for (const n of [1, 2, 4, 5]) await go('run' + n); await chap(5, 'evening');
   // 5 the walk
-  await ev(`T_.step(14); 0`); await shot('5_walk', 1.5, 4.9, 2, -0.5, 4.2, 16); await ev(`T_.step(24); 0`); await shot('5_ring', 0, 5.2, -10.5, 0, 4.1, -20);
-  await ev(`Object.assign(P, { x: 1, z: -14, y: HD_Y }); for (let i = 0; i < 56; i++) { T_.quiet(); Object.assign(P, { x: 1, z: -14, y: HD_Y }); T_.step(1); } 0`); await chap(6, 'ring'); await ev(`T_.step(2.5); 0`); r.reach.ring = await reach();
+  await ev(`T_.step(14); 0`); await shot('5_walk', 1.5, 4.9, 2, -0.5, 4.2, 16); await ev(`T_.step(24); 0`); await shot('5_ring', 0, 5.6, -12, 0, 4.0, -20);
+  r.laps = []; for (let i = 1; i <= 4; i++) { r.laps.push(await ev(`(() => { let k = 0; for (; k < 30 && !(hqLap() >= 0.98); k++) { T_.quiet(); Object.assign(P, { x: 1, z: -14, y: HD_Y }); T_.step(0.5); if (k === 9) window.T_mid = [HQ.ember.visible, HQ.walkers.findIndex(w => w.has)]; } return [k / 2, hqLap(), zsHas('hring'), window.T_mid]; })()`)); if (i === 2) await shot('5_pass', 4.5, 4.95, -20.4, -1.5, 4.3, -20); await go('pass'); } await ev('T_.step(1); 0'); await chap(6, 'ring'); await ev(`T_.step(2.5); 0`); r.reach.ring = await reach();
   // 6 the wheels
   for (let i = 0; i < 3; i++) { const want = await ev(`HQ.pints[HQ.vh[${i}]]`); for (let k = 0; k < 8 && (await ev(`HQ.valves[${i}].v`)) !== want; k++) await go('wheel' + i); } await shot('6_wheel', 0, 1.6, 23, 1.5, 1.4, 24.5);
   await p.waitForTimeout(2500); await chap(7, 'wheels'); await ev(`T_.step(2.5); 0`); r.reach.dairy = await reach();
@@ -49,13 +49,16 @@ module.exports = async p => {
   await ev(`hqSend('t', { x: 1, y: 0, z: -34 }); T_.step(1.2); 0`); r.puddles = await ev('HQ.puddles.length');
   for (const k of [1, 2]) { await ev(`damageEnemy(ZS.boss, 1e7, false, null, true, 'player'); 0`); const s = await ev(`({ inv: HQ.inv, hp: Math.round(ZS.boss ? ZS.boss.hp / ZS.boss.maxHp * 100 : -1), more: damageEnemy(ZS.boss, 1e6, false, null, true, 'player') })`); r['stage' + k] = s; if (s.inv !== k) r.bad.push('boss stage ' + k + ' ' + JSON.stringify(s)); await go('tank' + r.start.lit[k - 1]); }
   await ev(`HQ.bossAt = null; T_.step(0.1); damageEnemy(ZS.boss, 1e7, false, null, true, 'player'); T_.step(0.3); 0`); await go('blood'); await chap(8, 'boss'); await ev(`T_.step(2.5); 0`); r.reach.no7 = await reach();
-  // 8 warm milk
-  await go('hseed'); await go('hplant'); await go('hcan'); for (let i = 1; i <= 3; i++) { await go('hplant'); await ev(`Z.round++; T_.step(0.3); 0`); } r.wet = await ev('hqWet()'); await shot('8_plant', -36.4, 4.9, -31.4, -36.4, 4.3, -33.1); await go('hplant'); await go('hhoney'); await go('hmilk'); await go('cook');
-  await ev(`(() => { const p = hsAt(7, -2.2, 3.2, HD_F); for (let i = 0; i < 100 && !zsHas('hcook'); i++) { T_.quiet(); Object.assign(P, p); T_.step(1); if (HQ.stir > 8) zsPrompt(true); } return 0; })()`); await chap(9, 'cook');
+  // 8 green milk: the seed, three mornings that each want something else, then the pan (the flame up and down, never boiling over)
+  await go('hseed'); await go('hplant'); await go('hcan'); await go('hplant'); r.early = await ev(`HQ.list.find(i => i.id === 'hwat2').on()`); if (r.early) r.bad.push('lamp usable on the same morning'); await ev(`Z.round++; T_.step(0.3); 0`); await shot('8_lean', -35.6, 4.9, -31.2, -36, 4.6, -33.1); await go('hwat2'); await ev(`Z.round++; T_.step(0.3); 0`); await go('hgnm'); await go('hplant'); await ev(`T_.step(1); 0`); r.wet = await ev('hqWet()'); await shot('8_plant', -36.4, 4.9, -31.4, -36.4, 4.3, -33.1); await go('hplant'); await go('hhoney'); await go('hmilk'); await go('cook');
+  await ev(`T_.step(26); 0`); r.boiled = await ev('({ cook: ZS.cook, spill: HQ.spill, flame: HQ.flame })');
+  r.cook = await ev(`(() => { const p = hsAt(7, -2.2, 3.2, HD_F); let i = 0, use = 0; for (; i < 1200 && !zsHas('hcook'); i++) { T_.quiet(); Object.assign(P, p); T_.step(0.25); if (hqWants() || (HQ.flame ? HQ.heat > 0.7 : HQ.heat < 0.47)) { zsPrompt(true); use++; } } return { secs: i / 4, use, in: [zsHas('hin1'), zsHas('hin2')] }; })()`); await chap(9, 'cook');
   // 9 the round, once too slow, then in time
   await go('round'); await go('drop1'); await ev(`T_.step(175); 0`); r.late = await ev(`({ gen: hqGen(), left: HQ.left })`); await go('round'); for (let n = 1; n <= 7; n++) await go('drop' + n); await ev(`T_.step(2); 0`); await ev(`T_.step(50); 0`); await shot('9_dawn', 2.5, 6.2, 20, -1, 3.6, 0); await go('hend'); await ev('T_.step(1); 0');
   await chap(10, 'tree house'); r.done = await ev(`({ done: ZS.done, guns: Z.guns, ww: WEAPONS.map(w => w.name), said: ZS.n, saved: localStorage.getItem('ashfall.zstory.lullaby') })`); if (!r.done.done) r.bad.push('not finished');
   await shot('10_tree', -39.6, 7.4, 9.4, -38.4, 7.1, 9.4);
+  // afterwards: a minute on the float, and the light a long way off
+  await ev('ZS.playing = false; 0'); await go('hsmoke'); await ev('T_.step(2); ZS.playing = false; 0'); await go('hfar'); await ev('T_.step(1.2); 0'); await ev('HQ.farT = 0.35; zsTick(0.05); 0'); await shot('11_far', -38.7, 7.5, 9, -104, 11.7, 8);
   // every keepsake
   const nt = await ev('ZS_TAPES.length'); for (let i = 0; i < nt; i++) { const t = await ev(`(() => { ZS.playing = false; return T_.go('see${i}'); })()`); if (t !== 'ok') r.bad.push(t); }
   for (let i = 0; i < 4; i++) await go('gnome' + i); r.heard = await ev('ZS.heard.size');
