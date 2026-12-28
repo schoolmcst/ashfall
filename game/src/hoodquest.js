@@ -5,24 +5,20 @@
    only ever a set of flags (ZS.flags); hqSync() makes the street match the flags, so a co-op friend who joins late sees the
    same street. Things that are not kept (a bell rung, a kettle put on, a wheel turned) go to everyone as events (hqSend).
    Every game deals the secrets again from HQ.seed: where things hide, the tune, the pint order, which wheels, which tanks. */
-const HQ = { list: [], blocks: [], seed: 0, n: -1, t: 0, tickT: 0, run: {}, valves: [], walkers: [], puddles: [], bottles: [], porch: [], knocks: 0 };
 const HQ_HOUSES = [1, 2, 3, 4, 5, 7], HQ_NOTE = { 1: 392, 2: 440, 3: 523.25, 4: 587.33, 5: 659.25, 7: 329.63, 6: 233.08 };
 const HQ_AIR = [523.25, 440, 392, 440, 523.25, 587.33, 523.25, 392, 440, 392, 329.63];                                   // the lullaby itself (ours)
 const HQ_RUN = 75, HQ_ROUND = 170, HQ_RING = { x: 0, z: -20, y: HD_Y, r: 9, secs: 50 };
 const HQ_TANKS = [-30, -33.2, -36.4, -39.6];
-const hqOn = () => curMap === 'lullaby' && M && M.mode === 'zomb' && !ZS.off;
-const hqAll = (...ids) => ids.every(zsHas), hqNum = (pre, list) => list.filter(i => zsHas(pre + i)).length;
-const hqKnown = id => id === 'power' || id === 'blood' || /^h[a-z0-9_]{2,10}$/.test(id);
 const hqBell = n => hsAt(n, n === 1 || n === 4 ? -0.05 : 3.55, -0.13, HD_F + 1.2), hqStep = n => hsAt(n, n === 1 || n === 4 ? -2.0 : 1.55, -0.55, 0);
 const hqStove7 = () => hsAt(7, -1.18, 2.55, HD_F + 0.92);
 
 /* ---------- which chapter, which part of it, and how far */
-function hqChapter() {
+function hlChapter() {
   return !zsHas('power') ? 0 : !zsHas('hbook') ? 1 : !zsHas('hr5') ? 2 : !zsHas('hsong') ? 3 : !zsHas('hroutine') ? 4 : !zsHas('hring') ? 5 : !zsHas('hvalve') ? 6 : !zsHas('blood') ? 7 : !zsHas('hcook') ? 8 : !zsHas('hend') ? 9 : 10;
 }
 const hqGen = () => { let g = 0; while (zsHas('hlf' + g)) g++; return g; };
 const hqWet = () => hqNum('hwat', [1, 2, 3]);
-function hqSub() {
+function hlSub() {
   switch (zsChapterNow()) {
     case 1: return zsHas('hfloat') ? 2 : hqNum('hb', HQ_HOUSES) === 6 ? 1 : 0;
     case 3: return zsHas('hwind') ? 1 : 0;
@@ -33,7 +29,7 @@ function hqSub() {
   }
   return 0;
 }
-function hqCount() {
+function hlCount() {
   const c = zsChapterNow(), s = hqSub();
   if (c === 0) return [hqNum('h', ['gas', 'plug']), 2];
   if (c === 1 && !s) return [hqNum('hb', HQ_HOUSES), 6];
@@ -47,51 +43,23 @@ function hqCount() {
 }
 const hqRunning = () => [1, 2, 4, 5].filter(n => HQ.run[n] > 0).length;
 // the bar under the top edge: holding a spot, or the time left on the last round
-function hqBar() {
-  if (ZS.off || curMap !== 'lullaby') return null;
+function hlBar() {
   if (ZS.cook >= 0 && ZS.cook < 1) return { t: zsChapterNow() === 5 ? 'STAY WITH THEM' : HQ.stir > 15 ? 'IT IS CATCHING · STIR IT' : 'KEEP IT WARM', k: ZS.cook };
   if (HQ.left > 0 && zsChapterNow() === 9 && !zsHas('hdawn')) return { t: 'BEFORE IT GETS LIGHT · ' + Math.ceil(HQ.left), k: HQ.left / HQ_ROUND };
   return null;
 }
 
 /* ---------- little builders */
-const hqM = (c, r = 0.6, o) => new THREE.MeshStandardMaterial(Object.assign({ color: C(c), roughness: r }, o || {}));
-const hqGlow = (c, k = 1.4) => new THREE.MeshStandardMaterial({ color: 0x080808, emissive: C(c), emissiveIntensity: k, roughness: 0.5 });
-function hqG(x, y, z, ry = 0) {
-  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
-  g.put = (geo, mat, px = 0, py = 0, pz = 0, rx = 0, rY = 0, rz = 0) => { const m = new THREE.Mesh(geo, typeof mat === 'string' ? MAT[mat] : mat); m.position.set(px, py, pz); m.rotation.set(rx, rY, rz); m.castShadow = true; g.add(m); return m; };
-  scene.add(g); HQ.stuff.push(g); return g;
-}
-const hqBox = (w, h, d) => new THREE.BoxGeometry(w, h, d), hqCyl = (a, b, h, n = 12) => new THREE.CylinderGeometry(a, b, h, n), hqBall = (r, n = 12) => new THREE.SphereGeometry(r, n, Math.max(6, n - 3));
-function hqCanvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (draw) draw(g, w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return { c, g, t }; }
 function hqBottle(g, x, y, z, milk = 1) {                                                            // a pint bottle: 0 empty, 1 milk
   g.put(new THREE.LatheGeometry([[0.001, 0], [0.036, 0], [0.038, 0.02], [0.038, 0.12], [0.03, 0.155], [0.018, 0.185], [0.018, 0.215], [0.022, 0.222], [0.001, 0.222]].map(p => new THREE.Vector2(p[0], p[1])), 14), HQ.mats.glass, x, y, z);
   if (milk) g.put(hqCyl(0.034, 0.034, 0.13, 12), 'hdMilk', x, y + 0.075, z); g.put(hqCyl(0.021, 0.021, 0.01, 10), 'steel', x, y + 0.223, z);
 }
-// something you can use. o: r (reach), on (shown and usable), txt (words, a string or a function), use, g (its model), say
-function hqAdd(id, at, o) { const it = Object.assign({ id, at, r: 1.6, on: () => true }, o); HQ.list.push(it); return it; }
-const hqTxt = it => typeof it.txt === 'function' ? it.txt() : it.txt;
-// a line from the survivor you play (or a fixed one), never on top of a scene
-function hqSay(lines) { if (!ZS.playing) zsDialog(Array.isArray(lines[0]) ? lines : [[ZL.char, lines]]); }
-const hqNoteAt = (f, p, d = 0.6, v = 0.16, type = 'triangle', ref = 14) => { try { tone(f, d, v, type, f, at(p.x, p.z, ref, p.y)); } catch (e) {} };
 
 /* ---------- things that shut a way until the story opens it (never for sale) */
-function hqBlock(id, open, x, z, w, d, y, h, make, move) {
-  const box = mkBox(x, z, w, d, h, { y, walk: h < 0.3 }), proxy = new THREE.Mesh(hqBox(w, h, d), proxyMat); boxes.push(box);
-  proxy.position.set(x, y + h / 2, z); proxy.visible = false; proxy.userData.ray = true; scene.add(proxy); proxy.updateMatrixWorld(); wallMeshes.push(proxy);
-  const g = hqG(x, y, z); make(g); HQ.blocks.push({ id, open, box, proxy, g, move, k: 0, done: false });
-}
-function hqUnblock(b, quiet) {
-  b.done = true; let i = boxes.indexOf(b.box); if (i >= 0) boxes.splice(i, 1); i = wallMeshes.indexOf(b.proxy); if (i >= 0) wallMeshes.splice(i, 1); scene.remove(b.proxy); b.proxy = null;
-  boxGridDirty = true; buildNav(); Z.navGen = (Z.navGen || 0) + 1; if (quiet) b.k = 1;
-  try { const p = b.g.position; burst(0.8, 300, 0.3, 'lowpass', at(p.x, p.z, 20, p.y)); tone(70, 0.9, 0.16, 'sawtooth', 48, at(p.x, p.z, 20, p.y)); } catch (e) {}
-}
 
 /* ---------- a new game: deal the secrets, put everything in its place */
-function hqBuild() {
-  const R = makeRng(HQ.seed = window.HQ_SEED || (zcInGame() ? strHash('hood' + ZC.gid) : (Math.random() * 1e9) | 0) + 1);
-  const deal = (a, n) => { const l = a.slice(), o = []; while (o.length < n) o.push(l.splice((R() * l.length) | 0, 1)[0]); return o; }, pick = a => a[(R() * a.length) | 0];
-  Object.assign(HQ, { list: [], blocks: [], stuff: [], n: -1, t: 0, tickT: 0, run: {}, valves: [], walkers: [], puddles: [], bottles: [], porch: [], prog: 0, tuneT: 0, left: 0, stir: 0, keys: null, inv: 0, bossT: 0, dawn: 0, wetRound: 99, lastR: 0, sheet: null, blink: {}, gnomes: new Set(), hooped: false, hum: 2, walkT: -1, look: null });
+function hlBuild(R, deal, pick) {
+  Object.assign(HQ, { run: {}, valves: [], walkers: [], puddles: [], bottles: [], porch: [], prog: 0, tuneT: 0, left: 0, stir: 0, keys: null, inv: 0, bossT: 0, dawn: 0, wetRound: 99, blink: {}, gnomes: new Set(), hooped: false, hum: 2, walkT: -1, look: null });
   HQ.mats = HQ.mats || { glass: new THREE.MeshStandardMaterial({ color: 0xdfeef0, transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.1 }), red: hqM(0xb8281e, 0.35), brass: hqM(0xb58a3c, 0.3, { metalness: 0.85 }), fur: hqM(0xd9c6ac, 1), ear: hqM(0xd99a9a, 1), skin: hqM(0xc9b4a4, 0.8), gown: [0xdfe3ea, 0xe6d9dc, 0xd3dfe6, 0xe8e2cf].map(c => hqM(c, 0.95, { side: THREE.DoubleSide })), hair: [0x5a4a3c, 0x9a948c, 0x2c2622, 0x8a6a42].map(c => hqM(c, 1)), dark: hqM(0x17181b, 0.6), purple: new THREE.MeshStandardMaterial({ color: 0x4a1a70, emissive: C(0x7a2cff), emissiveIntensity: 0.55, roughness: 0.15, transparent: true, opacity: 0.8 }) };
   HQ.pints = { 1: 2 + ((R() * 3) | 0), 2: 3 + ((R() * 4) | 0), 3: 2 + ((R() * 2) | 0), 4: 1 + ((R() * 2) | 0), 5: 2 + ((R() * 5) | 0), 7: 0 };
   HQ.tune = []; while (HQ.tune.length < 5) { const n = pick(HQ_HOUSES); if (n !== HQ.tune[HQ.tune.length - 1]) HQ.tune.push(n); }
@@ -103,7 +71,7 @@ function hqBuild() {
     const m = new THREE.Mesh(hqBall(0.115), new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: C(0xffc26a), emissiveIntensity: 0, roughness: 0.4 })); m.position.set(p.x, p.y, p.z); scene.add(m); HQ.stuff.push(m); if (best) best.hqPorch = n; HQ.porch[n] = { m, L: best };
   }
   if (!ZS.off) { hqStreet(R, deal); hqInside(); hqBelow(); hqLater(); hqExtras(); }
-  hqTrees(); hqLampPools(); hqLights();
+  hqLampPools(); hqLights();
 }
 /* the light the street lamps throw: a pool on the road and a faint cone in the damp air. Pictures, not real lights, so all eight cost next to nothing */
 function hqLampPools() {
@@ -118,16 +86,12 @@ function hqLampPools() {
     for (const m of [a, b]) { m.castShadow = m.receiveShadow = false; m.renderOrder = 2; m.raycast = () => {}; scene.add(m); HQ.stuff.push(m); }
   }
 }
-function hqClear() {
-  HQ.pool = null;
-  for (const b of HQ.blocks) { let i = boxes.indexOf(b.box); if (i >= 0) boxes.splice(i, 1); if (b.proxy) { i = wallMeshes.indexOf(b.proxy); if (i >= 0) wallMeshes.splice(i, 1); scene.remove(b.proxy); } }
-  for (const b of HQ.solid || []) { const i = boxes.indexOf(b); if (i >= 0) boxes.splice(i, 1); } HQ.solid = [];
-  for (const g of (HQ.stuff || []).concat(HQ.walkers.map(w => w.g), HQ.puddles.map(p => p.m), HQ.bottles.map(b => b.m))) scene.remove(g);
-  HQ.stuff = []; HQ.list = []; HQ.blocks = []; HQ.walkers = []; HQ.puddles = []; HQ.bottles = []; HQ.porch = []; hqSheet(null);
+function hlClear() {
+  HQ.pool = null; for (const g of HQ.walkers.map(w => w.g).concat(HQ.puddles.map(p => p.m), HQ.bottles.map(b => b.m))) scene.remove(g);
+  HQ.walkers = []; HQ.puddles = []; HQ.bottles = []; HQ.porch = [];
   if (MAT.hdWarm) { MAT.hdWarm.emissiveIntensity = 1.5; MAT.hdCold.emissiveIntensity = 1.2; }
   if (HQ.dawn > 0 && MAPS[curMap]) { HQ.dawn = 0; try { applyEnv(MAPS[curMap].env); } catch (e) {} }
 }
-const hqSolid = (x, z, w, d, y, h) => { const b = mkBox(x, z, w, d, h, { y, walk: false }); boxes.push(b); HQ.solid.push(b); };
 
 /* ---------- above ground: petrol, the spark plug, empties, the float, the rabbit, the porches */
 function hqStreet(R, deal) {
@@ -186,7 +150,6 @@ function hqRabbitFound(i) {
   try { sfx.pickup(); [523, 659, 784].forEach((f, k) => setTimeout(() => tone(f, 0.25, 0.08, 'triangle'), k * 110)); } catch (e) {}
   showBanner(i < 4 ? 'FOUND' : 'A SMALL BRASS KEY', i < 4 ? '...' : 'the kind that winds something up'); setTimeout(() => zsDialog(HQ_SEEK[i]), 700); G.points += 250; HQ.hum = 6; zsCheckChapter();
 }
-function hqTake(id, t, sub) { if (!zsFlag(id)) return; try { sfx.pickup(); } catch (e) {} showBanner(t, sub || ''); zsCheckChapter(); }
 
 /* ---------- indoors: the music box, the show home, four ordinary evenings */
 function hqInside() {
@@ -294,16 +257,7 @@ function hqDrawing(g, w, h) {
 
 /* ---------- things nobody has to find: what people left behind, gnomes, the hoop */
 function hqExtras() {
-  ZS_TAPES.forEach((t, i) => hqAdd('see' + i, t.at, { r: 1.25, low: 1, glint: ZS.heard.has(i) ? 0 : 1, see: i, txt: `${t.title} · PRESS # TO LOOK`, on: () => !ZS.playing, use: it => { it.glint = 0; if (!ZS.heard.has(i)) { G.points += 100; ZS.heard.add(i); try { localStorage.setItem(ZS_TEXT.keyTapes, JSON.stringify([...ZS.heard])); } catch (e) {} } zsDialog(t.lines); } }));
   [[-12.1, 31.2], [-28.4, 17.4], [29.2, 1], [-28.6, -22]].forEach(([x, z], i) => hqAdd('gnome' + i, { x, y: HD_Y, z }, { r: 1.2, low: 1, glint: 0, on: () => !HQ.gnomes.has(i), txt: 'A GARDEN GNOME · PRESS # TO TURN IT ROUND', use: () => { HQ.gnomes.add(i); hqNoteAt([392, 494, 587, 784][HQ.gnomes.size - 1], { x, z, y: HD_Y }, 1, 0.2, 'square', 12); if (HQ.gnomes.size === 4) { showBanner('THE GNOMES APPROVE', '+2000 points · full ammo'); G.points += 2000; WEAPONS.forEach(w => { w.ammo = w.magSize; w.reserve = w.reserveMax || w.def.reserve; }); for (let k = 0; k < 22; k++) setTimeout(() => { if (M && M.mode === 'zomb') tone(HQ_AIR[k % 11] * (k % 2 ? 1 : 0.5), 0.3, 0.07, 'square'); }, 600 + k * 260); } } }));
-  const tw = hqCanvas(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 30); r.addColorStop(0, 'rgba(255,250,230,1)'); r.addColorStop(0.18, 'rgba(255,240,200,.55)'); r.addColorStop(1, 'rgba(255,230,180,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); g.strokeStyle = 'rgba(255,250,235,.9)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(32, 4); g.lineTo(32, 60); g.moveTo(8, 32); g.lineTo(56, 32); g.stroke(); });
-  HQ.glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: tw.t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); HQ.glint.scale.set(0.16, 0.16, 1); scene.add(HQ.glint); HQ.stuff.push(HQ.glint);
-}
-// a picture held up to read (the delivery book, a drawing); it goes away when you walk off or press USE
-function hqSheet(c, p) {
-  let d = $('hqSheet'); if (!c) { if (d) d.style.display = 'none'; HQ.sheet = null; return; }
-  if (!d) { d = document.createElement('div'); d.id = 'hqSheet'; ($('hud') || document.body).appendChild(d); const st = document.createElement('style'); st.textContent = '#hqSheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%) rotate(-1.2deg);pointer-events:none;box-shadow:0 18px 60px rgba(0,0,0,.75);z-index:5}#hqSheet canvas{display:block;width:min(560px,62vw);height:auto}'; document.head.appendChild(st); }
-  const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); d.innerHTML = ''; d.appendChild(k); d.style.display = ''; HQ.sheet = { x: p.x, z: p.z, t: NOW }; try { burst(0.12, 2600, 0.12, 'highpass'); } catch (e) {}
 }
 
 /* ---------- the roadblocks you buy: a fallen tree, a removal van's load, garden gates, boards */
@@ -331,14 +285,9 @@ zdArrows = function () {
   const R = makeRng(5), m = grp.userData.mat; m.map = hqCanvas(128, 128, g => { g.lineCap = 'round'; for (let k = 0; k < 5; k++) { g.strokeStyle = ['rgba(240,190,215,.55)', 'rgba(250,245,240,.5)'][k % 2]; g.lineWidth = 6; const j = () => (R() - 0.5) * 7; g.beginPath(); g.moveTo(64 + j(), 116 + j()); g.lineTo(64 + j(), 18 + j()); g.stroke(); for (const e of [-1, 1]) { g.beginPath(); g.moveTo(64 + j(), 16 + j()); g.lineTo(64 + e * 32 + j(), 52 + j()); g.stroke(); } } g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 900; i++) { g.globalAlpha = R() * 0.7; g.fillRect(R() * 128, R() * 128, 2, 2); } }).t; m.needsUpdate = true;
   grp.children.forEach((c, i) => { c.scale.setScalar(0.72); c.position.x += Math.sin(i * 2.2) * 0.14; c.rotation.z += Math.sin(i * 3.1) * 0.12; }); return grp;
 };
-function hqTrees() { HQ.solid = HQ.solid || []; }
 
 /* ---------- making the street match the flags */
-function hqSync() {
-  const first = HQ.n < 0; HQ.n = ZS.flags.size; HQ.lastR = Z.round; HQ.said = 0;
-  let nav = false;
-  for (const b of HQ.blocks) if (!b.done && (Array.isArray(b.open) ? b.open : [b.open]).every(zsHas)) hqUnblock(b, first);
-  for (const it of HQ.list) if (it.g) it.g.visible = it.show ? !!it.show() : !!it.on();
+function hlSync(first) {
   if (zsHas('power') && !HQ.pow) { HQ.pow = 1; HQ.genLamp.material.emissive = C(0x30ff50); if (!first) { try { burst(0.7, 220, 0.4, 'lowpass', at(16.3, 38.5, 30, HD_Y)); tone(52, 1.6, 0.3, 'sawtooth', 96, at(16.3, 38.5, 30, HD_Y)); } catch (e) {} } }
   const w = hqWet(); if (w && !HQ.wet) HQ.wetRound = Math.max(HQ.wetRound === 99 ? 0 : HQ.wetRound, Z.round); if (w !== HQ.wet) { if (HQ.wet !== undefined && w) HQ.wetRound = Z.round; HQ.wet = w; }
   if (zsHas('hplant') && HQ.wetRound === 99) HQ.wetRound = Z.round - 1;
@@ -349,19 +298,12 @@ function hqSync() {
   if (zsHas('blood') && HQ.keys) { scene.remove(HQ.keys.g); HQ.keys = null; ZS.bloodItem = null; }
   if (zsHas('hdawn') && !HQ.dawn) { HQ.dawn = 0.0001; HQ.left = 0; if (zsHostSide()) { for (const e of enemies.slice()) if (e.zombie && !e.proxy) damageEnemy(e, 1e8, false, null, true, null); Z.toSpawn = 0; } }
   if (zsHas('hend') && !ZS.done) { HQ.lastRabbit.visible = true; zsComplete(); }
-  zsHud(true); hqLights();
-}
-// a nudge from the others: three rounds with nothing new, then something plainer
-function hqNudge(r) {
-  if (ZS.done) return false; const s = r - (HQ.lastR || 0), N = HS_NUDGE[zsChapterNow()] || []; let l = null;
-  if (s >= 3 && HQ.said === 0) { l = N[0]; HQ.said = 1; } else if (s >= 5 && HQ.said === 1) { l = N[1]; HQ.said = 2; } else if (s >= 8 && (s - 8) % 3 === 0) l = N[1];
-  if (l) setTimeout(() => zsDialog([l]), 3500); return !!l;
+  hqLights();
 }
 
 /* ---------- events that are not kept: a bell, a kettle, a wheel, the round, a thrown bottle */
-function hqSend(type, p) { hqEvent(type, p || P); if (zcInGame()) zcEvent('hq' + type, p || P); }
-function hqEvent(type, p) {
-  if (curMap !== 'lullaby' || ZS.off) return; const k = type[0], n = parseInt(type.slice(1), 10);
+function hlEvent(type, p) {
+  const k = type[0], n = parseInt(type.slice(1), 10);
   if (k === 'b' && HQ_NOTE[n]) hqRang(n);
   else if (k === 'a' && [1, 2, 4, 5].includes(n)) { HQ.run[n] = HQ_RUN; try { burst(0.06, 1800, 0.2, 'bandpass', at(p.x, p.z, 14, p.y)); } catch (e) {} zsHud(); }
   else if (k === 'v') { const v = HQ.valves[n], q = +type.split('_')[1]; if (v && q >= 0 && q < 8 && !zsHas('hvalve')) { v.v = q; v.spin = 1; hqDial(v); try { tone(180, 0.3, 0.14, 'sawtooth', 150, at(p.x, p.z, 16, 1)); burst(0.25, 900, 0.12, 'bandpass', at(p.x, p.z, 16, 1)); } catch (e) {} if (HQ.valves.every(o => o.v === HQ.pints[o.h]) && zsHostSide()) setTimeout(() => { if (HQ.valves.length && HQ.valves.every(o => o.v === HQ.pints[o.h]) && zsFlag('hvalve')) { showBanner('THE WATER IS GOING DOWN', 'something has opened, further along'); try { burst(3.5, 500, 0.4, 'lowpass'); } catch (e) {} zsCheckChapter(); } }, 1400); } }
@@ -371,11 +313,6 @@ function hqEvent(type, p) {
   else if (k === 'd') { const T = HQ.tanks[n]; if (T) { T.pour = 4; HQ.inv = 0; showBanner('IT ALL RUNS OUT ACROSS THE FLOOR', ''); try { burst(3, 700, 0.35, 'lowpass', at(8.3, T.z, 24, 0)); } catch (e) {} } }
   else if (k === 't') hqThrow(p);
 }
-const _hqShared = zcReadShared;
-zcReadShared = function (R, host) {
-  const ev = R.pr && R.pr.ev; if (Array.isArray(ev) && R.seenEv !== undefined && R.inGame) for (const v of ev) if (Array.isArray(v) && typeof v[0] === 'string' && v[0].startsWith('hq') && (+v[4] || 0) > R.seenEv) try { hqEvent(v[0].slice(2, 12), { x: netNum(v[1], -ARENA, ARENA), y: netNum(v[2], -5, 20), z: netNum(v[3], -ARENA, ARENA) }); } catch (e) {}
-  return _hqShared.apply(this, arguments);
-};
 // ding dong. While the music box plays, the order matters
 function hqRang(n) {
   const p = hqBell(n); hqNoteAt(HQ_NOTE[n] * 2, p, 0.9, 0.24, 'sine', 24); setTimeout(() => hqNoteAt(HQ_NOTE[n] * 1.587, p, 1.2, 0.2, 'sine', 24), 330); HQ.blink[n] = 0.8;
@@ -448,7 +385,7 @@ function hqThrow(p) {
   const b = enemies.find(e => e.boss), o = b ? b.group.position : { x: 3, y: 0, z: -40 }, g = new THREE.Group(); g.put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, typeof mat === 'string' ? MAT[mat] : mat); m.position.set(x, y - 0.11, z); g.add(m); return m; }; hqBottle(g, 0, 0, 0, 0); g.put(hqCyl(0.034, 0.034, 0.13, 12), HQ.mats.purple, 0, 0.075, 0); scene.add(g); g.position.set(o.x, o.y + 1.7, o.z);
   HQ.bottles.push({ m: g, a: g.position.clone(), b: new THREE.Vector3(p.x, p.y + 0.05, p.z), t: 0 }); try { burst(0.2, 900, 0.2, 'bandpass', at(o.x, o.z, 20, o.y)); } catch (e) {}
 }
-function hqDropKeys(x, z, y) {
+function hlDropKeys(x, z, y) {
   if (HQ.keys || zsHas('blood')) return; const g = hqG(x, y, z), br = HQ.mats.brass; g.put(new THREE.TorusGeometry(0.05, 0.006, 6, 20), br, 0, 0.02, 0, Math.PI / 2); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; g.put(hqBox(0.012, 0.005, 0.07), br, Math.sin(a) * 0.08, 0.012 + i * 0.002, Math.cos(a) * 0.08, 0, a, 0); } g.put(hqBox(0.03, 0.03, 0.045), 'hdMilk', 0.11, 0.02, 0.03); g.put(hqBox(0.032, 0.02, 0.02), HQ.mats.dark, 0.11, 0.026, 0.035);
   HQ.keys = ZS.bloodItem = { at: { x, y, z }, g }; hqAdd('blood', { x, y, z }, { r: 1.8, on: () => !!HQ.keys && !zsHas('blood'), txt: `${ZS_TEXT.drop} · PRESS # TO TAKE IT`, use: () => hqTake('blood', ZS_TEXT.drop, 'one for every house, and one for a white door') });
   setTimeout(() => { try { growSeed(hqStrain(), 'it was in his coat pocket'); } catch (e) {} }, 3500); zsHud(true);
@@ -475,16 +412,9 @@ function hqDawnTick(dt) {
 }
 
 /* ---------- every frame */
-function hqTick(dt) {
-  if (curMap !== 'lullaby' || !HQ.stuff) return;
-  if (!HQ.porch.length) return; HQ.t += dt;
-  for (const b of HQ.blocks) if (b.done && b.k < 1) { b.k = Math.min(1, b.k + dt / 1.6); b.move(b.g, b.k * b.k * (3 - 2 * b.k)); } else if (b.done && !b.set) { b.set = 1; b.move(b.g, 1); }
-  try { hqBounce(); } catch (e) {}
-  if (ZS.off) return;
-  if (HQ.n !== ZS.flags.size) hqSync();
+function hlTick(dt) {
   for (const n in HQ.blink) if (HQ.blink[n] > 0) HQ.blink[n] -= dt; if (HQ.bad > 0) HQ.bad -= dt;
   hqDawnTick(dt); hqWalkTick(dt); hqBossTick(dt);
-  if ((HQ.tickT -= dt) <= 0) { HQ.tickT = 0.1; hqLights(); if (HQ.sheet && (Math.hypot(P.x - HQ.sheet.x, P.z - HQ.sheet.z) > 2.6 || NOW - HQ.sheet.t > 25)) hqSheet(null); for (const it of HQ.list) if (it.g && it.show) it.g.visible = !!it.show(); }
   // the tune: one porch, one note, over and over
   if (zsHas('hwind') && !zsHas('hsong')) { HQ.dancer.rotation.y += dt * 1.6; const was = Math.floor(HQ.tuneT / 0.8); HQ.tuneT += dt; const now = Math.floor(HQ.tuneT / 0.8); if (now !== was && now >= 0 && now < HQ.tune.length) { const n = HQ.tune[now]; HQ.blink[n] = 0.55; hqNoteAt(HQ_NOTE[n], hqBell(n), 0.8, 0.26, 'triangle', 40); hqNoteAt(HQ_NOTE[n] * 2, hsAt(3, 4.05, 1.62, HD_U + 0.5), 0.5, 0.12, 'sine', 12); } if (HQ.tuneT > HQ.tune.length * 0.8 + 3.6) HQ.tuneT = -0.4; }
   // the rabbit hums
@@ -501,7 +431,7 @@ function hqTick(dt) {
   if (HQ.left > 0 && !zsHas('hdawn')) { HQ.left -= dt; const g = hqGen(); if (hqNum('hl' + g + '_', [1, 2, 3, 4, 5, 6, 7]) === 7) { if (zsHostSide() && zsFlag('hdawn')) { showBanner('GOOD MORNING', ''); zsCheckChapter(); setTimeout(() => zsDialog([['sparks', 'They are sitting down. On the kerb. All of them, they are just... sitting down.'], ['doc', 'Let them.'], ['tank', 'There is a light on in the tree.']]), 2500); } } else if (HQ.left <= 0) { HQ.left = 0; showBanner('THE MILK HAS GONE COLD', 'there is more in the pan'); if (zsHostSide()) zsFlag('hlf' + g); } }
   for (let i = HQ.bottles.length - 1; i >= 0; i--) { const b = HQ.bottles[i]; b.t += dt / 0.95; const k = Math.min(1, b.t); b.m.position.lerpVectors(b.a, b.b, k); b.m.position.y += Math.sin(k * Math.PI) * Math.min(1.1, 2.7 - Math.max(b.a.y, 1.6)); b.m.rotation.x += dt * 11; if (k >= 1) { scene.remove(b.m); HQ.bottles.splice(i, 1); hqSpill(b.b); } }
   for (let i = HQ.puddles.length - 1; i >= 0; i--) { const q = HQ.puddles[i]; q.t -= dt; q.m.scale.setScalar(Math.min(1, (7 - q.t) * 4)); q.m.material.opacity = Math.min(0.75, q.t * 0.6); if (q.t <= 0) { scene.remove(q.m); q.m.material.dispose(); HQ.puddles.splice(i, 1); continue; } if (Math.hypot(P.x - q.x, P.z - q.z) < 1.6 && Math.abs((P.y || 0) - q.y) < 0.7 && NOW - (HQ.burnT || 0) > 0.55 && G.state === 'playing') { HQ.burnT = NOW; G.killer = null; hurtPlayer(12, q.x, q.z); } }
-  hqGlintTick(); hqHoopTick();
+  hqHoopTick();
 }
 function hqSpill(p) { try { burst(0.3, 5200, 0.3, 'highpass', at(p.x, p.z, 20, p.y)); for (let i = 0; i < 8; i++) puff(p.x + rnd(-0.4, 0.4), p.y + 0.15, p.z + rnd(-0.4, 0.4), { color: 0x9a5cff, size: 0.2, grow: 0.8, life: 0.7, vy: 0.6, op: 0.6 }); } catch (e) {} const m = new THREE.Mesh(new THREE.CircleGeometry(1.5, 26), HQ.mats.purple.clone()); m.rotation.x = -Math.PI / 2; const y = groundAt(p.x, p.z, p.y + 0.5); m.position.set(p.x, y + 0.03, p.z); scene.add(m); HQ.puddles.push({ m, x: p.x, y, z: p.z, t: 7 }); }
 // what one evening looks and sounds like
@@ -523,19 +453,11 @@ function hqHold(dt) {
   if (Math.random() < dt * 0.6 && Z.toSpawn < 4) { Z.toSpawn += 2; Z.active = true; }
   if (ZS.cookT >= H.secs) { ZS.cook = -1; ZS.cookT = 0; if (c === 5) { if (zsFlag('hring')) { showBanner('THEY ALL LOOKED UP', ''); try { burst(1.4, 260, 0.4, 'lowpass', at(0, -20, 40, HD_Y)); } catch (e) {} zsCheckChapter(); } } else if (zsFlag('hcook')) { showBanner('IT SMELLS LIKE SOMEBODY\'S HOUSE', ''); zsCheckChapter(); } }
 }
-// a faint twinkle on the nearest thing worth a look, only from close by
-function hqGlintTick() {
-  const s = HQ.glint; if (!s) return; let best = null, bd = 5.5; for (const it of HQ.list) { if (it.glint === 0 || !it.on()) continue; const d = Math.hypot(P.x - it.at.x, P.z - it.at.z); if (d < bd && Math.abs((P.y || 0) - it.at.y) < 2.2) { bd = d; best = it; } }
-  if (!best) { s.material.opacity = 0; return; } s.position.set(best.at.x, best.at.y + (best.see !== undefined ? 0.85 : 0.28), best.at.z); s.material.opacity = Math.max(0, Math.sin(HQ.t * 2.1)) ** 6 * 0.8 * clamp((5.5 - bd) / 2, 0, 1); s.material.rotation = HQ.t * 0.4;
-}
 function hqHoopTick() { if (HQ.hooped || !HD.hoop) return; for (const g of grenadesInFlight) { const p = g.m && g.m.position; if (p && Math.hypot(p.x - HD.hoop[0], p.z - HD.hoop[2]) < 0.34 && Math.abs(p.y - HD.hoop[1]) < 0.3 && g.vy < 0) { HQ.hooped = true; G.points += 1000; showBanner('SWISH', '+1000 points'); try { sfx.streak(); } catch (e) {} } } }
 function hqBounce() { if (!HD.tramp || G.state !== 'playing' || !P.onGround) return; if (Math.hypot(P.x - HD.tramp[0], P.z - HD.tramp[1]) < 1.6 && P.y > HD_Y + 0.5 && P.y < HD_Y + 1.1) { P.vy = 8.6; P.onGround = false; P.y += 0.03; try { tone(120, 0.25, 0.2, 'sine', 260); } catch (e) {} } }
 
-/* ---------- what is in reach (the zombies prompt line asks this first) */
-function hqPrompt(use) {
-  if (curMap !== 'lullaby' || ZS.off || ZC.down || ZC.dead) return '';
-  if (HQ.sheet) { if (use) hqSheet(null); return `PRESS ${actName('use')} TO PUT IT BACK`; }
-  let best = null, bd = 99; for (const it of HQ.list) { if (!zsNear(it.at, it.r) || !it.on()) continue; const d = Math.hypot(P.x - it.at.x, P.z - it.at.z) + (it.low ? 1 : 0) + (it.id.startsWith('fake') ? 0.8 : 0); if (d < bd) { bd = d; best = it; } }
-  if (!best) return ''; const t = hqTxt(best); if (use && best.use) best.use(best); return t.replace(/#/g, actName('use'));
-}
-const HQ_GET = () => HQ;
+/* ---------- the lane plugs into the engine (zquest.js) */
+ZQUEST.lullaby = {
+  build: hlBuild, clear: hlClear, chapter: hlChapter, sub: hlSub, count: hlCount, bar: hlBar, sync: hlSync, event: hlEvent, tick: hlTick, dropKeys: hlDropKeys,
+  slow: hqLights, always: hqBounce, nudges: HS_NUDGE, reward: 'lullaby',
+};

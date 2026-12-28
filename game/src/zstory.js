@@ -1,5 +1,5 @@
 /* ================================================================== ZOMBIES STORY: the engine
-   One map, one story: LULLABY LANE. What happens there (texts, places, puzzles) lives in hoodstory.js and hoodquest.js;
+   Each zombies map can have one story: its words in ZMAPCFG[id].story, its puzzles in ZQUEST[id] (LULLABY LANE: hoodstory.js, hoodquest.js; the kit: zquest.js);
    this file keeps what any story needs: the flags of what has been done, scenes in the survivors' voices, the chapter
    line on screen, the intro, the reward at the end, and co-op.
    Flags only ever get added, so co-op stays simple: everyone sends the ones they set (qi), the host merges them and sends
@@ -87,7 +87,7 @@ function zsComplete() {
   try { sfx.streak(); } catch (e) {}
   for (const p of ZPERKS) ZP.have.add(p.id); zpApply(); zpHud(true);
   const w = WEAPONS[G.cur]; if (w && Z.up) { Z.up.add(w.def.id); zombEquip(G.cur); }
-  G.points += 5000; zsCheckChapter(); try { zstStory(); setTimeout(() => zwwGive('lullaby'), 4000); } catch (e) {}   // the map's wonder weapon is the reward
+  G.points += 5000; zsCheckChapter(); try { zstStory(); setTimeout(() => zwwGive((zqNow() || {}).reward || curMap), 4000); } catch (e) {}   // the map's wonder weapon is the reward
   setTimeout(() => zsDialog(ZS_END, () => showBanner(ZS_TEXT.cont, ZS_TEXT.contSub)), 1500);
 }
 // co-op: the host merges what everyone did; everyone else follows the host's flags, the boss's drop and the hold progress
