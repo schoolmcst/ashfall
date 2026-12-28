@@ -1,10 +1,12 @@
 {
- "version": "1.2.222",
+ "version": "1.2.225",
  "notes": [
-  "BETA: Reload hands fixed: the left hand is one solid hand that closes around magazines and shells",
-  "BETA: MAGNUM: the cylinder swings out on a real arm. COACH: the front sight stays on the barrels",
-  "BETA: HELLFIRE: no more cut-off sleeve. KESTREL: your hand lifts the magazine, and its rear sight sits on the gun"
+  "BETA: LULLABY LANE is a weed story now, from the first jar to the last joint. Every chapter is still there",
+  "BETA: The street grew up: grow tents, drying lines, jars, a greenhouse of real plants and a circle of seats on the green",
+  "BETA: New ways through the story: search inside the houses, take your place in the circle, look after a plant that wants something else every round, and mind the pan",
+  "BETA: Two new keepsakes to find, and something to do after the ending if you stay awake",
+  "BETA: Zombies can now take more maps with their own Easter eggs"
  ],
- "sha256": "4dc180155ceb242a9a8c657bfd23950424c76559c84dc8e82e1adb8b867dddb3",
+ "sha256": "959279d1849a6479d59b6b8ed0446d31a8e66edaf728882c33c1691d6499d459",
  "minApp": "1.0.0"
 }

@@ -193,7 +193,7 @@ const ZWW = {
 };
 const ZWWP = [], ZWWC = [], ZWWR = [], ZWWH = [], ZWWD = [];   // ... and disco balls   // ... and hash harpoons in flight / stuck in walls
    // ... and dragon vape smoke rings   // bong balls in flight, crop duster clouds
-const zwwFor = map => ZWW[map] || null;
+const zwwFor = map => (map === curMap && M && M.mode === 'zomb' && ZWW[Z.wwKey]) || ZWW[map] || null;   // Z.wwKey: the one the crate dealt this game (zww_hood.js)
 function zwwGive(map) {
   const ww = zwwFor(map || curMap); if (!ww || !Z.guns || Z.guns.includes(ww.base)) return false;
   Z.wwOn = Z.wwOn || new Set(); Z.wwOn.add(ww.base);

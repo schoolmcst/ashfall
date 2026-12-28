@@ -1,42 +1,13 @@
-/* ================================================================== ZOMBIES: doors you buy to open the hospital, and the gun upgrader
-   Zombies is played on BLACKWELL HOSPITAL. You start in the south lobby and the ambulance bay; boarded doors and
-   barricades (a collider each, so players, zombies and bullets stop at them) open more of the building for points.
+/* ================================================================== ZOMBIES: doors you buy to open the map, and the gun upgrader
+   Barricades (a collider each, so players, zombies and bullets stop at them) open more of the map for points.
    Zombies only spawn where the survivors can walk to, so they come from the parts that are open. In co-op every door
    anyone buys opens for the whole squad (the host collects them and tells everyone).
-   The GUN UPGRADER (north lobby, 5000 points): the gun in your hands does double damage, holds half again as many
+   The GUN UPGRADER (5000 points): the gun in your hands does double damage, holds half again as many
    rounds, carries twice the reserve and glows purple. */
-const ZOMB_MAP = 'blackwell', ZU_COST = 5000;
-// ax 'x': a doorway along x at z = c, from x = a to b; ax 'z': along z at x = c
-const ZDOORS = [
-  { name: 'MAIN CORRIDOR', cost: 1250, ax: 'x', c: 14, a: -7.875, b: 7.875, y: 0, h: 3.9, wide: true, path: true },
-  { name: 'NORTH WING', cost: 1500, ax: 'x', c: -10, a: -10, b: 10, y: 0, h: 3.85, wide: true, path: true },
-  { name: 'UPGRADE ROOM', cost: 2000, ax: 'x', c: -14, a: -7.875, b: 7.875, y: 0, h: 3.9, wide: true, path: true },
-  { name: 'UPSTAIRS', cost: 1500, ax: 'x', c: 9.55, a: -1.3, b: 1.3, y: 4.2, h: 2.4 },
-];
-// boarded for good in zombies: every other way between the zones, so no paid door can be walked around
-//   start (south lobby + ambulance bay) | MAIN CORRIDOR | south ground floor + atrium | NORTH WING | north ground floor
-//   | UPGRADE ROOM | north lobby (the upgrader); the whole upper floor is behind UPSTAIRS (the bridge's south end)
-const ZWALLS = [
-  { ax: 'x', c: 0, a: 40.2, b: 44, y: 0, h: 3.2 }, { ax: 'x', c: 0, a: -44, b: -40.2, y: 0, h: 3.2 },   // outside strips: no way round north
-  { ax: 'x', c: -34, a: -2.4, b: 2.4, y: 0, h: 3.3 },                                                     // north main entrance
-  { ax: 'z', c: -8, a: 24.6, b: 26.4, y: 0, h: 2.4 }, { ax: 'z', c: 8, a: 24.6, b: 26.4, y: 0, h: 2.4 },   // south lobby side doors
-  { ax: 'z', c: -12, a: 34.25, b: 44, y: 0, h: 3, wide: true }, { ax: 'z', c: 12, a: 34.25, b: 44, y: 0, h: 3, wide: true },   // the yards
-  { ax: 'z', c: -10, a: -5.8, b: -4.2, y: 0, h: 2.4 }, { ax: 'z', c: 10, a: -5.8, b: -4.2, y: 0, h: 2.4 }, // atrium side doors (north half)
-  ...[-28, -16, 16, 28].map(x => ({ ax: 'x', c: 0, a: x - 0.7, b: x + 0.7, y: 0, h: 2.4 })),              // ward doors between the halves
-  ...[[-37, 10], [37, 10], [-37, -10], [37, -10]].map(([x, z]) => ({ ax: 'x', c: z, a: x - 0.65, b: x + 0.65, y: 0, h: 2.4 })),   // stairwells
-  { ax: 'z', c: -8, a: -26.4, b: -24.6, y: 0, h: 2.4 }, { ax: 'z', c: 8, a: -26.4, b: -24.6, y: 0, h: 2.4 }, // north lobby side doors
-  { ax: 'x', c: -9.55, a: -1.3, b: 1.3, y: 4.2, h: 2.4 },                                                  // the bridge's north end
-  // invisible: you cannot jump off the bridge or over the balcony rails to get round the bridge doors
-  { ax: 'z', c: -1.45, a: -10, b: -1.15, y: 4.2, h: 3.6, ghost: true }, { ax: 'z', c: -1.45, a: 1.15, b: 10, y: 4.2, h: 3.6, ghost: true },
-  { ax: 'z', c: 1.45, a: -10, b: -1.15, y: 4.2, h: 3.6, ghost: true }, { ax: 'z', c: 1.45, a: 1.15, b: 10, y: 4.2, h: 3.6, ghost: true },
-  ...[10.05, -10.05].flatMap(z => [{ ax: 'x', c: z, a: -10, b: -1.6, y: 4.2, h: 3.6, ghost: true }, { ax: 'x', c: z, a: 1.6, b: 10, y: 4.2, h: 3.6, ghost: true }]),
-];
-// purple arrows on the floor from the start to the gun upgrader
-const ZU_PATH = [[4.5, 31], [4.5, 27.5], [4.5, 24], [4.5, 20], [2.5, 16.4], [0.7, 12], [0.7, 9], [0.7, 5], [0.7, 2], [0.7, -1.5], [0.7, -4.5], [0.7, -8], [0.7, -12], [-1.5, -16.5], [-3.2, -20], [-4.6, -23.6], [-5.6, -26.2]];
-const ZU_SPOT = { x: -6.9, z: -27, y: 0 };
-const ZU_STRIPS = [[-7.82, -24, 0.04, 18], [7.82, -24, 0.04, 18]];   // purple light strips on the upgrader room's walls
+const ZU_COST = 5000;
+// the map's own set, filled by zmapUse (zmaps.js). ax 'x': a doorway along x at z = c, from x = a to b; ax 'z': along z at x = c
+const ZDOORS = [], ZWALLS = [], ZU_PATH = [], ZU_SPOT = { x: 0, z: 0, y: 0 }, ZU_STRIPS = [];
 const ZD = { list: [], open: new Set(), mine: new Set(), anim: [], pts: null, up: null };
-ZDOORS.forEach((d, i) => { d.id = i; });
 const zdMats = () => ZD.mats || (ZD.mats = {
   board: new THREE.MeshStandardMaterial({ color: 0x4a3322, roughness: 0.95 }), dark: new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 0.8 }),
   tape: new THREE.MeshStandardMaterial({ color: 0xe2b13a, roughness: 0.6 }), plate: new THREE.MeshStandardMaterial({ color: 0x220405, emissive: new THREE.Color(0xff2a1a), emissiveIntensity: 1.3 }),
@@ -105,12 +76,12 @@ function zdInit() {
   zmapUse(curMap);
   ZD.list = ZDOORS.map(d => zdAdd(d, false)).concat(ZWALLS.map(d => zdAdd(d, true)));
   ZD.open.clear(); ZD.mine.clear(); ZD.pts = null;
-  ZD.up = zuBuild(); ZD.arrows = zdArrows(); try { zpBuild(); } catch (e) { reportError(e); } try { zsBuild(); } catch (e) { reportError(e); } try { zmapBuildPads(); } catch (e) { reportError(e); } try { zwbBuild(); zpuClear(); zwinBuild(); } catch (e) { reportError(e); }
+  ZD.up = zuBuild(); ZD.arrows = zdArrows(); try { zpBuild(); } catch (e) { reportError(e); } try { zsBuild(); } catch (e) { reportError(e); } try { zwbBuild(); zpuClear(); zwinBuild(); } catch (e) { reportError(e); }
   try { zlpStart(); } catch (e) { reportError(e); }
   boxGridDirty = true; buildNav(); SPAWNS = null;
 }
 function zdClear(keepNav) {
-  zuRestore(); try { zpClear(); } catch (e) {} try { zsClear(); } catch (e) {} try { zmapClearPads(); } catch (e) {} try { zlpStop(); } catch (e) {} try { zwbClear(); zpuClear(); zwinClear(); zspFog(false); zwwClear(); } catch (e) {}
+  zuRestore(); try { zpClear(); } catch (e) {} try { zsClear(); } catch (e) {} try { zlpStop(); } catch (e) {} try { zwbClear(); zpuClear(); zwinClear(); zspFog(false); zwwClear(); } catch (e) {}
   if (ZD.arrows) { scene.remove(ZD.arrows); ZD.arrows = null; }
   if (!ZD.list.length && !ZD.up) return;
   for (const o of ZD.list) zdRemove(o); ZD.list = []; ZD.anim.length = 0;
@@ -135,14 +106,14 @@ function zdAnim(dt) {
     if (a.t > 0.9) { scene.remove(a.g); a.o.g = null; ZD.anim.splice(i, 1); }
   }
 }
-// where zombies can come from: every floor in the building (upstairs too); reachability is checked when spawning
+// where zombies can come from: every floor up to the map's spawnTop; reachability is checked when spawning
 function zdSpawnPts() {
   if (ZD.pts) return ZD.pts;
   if (!zmapIs(curMap)) return (ZD.pts = buildSpawns());
-  const pts = [], rmin = (ZMAPCFG[curMap] && ZMAPCFG[curMap].spawnMin) || 0;   // endless maps: the dead only come from the outside ring
-  for (let z = -40; z <= 40; z += 2.5) for (let x = -42; x <= 42; x += 2.5) {
+  const pts = [], top = zmapCfg(curMap).spawnTop || 6, r = Math.min(ARENA - 2, 44);
+  for (let z = -r; z <= r; z += 2.5) for (let x = -r; x <= r; x += 2.5) {
     const c = cellOf(z) * NN + cellOf(x);
-    for (let l = 0; l < lvN[c]; l++) { const h = lvH[c * NL + l]; if (lvS[c * NL + l] || h > 6 || Math.max(Math.abs(x), Math.abs(z)) < rmin) continue; pts.push({ x: cellPos(cellOf(x)), z: cellPos(cellOf(z)), y: h }); }
+    for (let l = 0; l < lvN[c]; l++) { const h = lvH[c * NL + l]; if (lvS[c * NL + l] || h > top) continue; pts.push({ x: cellPos(cellOf(x)), z: cellPos(cellOf(z)), y: h }); }
   }
   return (ZD.pts = pts);
 }
@@ -214,7 +185,7 @@ function zuApply() {
 }
 function zuNear() { const s = ZU_SPOT; return ZD.up && Math.hypot(P.x - s.x, P.z - s.z) < 2.4 && Math.abs((P.y || 0) - s.y) < 1.5; }
 function zdTick(dt) {
-  zdAnim(dt); try { zuCamoTick(dt); mcTick(); } catch (e) {} try { worksTick(dt); airpTick(dt); isleTick(dt); mjTick(dt); tideTick(dt); bayTick(dt); hotboxTick(dt); zmapTick(dt); zlpTick(dt); zpuTick(dt); zwinTick(dt); zwwTick(dt); zwwCloudTick(dt); } catch (e) { reportError(e); }
+  zdAnim(dt); try { zuCamoTick(dt); mcTick(); } catch (e) {} try { zlpTick(dt); zpuTick(dt); zwinTick(dt); zwwTick(dt); zwwCloudTick(dt); } catch (e) { reportError(e); }
   if (ZD.up) { const u = ZD.up, busy = u.t > 0; u.g.userData.beam.material.opacity = 0.08 + Math.sin(NOW * 3) * 0.04; if (busy) u.t -= dt;
     u.ring.rotation.y += dt * (busy ? 9 : 0.8); u.core.material.emissiveIntensity = 1.3 + Math.sin(NOW * 4) * 0.4 + (busy ? 2 : 0); u.lt.intensity = 1.4 + Math.sin(NOW * 4) * 0.3 + (busy ? 2.5 : 0); }
   if (ZD.arrows) ZD.arrows.userData.mat.opacity = 0.85 + Math.sin(NOW * 3) * 0.15;

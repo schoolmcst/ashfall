@@ -108,7 +108,8 @@ function odLampSetup() {
 }
 function odLampTick(force) {
   if (!OD.mapLamps || !OD.mapLamps.length) return; if (!force && (OD.lampT = (OD.lampT || 0) - 1) > 0) return; OD.lampT = 15;
-  const cx = camera.position.x, cz = camera.position.z, near = OD.mapLamps.map(q => [q, Math.hypot(q.x - cx, q.z - cz)]).sort((a, b) => a[1] - b[1]).slice(0, 6);
+  // a lamp on another floor counts as farther away, or the ones under your feet would take the six places
+  const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z, near = OD.mapLamps.map(q => { const dy = Math.abs(q.y - cy); return [q, Math.hypot(q.x - cx, q.z - cz, dy > 2.6 ? dy * 2 : 0)]; }).sort((a, b) => a[1] - b[1]).slice(0, 6);
   OD.lampPool.forEach((l, i) => { const q = near[i] && near[i][0]; if (!q) { l.intensity = 0; return; } l.position.set(q.x, q.y, q.z); l.color.copy(q.col); l.distance = q.d; l.intensity = q.l.intensity !== undefined ? q.l.intensity : q.i; });
 }
 /* ---------- O17: shadows every 2nd frame below ULTRA */

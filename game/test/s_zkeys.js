@@ -9,12 +9,12 @@ module.exports = async p => {
     await p.keyboard.down('KeyE'); await p.waitForTimeout(700); await p.keyboard.up('KeyE'); await p.waitForTimeout(700);
     return { prompt, result: await p.evaluate(check) };
   };
-  r.door = await tryBuy(() => { const A = window.__A; A.G.points = 3000; A.G.state = 'playing'; Object.assign(A.P, { x: 0, z: 15.3, y: 0, yaw: 0 }); },
-    () => { const A = window.__A; const o = A.ZD.list.find(o => o.d.name === 'MAIN CORRIDOR'); return { open: o.open, pts: A.G.points }; });
-  r.perk = await tryBuy(() => { const A = window.__A; A.G.points = 3000; A.G.state = 'playing'; const m = A.ZP.machines[0], s = m.p.at; Object.assign(A.P, { x: s.x + 1.3, z: s.z + 0.3, y: 0, yaw: Math.PI / 2 }); },
+  r.door = await tryBuy(() => { const A = window.__A; A.G.points = 3000; A.G.state = 'playing'; Object.assign(A.P, { x: 0, z: 20.9, y: 3.2, yaw: 0 }); },
+    () => { const A = window.__A; const o = A.ZD.list.find(o => o.d.name === 'THE FALLEN TREE'); return { open: o.open, pts: A.G.points }; });
+  r.perk = await tryBuy(() => { const A = window.__A; A.G.points = 3000; A.G.state = 'playing'; const m = A.ZP.machines[0], s = m.p.at; Object.assign(A.P, { x: s.x + [0, 1.2, 0, -1.2][s.q], z: s.z + [1.2, 0, -1.2, 0][s.q], y: s.y || 0, yaw: [0, Math.PI / 2, Math.PI, -Math.PI / 2][s.q] }); },
     () => { const A = window.__A; return { have: [...A.ZP.have], pts: A.G.points, anim: !!A.ZP.anim }; });
   // sprint while the perk animation plays
-  r.sprint = await p.evaluate(async () => { const A = window.__A; A.G.state = 'playing'; Object.assign(A.P, { x: 36, z: 12, y: 0, yaw: Math.PI / 2 }); return { anim: !!A.ZP.anim, z0: A.P.x, t0: A.G.time }; });
+  r.sprint = await p.evaluate(async () => { const A = window.__A; A.G.state = 'playing'; Object.assign(A.P, { x: 3, z: 30, y: 3.2, yaw: Math.PI / 2 }); return { anim: !!A.ZP.anim, z0: A.P.x, t0: A.G.time }; });
   await p.keyboard.down('ShiftLeft'); await p.keyboard.down('KeyW'); await p.waitForTimeout(1500);
   const after = await p.evaluate(() => ({ z: window.__A.P.x, t: window.__A.G.time, anim: !!window.__A.ZP.anim }));
   await p.keyboard.up('KeyW'); await p.keyboard.up('ShiftLeft');

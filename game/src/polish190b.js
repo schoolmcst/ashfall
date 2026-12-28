@@ -56,7 +56,7 @@ function p90bExtract() {
   const map = MAPS[curMap]; if (!p90bMapOk(map)) return;
   const t0 = performance.now(), live = new Set(boxes);
   // 1 candidate colliders: small, not structure, not stairs / rails / existing cover
-  const cand = []; for (const q of P90B.bxs) { const b = q.b; if (q.st || !live.has(b) || b.brk !== undefined || b.stair || b.rail) continue; const w = b.maxx - b.minx, d = b.maxz - b.minz, h = b.top - b.bot;
+  const cand = []; for (const q of P90B.bxs) { const b = q.b; if (q.st || !live.has(b) || b.brk !== undefined || b.stair || b.rail || b.keep) continue; const w = b.maxx - b.minx, d = b.maxz - b.minz, h = b.top - b.bot;
     if (w > 2.6 || d > 2.6 || h > 2.5 || h < 0.12 || w < 0.05 || d < 0.05) continue; cand.push(b); }
   const candSet = new Set(cand), par = cand.map((_, i) => i), find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
   const G2 = new Map(), gk = (x, z) => Math.floor(x / 2) * 100000 + Math.floor(z / 2);
